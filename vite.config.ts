@@ -44,19 +44,19 @@ function articleDirectives(): Plugin {
     enforce: "pre",
     name: "article-directives",
     transform(code, id) {
-      if (id.includes("?")) {
+      const queryIndex = id.indexOf("?");
+      if (
+        queryIndex >= 0 &&
+        (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
+          /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
+      ) {
         return;
       }
-      if (!id.endsWith(".md") && !id.endsWith(".svx")) {
+      const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
+      if (!path.endsWith(".md") && !path.endsWith(".svx")) {
         return;
       }
-      return {
-        code: transformArticleDirectives(code, id).replaceAll(
-          '<script context="module">',
-          "<script module>",
-        ),
-        map: null,
-      };
+      return { code: transformArticleDirectives(code, id), map: null };
     },
   };
 }
