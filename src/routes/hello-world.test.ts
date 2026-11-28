@@ -396,7 +396,22 @@ test("published article pages expose BlogPosting JSON-LD", async () => {
   expect(body).toContain('href="https://nyatinte.com/log/rss.xml"');
 });
 
-test("記事ページに X シェアとリンクコピーを出す", async () => {
+test("記事の見出しに同じ id を指すセクションリンクがある", async () => {
+  const slug = await publishedArticleSlug();
+  expect(slug).toBeTruthy();
+  const body = await fetch(new URL(`/log/${slug}`, targetUrl)).then(
+    (response) => response.text(),
+  );
+  const prose = body.slice(body.indexOf('<div class="prose'));
+  const headings = [...prose.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/gu)];
+  const linked = headings.find(
+    ([, id, inner]) =>
+      inner?.includes(`<a href="#${id}"`) && inner.includes("へのリンク"),
+  );
+  expect(linked).toBeDefined();
+});
+
+test("記事ページに X シェアを出す", async () => {
   const slug = await publishedArticleSlug();
   expect(slug).toBeTruthy();
   const body = await fetch(new URL(`/log/${slug}`, targetUrl)).then(
@@ -416,7 +431,7 @@ test("記事ページに X シェアとリンクコピーを出す", async () =>
   expect(body).toContain('rel="noopener noreferrer"');
   expect(body).toContain('target="_blank"');
   expect(body).toContain("X でシェア");
-  expect(body).toContain("リンクをコピー");
+  expect(body).not.toContain("リンクをコピー");
   expect(body).toContain('aria-label="記事の共有"');
 });
 
