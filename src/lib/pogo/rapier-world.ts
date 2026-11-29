@@ -13,7 +13,7 @@ import {
   GRAVITY_M_PER_SEC2,
   PLAYER_HEIGHT,
   PLAYER_WIDTH,
-  PRISMATIC_MIN_LENGTH_PX,
+  SAFE_MIN_JOINT_LENGTH_PX,
   SPRING_LAUNCH_DAMPING,
   SPRING_LAUNCH_STIFFNESS,
   SPRING_MOTOR_MAX_FORCE,
@@ -160,7 +160,7 @@ export function createPogoWorld(
   );
   jointData.limitsEnabled = true;
   jointData.limits = [
-    pxToMeters(PRISMATIC_MIN_LENGTH_PX),
+    pxToMeters(SAFE_MIN_JOINT_LENGTH_PX),
     pxToMeters(BODY_TO_TIP_PX),
   ];
   const joint = world.createImpulseJoint(

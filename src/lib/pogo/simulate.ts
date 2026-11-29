@@ -96,9 +96,7 @@ export async function createPogoSimulation(
         stepFixed();
         steps += 1;
       }
-      if (accumulatorMs >= FIXED_STEP_MS) {
-        accumulatorMs = 0;
-      }
+      accumulatorMs = Math.min(accumulatorMs, FIXED_STEP_MS);
 
       const alpha = Math.min(1, Math.max(0, accumulatorMs / FIXED_STEP_MS));
       return {

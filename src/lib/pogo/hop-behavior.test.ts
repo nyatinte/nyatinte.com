@@ -1,0 +1,299 @@
+import { beforeAll, describe, expect, it } from "vite-plus/test";
+import {
+  BODY_TO_TIP_PX,
+  CHARGED_APEX_PX,
+  FIXED_STEP_MS,
+  PLAYER_HEIGHT,
+  PLAYER_WIDTH,
+  TIP_RADIUS,
+  UNCHARGED_APEX_PX,
+} from "./constants";
+import type { Point2D } from "./coords";
+import { loadRapier } from "./rapier-load";
+import { createPogoSimulation } from "./simulate";
+import type {
+  PogoInputState,
+  PogoSimulation,
+  PogoSimulationConfig,
+} from "./simulate-types";
+
+const PAD_Y = 300;
+const START_PAD_Y = 860;
+const SPAWN = { x: 200, y: PAD_Y };
+const NONE: PogoInputState = { jump: false, left: false, right: false };
+const HOLD: PogoInputState = { jump: true, left: false, right: false };
+const HOLD_RIGHT: PogoInputState = { jump: true, left: false, right: true };
+const HOLD_LEFT: PogoInputState = { jump: true, left: true, right: false };
+const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
+const STAGE_BOUNDS = { maxX: 1760, maxY: 1980, minX: 80, minY: -2000 };
+
+const PAD_BODY_Y = PAD_Y - TIP_RADIUS - BODY_TO_TIP_PX;
+const START_BODY_Y = START_PAD_Y - TIP_RADIUS - BODY_TO_TIP_PX;
+function flatPad(): Array<Point2D> {
+  return [
+    { x: 0, y: PAD_Y },
+    { x: 400, y: PAD_Y },
+  ];
+}
+function startPad(): Array<Point2D> {
+  return [
+    { x: 100, y: START_PAD_Y },
+    { x: 360, y: START_PAD_Y },
+    { x: 390, y: 770 },
+    { x: 650, y: 770 },
+    { x: 650, y: 980 },
+    { x: 100, y: 980 },
+  ];
+}
+
+function config(
+  terrain: Array<Point2D>,
+  spawn: Point2D = SPAWN,
+  closed = false,
+): PogoSimulationConfig {
+  return {
+    goalZone: GOAL_ZONE,
+    spawn,
+    stageBounds: STAGE_BOUNDS,
+    terrain: [{ closed, points: terrain }],
+  };
+}
+
+function collectHops(
+  sim: PogoSimulation,
+  dtMs: number,
+  input: PogoInputState,
+  count: number,
+  groundBodyY: number,
+): Array<number> {
+  const apexes: Array<number> = [];
+  let wasGrounded = true;
+  let minY = Number.POSITIVE_INFINITY;
+  for (let step = 0; step < 12_000 && apexes.length < count; step += 1) {
+    const snapshot = sim.step(dtMs, input);
+    if (snapshot.grounded) {
+      if (!wasGrounded) {
+        apexes.push(groundBodyY - minY);
+        minY = Number.POSITIVE_INFINITY;
+      }
+      wasGrounded = true;
+      continue;
+    }
+    minY = Math.min(minY, snapshot.body.y);
+    wasGrounded = false;
+  }
+  return apexes;
+}
+
+function expectUnchargedFloor(hops: Array<number>): void {
+  expect(spread(hops)).toBeLessThan(3);
+  for (const apexPx of hops) {
+    expect(apexPx).toBeCloseTo(UNCHARGED_APEX_PX, -1);
+  }
+}
+
+async function leaningTravel(input: PogoInputState): Promise<number> {
+  const sim = await createPogoSimulation(config(flatPad()));
+  try {
+    let wasGrounded = false;
+    let takeoffX = 0;
+    for (let step = 0; step < 2400; step += 1) {
+      let snapshot = sim.step(FIXED_STEP_MS, input);
+      if (snapshot.grounded) {
+        wasGrounded = true;
+        takeoffX = snapshot.body.x;
+        continue;
+      }
+      if (!wasGrounded) {
+        continue;
+      }
+      for (let airStep = 0; airStep < 60; airStep += 1) {
+        snapshot = sim.step(FIXED_STEP_MS, input);
+      }
+      return snapshot.body.x - takeoffX;
+    }
+    return Number.NaN;
+  } finally {
+    sim.destroy();
+  }
+}
+
+function maxTorsoBottomY(
+  sim: PogoSimulation,
+  input: PogoInputState,
+  steps: number,
+): number {
+  let maxBottom = Number.NEGATIVE_INFINITY;
+  for (let step = 0; step < steps; step += 1) {
+    const snapshot = sim.step(FIXED_STEP_MS, input);
+    const bottom =
+      snapshot.body.y +
+      (PLAYER_HEIGHT / 2) * Math.abs(Math.cos(snapshot.body.angleRad)) +
+      (PLAYER_WIDTH / 2) * Math.abs(Math.sin(snapshot.body.angleRad));
+    maxBottom = Math.max(maxBottom, bottom);
+  }
+  return maxBottom;
+}
+
+function spread(values: ReadonlyArray<number>): number {
+  return Math.max(...values) - Math.min(...values);
+}
+
+async function expectManualRespawnSettles(
+  sim: PogoSimulation,
+  before: PogoInputState,
+  steps: number,
+  groundBodyY: number,
+): Promise<void> {
+  try {
+    for (let step = 0; step < steps; step += 1) {
+      sim.step(FIXED_STEP_MS, before);
+    }
+    sim.step(FIXED_STEP_MS, NONE);
+    sim.respawn("manual");
+    const hops = collectHops(sim, FIXED_STEP_MS, NONE, 6, groundBodyY);
+    expect(hops).toHaveLength(6);
+    expectUnchargedFloor(hops);
+  } finally {
+    sim.destroy();
+  }
+}
+
+beforeAll(async () => {
+  await loadRapier();
+});
+
+describe("hop apex", () => {
+  it("settles at the uncharged floor without hop-to-hop oscillation", async () => {
+    const sim = await createPogoSimulation(config(flatPad()));
+    try {
+      const hops = collectHops(sim, FIXED_STEP_MS, NONE, 6, PAD_BODY_Y);
+      expect(hops).toHaveLength(6);
+      expectUnchargedFloor(hops);
+    } finally {
+      sim.destroy();
+    }
+  });
+
+  it("matches across 30, 60, 120 and 144 Hz frame times", async () => {
+    const all: Array<number> = [];
+    for (const hz of [30, 60, 120, 144]) {
+      const sim = await createPogoSimulation(config(flatPad()));
+      try {
+        const hops = collectHops(sim, 1000 / hz, NONE, 6, PAD_BODY_Y).slice(1);
+        expect(hops).toHaveLength(5);
+        all.push(...hops);
+      } finally {
+        sim.destroy();
+      }
+    }
+    expectUnchargedFloor(all);
+  });
+
+  it("reaches a higher stable apex when jump is held", async () => {
+    const sim = await createPogoSimulation(config(flatPad()));
+    try {
+      const hops = collectHops(sim, FIXED_STEP_MS, HOLD, 4, PAD_BODY_Y);
+      expect(hops).toHaveLength(4);
+      expect(spread(hops)).toBeLessThan(3);
+      for (const apexPx of hops) {
+        expect(apexPx).toBeGreaterThan(UNCHARGED_APEX_PX * 1.3);
+        expect(apexPx).toBeCloseTo(CHARGED_APEX_PX, -1);
+      }
+    } finally {
+      sim.destroy();
+    }
+  });
+});
+
+async function hopsAfterDrop(dropPx: number): Promise<Array<number>> {
+  const sim = await createPogoSimulation(
+    config(flatPad(), { x: SPAWN.x, y: PAD_Y - dropPx }),
+  );
+  try {
+    return collectHops(sim, FIXED_STEP_MS, NONE, 18, PAD_BODY_Y).slice(1);
+  } finally {
+    sim.destroy();
+  }
+}
+
+describe("launch direction", () => {
+  it("carries a held lean into horizontal travel", async () => {
+    const right = await leaningTravel(HOLD_RIGHT);
+    const left = await leaningTravel(HOLD_LEFT);
+    expect(right).toBeGreaterThan(20);
+    expect(left).toBeLessThan(-20);
+  });
+});
+
+describe("impact carry-over", () => {
+  it("jumps higher after a big drop than after a small drop", async () => {
+    const small = await hopsAfterDrop(200);
+    const big = await hopsAfterDrop(800);
+    const hard = await hopsAfterDrop(1600);
+    expect(small[0]).toBeGreaterThan(UNCHARGED_APEX_PX);
+    expect(big[0]).toBeGreaterThan(small[0]);
+    expect(hard[0]).toBeGreaterThan(big[0]);
+  });
+
+  it("decays a big drop back to the uncharged floor", async () => {
+    const hops = await hopsAfterDrop(800);
+    for (let index = 0; index < 9; index += 1) {
+      expect(hops[index]).toBeGreaterThan(hops[index + 1] ?? 0);
+    }
+    expect(hops.at(-1)).toBeCloseTo(UNCHARGED_APEX_PX, -1);
+  });
+});
+
+describe("torso clearance", () => {
+  it("stays above the pad through a hard landing", async () => {
+    for (const input of [NONE, HOLD]) {
+      const sim = await createPogoSimulation(
+        config(flatPad(), { x: SPAWN.x, y: PAD_Y - 1600 }),
+      );
+      try {
+        expect(maxTorsoBottomY(sim, input, 1200)).toBeLessThanOrEqual(
+          PAD_Y + 0.1,
+        );
+      } finally {
+        sim.destroy();
+      }
+    }
+  });
+
+  it("stays above the pad at maximum tune compression", async () => {
+    const sim = await createPogoSimulation(config(flatPad()));
+    sim.setTune({
+      boostCompressionPx: 1000,
+      chargedCompressionPx: 1000,
+      unchargedCompressionPx: 1000,
+    });
+    try {
+      expect(maxTorsoBottomY(sim, HOLD, 900)).toBeLessThanOrEqual(PAD_Y + 0.1);
+    } finally {
+      sim.destroy();
+    }
+  });
+});
+
+describe("manual respawn", () => {
+  it("restarts auto-bounce and settles on a flat pad", async () => {
+    await expectManualRespawnSettles(
+      await createPogoSimulation(config(flatPad())),
+      HOLD,
+      40,
+      PAD_BODY_Y,
+    );
+  });
+
+  it("restarts auto-bounce on the production start pad", async () => {
+    await expectManualRespawnSettles(
+      await createPogoSimulation(
+        config(startPad(), { x: 220, y: START_PAD_Y }, true),
+      ),
+      HOLD,
+      40,
+      START_BODY_Y,
+    );
+  });
+});

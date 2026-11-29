@@ -6,6 +6,7 @@ import {
   GROUND_CONTACT_BASE_MS,
   GROUND_CONTACT_MAX_MS,
   JUMP_PRE_LANDING_BUFFER_MS,
+  MAX_COMPRESSION_PX,
   UNCHARGED_COMPRESSION_PX,
 } from "./constants";
 import {
@@ -14,6 +15,7 @@ import {
   computeContactChargeMs,
   computeContactDurationMs,
 } from "./charge";
+import { mergeTune } from "./tune";
 
 describe("computeContactDurationMs", () => {
   it("uses the base window when the impact speed is zero", () => {
@@ -96,5 +98,15 @@ describe("charge level", () => {
       9,
     );
     expect(computeCompressionPx(0, true)).toBe(BOOST_COMPRESSION_PX);
+  });
+
+  it("clamps tuned compression at the safe joint limit", () => {
+    const tune = mergeTune({
+      boostCompressionPx: 1000,
+      chargedCompressionPx: 1000,
+      unchargedCompressionPx: 1000,
+    });
+    expect(computeCompressionPx(1, false, tune)).toBe(MAX_COMPRESSION_PX);
+    expect(computeCompressionPx(1, true, tune)).toBe(MAX_COMPRESSION_PX);
   });
 });

@@ -1,9 +1,8 @@
 import type { BoostState } from "./boost";
 import { createBoostState } from "./boost";
-import { BODY_TO_TIP_PX } from "./constants";
-import { pxToMeters, type Point2D } from "./coords";
+import type { Point2D } from "./coords";
 
-export type Phase = "air" | "charging" | "launching";
+export type Phase = "air" | "charging";
 
 export type SimulationState = {
   phase: Phase;
@@ -11,7 +10,7 @@ export type SimulationState = {
   chargeMs: number;
   compressionPx: number;
   contactRemainingMs: number;
-  releaseLengthM: number;
+  impactSpeedPxPerSec: number;
   launchOnRelease: boolean;
   boostState: BoostState;
   ouchFlashRemainingMs: number;
@@ -36,6 +35,7 @@ export function createSimulationState(): SimulationState {
     compressionPx: 0,
     contactRemainingMs: 0,
     groundNormal: null,
+    impactSpeedPxPerSec: 0,
     launchOnRelease: false,
     ouchFlashRemainingMs: 0,
     phase: "air",
@@ -43,7 +43,6 @@ export function createSimulationState(): SimulationState {
     pressStartedAtMs: null,
     prevHeld: false,
     reachedGoal: false,
-    releaseLengthM: pxToMeters(BODY_TO_TIP_PX),
     releasedAtMs: null,
     resetCount: 0,
     respawns: 0,

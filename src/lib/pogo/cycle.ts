@@ -9,7 +9,6 @@ import {
   BODY_TO_TIP_PX,
   FIXED_STEP_MS,
   FIXED_STEP_SEC,
-  PIVOT_RELEASE_EXTENSION_FRACTION,
   SPRING_CHARGE_DAMPING,
   SPRING_CHARGE_STIFFNESS,
   SPRING_LAUNCH_DAMPING,
@@ -17,6 +16,7 @@ import {
 } from "./constants";
 import { pxToMeters } from "./coords";
 import { resolveContacts, updatePivot } from "./contact";
+import { computeLaunchSpeedPxPerSec } from "./launch";
 import type { PogoWorld } from "./rapier-world";
 import { shouldCountFall, type RespawnReason } from "./respawn";
 import { stepAngularVelocity } from "./rotation";
@@ -38,32 +38,34 @@ function launch(
 ): void {
   const launchBoost = consumeBoostOnLaunch(state.boostState, input.jump);
   state.boostState = launchBoost.nextState;
-  const unboostedCompressionPx = computeCompressionPx(
-    computeChargeLevel(state.chargeMs, tune),
-    false,
+  const speedPxPerSec = computeLaunchSpeedPxPerSec(
+    {
+      boosted: launchBoost.boosted,
+      chargeLevel: computeChargeLevel(state.chargeMs, tune),
+      impactSpeedPxPerSec: state.impactSpeedPxPerSec,
+    },
     tune,
   );
-  if (!launchBoost.boosted && state.compressionPx > unboostedCompressionPx) {
-    const allowedLengthM = REST_LENGTH_M - pxToMeters(unboostedCompressionPx);
-    if (rig.jointLengthM() < allowedLengthM) {
-      rig.setJointLength(allowedLengthM);
-    }
-  }
-  const currentLengthM = rig.jointLengthM();
-  state.releaseLengthM =
-    currentLengthM +
-    (REST_LENGTH_M - currentLengthM) * PIVOT_RELEASE_EXTENSION_FRACTION;
+  const rot = rig.torsoBody.rotation();
+  const axis = { x: -Math.sin(rot), y: Math.cos(rot) };
+  const velocity = rig.stickBody.linvel();
+  const axisSpeed = velocity.x * axis.x + velocity.y * axis.y;
+  const launchSpeedM = pxToMeters(speedPxPerSec);
+  state.appliedAngularDegPerSec *= BOUNCE_ANGULAR_KEEP;
+  rig.setJointLength(REST_LENGTH_M);
   rig.setMotor(REST_LENGTH_M, SPRING_LAUNCH_STIFFNESS, SPRING_LAUNCH_DAMPING);
-  state.phase = "launching";
-}
-
-function finishGroundPhase(rig: PogoWorld, state: SimulationState): void {
+  rig.setKinematics(
+    {
+      x: velocity.x + (launchSpeedM - axisSpeed) * axis.x,
+      y: velocity.y + (launchSpeedM - axisSpeed) * axis.y,
+    },
+    state.appliedAngularDegPerSec,
+  );
   rig.removePivot();
   state.phase = "air";
   state.chargeMs = 0;
   state.compressionPx = 0;
-  state.appliedAngularDegPerSec *= BOUNCE_ANGULAR_KEEP;
-  rig.setAngularVelocity(state.appliedAngularDegPerSec);
+  state.groundNormal = null;
 }
 
 export function stepPogo(
@@ -97,10 +99,12 @@ export function stepPogo(
   state.appliedAngularDegPerSec = nextDegPerSec;
   const accelDegPerSec2 = (nextDegPerSec - previousDegPerSec) / FIXED_STEP_SEC;
 
+  let launched = false;
   if (state.phase === "charging") {
     updatePivot(rig, state, accelDegPerSec2);
     if (state.launchOnRelease && !input.jump) {
       launch(rig, state, input, tune);
+      launched = true;
     } else {
       if (input.jump) {
         state.chargeMs += FIXED_STEP_MS;
@@ -118,13 +122,14 @@ export function stepPogo(
       state.contactRemainingMs -= FIXED_STEP_MS;
       if (state.contactRemainingMs <= 0) {
         launch(rig, state, input, tune);
+        launched = true;
       }
     }
-  } else if (state.phase === "launching") {
-    rig.setMotor(REST_LENGTH_M, SPRING_LAUNCH_STIFFNESS, SPRING_LAUNCH_DAMPING);
   }
 
-  rig.setAngularVelocity(nextDegPerSec);
+  rig.setAngularVelocity(
+    launched ? state.appliedAngularDegPerSec : nextDegPerSec,
+  );
   rig.world.step();
   state.physicsStepCount += 1;
 
@@ -137,13 +142,6 @@ export function stepPogo(
     accelDegPerSec2,
     tune,
   );
-
-  if (
-    state.phase === "launching" &&
-    rig.jointLengthM() >= state.releaseLengthM
-  ) {
-    finishGroundPhase(rig, state);
-  }
 
   if (
     state.phase === "air" &&
@@ -174,7 +172,7 @@ export function resetPogo(
   state.chargeMs = 0;
   state.compressionPx = 0;
   state.contactRemainingMs = 0;
-  state.releaseLengthM = REST_LENGTH_M;
+  state.impactSpeedPxPerSec = 0;
   state.launchOnRelease = false;
   state.boostState = createBoostState();
   state.ouchFlashRemainingMs = 0;

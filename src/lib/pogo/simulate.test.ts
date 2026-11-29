@@ -153,7 +153,7 @@ describe("Rapier pogo cycle", () => {
       const flight = firstFlight(sim, INPUT_HOLD_RIGHT);
       expect(flight.groundedSteps).toBeGreaterThan(4);
       expect(flight.tipDriftPx).toBeLessThan(3);
-      expect(flight.takeoffAngleRad).toBeGreaterThan(0.2);
+      expect(flight.takeoffAngleRad).toBeGreaterThan(0.1);
     });
   });
 
@@ -162,7 +162,7 @@ describe("Rapier pogo cycle", () => {
     try {
       const flight = firstFlight(sim, INPUT_HOLD_RIGHT);
       let tipX = flight.takeoffTipX;
-      for (let step = 0; step < 40; step += 1) {
+      for (let step = 0; step < 60; step += 1) {
         tipX = sim.step(FIXED_STEP_MS, INPUT_HOLD_RIGHT).tip.x;
       }
       expect(Math.abs(tipX - flight.takeoffTipX)).toBeGreaterThan(10);

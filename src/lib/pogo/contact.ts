@@ -98,6 +98,7 @@ function startCharge(
   const impactSpeedPxPerSec = metersToPx(
     normalImpactSpeed(previousStickVelocity, normal),
   );
+  state.impactSpeedPxPerSec = impactSpeedPxPerSec;
   const resolution = resolveLanding(
     {
       alignmentAngleDeg: alignmentDegrees(rig.torsoBody.rotation(), normal),
@@ -196,12 +197,12 @@ export function resolveContacts(
       accelDegPerSec2,
       tune,
     );
-  } else if (!normal && state.tipWasGrounded && state.phase !== "air") {
+  } else if (!normal && state.phase !== "air") {
     rig.removePivot();
     state.phase = "air";
     state.chargeMs = 0;
     state.compressionPx = 0;
     state.groundNormal = null;
   }
-  state.tipWasGrounded = failedThisStep ? false : normal !== null;
+  state.tipWasGrounded = normal !== null && !torsoTouching;
 }

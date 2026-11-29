@@ -1,3 +1,5 @@
+import { MAX_COMPRESSION_PX } from "./constants";
+import { clamp } from "./coords";
 import type { PogoTunables } from "./tune";
 import { defaultTunables } from "./tune";
 
@@ -48,12 +50,10 @@ export function computeCompressionPx(
   boosted: boolean,
   tune: PogoTunables = defaultTunables(),
 ): number {
-  if (boosted) {
-    return tune.boostCompressionPx;
-  }
-  return (
-    tune.unchargedCompressionPx +
-    (tune.chargedCompressionPx - tune.unchargedCompressionPx) *
-      Math.min(1, Math.max(0, level))
-  );
+  const target = boosted
+    ? tune.boostCompressionPx
+    : tune.unchargedCompressionPx +
+      (tune.chargedCompressionPx - tune.unchargedCompressionPx) *
+        clamp(level, 0, 1);
+  return clamp(target, 0, MAX_COMPRESSION_PX);
 }
