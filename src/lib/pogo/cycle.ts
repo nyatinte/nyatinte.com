@@ -9,6 +9,7 @@ import {
   BODY_TO_TIP_PX,
   FIXED_STEP_MS,
   FIXED_STEP_SEC,
+  SAFE_MIN_JOINT_LENGTH_PX,
   SPRING_CHARGE_DAMPING,
   SPRING_CHARGE_STIFFNESS,
   SPRING_LAUNCH_DAMPING,
@@ -25,6 +26,29 @@ import type { SimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 
 const REST_LENGTH_M = pxToMeters(BODY_TO_TIP_PX);
+const SAFE_MIN_JOINT_LENGTH_M = pxToMeters(SAFE_MIN_JOINT_LENGTH_PX);
+
+function clampJointClosingSpeed(rig: PogoWorld): void {
+  const rot = rig.torsoBody.rotation();
+  const axis = { x: -Math.sin(rot), y: Math.cos(rot) };
+  const torsoVel = rig.torsoBody.linvel();
+  const stickVel = rig.stickBody.linvel();
+  const relAxisVel =
+    (torsoVel.x - stickVel.x) * axis.x + (torsoVel.y - stickVel.y) * axis.y;
+  const clearanceM = Math.max(0, rig.jointLengthM() - SAFE_MIN_JOINT_LENGTH_M);
+  const minAxisVel = -clearanceM / FIXED_STEP_SEC;
+  if (relAxisVel >= minAxisVel) {
+    return;
+  }
+  const delta = minAxisVel - relAxisVel;
+  rig.torsoBody.setLinvel(
+    {
+      x: torsoVel.x + delta * axis.x,
+      y: torsoVel.y + delta * axis.y,
+    },
+    true,
+  );
+}
 
 function rotationInput(input: PogoInputState): number {
   return (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -130,6 +154,7 @@ export function stepPogo(
   rig.setAngularVelocity(
     launched ? state.appliedAngularDegPerSec : nextDegPerSec,
   );
+  clampJointClosingSpeed(rig);
   rig.world.step();
   state.physicsStepCount += 1;
 
