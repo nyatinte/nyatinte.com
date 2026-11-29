@@ -15,6 +15,14 @@
   import { createCameraState, updateCamera } from "../../lib/pogo/camera";
   import type { Point2D } from "../../lib/pogo/coords";
   import {
+    applyPogoInput,
+    controlFromKeyboard,
+    idlePogoInputMachine,
+    pogoInputState,
+    type PogoControl,
+    type PogoInputEvent,
+  } from "../../lib/pogo/input";
+  import {
     cameraPanDirectionX,
     cameraPanDirectionY,
   } from "../../lib/pogo/keys";
@@ -27,6 +35,7 @@
   import type { PageProps } from "./$types";
   import PogoHud from "./pogo-hud.svelte";
   import PogoStage from "./pogo-stage.svelte";
+  import PogoTouchControls from "./pogo-touch-controls.svelte";
   import PogoTuneGate from "./pogo-tune-gate.svelte";
   import {
     BODY_HEIGHT,
@@ -63,7 +72,6 @@
   let loadFailed = $state(false);
   let tuneOverrides: PogoTuneOverrides = $state({});
   const tunables = $derived(mergeTune(tuneOverrides));
-
   let simulation: PogoSimulation | null = null;
   function applyTune(next: PogoTuneOverrides): void {
     tuneOverrides = next;
@@ -71,45 +79,41 @@
   }
 
   const pressedKeys = new SvelteSet<string>();
-  function keyName(event: KeyboardEvent): string {
-    if (event.code === "Space" || event.key === " ") {
-      return "Space";
-    }
-    return event.code;
+  let machine = $state(idlePogoInputMachine());
+  function applyKeyboard(control: PogoControl, pressed: boolean): void {
+    machine = applyPogoInput(machine, { control, pressed, source: "keyboard" });
   }
-
-  function handleKeyDown(event: KeyboardEvent): void {
-    if (event.ctrlKey || event.metaKey || event.altKey) {
+  function handleKey(event: KeyboardEvent, pressed: boolean): void {
+    if (pressed && (event.ctrlKey || event.metaKey || event.altKey)) {
       return;
     }
-    const key = keyName(event);
-    if (
-      key === "Space" ||
-      key === "ArrowUp" ||
-      key === "ArrowDown" ||
-      key === "ArrowLeft" ||
-      key === "ArrowRight"
-    ) {
+    if (event.code === "Space" || event.code.startsWith("Arrow")) {
       event.preventDefault();
     }
-    if (event.code === "KeyR" && !event.repeat && simulation) {
+    if (pressed && event.code === "KeyR" && !event.repeat && simulation) {
       simulation.respawn();
       return;
     }
-    pressedKeys.add(key);
-  }
-  function handleKeyUp(event: KeyboardEvent): void {
-    if (keyName(event) === "Space") {
-      event.preventDefault();
+    const control = controlFromKeyboard(event.code);
+    if (control) {
+      applyKeyboard(control, pressed);
+      return;
     }
-    pressedKeys.delete(keyName(event));
+    if (pressed) {
+      pressedKeys.add(event.code);
+    } else {
+      pressedKeys.delete(event.code);
+    }
+  }
+  function handleButtonEvent(event: PogoInputEvent): void {
+    machine = applyPogoInput(machine, event);
   }
   function handleWindowBlur(): void {
     if (!document.hasFocus()) {
       pressedKeys.clear();
+      machine = idlePogoInputMachine();
     }
   }
-
   onMount(() => {
     if (!viewportEl || !worldEl || !bodyEl || !stickEl || !tipEl) {
       return;
@@ -178,11 +182,7 @@
           const dtMs = lastTimestamp === 0 ? 0 : timestamp - lastTimestamp;
           lastTimestamp = timestamp;
 
-          const snapshot = sim.step(dtMs, {
-            jump: pressedKeys.has("Space"),
-            left: pressedKeys.has("KeyA"),
-            right: pressedKeys.has("KeyD"),
-          });
+          const snapshot = sim.step(dtMs, pogoInputState(machine));
 
           boostReady = snapshot.boostReady;
           ouch = snapshot.ouch;
@@ -216,8 +216,8 @@
 
 <svelte:window
   onblur={handleWindowBlur}
-  onkeydown={handleKeyDown}
-  onkeyup={handleKeyUp}
+  onkeydown={(event) => handleKey(event, true)}
+  onkeyup={(event) => handleKey(event, false)}
 />
 
 <PageMeta
@@ -295,5 +295,6 @@
         data-ouch={ouch}
       ></div>
     </div>
+    <PogoTouchControls onEvent={handleButtonEvent} />
   </div>
 </main>
