@@ -20,7 +20,11 @@
   function press(event: PointerEvent, control: PogoControl): void {
     event.preventDefault();
     const button = event.currentTarget as HTMLButtonElement;
-    button.setPointerCapture(event.pointerId);
+    try {
+      button.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer Events: setPointerCapture throws if the pointerId is not active
+    }
     const result = bindPointer(binds, event.pointerId, control);
     binds = result.binds;
     if (!result.event) {
@@ -32,8 +36,12 @@
 
   function release(event: PointerEvent): void {
     const button = event.currentTarget as HTMLButtonElement;
-    if (button.hasPointerCapture(event.pointerId)) {
-      button.releasePointerCapture(event.pointerId);
+    try {
+      if (button.hasPointerCapture(event.pointerId)) {
+        button.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Pointer Events: releasePointerCapture throws if the pointerId is not active
     }
     const result = unbindPointer(binds, event.pointerId);
     binds = result.binds;

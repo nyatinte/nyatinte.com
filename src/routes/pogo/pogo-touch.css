@@ -5,15 +5,15 @@
 
   @media (hover: none) and (pointer: coarse) {
     .pogo-touch {
-      position: absolute;
+      position: fixed;
       inset-block-end: 0;
       inset-inline: 0;
-      z-index: 4;
+      z-index: 5;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: 1rem;
-      padding-block: 1rem max(1rem, env(safe-area-inset-bottom));
+      padding-block: 0 calc(max(1rem, env(safe-area-inset-bottom)) + 4.5rem);
       padding-inline: max(1rem, env(safe-area-inset-left))
         max(1rem, env(safe-area-inset-right));
       color: var(--home-foreground);

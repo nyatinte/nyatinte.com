@@ -295,6 +295,6 @@
         data-ouch={ouch}
       ></div>
     </div>
-    <PogoTouchControls onEvent={handleButtonEvent} />
   </div>
+  <PogoTouchControls onEvent={handleButtonEvent} />
 </main>
