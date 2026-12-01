@@ -1,18 +1,21 @@
 <script lang="ts">
   import { FIXED_STEP_HZ } from "../../lib/pogo/constants";
+  import { formatRunTime } from "../../lib/pogo/run-timer";
 
   let {
     boostReady,
     debugEnabled,
+    elapsedMs,
+    bestTimeMs,
     onRespawn,
     physicsStepCount,
-    reachedGoal,
   }: {
     boostReady: boolean;
     debugEnabled: boolean;
+    elapsedMs: number;
+    bestTimeMs: number | null;
     onRespawn: () => void;
     physicsStepCount: number;
-    reachedGoal: boolean;
   } = $props();
 </script>
 
@@ -22,8 +25,9 @@
     <span class="pogo-badge" data-active={boostReady}>
       {boostReady ? "BOOST READY (285°)" : "285° でブースト"}
     </span>
-    {#if reachedGoal}
-      <span class="pogo-goal-badge">GOAL!</span>
+    <span class="pogo-timer">{formatRunTime(elapsedMs)}</span>
+    {#if bestTimeMs !== null}
+      <span class="pogo-best">ベスト {formatRunTime(bestTimeMs)}</span>
     {/if}
     {#if debugEnabled}
       <span class="pogo-counter">

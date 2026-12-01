@@ -5,6 +5,7 @@ export const STAGE_WIDTH = 5600;
 export const STAGE_HEIGHT = 2800;
 export const START_PAD_Y = 2480;
 export const FLOOR_Y = 2680;
+export const GOAL_SURFACE_Y = 680;
 export const SPAWN = { x: 300, y: START_PAD_Y } as const;
 export const STAGE_BOUNDS = {
   maxX: 5480,

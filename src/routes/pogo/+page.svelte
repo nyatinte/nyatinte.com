@@ -11,7 +11,7 @@
     GRID_MIN_Y,
     MAX_FRAME_DT_MS,
   } from "../../lib/pogo/constants";
-  import { createCameraState, updateCamera } from "../../lib/pogo/camera";
+  import { createCameraState } from "../../lib/pogo/camera";
   import type { Point2D } from "../../lib/pogo/coords";
   import {
     applyPogoInput,
@@ -22,31 +22,28 @@
     type PogoInputEvent,
   } from "../../lib/pogo/input";
   import {
-    cameraPanDirectionX,
-    cameraPanDirectionY,
-  } from "../../lib/pogo/keys";
-  import type {
-    PogoSimulation,
-    PogoSnapshot,
-  } from "../../lib/pogo/simulate-types";
+    idleRunTimer,
+    readBestTimeMs,
+    stepRunTimer,
+    writeBestTimeIfBetter,
+  } from "../../lib/pogo/run-timer";
+  import type { PogoSimulation } from "../../lib/pogo/simulate-types";
   import { mergeTune, type PogoTuneOverrides } from "../../lib/pogo/tune";
   import type { PageProps } from "./$types";
+  import PogoClear from "./pogo-clear.svelte";
   import PogoHud from "./pogo-hud.svelte";
   import PogoSky from "./pogo-sky.svelte";
   import PogoStage from "./pogo-stage.svelte";
   import PogoTouchControls from "./pogo-touch-controls.svelte";
+  import { applyTransforms } from "./pogo-transforms";
   import PogoTuneGate from "./pogo-tune-gate.svelte";
   import {
-    BODY_HEIGHT,
-    BODY_WIDTH,
     GOAL_ZONE,
     SPAWN,
     STAGE_BOUNDS,
     STAGE_HEIGHT,
     STAGE_TERRAIN,
     STAGE_WIDTH,
-    STICK_WIDTH,
-    TIP_SIZE,
   } from "./stage-layout";
   import "./pogo.css";
   let { data }: PageProps = $props();
@@ -54,7 +51,6 @@
   const tuneEnabled = $derived(
     debugEnabled || page.url.searchParams.get("tune") === "1",
   );
-
   let viewportEl: HTMLDivElement | undefined = $state();
   let worldEl: HTMLDivElement | undefined = $state();
   let bodyEl: HTMLDivElement | undefined = $state();
@@ -69,12 +65,24 @@
   let loadFailed = $state(false);
   let tuneOverrides: PogoTuneOverrides = $state({});
   const tunables = $derived(mergeTune(tuneOverrides));
+  let runTimer = $state(idleRunTimer());
+  let bestTimeMs = $state<number | null>(null);
+  let lastResetCount = 0;
   let simulation: PogoSimulation | null = null;
   function applyTune(next: PogoTuneOverrides): void {
     tuneOverrides = next;
     simulation?.setTune(next);
   }
-
+  function respawnSimulation(): void {
+    if (!simulation) {
+      return;
+    }
+    simulation.respawn();
+    runTimer = idleRunTimer();
+    const snapshot = simulation.step(0, pogoInputState(machine));
+    lastResetCount = snapshot.resetCount;
+    reachedGoal = snapshot.reachedGoal;
+  }
   const pressedKeys = new SvelteSet<string>();
   let machine = $state(idlePogoInputMachine());
   function applyKeyboard(control: PogoControl, pressed: boolean): void {
@@ -88,7 +96,7 @@
       event.preventDefault();
     }
     if (pressed && event.code === "KeyR" && !event.repeat && simulation) {
-      simulation.respawn();
+      respawnSimulation();
       return;
     }
     const control = controlFromKeyboard(event.code);
@@ -120,39 +128,17 @@
     const currentBody = bodyEl;
     const currentStick = stickEl;
     const currentTip = tipEl;
-
     let disposed = false;
     let rafId = 0;
     let lastTimestamp = 0;
     const camera = createCameraState(SPAWN);
-
-    function applyTransforms(snapshot: PogoSnapshot, dtSec: number): void {
-      const body = snapshot.body;
-      const tip = snapshot.tip;
-      const stickLength = Math.hypot(tip.x - body.x, tip.y - body.y);
-
-      currentBody.style.transform = `translate3d(${(body.x - BODY_WIDTH / 2).toFixed(2)}px, ${(body.y - BODY_HEIGHT / 2).toFixed(2)}px, 0) rotate(${body.angleRad.toFixed(4)}rad)`;
-      currentStick.style.transform = `translate3d(${(body.x - STICK_WIDTH / 2).toFixed(2)}px, ${body.y.toFixed(2)}px, 0) rotate(${body.angleRad.toFixed(4)}rad)`;
-      currentStick.style.blockSize = `${stickLength.toFixed(2)}px`;
-      currentTip.style.transform = `translate3d(${(tip.x - TIP_SIZE / 2).toFixed(2)}px, ${(tip.y - TIP_SIZE / 2).toFixed(2)}px, 0)`;
-
-      const panDirectionX = cameraPanDirectionX(pressedKeys);
-      const panDirectionY = cameraPanDirectionY(pressedKeys);
-      const view = updateCamera(camera, {
-        dtSec,
-        panDirectionX,
-        panDirectionY,
-        resetCount: snapshot.resetCount,
-        targetX: body.x,
-        targetY: body.y,
-        coarsePointer: window.matchMedia("(hover: none) and (pointer: coarse)")
-          .matches,
-        viewportHeight: currentViewport.clientHeight,
-        viewportWidth: currentViewport.clientWidth,
-      });
-      currentWorld.style.transform = `translate3d(${view.offsetX}px, ${view.offsetY}px, 0)`;
-    }
-
+    const rig = {
+      body: currentBody,
+      stick: currentStick,
+      tip: currentTip,
+      viewport: currentViewport,
+      world: currentWorld,
+    };
     async function start(): Promise<void> {
       currentWorld.style.transform = "none";
       try {
@@ -171,37 +157,50 @@
         simulation = sim;
         sim.setTune(tuneOverrides);
         debugPolygons = sim.getTerrainPolylines();
+        bestTimeMs = readBestTimeMs();
+        lastResetCount = sim.step(0, pogoInputState(machine)).resetCount;
         ready = true;
-
         const tick = (timestamp: number): void => {
           if (disposed) {
             return;
           }
           const dtMs = lastTimestamp === 0 ? 0 : timestamp - lastTimestamp;
           lastTimestamp = timestamp;
-
-          const snapshot = sim.step(dtMs, pogoInputState(machine));
-
+          const clampedDtMs = Math.min(MAX_FRAME_DT_MS, Math.max(0, dtMs));
+          const input = pogoInputState(machine);
+          const snapshot = sim.step(dtMs, input);
+          const inputActive = input.jump || input.left || input.right;
+          const reset = snapshot.resetCount !== lastResetCount;
+          lastResetCount = snapshot.resetCount;
+          const nextTimer = stepRunTimer(runTimer, {
+            dtMs: clampedDtMs,
+            inputActive,
+            reachedGoal: snapshot.reachedGoal,
+            reset,
+          });
+          if (!runTimer.frozen && nextTimer.frozen) {
+            bestTimeMs = writeBestTimeIfBetter(nextTimer.elapsedMs, bestTimeMs);
+          }
+          runTimer = nextTimer;
           boostReady = snapshot.boostReady;
           ouch = snapshot.ouch;
           reachedGoal = snapshot.reachedGoal;
           physicsStepCount = snapshot.physicsStepCount;
-
           applyTransforms(
+            rig,
+            camera,
+            pressedKeys,
             snapshot,
-            Math.min(MAX_FRAME_DT_MS, Math.max(0, dtMs)) / 1000,
+            clampedDtMs / 1000,
           );
           rafId = requestAnimationFrame(tick);
         };
-
         rafId = requestAnimationFrame(tick);
       } catch {
         loadFailed = true;
       }
     }
-
     void start();
-
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
@@ -216,7 +215,6 @@
   onkeydown={(event) => handleKey(event, true)}
   onkeyup={(event) => handleKey(event, false)}
 />
-
 <PageMeta
   canonicalUrl={data.canonicalUrl}
   description="Pogostuck 風の 285° ブースト・自動バウンド物理 PoC"
@@ -224,29 +222,30 @@
   ogTitle="ポゴ PoC"
   title="ポゴ — nyatinte"
 />
-
 <main class="pogo-page">
   <PogoHud
     {boostReady}
     {debugEnabled}
-    onRespawn={() => simulation?.respawn()}
+    elapsedMs={runTimer.elapsedMs}
+    {bestTimeMs}
+    onRespawn={respawnSimulation}
     {physicsStepCount}
-    {reachedGoal}
   />
-
   <PogoTuneGate
     enabled={tuneEnabled}
     onChange={(patch) => applyTune({ ...tuneOverrides, ...patch })}
     onReset={() => applyTune({})}
     values={tunables}
   />
-
   <div
     aria-label="ポゴ物理ステージ"
     bind:this={viewportEl}
     class="pogo-viewport"
   >
     <PogoSky />
+    {#if reachedGoal}
+      <PogoClear {bestTimeMs} elapsedMs={runTimer.elapsedMs} />
+    {/if}
     {#if !ready}
       <p
         class="pogo-loading"

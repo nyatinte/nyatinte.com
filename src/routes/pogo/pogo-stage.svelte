@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Point2D } from "../../lib/pogo/coords";
   import {
+    GOAL_SURFACE_Y,
     GOAL_ZONE,
     SPAWN,
     START_PAD_Y,
@@ -58,7 +59,13 @@
     x1={GOAL_ZONE.maxX - 60}
     x2={GOAL_ZONE.maxX - 60}
     y1={GOAL_ZONE.minY}
-    y2={GOAL_ZONE.maxY - 20}
+    y2={GOAL_SURFACE_Y}
+  />
+  <circle
+    class="pogo-flag-base"
+    cx={GOAL_ZONE.maxX - 60}
+    cy={GOAL_SURFACE_Y}
+    r="6"
   />
   <polygon
     class="pogo-flag"

@@ -43,12 +43,26 @@
   }
 
   .pogo-badge,
-  .pogo-goal-badge,
-  .pogo-counter {
+  .pogo-counter,
+  .pogo-timer,
+  .pogo-best {
     padding: 0.2rem 0.55rem;
     border-radius: 999px;
     font-size: 0.8125rem;
     font-weight: 700;
+  }
+
+  .pogo-timer,
+  .pogo-best {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pogo-timer {
+    border: 1px solid color-mix(in srgb, currentcolor 22%, transparent);
+  }
+
+  .pogo-best {
+    color: light-dark(#047857, #34d399);
   }
 
   .pogo-badge {
@@ -61,11 +75,6 @@
     background: #f59e0b;
     color: #111827;
     opacity: 1;
-  }
-
-  .pogo-goal-badge {
-    background: #10b981;
-    color: #06281e;
   }
 
   .pogo-counter {
@@ -177,13 +186,51 @@
     fill: color-mix(in srgb, #10b981 35%, transparent);
   }
 
-  .pogo-flag-pole {
+  .pogo-clear {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-start: 50%;
+    z-index: 3;
+    display: grid;
+    gap: 0.2rem;
+    justify-items: center;
+    inline-size: max-content;
+    max-inline-size: calc(100% - 2rem);
+    padding: 0.85rem 1.35rem;
+    border: 2px solid #10b981;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--home-background) 88%, transparent);
+    color: var(--home-foreground);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .pogo-clear h2,
+  .pogo-clear p {
+    margin: 0;
+  }
+
+  .pogo-clear h2 {
+    color: light-dark(#047857, #34d399);
+    font-size: 1.1rem;
+  }
+
+  .pogo-flag-pole,
+  .pogo-flag-base {
     stroke: var(--home-foreground);
     transition: stroke var(--home-theme-duration) var(--home-theme-easing);
   }
 
+  .pogo-flag-base {
+    fill: #10b981;
+  }
+
   .pogo-flag {
     fill: #10b981;
+    stroke: var(--home-foreground);
+    stroke-width: 2;
+    transition: stroke var(--home-theme-duration) var(--home-theme-easing);
   }
 
   .pogo-label {
