@@ -31,14 +31,14 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 
 `pnpm exec vp test --run src/lib/pogo`、平らな足場、120Hz 固定ステップ。到達高は接地時の胴体中心から飛行中の最高点までの差。乱数を使わないため、同じ条件では同じ値になる。
 
-| 条件                      | 実測                       | 目標（仮定） |
-| ------------------------- | -------------------------- | ------------ |
-| 無チャージ自動バウンド    | 87.4px                     | 88px         |
-| 押し切りチャージ          | 145.9–146.3px              | 146.7px      |
-| チャージ 3 ステップで離す | 107.4px                    | 押し切り未満 |
-| 30/60/120/144Hz の無チャージ差 | 0.3px 未満            | 数 px 以内   |
-| 800px 落下後の hop        | 472 → 313 → 229 → … → 87px | 床へ減衰     |
-| 接地中の先端 x 変位（A/D） | 0.08px                    | 実質 0       |
+| 条件                           | 実測                       | 目標（仮定） |
+| ------------------------------ | -------------------------- | ------------ |
+| 無チャージ自動バウンド         | 87.4px                     | 88px         |
+| 押し切りチャージ               | 145.9–146.3px              | 146.7px      |
+| チャージ 3 ステップで離す      | 107.4px                    | 押し切り未満 |
+| 30/60/120/144Hz の無チャージ差 | 0.3px 未満                 | 数 px 以内   |
+| 800px 落下後の hop             | 472 → 313 → 229 → … → 87px | 床へ減衰     |
+| 接地中の先端 x 変位（A/D）     | 0.08px                     | 実質 0       |
 
 ステージ各区間の段差はチャージ hop の上限（約 146.7px）から 16px の余裕に収まる。踏破は本番地形を使った headless 入力で確認する。
 
@@ -46,35 +46,35 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 
 公式の数値式は非公開である。初期値はすべて仮定で、`src/lib/pogo/constants.ts` が正本である。
 
-| 定数名 | 値 | 説明 |
-| --- | --- | --- |
-| `FIXED_STEP_HZ` | `120` | 物理の固定ステップ周波数 |
-| `MAX_FRAME_DT_MS` | `50` | 1 フレームで取り込む最大経過時間（ms） |
-| `MAX_PHYSICS_STEPS_PER_FRAME` | `8` | 1 フレームの物理ステップ上限 |
-| `PIXELS_PER_METER` | `100` | ステージ px と Rapier メートルの比 |
-| `GRAVITY_M_PER_SEC2` | `16` | 重力（m/s²）。1600px/s² に相当 |
-| `PLAYER_WIDTH` / `PLAYER_HEIGHT` | `18` / `44` | 胴体の当たり判定（px）。コミュニティの体高 1.5m に `PLAYER_HEIGHT` を対応 |
-| `BODY_TO_TIP_PX` | `46` | 自然長での胴体中心と先端中心の距離（px） |
-| `TIP_RADIUS` | `5` | 先端円の半径（px） |
-| `TORSO_MASS_KG` / `STICK_MASS_KG` | `1` / `0.15` | 質量（kg） |
-| `BODY_FRICTION` / `TIP_FRICTION` | `0.45` / `0.05` | 摩擦 |
-| `SAFE_MIN_JOINT_LENGTH_PX` | `24` | ジョイント長の下限（px） |
-| `MAX_COMPRESSION_PX` | `22` | 圧縮上限（px） |
-| `UNCHARGED_APEX_PX` / `CHARGED_APEX_PX` / `BOOST_APEX_PX` | `88` / `≈146.7` / `≈205` | 各 hop の到達高の床（px） |
-| `IMPACT_SURPLUS_GAIN` / `IMPACT_SURPLUS_EXPONENT` | `0.85` / `0.85` | 衝撃余りの上乗せ |
-| `JUMP_PRE_LANDING_BUFFER_MS` | `120` | 着地前のジャンプ入力猶予（ms） |
-| `CHARGE_FULL_MS` | `45` | フルチャージまでの時間（ms） |
-| `ROTATION_MAX_DEG_PER_SEC` | `480` | 回転の最大角速度 |
-| `ROTATION_ACCEL_DEG_PER_SEC2` | `4800` | 回転の加速度 |
-| `ROTATION_RELEASE_DECEL_DEG_PER_SEC2` | `4000` | 離鍵時の減速度 |
-| `BOUNCE_ANGULAR_KEEP` | `0.7` | バウンド時に残すスピンの割合 |
-| `BOOST_ROTATION_DEGREES` | `285` | ブースト成立角（出典 3, 4, 5。値そのものは出典あり） |
-| `TIP_ALIGN_MAX_ANGLE_DEG` | `50` | クリーン着地とみなす最大角度 |
-| `OUCH_BODY_LINEAR_KEEP` | `0.05` | 体ヒット後に残す線形速度の割合 |
-| `OUCH_BODY_RESTITUTION` | `0` | 体ヒットの反発（出典 13 に合わせる） |
-| `OUCH_GLANCING_LINEAR_KEEP` | `0.3` | かすり着地で残す線形速度の割合 |
-| `KILL_PLANE_MARGIN` | `80` | ステージ境界の外でリスポーンする余白（px） |
-| `CAMERA_PAN_SPEED` / `CAMERA_PAN_LIMIT` | `420` / `320` | 手動カメラパン |
+| 定数名                                                    | 値                       | 説明                                                                      |
+| --------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------- |
+| `FIXED_STEP_HZ`                                           | `120`                    | 物理の固定ステップ周波数                                                  |
+| `MAX_FRAME_DT_MS`                                         | `50`                     | 1 フレームで取り込む最大経過時間（ms）                                    |
+| `MAX_PHYSICS_STEPS_PER_FRAME`                             | `8`                      | 1 フレームの物理ステップ上限                                              |
+| `PIXELS_PER_METER`                                        | `100`                    | ステージ px と Rapier メートルの比                                        |
+| `GRAVITY_M_PER_SEC2`                                      | `16`                     | 重力（m/s²）。1600px/s² に相当                                            |
+| `PLAYER_WIDTH` / `PLAYER_HEIGHT`                          | `18` / `44`              | 胴体の当たり判定（px）。コミュニティの体高 1.5m に `PLAYER_HEIGHT` を対応 |
+| `BODY_TO_TIP_PX`                                          | `46`                     | 自然長での胴体中心と先端中心の距離（px）                                  |
+| `TIP_RADIUS`                                              | `5`                      | 先端円の半径（px）                                                        |
+| `TORSO_MASS_KG` / `STICK_MASS_KG`                         | `1` / `0.15`             | 質量（kg）                                                                |
+| `BODY_FRICTION` / `TIP_FRICTION`                          | `0.45` / `0.05`          | 摩擦                                                                      |
+| `SAFE_MIN_JOINT_LENGTH_PX`                                | `24`                     | ジョイント長の下限（px）                                                  |
+| `MAX_COMPRESSION_PX`                                      | `22`                     | 圧縮上限（px）                                                            |
+| `UNCHARGED_APEX_PX` / `CHARGED_APEX_PX` / `BOOST_APEX_PX` | `88` / `≈146.7` / `≈205` | 各 hop の到達高の床（px）                                                 |
+| `IMPACT_SURPLUS_GAIN` / `IMPACT_SURPLUS_EXPONENT`         | `0.85` / `0.85`          | 衝撃余りの上乗せ                                                          |
+| `JUMP_PRE_LANDING_BUFFER_MS`                              | `120`                    | 着地前のジャンプ入力猶予（ms）                                            |
+| `CHARGE_FULL_MS`                                          | `45`                     | フルチャージまでの時間（ms）                                              |
+| `ROTATION_MAX_DEG_PER_SEC`                                | `480`                    | 回転の最大角速度                                                          |
+| `ROTATION_ACCEL_DEG_PER_SEC2`                             | `4800`                   | 回転の加速度                                                              |
+| `ROTATION_RELEASE_DECEL_DEG_PER_SEC2`                     | `4000`                   | 離鍵時の減速度                                                            |
+| `BOUNCE_ANGULAR_KEEP`                                     | `0.7`                    | バウンド時に残すスピンの割合                                              |
+| `BOOST_ROTATION_DEGREES`                                  | `285`                    | ブースト成立角（出典 3, 4, 5。値そのものは出典あり）                      |
+| `TIP_ALIGN_MAX_ANGLE_DEG`                                 | `50`                     | クリーン着地とみなす最大角度                                              |
+| `OUCH_BODY_LINEAR_KEEP`                                   | `0.05`                   | 体ヒット後に残す線形速度の割合                                            |
+| `OUCH_BODY_RESTITUTION`                                   | `0`                      | 体ヒットの反発（出典 13 に合わせる）                                      |
+| `OUCH_GLANCING_LINEAR_KEEP`                               | `0.3`                    | かすり着地で残す線形速度の割合                                            |
+| `KILL_PLANE_MARGIN`                                       | `80`                     | ステージ境界の外でリスポーンする余白（px）                                |
+| `CAMERA_PAN_SPEED` / `CAMERA_PAN_LIMIT`                   | `420` / `320`            | 手動カメラパン                                                            |
 
 ばね剛性・減衰、接地時間の伸ばし方、先端ピボットの力と角度上限も仮定で、同ファイルに置く。
 
