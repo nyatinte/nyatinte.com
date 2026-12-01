@@ -297,4 +297,20 @@
   .pogo-body[data-ouch="true"] {
     background: linear-gradient(to bottom, #ef4444 0 38%, #f87171 38% 100%);
   }
+
+  @media (hover: none) and (pointer: coarse) {
+    .pogo-page {
+      display: flex;
+      flex-direction: column;
+      block-size: 100svh;
+      padding-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + 10rem);
+      box-sizing: border-box;
+    }
+
+    .pogo-viewport {
+      flex: 1 1 0;
+      block-size: auto;
+      min-block-size: 0;
+    }
+  }
 }

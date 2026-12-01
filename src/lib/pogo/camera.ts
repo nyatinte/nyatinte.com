@@ -1,7 +1,7 @@
 import { CAMERA_PAN_LIMIT, CAMERA_PAN_SPEED } from "./constants";
 import type { Point2D } from "./coords";
 
-export const COARSE_POINTER_BOTTOM_GUTTER_PX = 160;
+export const COARSE_POINTER_BOTTOM_GUTTER_PX = 24;
 
 export type CameraState = {
   camX: number;
