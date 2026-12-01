@@ -157,9 +157,11 @@
   }
 
   .pogo-terrain {
-    fill: var(--home-foreground);
-    fill-opacity: 0.62;
-    stroke: var(--home-foreground);
+    fill: light-dark(
+      color-mix(in oklch, var(--home-foreground) 62%, transparent),
+      color-mix(in oklch, var(--home-far-ice) 92%, transparent)
+    );
+    stroke: light-dark(var(--home-foreground), var(--home-far-ice-light));
     stroke-width: 2;
     stroke-linejoin: round;
     transition:

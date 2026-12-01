@@ -18,12 +18,20 @@ export const GOAL_ZONE = {
   minX: 5140,
   minY: 575,
 } as const;
+export const LEFT_WALL_OUTER_X = 0;
+export const LEFT_WALL_INNER_X = 80;
+export const RIGHT_WALL_INNER_X = 5480;
+export const RIGHT_WALL_OUTER_X = STAGE_WIDTH;
+export const WALL_TOP_Y = 0;
+
 export const BODY_WIDTH = 18;
 export const BODY_HEIGHT = 44;
 export const STICK_WIDTH = 6;
 export const TIP_SIZE = 10;
 
 export const STAGE_SURFACE: Array<Point2D> = [
+  { x: LEFT_WALL_OUTER_X, y: WALL_TOP_Y },
+  { x: LEFT_WALL_INNER_X, y: WALL_TOP_Y },
   { x: 80, y: 2480 },
   { x: 720, y: 2480 },
   { x: 720, y: 2420 },
@@ -68,6 +76,8 @@ export const STAGE_SURFACE: Array<Point2D> = [
   { x: 5140, y: 790 },
   { x: 5140, y: 680 },
   { x: 5480, y: 680 },
+  { x: RIGHT_WALL_INNER_X, y: WALL_TOP_Y },
+  { x: RIGHT_WALL_OUTER_X, y: WALL_TOP_Y },
 ];
 
 const surfaceEnd = STAGE_SURFACE.at(-1)!;
