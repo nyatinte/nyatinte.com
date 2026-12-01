@@ -34,6 +34,7 @@
   import { mergeTune, type PogoTuneOverrides } from "../../lib/pogo/tune";
   import type { PageProps } from "./$types";
   import PogoHud from "./pogo-hud.svelte";
+  import PogoSky from "./pogo-sky.svelte";
   import PogoStage from "./pogo-stage.svelte";
   import PogoTouchControls from "./pogo-touch-controls.svelte";
   import PogoTuneGate from "./pogo-tune-gate.svelte";
@@ -49,7 +50,6 @@
     TIP_SIZE,
   } from "./stage-layout";
   import "./pogo.css";
-
   let { data }: PageProps = $props();
   const debugEnabled = $derived(page.url.searchParams.get("debug") === "1");
   const tuneEnabled = $derived(
@@ -61,7 +61,6 @@
   let bodyEl: HTMLDivElement | undefined = $state();
   let stickEl: HTMLDivElement | undefined = $state();
   let tipEl: HTMLDivElement | undefined = $state();
-
   let boostReady = $state(false);
   let ouch = $state(false);
   let reachedGoal = $state(false);
@@ -250,6 +249,7 @@
     bind:this={viewportEl}
     class="pogo-viewport"
   >
+    <PogoSky />
     {#if !ready}
       <p
         class="pogo-loading"

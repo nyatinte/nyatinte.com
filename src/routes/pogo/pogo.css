@@ -106,7 +106,7 @@
     overflow: hidden;
     border: 1px solid color-mix(in srgb, currentcolor 20%, transparent);
     border-radius: 0.75rem;
-    background: color-mix(in srgb, currentcolor 3%, transparent);
+    background: var(--home-sky);
     user-select: none;
   }
 
@@ -121,6 +121,7 @@
 
   .pogo-world {
     position: relative;
+    z-index: 1;
     inline-size: 1840px;
     block-size: 1040px;
     transform-origin: 0 0;
@@ -139,12 +140,12 @@
     background-image:
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--home-foreground) 8%, transparent) 1px,
+        color-mix(in srgb, var(--home-foreground) 6%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in srgb, var(--home-foreground) 8%, transparent) 1px,
+        color-mix(in srgb, var(--home-foreground) 6%, transparent) 1px,
         transparent 1px
       );
     pointer-events: none;
