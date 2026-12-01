@@ -7,14 +7,12 @@
     onRespawn,
     physicsStepCount,
     reachedGoal,
-    respawns,
   }: {
     boostReady: boolean;
     debugEnabled: boolean;
     onRespawn: () => void;
     physicsStepCount: number;
     reachedGoal: boolean;
-    respawns: number;
   } = $props();
 </script>
 
@@ -27,7 +25,6 @@
     {#if reachedGoal}
       <span class="pogo-goal-badge">GOAL!</span>
     {/if}
-    <span class="pogo-counter">落下回数: {respawns}</span>
     {#if debugEnabled}
       <span class="pogo-counter">
         steps: {physicsStepCount} @ {FIXED_STEP_HZ}Hz

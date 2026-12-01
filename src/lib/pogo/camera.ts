@@ -1,6 +1,8 @@
 import { CAMERA_PAN_LIMIT, CAMERA_PAN_SPEED } from "./constants";
 import type { Point2D } from "./coords";
 
+export const COARSE_POINTER_BOTTOM_GUTTER_PX = 160;
+
 export type CameraState = {
   camX: number;
   camY: number;
@@ -22,6 +24,7 @@ export function createCameraState(spawn: Point2D): CameraState {
 }
 
 export type CameraFrame = {
+  readonly coarsePointer?: boolean;
   readonly dtSec: number;
   readonly panDirectionX: number;
   readonly panDirectionY: number;
@@ -46,6 +49,11 @@ export function updateCamera(state: CameraState, frame: CameraFrame) {
   state.panX = decayOrPan(state.panX, frame.panDirectionX, frame.dtSec);
   state.panY = decayOrPan(state.panY, frame.panDirectionY, frame.dtSec);
 
+  const viewportHeight = frame.coarsePointer
+    ? frame.viewportHeight - COARSE_POINTER_BOTTOM_GUTTER_PX
+    : frame.viewportHeight;
+  const viewportWidth = frame.viewportWidth;
+
   const targetX = frame.targetX + state.panX;
   const targetY = frame.targetY + state.panY;
 
@@ -61,7 +69,7 @@ export function updateCamera(state: CameraState, frame: CameraFrame) {
   }
 
   return {
-    offsetX: Math.round(frame.viewportWidth / 2 - state.camX),
-    offsetY: Math.round(frame.viewportHeight / 2 - state.camY),
+    offsetX: Math.round(viewportWidth / 2 - state.camX),
+    offsetY: Math.round(viewportHeight / 2 - state.camY),
   };
 }

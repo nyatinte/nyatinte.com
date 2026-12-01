@@ -10,7 +10,6 @@
     GRID_MIN_X,
     GRID_MIN_Y,
     MAX_FRAME_DT_MS,
-    TERRAIN_SAMPLE_STEP_PX,
   } from "../../lib/pogo/constants";
   import { createCameraState, updateCamera } from "../../lib/pogo/camera";
   import type { Point2D } from "../../lib/pogo/coords";
@@ -30,7 +29,6 @@
     PogoSimulation,
     PogoSnapshot,
   } from "../../lib/pogo/simulate-types";
-  import { sampleTerrainPaths } from "../../lib/pogo/terrain-sampling";
   import { mergeTune, type PogoTuneOverrides } from "../../lib/pogo/tune";
   import type { PageProps } from "./$types";
   import PogoHud from "./pogo-hud.svelte";
@@ -45,6 +43,7 @@
     SPAWN,
     STAGE_BOUNDS,
     STAGE_HEIGHT,
+    STAGE_TERRAIN,
     STAGE_WIDTH,
     STICK_WIDTH,
     TIP_SIZE,
@@ -64,7 +63,6 @@
   let boostReady = $state(false);
   let ouch = $state(false);
   let reachedGoal = $state(false);
-  let respawns = $state(0);
   let physicsStepCount = $state(0);
   let debugPolygons: ReadonlyArray<ReadonlyArray<Point2D>> = $state([]);
   let ready = $state(false);
@@ -147,6 +145,8 @@
         resetCount: snapshot.resetCount,
         targetX: body.x,
         targetY: body.y,
+        coarsePointer: window.matchMedia("(hover: none) and (pointer: coarse)")
+          .matches,
         viewportHeight: currentViewport.clientHeight,
         viewportWidth: currentViewport.clientWidth,
       });
@@ -155,7 +155,6 @@
 
     async function start(): Promise<void> {
       currentWorld.style.transform = "none";
-      const terrain = sampleTerrainPaths(currentWorld, TERRAIN_SAMPLE_STEP_PX);
       try {
         const { createPogoSimulation } =
           await import("../../lib/pogo/simulate");
@@ -163,7 +162,7 @@
           goalZone: GOAL_ZONE,
           spawn: SPAWN,
           stageBounds: STAGE_BOUNDS,
-          terrain,
+          terrain: [STAGE_TERRAIN],
         });
         if (disposed) {
           sim.destroy();
@@ -186,7 +185,6 @@
           boostReady = snapshot.boostReady;
           ouch = snapshot.ouch;
           reachedGoal = snapshot.reachedGoal;
-          respawns = snapshot.respawns;
           physicsStepCount = snapshot.physicsStepCount;
 
           applyTransforms(
@@ -234,7 +232,6 @@
     onRespawn={() => simulation?.respawn()}
     {physicsStepCount}
     {reachedGoal}
-    {respawns}
   />
 
   <PogoTuneGate
@@ -261,7 +258,13 @@
           : "物理エンジンを読み込み中..."}
       </p>
     {/if}
-    <div bind:this={worldEl} class="pogo-world" id="world">
+    <div
+      bind:this={worldEl}
+      class="pogo-world"
+      id="world"
+      style:block-size="{STAGE_HEIGHT}px"
+      style:inline-size="{STAGE_WIDTH}px"
+    >
       <div
         aria-hidden="true"
         class="pogo-grid"
@@ -271,11 +274,7 @@
         style:inset-block-start="{GRID_MIN_Y}px"
         style:inset-inline-start="{GRID_MIN_X}px"
       ></div>
-      <PogoStage
-        debugPolygons={debugEnabled ? debugPolygons : []}
-        stageHeight={STAGE_HEIGHT}
-        stageWidth={STAGE_WIDTH}
-      />
+      <PogoStage debugPolygons={debugEnabled ? debugPolygons : []} />
       <div
         bind:this={tipEl}
         class="pogo-tip"
