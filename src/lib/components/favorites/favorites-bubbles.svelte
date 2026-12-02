@@ -221,7 +221,11 @@
       onpointermove={handlePointerMove}
       onpointerup={release}
       onpointercancel={release}
-      onlostpointercapture={release}
+      onlostpointercapture={(event) => {
+        if (event.target === event.currentTarget) {
+          release(event);
+        }
+      }}
       onclickcapture={handleClick}
     >
       <span class="orb">
