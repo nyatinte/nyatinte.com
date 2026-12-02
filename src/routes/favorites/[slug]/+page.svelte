@@ -1,6 +1,5 @@
 <script lang="ts">
-  import FavoriteDetailBubble from "../../../lib/components/favorites/favorite-detail-bubble.svelte";
-  import FavoriteDetailStandard from "../../../lib/components/favorites/favorite-detail-standard.svelte";
+  import FavoriteDetail from "../../../lib/components/favorites/favorite-detail.svelte";
   import PageMeta from "../../../lib/components/page-meta.svelte";
   import type { PageProps } from "./$types";
 
@@ -15,8 +14,4 @@
   {title}
 />
 
-{#if data.variant === "c"}
-  <FavoriteDetailBubble favorite={data.favorite} variant={data.variant} />
-{:else}
-  <FavoriteDetailStandard favorite={data.favorite} variant={data.variant} />
-{/if}
+<FavoriteDetail favorite={data.favorite} />

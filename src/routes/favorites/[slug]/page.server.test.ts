@@ -3,10 +3,10 @@ import { getFavorite } from "../../../lib/favorites/favorites";
 import { load } from "./+page.server";
 import type { PageData } from "./$types";
 
-function resultFor(slug: string, search = "") {
+function resultFor(slug: string) {
   return load({
     params: { slug },
-    url: new URL(`https://nyatinte.com/favorites/${slug}${search}`),
+    url: new URL(`https://nyatinte.com/favorites/${slug}`),
   } as Parameters<typeof load>[0]) as PageData;
 }
 
@@ -15,21 +15,6 @@ test("returns the favorite for a known slug", () => {
 
   expect(result.favorite).toBe(getFavorite("pogostuck"));
   expect(result.canonicalUrl).toBe("https://nyatinte.com/favorites/pogostuck");
-});
-
-test("returns the requested variant without changing the canonical URL", () => {
-  const result = resultFor("pogostuck", "?variant=c");
-
-  expect(result.variant).toBe("c");
-  expect(result.canonicalUrl).toBe("https://nyatinte.com/favorites/pogostuck");
-});
-
-test("falls back to variant b for an unknown value", () => {
-  expect(resultFor("pogostuck", "?variant=z").variant).toBe("b");
-});
-
-test("falls back to variant b for the removed variant a", () => {
-  expect(resultFor("pogostuck", "?variant=a").variant).toBe("b");
 });
 
 test("throws a 404 for an unknown slug", () => {

@@ -10,18 +10,82 @@ export interface BubbleLayout {
 }
 
 export const MIN_BUBBLE_GAP = 7;
+export const LABEL_HEIGHT = 9;
 
 const bubbleSizes = [46, 36, 40, 32, 38, 34, 42, 30, 36, 40, 32, 38];
 
+interface Circle {
+  cx: number;
+  cy: number;
+  kind: "circle";
+  radius: number;
+}
+
+interface Rect {
+  bottom: number;
+  kind: "rect";
+  left: number;
+  right: number;
+  top: number;
+}
+
+type Shape = Circle | Rect;
+
+function circleShape(bubble: PackedBubble): Circle {
+  return {
+    cx: bubble.x + bubble.size / 2,
+    cy: bubble.y + bubble.size / 2,
+    kind: "circle",
+    radius: bubble.size / 2,
+  };
+}
+
+function labelShape(bubble: PackedBubble): Rect {
+  return {
+    bottom: bubble.y + bubble.size + LABEL_HEIGHT,
+    kind: "rect",
+    left: bubble.x,
+    right: bubble.x + bubble.size,
+    top: bubble.y + bubble.size,
+  };
+}
+
+function pointToRectDistance(x: number, y: number, rect: Rect): number {
+  const dx = Math.max(rect.left - x, 0, x - rect.right);
+  const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+  return Math.hypot(dx, dy);
+}
+
+function rectDistance(first: Rect, second: Rect): number {
+  const dx = Math.max(first.left - second.right, second.left - first.right, 0);
+  const dy = Math.max(first.top - second.bottom, second.top - first.bottom, 0);
+  return Math.hypot(dx, dy);
+}
+
+function shapeDistance(first: Shape, second: Shape): number {
+  if (first.kind === "circle") {
+    if (second.kind === "circle") {
+      return (
+        Math.hypot(first.cx - second.cx, first.cy - second.cy) -
+        first.radius -
+        second.radius
+      );
+    }
+    return pointToRectDistance(first.cx, first.cy, second) - first.radius;
+  }
+  if (second.kind === "circle") {
+    return pointToRectDistance(second.cx, second.cy, first) - second.radius;
+  }
+  return rectDistance(first, second);
+}
+
 function fits(bubbles: Array<PackedBubble>, candidate: PackedBubble): boolean {
-  const centerX = candidate.x + candidate.size / 2;
-  const centerY = candidate.y + candidate.size / 2;
+  const candidateShapes = [circleShape(candidate), labelShape(candidate)];
   return bubbles.every((bubble) => {
-    const distance = Math.hypot(
-      centerX - (bubble.x + bubble.size / 2),
-      centerY - (bubble.y + bubble.size / 2),
+    const shapes = [circleShape(bubble), labelShape(bubble)];
+    return candidateShapes.every((first) =>
+      shapes.every((second) => shapeDistance(first, second) >= MIN_BUBBLE_GAP),
     );
-    return distance >= candidate.size / 2 + bubble.size / 2 + MIN_BUBBLE_GAP;
   });
 }
 
@@ -34,7 +98,7 @@ export function packBubbles(count: number): BubbleLayout {
     const size = bubbleSizes[0];
     return {
       bubbles: [{ size, x: (100 - size) / 2, y: 0 }],
-      height: size + MIN_BUBBLE_GAP,
+      height: size + LABEL_HEIGHT + MIN_BUBBLE_GAP,
     };
   }
 
@@ -55,6 +119,8 @@ export function packBubbles(count: number): BubbleLayout {
     bubbles.push(placed);
   }
 
-  const bottom = Math.max(...bubbles.map((bubble) => bubble.y + bubble.size));
+  const bottom = Math.max(
+    ...bubbles.map((bubble) => bubble.y + bubble.size + LABEL_HEIGHT),
+  );
   return { bubbles, height: bottom + MIN_BUBBLE_GAP };
 }

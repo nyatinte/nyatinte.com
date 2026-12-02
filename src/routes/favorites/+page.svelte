@@ -1,6 +1,5 @@
 <script lang="ts">
-  import FavoritesListB from "../../lib/components/favorites/favorites-list-b.svelte";
-  import FavoritesListC from "../../lib/components/favorites/favorites-list-c.svelte";
+  import FavoritesBubbles from "../../lib/components/favorites/favorites-bubbles.svelte";
   import PageMeta from "../../lib/components/page-meta.svelte";
   import type { PageProps } from "./$types";
 
@@ -15,28 +14,17 @@
   {title}
 />
 
-<main class="favorites favorites-{data.variant}">
+<main class="favorites">
   <h1>好きなもの</h1>
   <p class="lead">{data.description}</p>
-  {#if data.variant === "c"}
-    <FavoritesListC favorites={data.favorites} variant={data.variant} />
-  {:else}
-    <FavoritesListB favorites={data.favorites} variant={data.variant} />
-  {/if}
+  <FavoritesBubbles favorites={data.favorites} />
 </main>
 
 <style>
   .favorites {
+    width: min(44rem, calc(100% - 2.5rem));
     padding-block: 1rem 4rem;
     margin-inline: auto;
-  }
-
-  .favorites-b {
-    width: min(64rem, calc(100% - 2.5rem));
-  }
-
-  .favorites-c {
-    width: min(44rem, calc(100% - 2.5rem));
   }
 
   h1 {

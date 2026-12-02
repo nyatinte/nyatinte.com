@@ -13,7 +13,7 @@ export interface FavoriteImage {
 export interface Favorite {
   comment: string;
   date: string;
-  image?: FavoriteImage;
+  image: FavoriteImage;
   links: Array<FavoriteLink>;
   slug: string;
   title: string;

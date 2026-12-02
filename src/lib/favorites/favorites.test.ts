@@ -48,11 +48,7 @@ test("Pogostuck keeps its comment and links", () => {
 
 test("every favorite has an image with positive dimensions and alt text", () => {
   for (const favorite of favorites) {
-    expect(favorite.image).toBeDefined();
     const image = favorite.image;
-    if (!image) {
-      continue;
-    }
     expect(Number.isInteger(image.width)).toBe(true);
     expect(image.width).toBeGreaterThan(0);
     expect(Number.isInteger(image.height)).toBe(true);

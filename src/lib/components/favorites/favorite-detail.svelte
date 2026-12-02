@@ -1,32 +1,21 @@
 <script lang="ts">
   import externalLink from "@tabler/icons/outline/external-link.svg?url";
-  import gamepad from "@tabler/icons/outline/device-gamepad-2.svg?url";
   import type { Favorite } from "../../favorites/favorites";
-  import { favoriteHref, type FavoriteVariant } from "../../favorites/variant";
 
-  let { favorite, variant }: { favorite: Favorite; variant: FavoriteVariant } =
-    $props();
+  let { favorite }: { favorite: Favorite } = $props();
 </script>
 
 <main class="favorite">
   <p class="back">
-    <a href={favoriteHref("/favorites", variant)}>好きなものへ</a>
+    <a href="/favorites">好きなものへ</a>
   </p>
   <div class="orb">
-    {#if favorite.image}
-      <img
-        alt={favorite.image.alt}
-        height={favorite.image.height}
-        src={favorite.image.src}
-        width={favorite.image.width}
-      />
-    {:else}
-      <span
-        aria-hidden="true"
-        class="placeholder"
-        style:mask-image={`url("${gamepad}")`}
-      ></span>
-    {/if}
+    <img
+      alt={favorite.image.alt}
+      height={favorite.image.height}
+      src={favorite.image.src}
+      width={favorite.image.width}
+    />
   </div>
   <h1>{favorite.title}</h1>
   <p class="comment">{favorite.comment}</p>
@@ -85,8 +74,6 @@
       linear-gradient(180deg, var(--home-far-ice), var(--home-glacier));
     border: 1px solid var(--home-nav-border);
     border-radius: 50%;
-    box-shadow: 0 0.8rem 1.6rem
-      color-mix(in srgb, var(--home-far-ice) 35%, transparent);
   }
 
   .orb img {
@@ -94,16 +81,6 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-  }
-
-  .placeholder {
-    inline-size: 22%;
-    block-size: 22%;
-    background-color: var(--home-foreground);
-    opacity: 0.6;
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
   }
 
   h1 {
@@ -161,7 +138,6 @@
   }
 
   @media (forced-colors: active) {
-    .placeholder,
     .external {
       forced-color-adjust: none;
       background-color: CanvasText;
