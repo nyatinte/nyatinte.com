@@ -5,7 +5,6 @@
 
 <a
   class="rss"
-  data-sveltekit-preload-data="off"
   data-sveltekit-reload
   href={logRssPath}
   type="application/rss+xml"

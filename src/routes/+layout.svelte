@@ -7,6 +7,7 @@
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
+  import NavigationProgress from "../lib/components/navigation-progress.svelte";
   import {
     type HomeTheme,
     homeThemeMessage,
@@ -105,6 +106,7 @@
     <span aria-live="polite" class="theme-announcement">{themeMessage}</span>
     <BackToTop />
   {/if}
+  <NavigationProgress />
   {@render children()}
 </div>
 
