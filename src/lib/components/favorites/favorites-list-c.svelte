@@ -19,7 +19,7 @@
       class="bubble"
       href={favoriteHref(`/favorites/${favorite.slug}`, variant)}
       style:left={`${bubble.x}%`}
-      style:top={`${bubble.y}%`}
+      style:top={`${(bubble.y / layout.height) * 100}%`}
       style:width={`${bubble.size}%`}
       style:--bubble-delay={`${-(index % 5) * 0.8}s`}
       style:--bubble-duration={`${6 + (index % 4)}s`}

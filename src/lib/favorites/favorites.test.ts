@@ -4,6 +4,7 @@ import { favorites, getFavorite } from "./favorites";
 const kebabCasePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const pogostuckComment =
   "人間の成長を感じられました。今日も今日とてポゴの時間だ！";
+const addedSlugs = ["jelly", "udon", "ramen", "keyboard", "penguin"];
 
 test("favorite slugs are unique and kebab-case", () => {
   const slugs = favorites.map((favorite) => favorite.slug);
@@ -28,6 +29,12 @@ test("getFavorite returns a known favorite and undefined otherwise", () => {
   expect(getFavorite("not-a-favorite")).toBeUndefined();
 });
 
+test("getFavorite finds the added favorites", () => {
+  for (const slug of addedSlugs) {
+    expect(getFavorite(slug)?.slug).toBe(slug);
+  }
+});
+
 test("Pogostuck keeps its comment and links", () => {
   const pogostuck = getFavorite("pogostuck");
   expect(pogostuck?.comment).toBe(pogostuckComment);
@@ -39,15 +46,17 @@ test("Pogostuck keeps its comment and links", () => {
   expect(pogostuck?.links.some((link) => link.href === "/pogo")).toBe(true);
 });
 
-test("favorite images have positive dimensions and alt text", () => {
+test("every favorite has an image with positive dimensions and alt text", () => {
   for (const favorite of favorites) {
-    if (!favorite.image) {
+    expect(favorite.image).toBeDefined();
+    const image = favorite.image;
+    if (!image) {
       continue;
     }
-    expect(Number.isInteger(favorite.image.width)).toBe(true);
-    expect(favorite.image.width).toBeGreaterThan(0);
-    expect(Number.isInteger(favorite.image.height)).toBe(true);
-    expect(favorite.image.height).toBeGreaterThan(0);
-    expect(favorite.image.alt).not.toBe("");
+    expect(Number.isInteger(image.width)).toBe(true);
+    expect(image.width).toBeGreaterThan(0);
+    expect(Number.isInteger(image.height)).toBe(true);
+    expect(image.height).toBeGreaterThan(0);
+    expect(image.alt).not.toBe("");
   }
 });

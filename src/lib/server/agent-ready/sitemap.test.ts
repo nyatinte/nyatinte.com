@@ -7,7 +7,16 @@ test("builds a sitemap containing the log and lastmod", () => {
   expect(xml).toContain("https://nyatinte.com/log");
   expect(xml).toContain("https://nyatinte.com/log/template");
   expect(xml).toContain("https://nyatinte.com/favorites");
-  expect(xml).toContain("https://nyatinte.com/favorites/pogostuck");
+  for (const slug of [
+    "pogostuck",
+    "jelly",
+    "udon",
+    "ramen",
+    "keyboard",
+    "penguin",
+  ]) {
+    expect(xml).toContain(`https://nyatinte.com/favorites/${slug}`);
+  }
   expect(xml).not.toContain("https://nyatinte.com/done");
   expect(xml).toContain("<lastmod>2026-11-12</lastmod>");
   expect(xml).toContain("<lastmod>2026-12-02</lastmod>");

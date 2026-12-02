@@ -15,10 +15,14 @@ test("returns the requested variant without changing the canonical URL", () => {
   expect(result.canonicalUrl).toBe("https://nyatinte.com/favorites");
 });
 
-test("falls back to variant a for an unknown value", () => {
-  expect(resultFor("?variant=z").variant).toBe("a");
+test("falls back to variant b for an unknown value", () => {
+  expect(resultFor("?variant=z").variant).toBe("b");
 });
 
-test("defaults to variant a without a query", () => {
-  expect(resultFor("").variant).toBe("a");
+test("falls back to variant b for the removed variant a", () => {
+  expect(resultFor("?variant=a").variant).toBe("b");
+});
+
+test("defaults to variant b without a query", () => {
+  expect(resultFor("").variant).toBe("b");
 });

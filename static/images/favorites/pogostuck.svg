@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef8ff"/>
+      <stop offset="1" stop-color="#cfe7f6"/>
+    </linearGradient>
+    <linearGradient id="mound" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6f6ff"/>
+      <stop offset="1" stop-color="#b9dff1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="960" fill="url(#bg)"/>
+  <circle cx="238" cy="196" r="132" fill="#ffffff" opacity="0.35"/>
+  <circle cx="1050" cy="252" r="104" fill="#ffffff" opacity="0.25"/>
+  <ellipse cx="640" cy="760" rx="310" ry="66" fill="url(#mound)"/>
+  <ellipse cx="640" cy="746" rx="250" ry="46" fill="#f8fdff" opacity="0.7"/>
+  <rect x="548" y="230" width="184" height="40" rx="20" fill="#2d4a63"/>
+  <circle cx="556" cy="250" r="12" fill="#e98a72"/>
+  <circle cx="724" cy="250" r="12" fill="#e98a72"/>
+  <rect x="626" y="262" width="28" height="126" rx="14" fill="#4f93b8"/>
+  <path d="M640 386 L600 412 L680 438 L600 464 L680 490 L600 516 L680 542 L640 566" fill="none" stroke="#e98a72" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="626" y="558" width="28" height="152" rx="14" fill="#4f93b8"/>
+  <rect x="528" y="688" width="104" height="30" rx="15" fill="#2d4a63"/>
+  <rect x="648" y="688" width="104" height="30" rx="15" fill="#2d4a63"/>
+  <rect x="616" y="682" width="48" height="20" rx="10" fill="#2d4a63"/>
+  <circle cx="640" cy="722" r="14" fill="#e98a72"/>
+</svg>

@@ -1,26 +1,37 @@
 # 好きなものページの画像クレジット
 
-`/favorites` に載せる画像の出典と利用条件を記録する。利用条件を確認できない画像は使わず、プレースホルダにする。リポジトリに画像を置くのは、条件が確認できた場合だけとする。外部画像のホットリンクはしない。
+`/favorites` の一覧と詳細に使う画像の出典と利用条件を記録する。外部画像のホットリンクはしない。
 
-## Pogostuck: Rage With Your Friends
+## 現在の画像
+
+一覧・詳細の6枚（Pogostuck、ゼリー、うどん、ラーメン、キーボード、ペンギン）は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
+
+- `static/images/favorites/pogostuck.svg`
+- `static/images/favorites/jelly.svg`
+- `static/images/favorites/udon.svg`
+- `static/images/favorites/ramen.svg`
+- `static/images/favorites/keyboard.svg`
+- `static/images/favorites/penguin.svg`
+
+Pogostuck のイラストは、T字ハンドル・シャフト・コイルバネ・フットパッドだけの汎用的なポゴスティックを氷の丘に置いた構図で、公式キャラクター、ロゴ、パッケージ、スクリーンショット、ゲーム内書体は使っていない。
+
+## 公式 Pogostuck 画像の検討（2026-12-02）
 
 - 開発・販売: Superku
 - Steam ストア: https://store.steampowered.com/app/688130/Pogostuck_Rage_With_Your_Friends/
 - 公式サイト: https://www.pogostuck.com/
 - プレスキット: https://www.pogostuck.com/sheet.php?p=pogostuck
 
-### 確認した結果（2026-12-02）
+確認した内容:
 
 - 公式サイトの `presskit()` は上のプレスキットを指す。ページはテンプレートのまま壊れていて（会社名が `Company Name`、履歴のセクションで PHP の Fatal error）、画像のリンクも利用条件の記載もない。
 - 公式サイトの画像（`mainBig.jpg`、`screens.jpg` など）とフッターにも、利用許諾・クレジット指定・商用可否の記載がない。
 - Steam ストアのカプセル画像・スクリーンショットにも、第三者が再利用してよいという条件の記載がない。
 
-### 判断
+判断: 利用条件を確認できなかったため、公式画像は使わない。代わりに上の自作 SVG イラストを使う。
 
-利用条件を確認できなかったため、公式画像は使わない。一覧と詳細の画像は、このリポジトリで作ったプレースホルダ（アイコンと背景色だけ）を表示する。
+## 画像を差し替えるとき
 
-### 画像を差し替えるとき
+画像の差し替えは、その項目の `image`（`src`、`width`、`height`、`alt`）を `src/lib/favorites/favorites.ts` で変え、ファイルを `static/images/favorites/` に置くだけでよい。コンポーネント側のパスは変えない。
 
-1. 開発者（Superku）から画像の利用許諾を書面（メールなど）で得る。連絡先は公式サイトに載っている。
-2. 許諾の内容とクレジット表記をこのファイルに書く。
-3. 画像を `static/images/favorites/` に置き、データに追加する。ホットリンクはしない。
+差し替える画像が自作でない場合は、先にこのファイルへ出典 URL、ライセンス、クレジット表記を記録する。利用条件を確認できない画像は使わず、ホットリンクもしない。
