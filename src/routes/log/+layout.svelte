@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../../lib/styles/page-shell.css";
   import { onMount } from "svelte";
   import { registerDocumentTransitionGuards } from "../../lib/log/document-transition";
 
@@ -7,7 +8,7 @@
   onMount(registerDocumentTransitionGuards);
 </script>
 
-<div class="log">
+<div class="page-shell">
   {@render children()}
 </div>
 
@@ -15,31 +16,6 @@
   @media (prefers-reduced-motion: no-preference) {
     @view-transition {
       navigation: auto;
-    }
-  }
-
-  :global(html:has(.log)),
-  :global(body:has(.log)) {
-    background: var(--home-background);
-    transition: background-color var(--home-theme-duration)
-      var(--home-theme-easing);
-  }
-
-  .log {
-    min-block-size: 100svh;
-    padding-block-start: 7rem;
-    background: var(--home-background);
-  }
-
-  @media (width <= 700px) {
-    .log {
-      padding-block: 5rem 6rem;
-    }
-  }
-
-  @media (height <= 420px) {
-    .log {
-      padding-block: 0;
     }
   }
 </style>

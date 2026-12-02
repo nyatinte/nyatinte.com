@@ -1,0 +1,24 @@
+html:has(.page-shell),
+body:has(.page-shell) {
+  background: var(--home-background);
+  transition: background-color var(--home-theme-duration)
+    var(--home-theme-easing);
+}
+
+.page-shell {
+  min-block-size: 100svh;
+  padding-block-start: 7rem;
+  background: var(--home-background);
+}
+
+@media (width <= 700px) {
+  .page-shell {
+    padding-block: 5rem 6rem;
+  }
+}
+
+@media (height <= 420px) {
+  .page-shell {
+    padding-block: 0;
+  }
+}
