@@ -141,6 +141,29 @@
     font-display: optional;
     unicode-range: U+0000-00FF;
   }
+  @font-face {
+    font-family: "M PLUS 1p Fallback";
+    src:
+      local("Hiragino Kaku Gothic ProN W3"), local("Hiragino Sans W3"),
+      local("Hiragino Kaku Gothic ProN"), local("Hiragino Sans"),
+      local("Yu Gothic"), local("Meiryo"), local("Noto Sans CJK JP"),
+      local("Noto Sans JP");
+    font-weight: 400 500;
+    ascent-override: 107.5%;
+    descent-override: 32%;
+    line-gap-override: 9%;
+  }
+  @font-face {
+    font-family: "M PLUS 1p Fallback";
+    src:
+      local("Hiragino Kaku Gothic ProN W6"), local("Hiragino Sans W6"),
+      local("Yu Gothic Bold"), local("Meiryo Bold"),
+      local("Noto Sans CJK JP Bold"), local("Noto Sans JP Bold");
+    font-weight: 600 900;
+    ascent-override: 107.5%;
+    descent-override: 32%;
+    line-gap-override: 9%;
+  }
   .site {
     position: relative;
     color: var(--home-foreground);
@@ -257,7 +280,8 @@
     }
     :global(html) {
       font-family:
-        "M PLUS 1p", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        "M PLUS 1p", "M PLUS 1p Fallback", "Hiragino Kaku Gothic ProN",
+        "Yu Gothic", sans-serif;
       -webkit-font-smoothing: antialiased;
       font-synthesis: none;
       color-scheme: light;
