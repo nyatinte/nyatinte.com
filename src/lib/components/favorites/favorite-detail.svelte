@@ -1,6 +1,7 @@
 <script lang="ts">
   import externalLink from "@tabler/icons/outline/external-link.svg?url";
   import type { Favorite } from "../../favorites/favorites";
+  import { favoriteOrbTransitionName } from "../../favorites/view-transition";
 
   let { favorite }: { favorite: Favorite } = $props();
 </script>
@@ -9,7 +10,10 @@
   <p class="back">
     <a href="/favorites">好きなものへ</a>
   </p>
-  <div class="orb">
+  <div
+    class="orb"
+    style:view-transition-name={favoriteOrbTransitionName(favorite.slug)}
+  >
     <img
       alt={favorite.image.alt}
       height={favorite.image.height}

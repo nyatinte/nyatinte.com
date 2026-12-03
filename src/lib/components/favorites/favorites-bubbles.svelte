@@ -11,6 +11,8 @@
     stepSpring,
   } from "../../favorites/bubble-motion";
   import type { MotionState, Point } from "../../favorites/bubble-motion";
+  import { orbTransitionSlug } from "../../favorites/orb-transition.svelte";
+  import { bubbleOrbTransitionName } from "../../favorites/view-transition";
 
   let { favorites }: { favorites: Array<Favorite> } = $props();
 
@@ -228,7 +230,16 @@
       }}
       onclickcapture={handleClick}
     >
-      <span class="orb">
+      <span
+        class="orb"
+        style:view-transition-name={bubbleOrbTransitionName(
+          favorite.slug,
+          orbTransitionSlug(),
+          draggingIndex !== index &&
+            offsets[index].x === 0 &&
+            offsets[index].y === 0,
+        )}
+      >
         <img
           alt={favorite.image.alt}
           draggable="false"

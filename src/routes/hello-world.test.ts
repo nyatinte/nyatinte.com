@@ -396,6 +396,18 @@ test("published article pages expose BlogPosting JSON-LD", async () => {
   expect(body).toContain('href="https://nyatinte.com/log/rss.xml"');
 });
 
+test("favorites pages name only the detail orb for its view transition", async () => {
+  const listBody = await fetch(new URL("/favorites", targetUrl)).then(
+    (response) => response.text(),
+  );
+  expect(listBody).not.toContain("view-transition-name");
+
+  const detailBody = await fetch(
+    new URL("/favorites/pogostuck", targetUrl),
+  ).then((response) => response.text());
+  expect(detailBody).toContain("view-transition-name: favorite-orb-pogostuck");
+});
+
 test("記事の見出しに同じ id を指すセクションリンクがある", async () => {
   const slug = await publishedArticleSlug();
   expect(slug).toBeTruthy();
