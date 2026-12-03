@@ -22,7 +22,7 @@
 
 <style>
   .favorites {
-    width: min(44rem, calc(100% - 2.5rem));
+    width: min(52rem, calc(100% - 2.5rem));
     padding-block: 1rem 4rem;
     margin-inline: auto;
   }
