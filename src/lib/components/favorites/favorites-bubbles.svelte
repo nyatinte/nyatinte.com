@@ -208,6 +208,7 @@
 >
   {#each favorites as favorite, index (favorite.slug)}
     {@const bubble = layout.bubbles[index]}
+    {@const driftSeconds = 12 + (index / favorites.length) * 7.5}
     <a
       class="bubble"
       class:dragging={draggingIndex === index}
@@ -215,8 +216,8 @@
       style:left={`${bubble.x}%`}
       style:top={`${(bubble.y / layout.height) * 100}%`}
       style:width={`${bubble.size}%`}
-      style:--bubble-delay={`${-(index % 5) * 0.8}s`}
-      style:--bubble-duration={`${6 + (index % 4)}s`}
+      style:--bubble-delay={`${((-driftSeconds * index) / favorites.length).toFixed(2)}s`}
+      style:--bubble-duration={`${driftSeconds.toFixed(2)}s`}
       style:--drag-x={`${offsets[index].x}px`}
       style:--drag-y={`${offsets[index].y}px`}
       onpointerdown={(event) => handlePointerDown(event, index)}
@@ -269,8 +270,9 @@
     user-select: none;
     touch-action: none;
     translate: var(--drag-x, 0) var(--drag-y, 0);
-    animation: bubble-drift var(--bubble-duration, 7s) ease-in-out infinite
-      alternate;
+
+    --bubble-drift: clamp(4px, 2.6%, 9px);
+    animation: bubble-drift var(--bubble-duration, 15s) linear infinite;
     animation-delay: var(--bubble-delay, 0s);
     will-change: transform, translate;
   }
@@ -342,28 +344,53 @@
   }
 
   @keyframes bubble-drift {
-    from {
-      transform: translate3d(
-          calc(-2px * var(--bubble-drift-factor, 1)),
-          calc(2px * var(--bubble-drift-factor, 1)),
-          0
-        )
-        scale(1);
+    0%,
+    100% {
+      transform: translate3d(0, calc(-1 * var(--bubble-drift)), 0);
     }
 
-    to {
+    12.5% {
       transform: translate3d(
-          calc(2px * var(--bubble-drift-factor, 1)),
-          calc(-3px * var(--bubble-drift-factor, 1)),
-          0
-        )
-        scale(1.012);
+        calc(0.7071 * var(--bubble-drift)),
+        calc(-0.7071 * var(--bubble-drift)),
+        0
+      );
     }
-  }
 
-  @media (hover: none) {
-    .bubble {
-      --bubble-drift-factor: 0.5;
+    25% {
+      transform: translate3d(var(--bubble-drift), 0, 0);
+    }
+
+    37.5% {
+      transform: translate3d(
+        calc(0.7071 * var(--bubble-drift)),
+        calc(0.7071 * var(--bubble-drift)),
+        0
+      );
+    }
+
+    50% {
+      transform: translate3d(0, var(--bubble-drift), 0);
+    }
+
+    62.5% {
+      transform: translate3d(
+        calc(-0.7071 * var(--bubble-drift)),
+        calc(0.7071 * var(--bubble-drift)),
+        0
+      );
+    }
+
+    75% {
+      transform: translate3d(calc(-1 * var(--bubble-drift)), 0, 0);
+    }
+
+    87.5% {
+      transform: translate3d(
+        calc(-0.7071 * var(--bubble-drift)),
+        calc(-0.7071 * var(--bubble-drift)),
+        0
+      );
     }
   }
 

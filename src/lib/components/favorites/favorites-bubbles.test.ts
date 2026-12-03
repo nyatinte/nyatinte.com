@@ -11,6 +11,32 @@ const labelPattern = /<span class="label[^"]*"[^>]*>/gu;
 
 afterEach(() => setOrbTransitionSlug(null));
 
+test("gives every bubble its own drift period and phase", () => {
+  const { body } = render(FavoritesBubbles, { props: { favorites } });
+  const durations = [...body.matchAll(/--bubble-duration:\s*([0-9.]+)s/gu)].map(
+    ([, value]) => Number(value),
+  );
+  const delays = [...body.matchAll(/--bubble-delay:\s*(-?[0-9.]+)s/gu)].map(
+    ([, value]) => Number(value),
+  );
+
+  expect(durations).toHaveLength(6);
+  expect(delays).toHaveLength(6);
+  expect(new Set(durations).size).toBe(6);
+  for (const duration of durations) {
+    expect(duration).toBeGreaterThanOrEqual(12);
+    expect(duration).toBeLessThanOrEqual(18.5);
+  }
+  expect(new Set(delays).size).toBe(6);
+
+  const phases = delays.map((delay, index) => {
+    const duration = durations[index];
+    const phase = (((-delay % duration) + duration) % duration) / duration;
+    return Number(phase.toFixed(2));
+  });
+  expect(new Set(phases).size).toBe(6);
+});
+
 test("leaves the bubbles unnamed when no orb transition is active", () => {
   const { body } = render(FavoritesBubbles, { props: { favorites } });
 

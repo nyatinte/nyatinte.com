@@ -83,6 +83,47 @@ test("a single bubble is centered horizontally", () => {
   expect(bubble.x + bubble.size / 2).toBeCloseTo(50);
 });
 
+test("leads with the largest bubble and never grows down the list", () => {
+  const { bubbles } = packBubbles(6);
+
+  expect(bubbles[0].size).toBe(
+    Math.max(...bubbles.map((bubble) => bubble.size)),
+  );
+  for (let index = 0; index < bubbles.length - 1; index += 1) {
+    expect(bubbles[index].size).toBeGreaterThanOrEqual(bubbles[index + 1].size);
+  }
+});
+
+test("packs six bubbles into a compact block", () => {
+  expect(packBubbles(6).height).toBeLessThanOrEqual(160);
+});
+
+test("keeps bubble orbs apart under the widest drift", () => {
+  const minScenePx = 280;
+  const maxDriftUnits = (size: number) =>
+    Math.max((4 / minScenePx) * 100, size * 0.026);
+  const { bubbles } = packBubbles(6);
+
+  for (let first = 0; first < bubbles.length; first += 1) {
+    for (let second = first + 1; second < bubbles.length; second += 1) {
+      expect(
+        shapeDistance(shapes(bubbles[first])[0], shapes(bubbles[second])[0]),
+      ).toBeGreaterThan(
+        maxDriftUnits(bubbles[first].size) +
+          maxDriftUnits(bubbles[second].size),
+      );
+    }
+  }
+});
+
+test("keeps every bubble at least 44px wide on the narrowest scene", () => {
+  const minScenePx = 280;
+
+  for (const bubble of packBubbles(6).bubbles) {
+    expect((bubble.size / 100) * minScenePx).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test("bubbles and labels stay apart and inside the container", () => {
   for (let count = 1; count <= 12; count += 1) {
     const { bubbles, height } = packBubbles(count);

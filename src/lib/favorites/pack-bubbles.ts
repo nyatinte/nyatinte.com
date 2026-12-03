@@ -12,7 +12,7 @@ export interface BubbleLayout {
 export const MIN_BUBBLE_GAP = 7;
 export const LABEL_HEIGHT = 9;
 
-const bubbleSizes = [46, 36, 40, 32, 38, 34, 42, 30, 36, 40, 32, 38];
+const bubbleSizes = [46, 40, 36, 34, 32, 30, 28, 28, 26, 26, 24, 24];
 
 interface Circle {
   cx: number;
