@@ -132,6 +132,9 @@ export default defineConfig(({ command, mode }) => ({
     __PREVIEW_PR__: JSON.stringify(process.env.PREVIEW_PR ?? ""),
     __PREVIEW_SHA__: JSON.stringify(process.env.PREVIEW_SHA ?? ""),
   },
+  devtools: {
+    apply: "serve",
+  },
   fmt: {
     endOfLine: "lf",
     ignorePatterns: [

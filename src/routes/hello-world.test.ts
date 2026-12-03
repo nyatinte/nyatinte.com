@@ -88,6 +88,18 @@ test("GET / serves the home page with an absolute canonical URL", async () => {
   }
 });
 
+test("the built Worker does not serve Vite DevTools", async () => {
+  const response = await fetch(new URL("/", targetUrl));
+  expect(response.status).toBe(200);
+  const body = await response.text();
+  expect(body).not.toContain("/__devtools/embedded.js");
+
+  for (const path of ["/__devtools/", "/__devtools/embedded.js"]) {
+    const response = await fetch(new URL(path, targetUrl));
+    expect(response.status, path).toBe(404);
+  }
+});
+
 test("a colocated article OGP is served by the built Worker", async () => {
   const page = await fetch(new URL("/log/cua-computer-use", targetUrl));
   expect(page.status).toBe(200);
