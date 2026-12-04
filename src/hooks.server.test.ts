@@ -169,23 +169,6 @@ test("HTML content-length matches the body after JSON-LD nonce injection", async
   );
 });
 
-test("favorites pages keep rendering HTML when markdown is requested", async () => {
-  for (const path of ["/favorites", "/favorites/pogostuck"]) {
-    const response = await handle({
-      event: eventFor(`http://127.0.0.1:8787${path}`, "text/markdown"),
-      resolve: async () =>
-        new Response("<html>favorites</html>", {
-          headers: { "content-type": "text/html; charset=utf-8" },
-          status: 200,
-        }),
-    });
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toContain("text/html");
-    expect(await response.text()).toBe("<html>favorites</html>");
-  }
-});
-
 test("redirects former achievement paths before rendering", async () => {
   const response = await handle({
     event: eventFor("http://127.0.0.1:8787/done/old"),

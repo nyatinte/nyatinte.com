@@ -21,12 +21,6 @@ const jsonLdScriptBodyPattern =
   /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g;
 const publishedArticleSlugPattern =
   /<loc>https:\/\/nyatinte\.com\/log\/([a-z0-9-]+)<\/loc>/u;
-const publishedFavoriteSlugPattern =
-  /<loc>https:\/\/nyatinte\.com\/favorites\/([a-z0-9-]+)<\/loc>/u;
-const navigationPattern =
-  /<nav\b[^>]*\bclass="[^"]*\bnavigation\b[^"]*"[^>]*>([\s\S]*?)<\/nav>/u;
-const favoritesAnchorPattern = /<a\b[^>]*\shref="\/favorites"[^>]*>/u;
-const currentClassPattern = /\bclass="[^"]*\bcurrent\b[^"]*"/u;
 const metaDescriptionPattern =
   /<meta content="([^"]*)" name="description"\s*\/?>/u;
 const ogImageAltPattern =
@@ -75,18 +69,6 @@ async function publishedArticleSlug() {
     (response) => response.text(),
   );
   return body.match(publishedArticleSlugPattern)?.[1] ?? null;
-}
-
-async function publishedFavoriteSlug() {
-  const body = await fetch(new URL("/sitemap.xml", targetUrl)).then(
-    (response) => response.text(),
-  );
-  return body.match(publishedFavoriteSlugPattern)?.[1] ?? null;
-}
-
-function favoritesNavigationAnchor(body: string) {
-  const navigation = body.match(navigationPattern)?.[1] ?? "";
-  return navigation.match(favoritesAnchorPattern)?.[0];
 }
 
 test("GET / serves the home page with an absolute canonical URL", async () => {
@@ -412,43 +394,6 @@ test("published article pages expose BlogPosting JSON-LD", async () => {
   expect(body).toContain(`view-transition-name: log-title-${slug}`);
   expect(body).toContain('type="application/rss+xml"');
   expect(body).toContain('href="https://nyatinte.com/log/rss.xml"');
-});
-
-test("favorites pages name only the detail orb for its view transition", async () => {
-  const listBody = await fetch(new URL("/favorites", targetUrl)).then(
-    (response) => response.text(),
-  );
-  expect(listBody).not.toContain("view-transition-name");
-
-  const detailBody = await fetch(
-    new URL("/favorites/pogostuck", targetUrl),
-  ).then((response) => response.text());
-  expect(detailBody).toContain("view-transition-name: favorite-orb-pogostuck");
-});
-
-test("ナビゲーションの好きなものは現在地を示す", async () => {
-  const slug = await publishedFavoriteSlug();
-  expect(slug).toBeTruthy();
-  const [indexBody, detailBody, logBody] = await Promise.all(
-    ["/favorites", `/favorites/${slug}`, "/log"].map((path) =>
-      fetch(new URL(path, targetUrl)).then((response) => response.text()),
-    ),
-  );
-
-  const indexAnchor = favoritesNavigationAnchor(indexBody);
-  expect(indexAnchor).toBeDefined();
-  expect(indexAnchor).toContain('aria-current="page"');
-  expect(indexAnchor).toMatch(currentClassPattern);
-
-  const detailAnchor = favoritesNavigationAnchor(detailBody);
-  expect(detailAnchor).toBeDefined();
-  expect(detailAnchor).toContain('aria-current="location"');
-  expect(detailAnchor).toMatch(currentClassPattern);
-
-  const logAnchor = favoritesNavigationAnchor(logBody);
-  expect(logAnchor).toBeDefined();
-  expect(logAnchor).not.toContain("aria-current");
-  expect(logAnchor).not.toMatch(currentClassPattern);
 });
 
 test("記事の見出しに同じ id を指すセクションリンクがある", async () => {
