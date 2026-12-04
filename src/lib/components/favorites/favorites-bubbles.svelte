@@ -268,7 +268,7 @@
     text-decoration: none;
     -webkit-user-drag: none;
     user-select: none;
-    touch-action: none;
+    touch-action: pan-y;
     translate: var(--drag-x, 0) var(--drag-y, 0);
 
     --bubble-drift: clamp(4px, 2.6%, 9px);
@@ -339,7 +339,7 @@
   }
 
   .bubble:focus-visible .orb {
-    outline: 2px solid var(--home-accent);
+    outline: 2px solid currentcolor;
     outline-offset: 3px;
   }
 

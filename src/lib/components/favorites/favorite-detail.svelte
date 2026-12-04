@@ -128,7 +128,7 @@
   }
 
   .links a:focus-visible {
-    outline: 2px solid var(--home-accent);
+    outline: 2px solid currentcolor;
     outline-offset: 3px;
   }
 
