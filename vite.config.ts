@@ -3,13 +3,15 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { varlockVitePlugin } from "@varlock/vite-integration";
 import { mdsvex } from "mdsvex";
-import type { PreprocessorGroup } from "svelte/compiler";
 import type { Plugin } from "vite";
 import nkzw from "@nkzw/oxlint-config";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
 import { defineConfig } from "vite-plus";
 import { transformArticleDirectives } from "./src/lib/log/article-directives";
-import { remarkHeadingIds } from "./src/lib/log/remark-heading-ids";
+import {
+  headingSlug,
+  remarkHeadingIds,
+} from "./src/lib/log/remark-heading-ids";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
 import { buildZbSearchIndex } from "./src/lib/search/zb-build";
 
@@ -37,36 +39,25 @@ function zbSearchDevMiddleware(): Plugin {
   };
 }
 
-function svelteMarkdown(): PreprocessorGroup {
-  const processor = mdsvex({
-    extensions: [".md", ".svx"],
-    highlight: false,
-    remarkPlugins: [remarkHeadingIds],
-    smartypants: false,
-  });
+function articleDirectives(): Plugin {
   return {
-    async markup(options) {
-      const filename = options.filename ?? "";
-      const source =
-        filename.endsWith(".md") || filename.endsWith(".svx")
-          ? transformArticleDirectives(options.content, filename)
-          : options.content;
-      const result = await processor.markup({
-        content: source,
-        filename: options.filename,
-      });
-      if (!result?.code) {
-        return result;
+    enforce: "pre",
+    name: "article-directives",
+    transform(code, id) {
+      const queryIndex = id.indexOf("?");
+      if (
+        queryIndex >= 0 &&
+        (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
+          /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
+      ) {
+        return;
       }
-      return {
-        ...result,
-        code: result.code.replaceAll(
-          '<script context="module">',
-          "<script module>",
-        ),
-      };
+      const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
+      if (!path.endsWith(".md") && !path.endsWith(".svx")) {
+        return;
+      }
+      return { code: transformArticleDirectives(code, id), map: null };
     },
-    name: "mdsvex",
   };
 }
 
@@ -168,6 +159,13 @@ export default defineConfig(({ command, mode }) => ({
           zbSearchDevMiddleware(),
           logFrontmatterPlugin(),
           varlockVitePlugin(),
+          articleDirectives(),
+          mdsvex({
+            extensions: [".md", ".svx"],
+            heading_ids: { slug: headingSlug },
+            highlight: false,
+            parse_plugins: [remarkHeadingIds],
+          }),
           sveltekit({
             adapter: adapter(),
             compilerOptions: {
@@ -193,8 +191,6 @@ export default defineConfig(({ command, mode }) => ({
               },
               mode: "auto",
             },
-            extensions: [".svelte", ".md", ".svx"],
-            preprocess: svelteMarkdown(),
           }),
         ],
   test: {

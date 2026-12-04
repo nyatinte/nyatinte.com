@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { mdsvex } from "mdsvex";
+import { compile } from "mdsvex/compile";
 import {
   stripDirectiveMarkers,
   transformArticleDirectives,
@@ -152,19 +152,37 @@ test("transformArticleDirectives leaves a fenced ::: alone and does not inject i
   expect(transformArticleDirectives(source, "post.md")).toBe(source);
 });
 
-test("mdsvex compiles a transformed figure into the Svelte component tag", async () => {
+test("mdsvex compiles a transformed figure into the Svelte component tag", () => {
   const transformed = transformArticleDirectives(article, "example.svx");
-  const compiled = await mdsvex({
-    highlight: false,
-    smartypants: false,
-  }).markup({
-    content: transformed,
+  const compiled = compile(transformed, {
     filename: "example.svx",
+    highlight: false,
   });
-  expect(compiled?.code).toContain("<ArticleFigure");
-  expect(compiled?.code).toContain("</ArticleFigure>");
-  expect(compiled?.code).toContain("図のタイトル");
-  expect(compiled?.code).toContain('class="scene"');
+  expect(compiled.code).toContain("<ArticleFigure");
+  expect(compiled.code).toContain("</ArticleFigure>");
+  expect(compiled.code).toContain("図のタイトル");
+  expect(compiled.code).toContain('class="scene"');
+});
+
+test("mdsvex compiles directive text without an extra paragraph", () => {
+  const source = `:::x-post{href="https://x.com/nyatinte/status/1"}
+ポストの本文
+:::
+
+:::closing
+飛びつきます
+:::
+`;
+  const compiled = compile(transformArticleDirectives(source, "example.svx"), {
+    filename: "example.svx",
+    highlight: false,
+  });
+  expect(compiled.code).toContain(
+    '<XPostCard href={"https://x.com/nyatinte/status/1"}>ポストの本文</XPostCard>',
+  );
+  expect(compiled.code).toContain(
+    "<ArticleClosing>飛びつきます</ArticleClosing>",
+  );
 });
 
 test("stripSvelteBlocks keeps directive source and still drops style", () => {
