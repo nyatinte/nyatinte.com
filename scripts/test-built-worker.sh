@@ -62,7 +62,7 @@ cleanup() {
   fi
   # Safety net for children that were reparented before the tree was collected.
   if command -v pkill >/dev/null 2>&1; then
-    pkill -f "cloudflare/_worker.js --local --port ${port}" >/dev/null 2>&1 || true
+    pkill -f "wrangler.* dev --local --port ${port}" >/dev/null 2>&1 || true
   fi
   rm -f "${log_file}"
 }
