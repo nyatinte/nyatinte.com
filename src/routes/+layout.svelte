@@ -8,6 +8,11 @@
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
   import {
+    clearOrbTransitionSlug,
+    setOrbTransitionSlug,
+  } from "../lib/favorites/orb-transition.svelte";
+  import { favoriteTransitionSlug } from "../lib/favorites/view-transition";
+  import {
     type HomeTheme,
     homeThemeMessage,
     nextHomeTheme,
@@ -42,8 +47,9 @@
     const from = navigation.from?.url.pathname ?? "";
     const to = navigation.to.url.pathname;
     const direction = homeTransitionDirection(from, to);
+    const favoriteSlug = favoriteTransitionSlug(from, to);
     if (
-      !(direction || shouldStartArticleTransition(from, to)) ||
+      !(direction || shouldStartArticleTransition(from, to) || favoriteSlug) ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       typeof document.startViewTransition !== "function"
     ) {
@@ -54,6 +60,9 @@
       if (direction) {
         document.documentElement.dataset.homeTransition = direction;
       }
+      const favoriteToken = favoriteSlug
+        ? setOrbTransitionSlug(favoriteSlug)
+        : null;
       const transition = document.startViewTransition(async () => {
         resolve();
         await navigation.complete;
@@ -64,6 +73,9 @@
           document.documentElement.dataset.homeTransition === direction
         ) {
           delete document.documentElement.dataset.homeTransition;
+        }
+        if (favoriteToken !== null) {
+          clearOrbTransitionSlug(favoriteToken);
         }
       });
     });
