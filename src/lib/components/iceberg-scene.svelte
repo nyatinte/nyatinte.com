@@ -315,8 +315,7 @@
         translate: -50% -50%;
       }
       .sun {
-        inset-block-start: 8%;
-        inset-inline-start: 30%;
+        inset-block-start: var(--home-sun-top, 8%);
       }
       .moon {
         inset-block-start: 92%;

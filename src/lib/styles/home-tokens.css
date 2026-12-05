@@ -10,6 +10,20 @@ html[data-home-theme="dark"] {
   color-scheme: dark;
 }
 
+html[data-home-theme="evening"] {
+  --home-scheme: dark;
+  --home-initial-orbit: 0deg;
+  --home-initial-aurora-opacity: 0.1;
+  --home-sun-top: 23%;
+  --home-background: oklch(40% 0.045 18deg);
+  --home-sky: oklch(48% 0.05 20deg);
+  --home-cloud: oklch(68% 0.045 45deg);
+  --home-nav-background: oklch(30% 0.04 20deg / 88%);
+  --home-sun: oklch(72% 0.16 46deg);
+  --home-aurora-base: oklch(32% 0.06 350deg);
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
   html:not([data-home-theme]) {
     --home-initial-orbit: 180deg;

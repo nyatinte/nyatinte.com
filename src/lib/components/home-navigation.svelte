@@ -5,6 +5,7 @@
   import moonIcon from "@tabler/icons/outline/moon.svg?url";
   import notebook from "@tabler/icons/outline/notebook.svg?url";
   import sunIcon from "@tabler/icons/outline/sun.svg?url";
+  import sunsetIcon from "@tabler/icons/outline/sunset.svg?url";
   import { page } from "$app/state";
 
   const isHome = $derived(page.url.pathname === "/");
@@ -59,16 +60,21 @@
       <span class="sr-only">X: @nyatinte</span>
     </a>
     <button
-      aria-label="ライト・ダークを切り替え"
+      aria-label="ライト・夕方・ダークを切り替え"
       class="theme-toggle"
       onclick={toggleTheme}
-      title="ライト・ダークを切り替え"
+      title="ライト・夕方・ダークを切り替え"
       type="button"
     >
       <span
         aria-hidden="true"
         class="icon"
         style:mask-image={`url("${sunIcon}")`}
+      ></span>
+      <span
+        aria-hidden="true"
+        class="icon"
+        style:mask-image={`url("${sunsetIcon}")`}
       ></span>
       <span
         aria-hidden="true"
@@ -155,8 +161,8 @@
         mask-size: contain;
       }
       .theme-toggle .icon {
-        inline-size: 0.9rem;
-        block-size: 0.9rem;
+        inline-size: 0.85rem;
+        block-size: 0.85rem;
       }
       @media (forced-colors: active) {
         .icon {

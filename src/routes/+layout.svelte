@@ -8,11 +8,14 @@
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
   import {
+    HOME_THEME_ORBIT,
     type HomeTheme,
     homeThemeMessage,
+    homeThemeOrbitStep,
     nextHomeTheme,
     persistHomeTheme,
     readAppliedHomeTheme,
+    resolveHomeTheme,
   } from "../lib/home-theme";
   import { HOME_THEME_COLOR } from "../lib/home-theme-color";
   import { homeTransitionDirection } from "../lib/home-transition";
@@ -29,10 +32,13 @@
   });
 
   function toggleTheme() {
-    theme = nextHomeTheme(theme);
-    orbitTurn = (orbitTurn ?? (theme === "light" ? 180 : 0)) + 180;
-    themeMessage = homeThemeMessage(theme);
-    persistHomeTheme(theme);
+    const from = resolveHomeTheme(theme);
+    const next = nextHomeTheme(from);
+    theme = next;
+    orbitTurn =
+      (orbitTurn ?? HOME_THEME_ORBIT[from]) + homeThemeOrbitStep(from, next);
+    themeMessage = homeThemeMessage(next);
+    persistHomeTheme(next);
   }
 
   onNavigate((navigation) => {
