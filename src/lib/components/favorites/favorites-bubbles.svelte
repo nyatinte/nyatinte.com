@@ -16,8 +16,19 @@
 
   let { favorites }: { favorites: Array<Favorite> } = $props();
 
-  const layout = $derived(packBubbles(favorites.length));
   let scene = $state<HTMLElement>();
+  let sceneWidth = $state(
+    typeof window === "undefined"
+      ? 350
+      : Math.min(52 * 16, window.innerWidth - 2.5 * 16),
+  );
+  const layout = $derived(
+    packBubbles(
+      favorites.length,
+      sceneWidth,
+      favorites.map((favorite) => favorite.title),
+    ),
+  );
   let offsets = $state<Array<MotionState>>(
     untrack(() => favorites.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }))),
   );
@@ -43,6 +54,18 @@
   let suppressTimer: ReturnType<typeof setTimeout> | undefined;
   let frame = 0;
   let lastTime = 0;
+
+  $effect(() => {
+    if (!scene) {
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      sceneWidth = entry.contentRect.width;
+    });
+    observer.observe(scene);
+    sceneWidth = scene.getBoundingClientRect().width;
+    return () => observer.disconnect();
+  });
 
   function startLoop() {
     if (frame === 0) {
@@ -212,6 +235,7 @@
     <a
       class="bubble"
       class:dragging={draggingIndex === index}
+      class:label-above={bubble.labelAbove}
       href={`/favorites/${favorite.slug}`}
       style:left={`${bubble.x}%`}
       style:top={`${(bubble.y / layout.height) * 100}%`}
@@ -271,7 +295,7 @@
     touch-action: pan-y;
     translate: var(--drag-x, 0) var(--drag-y, 0);
 
-    --bubble-drift: clamp(4px, 2.6%, 9px);
+    --bubble-drift: clamp(4px, 2.2%, 6px);
     animation: bubble-drift var(--bubble-duration, 15s) linear infinite;
     animation-delay: var(--bubble-delay, 0s);
     will-change: transform, translate;
@@ -317,6 +341,12 @@
     line-clamp: 2;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+  }
+
+  .label-above .label {
+    top: auto;
+    bottom: 100%;
+    padding-block: 0 0.25rem;
   }
 
   .bubble:hover .orb img {
