@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import type { Snippet } from "svelte";
-  import { type HomeTheme, readAppliedHomeTheme } from "../home-theme";
+  import { readAppliedHomeTheme, resolveHomeTheme } from "../home-theme";
 
   let { href, children }: { href: string; children?: Snippet } = $props();
 
@@ -17,7 +17,7 @@
     widgets?: { load: (element: HTMLElement) => Promise<void> };
   };
 
-  let theme = $state<HomeTheme | null>(null);
+  let theme = $state<"light" | "dark" | null>(null);
   let wrapper = $state<HTMLDivElement>();
   let minBlockSize = $state<string>();
   let eventsBound = false;
@@ -26,11 +26,11 @@
     return (window as Window & { twttr?: TwitterWidgets }).twttr;
   }
 
-  function readTheme(): HomeTheme {
-    return (
-      readAppliedHomeTheme() ??
-      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-    );
+  // X の埋め込みは light と dark しか受け付けないので、夕方は dark にする。
+  function readTheme(): "light" | "dark" {
+    return resolveHomeTheme(readAppliedHomeTheme()) === "light"
+      ? "light"
+      : "dark";
   }
 
   function bindEvents(twttr: TwitterWidgets) {
