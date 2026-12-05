@@ -4,16 +4,18 @@
 
 ## 現在の画像
 
-一覧・詳細の6枚（Pogostuck、ゼリー、うどん、ラーメン、キーボード、ペンギン）は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
+一覧・詳細の6枚は、自作の SVG イラスト5枚と、本人のプレイ画面1枚で構成している。いずれも公式素材でも第三者素材でもない。
 
-- `static/images/favorites/pogostuck.svg`
-- `static/images/favorites/jelly.svg`
-- `static/images/favorites/udon.svg`
-- `static/images/favorites/ramen.svg`
-- `static/images/favorites/keyboard.svg`
-- `static/images/favorites/penguin.svg`
+- `static/images/favorites/pogostuck.webp` — Pogostuck の本人のプレイ画面（1280×1280 WebP）
+- `static/images/favorites/jelly.svg` — 自作 SVG イラスト
+- `static/images/favorites/udon.svg` — 自作 SVG イラスト
+- `static/images/favorites/ramen.svg` — 自作 SVG イラスト
+- `static/images/favorites/keyboard.svg` — 自作 SVG イラスト
+- `static/images/favorites/penguin.svg` — 自作 SVG イラスト
 
-Pogostuck のイラストは、T字ハンドル・シャフト・コイルバネ・フットパッドだけの汎用的なポゴスティックを氷の丘に置いた構図で、公式キャラクター、ロゴ、パッケージ、スクリーンショット、ゲーム内書体は使っていない。
+Pogostuck は nyatinte 本人が撮影したプレイ画面を使っている。公式のアートワークでも第三者素材でもなく、録画時に写り込んだ UI 部分はトリミングしてある。
+
+ゼリー、うどん、ラーメン、キーボード、ペンギンの5枚は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
 
 ## 公式 Pogostuck 画像の検討（2026-12-02）
 
@@ -28,7 +30,7 @@ Pogostuck のイラストは、T字ハンドル・シャフト・コイルバネ
 - 公式サイトの画像（`mainBig.jpg`、`screens.jpg` など）とフッターにも、利用許諾・クレジット指定・商用可否の記載がない。
 - Steam ストアのカプセル画像・スクリーンショットにも、第三者が再利用してよいという条件の記載がない。
 
-判断: 利用条件を確認できなかったため、公式画像は使わない。代わりに上の自作 SVG イラストを使う。
+判断: 利用条件を確認できなかったため、公式画像は使わない。代わりに本人のプレイ画面を使う。
 
 ## 画像を差し替えるとき
 

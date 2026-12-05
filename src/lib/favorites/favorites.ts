@@ -24,9 +24,9 @@ export const favorites: Array<Favorite> = [
     comment: "人間の成長を感じられました。今日も今日とてポゴの時間だ！",
     date: "2026-12-02",
     image: {
-      alt: "ポゴスティックのイラスト",
-      height: 960,
-      src: "/images/favorites/pogostuck.svg",
+      alt: "Pogostuckのプレイ画面",
+      height: 1280,
+      src: "/images/favorites/pogostuck.webp",
       width: 1280,
     },
     links: [
