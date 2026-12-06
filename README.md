@@ -24,6 +24,7 @@ pnpm dev
 | `pnpm run fmt`       | vp fmt と @rsvelte/fmt で整形                                        |
 | `pnpm run fmt:check` | 整形済みかを確認                                                     |
 | `pnpm build`         | SvelteKit Worker のビルド                                            |
+| `pnpm build:preview` | svelte-grab を使えるよう Svelte を開発モードでビルド                 |
 | `pnpm dev:worker`    | ビルド済み Worker をローカルの `:8787` で起動                        |
 | `pnpm preview`       | ビルド済み Worker を `:4173` で確認                                  |
 | `pnpm test`          | Vitest の単体・HTTP テスト                                           |
@@ -40,6 +41,8 @@ pnpm test
 ```
 
 HTTP テストの接続先は `VITE_HELLO_WORLD_URL` で変更できます。その他のスクリプトとバージョンは `package.json` を参照してください。
+
+`svelte-grab`（Alt+クリックでコンポーネント情報をコピー）は開発とプレビューだけで有効です。`pnpm dev` 以外で使うときは、`pnpm build` の代わりに `pnpm build:preview` でビルドしてから `pnpm dev:worker` を起動します。`APP_ENV=production` のビルドには含まれません。
 
 ## ログ
 

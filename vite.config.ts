@@ -89,6 +89,7 @@ const lint = {
     __PREVIEW_EDIT__: "readonly",
     __PREVIEW_PR__: "readonly",
     __PREVIEW_SHA__: "readonly",
+    __SVELTE_GRAB_ENABLED__: "readonly",
   },
   ignorePatterns: [
     ".agents/**",
@@ -121,6 +122,14 @@ const lint = {
 };
 
 export default defineConfig(({ command, mode }) => ({
+  build: {
+    rollupOptions: {
+      treeshake: {
+        moduleSideEffects: (id) =>
+          !id.includes("svelte-grab-touch-toggle.svelte"),
+      },
+    },
+  },
   check: {
     fmt: true,
     lint: false,
@@ -131,6 +140,9 @@ export default defineConfig(({ command, mode }) => ({
     ),
     __PREVIEW_PR__: JSON.stringify(process.env.PREVIEW_PR ?? ""),
     __PREVIEW_SHA__: JSON.stringify(process.env.PREVIEW_SHA ?? ""),
+    __SVELTE_GRAB_ENABLED__: JSON.stringify(
+      process.env.APP_ENV !== "production",
+    ),
   },
   fmt: {
     endOfLine: "lf",

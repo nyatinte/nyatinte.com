@@ -3,10 +3,12 @@
   import "../lib/styles/home-tokens.css";
   import "../lib/styles/share-action.css";
   import { onMount } from "svelte";
+  import { SvelteGrab } from "svelte-grab";
   import { onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
+  import SvelteGrabTouchToggle from "../lib/components/svelte-grab-touch-toggle.svelte";
   import {
     type HomeTheme,
     homeThemeMessage,
@@ -106,6 +108,10 @@
     <BackToTop />
   {/if}
   {@render children()}
+  {#if __SVELTE_GRAB_ENABLED__}
+    <SvelteGrab />
+    <SvelteGrabTouchToggle />
+  {/if}
 </div>
 
 <style>
