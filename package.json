@@ -19,6 +19,7 @@
   "type": "module",
   "scripts": {
     "build": "wrangler types --include-main-module=false && svelte-kit sync && vp build && pnpm search:index",
+    "build:preview": "NODE_ENV=development pnpm build",
     "check": "node --test scripts/test-parse-wrangler-version-id.mjs scripts/test-parse-preview-url.mjs && wrangler types --include-main-module=false && svelte-kit sync && pnpm run fmt:svelte:check && pnpm run lint && vp check && svelte-check --tsconfig ./tsconfig.json",
     "check:ci": "APP_ENV=test CF_SEND_TELEMETRY=false sh -c 'pnpm check && pnpm build && pnpm test:http'",
     "deploy": "sh scripts/deploy-worker.sh",
@@ -68,6 +69,7 @@
     "stylelint-config-standard": "41.1.0",
     "svelte": "5.59.1",
     "svelte-check": "4.7.8",
+    "svelte-grab": "1.4.2",
     "svelte-vitals": "0.57.1",
     "tsx": "4.23.15",
     "typescript": "6.0.3",

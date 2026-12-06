@@ -3,6 +3,7 @@
   import "../lib/styles/home-tokens.css";
   import "../lib/styles/share-action.css";
   import { onMount } from "svelte";
+  import { SvelteGrab } from "svelte-grab";
   import { onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
@@ -106,6 +107,9 @@
     <BackToTop />
   {/if}
   {@render children()}
+  {#if __SVELTE_GRAB_ENABLED__}
+    <SvelteGrab />
+  {/if}
 </div>
 
 <style>
