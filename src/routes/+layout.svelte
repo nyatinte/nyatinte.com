@@ -8,6 +8,7 @@
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
+  import SvelteGrabTouchToggle from "../lib/components/svelte-grab-touch-toggle.svelte";
   import {
     type HomeTheme,
     homeThemeMessage,
@@ -109,6 +110,7 @@
   {@render children()}
   {#if __SVELTE_GRAB_ENABLED__}
     <SvelteGrab />
+    <SvelteGrabTouchToggle />
   {/if}
 </div>
 

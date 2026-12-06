@@ -122,6 +122,14 @@ const lint = {
 };
 
 export default defineConfig(({ command, mode }) => ({
+  build: {
+    rollupOptions: {
+      treeshake: {
+        moduleSideEffects: (id) =>
+          !id.includes("svelte-grab-touch-toggle.svelte"),
+      },
+    },
+  },
   check: {
     fmt: true,
     lint: false,
