@@ -4,18 +4,41 @@
 
 ## 現在の画像
 
-一覧・詳細の6枚は、自作の SVG イラスト5枚と、本人のプレイ画面1枚で構成している。いずれも公式素材でも第三者素材でもない。
+一覧・詳細の16枚は、本人のプレイ画面1枚・本人の写真2枚・自作 SVG イラスト7枚・公式画像6枚で構成している。
 
-- `static/images/favorites/pogostuck.webp` — Pogostuck の本人のプレイ画面（1280×1280 WebP）
-- `static/images/favorites/jelly.svg` — 自作 SVG イラスト
-- `static/images/favorites/udon.svg` — 自作 SVG イラスト
-- `static/images/favorites/ramen.svg` — 自作 SVG イラスト
-- `static/images/favorites/keyboard.svg` — 自作 SVG イラスト
-- `static/images/favorites/penguin.svg` — 自作 SVG イラスト
+### 本人の写真・プレイ画面
 
-Pogostuck は nyatinte 本人が撮影したプレイ画面を使っている。公式のアートワークでも第三者素材でもなく、録画時に写り込んだ UI 部分はトリミングしてある。
+- `static/images/favorites/pogostuck.webp` — Pogostuck の本人のプレイ画面（1280×1280 WebP、録画時に写り込んだ UI 部分はトリミング済み）
+- `static/images/favorites/penguin-african.webp` — アフリカペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
+- `static/images/favorites/penguin-magellanic.webp` — マゼランペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 
-ゼリー、うどん、ラーメン、キーボード、ペンギンの5枚は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
+### 自作 SVG イラスト
+
+以下の7枚は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
+
+- `static/images/favorites/fromsoftware.svg`
+- `static/images/favorites/apple.svg`
+- `static/images/favorites/keyboard.svg`
+- `static/images/favorites/ramen.svg`
+- `static/images/favorites/udon.svg`
+- `static/images/favorites/indie-games.svg`
+- `static/images/favorites/jelly.svg`
+
+### 公式画像
+
+| ファイル                                            | 出典URL                                                                                                      | 権利者表記                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `static/images/favorites/apple-iphone-17.webp`      | https://www.apple.com/newsroom/2025/09/apple-debuts-iphone-17/                                               | © Apple Inc.                                                |
+| `static/images/favorites/apple-macbook-air-m5.webp` | https://www.apple.com/newsroom/2026/03/apple-introduces-the-new-macbook-air-with-m5/                         | © Apple Inc.                                                |
+| `static/images/favorites/apple-ipad-mini.webp`      | https://www.apple.com/newsroom/2024/10/apple-introduces-powerful-new-ipad-mini-built-for-apple-intelligence/ | © Apple Inc.                                                |
+| `static/images/favorites/apple-airpods-pro-3.webp`  | https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/              | © Apple Inc.                                                |
+| `static/images/favorites/elden-ring.webp`           | https://store.steampowered.com/app/1245620/                                                                  | ©BANDAI NAMCO Entertainment Inc. / ©2022 FromSoftware, Inc. |
+| `static/images/favorites/sekiro.webp`               | https://store.steampowered.com/app/814380/                                                                   | ©2019 FromSoftware, Inc.                                    |
+
+- Apple Newsroom の画像は個人的・非商用の利用条件に従い、切り抜き・加工はせず縮小とWebP変換のみ。
+- ELDEN RING と SEKIRO はフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）でキービジュアル・スクリーンショットを自分のWebサイトに掲載できる範囲で、Steam ストアのスクリーンショットを縮小して使う。
+- Bloodborne はガイドラインの対象外（著作権はソニー・インタラクティブエンタテインメント）なので公式画像は使わない。
+- ホットリンクはしない。
 
 ## 公式 Pogostuck 画像の検討（2026-12-02）
 
@@ -34,6 +57,6 @@ Pogostuck は nyatinte 本人が撮影したプレイ画面を使っている。
 
 ## 画像を差し替えるとき
 
-画像の差し替えは、その項目の `image`（`src`、`width`、`height`、`alt`）を `src/lib/favorites/favorites.ts` で変え、ファイルを `static/images/favorites/` に置くだけでよい。コンポーネント側のパスは変えない。
+画像の差し替えは、`src/lib/favorites/favorites.ts` の該当項目の `image`（`src`、`width`、`height`、`alt`）または `gallery`（`src`、`width`、`height`、`alt`、任意の `caption`、任意の `credit.notice` と `credit.sourceUrl`）を変え、ファイルを `static/images/favorites/` に置くだけでよい。コンポーネント側のパスは変えない。
 
 差し替える画像が自作でない場合は、先にこのファイルへ出典 URL、ライセンス、クレジット表記を記録する。利用条件を確認できない画像は使わず、ホットリンクもしない。
