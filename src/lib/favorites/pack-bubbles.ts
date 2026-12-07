@@ -15,7 +15,7 @@ const DRIFT_PX = 6;
 const VISUAL_GAP_PX = 8;
 const MIN_TAP_PX = 44;
 const GOLDEN_DEGREES = (Math.PI * (3 - Math.sqrt(5)) * 180) / Math.PI;
-const bubbleAngles = [26, 154, 208, 270, 338];
+const bubbleAngles = [22, 158, 204, 294, 338, 68, 114, 248];
 const CJK = /[\u3000-\u9fff\uff00-\uffef]/u;
 
 interface Circle {

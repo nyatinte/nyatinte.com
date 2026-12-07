@@ -1,10 +1,105 @@
 <script lang="ts">
   import externalLink from "@tabler/icons/outline/external-link.svg?url";
-  import type { Favorite } from "../../favorites/favorites";
+  import type {
+    Favorite,
+    FavoriteLink,
+    GalleryImage,
+  } from "../../favorites/favorites";
   import { favoriteOrbTransitionName } from "../../favorites/view-transition";
 
   let { favorite }: { favorite: Favorite } = $props();
 </script>
+
+{#snippet renderLines(lines: Array<string>)}
+  <div class="lines">
+    {#each lines as line, index (index)}
+      <p>{line}</p>
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet renderGallery(images: Array<GalleryImage>)}
+  <div class="gallery">
+    {#each images as image (image.src)}
+      <figure class="gallery-item">
+        <div class="gallery-frame">
+          <img
+            alt={image.alt}
+            height={image.height}
+            loading="lazy"
+            src={image.src}
+            width={image.width}
+          />
+        </div>
+        {#if image.caption || image.credit}
+          <figcaption>
+            {#if image.caption}
+              <span class="caption">{image.caption}</span>
+            {/if}
+            {#if image.credit}
+              <span class="credit">
+                <span>{image.credit.notice}</span>
+                <a
+                  href={image.credit.sourceUrl}
+                  rel="noopener noreferrer"
+                  target="_blank">出典</a
+                >
+              </span>
+            {/if}
+          </figcaption>
+        {/if}
+      </figure>
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet renderLinks(links: Array<FavoriteLink>)}
+  <ul class="links">
+    {#each links as link (link.href)}
+      {@const external = link.href.startsWith("https://")}
+      <li>
+        <a
+          class:link-card={Boolean(link.thumbnail)}
+          href={link.href}
+          rel={external ? "noopener noreferrer" : undefined}
+          target={external ? "_blank" : undefined}
+        >
+          {#if link.thumbnail}
+            <span class="link-thumb">
+              <img
+                alt={link.thumbnail.alt}
+                class="link-thumb-img"
+                height={link.thumbnail.height}
+                loading="lazy"
+                src={link.thumbnail.src}
+                width={link.thumbnail.width}
+              />
+            </span>
+            <span class="link-card-label">
+              <span>{link.label}</span>
+              {#if external}
+                <span
+                  aria-hidden="true"
+                  class="external"
+                  style:mask-image={`url("${externalLink}")`}
+                ></span>
+              {/if}
+            </span>
+          {:else}
+            {link.label}
+            {#if external}
+              <span
+                aria-hidden="true"
+                class="external"
+                style:mask-image={`url("${externalLink}")`}
+              ></span>
+            {/if}
+          {/if}
+        </a>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 <main class="favorite">
   <p class="back">
@@ -22,28 +117,31 @@
     />
   </div>
   <h1>{favorite.title}</h1>
-  <p class="comment">{favorite.comment}</p>
-  <ul class="links">
-    {#each favorite.links as link (link.href)}
-      {@const external = link.href.startsWith("https://")}
-      <li>
-        <a
-          href={link.href}
-          rel={external ? "noopener noreferrer" : undefined}
-          target={external ? "_blank" : undefined}
-        >
-          {link.label}
-          {#if external}
-            <span
-              aria-hidden="true"
-              class="external"
-              style:mask-image={`url("${externalLink}")`}
-            ></span>
-          {/if}
-        </a>
-      </li>
+  {#if favorite.lines?.length}
+    {@render renderLines(favorite.lines)}
+  {/if}
+  {#if favorite.gallery?.length}
+    {@render renderGallery(favorite.gallery)}
+  {/if}
+  {#if favorite.sections?.length}
+    {#each favorite.sections as section (section.heading)}
+      <section class="section">
+        <h2>{section.heading}</h2>
+        {#if section.lines?.length}
+          {@render renderLines(section.lines)}
+        {/if}
+        {#if section.gallery?.length}
+          {@render renderGallery(section.gallery)}
+        {/if}
+        {#if section.links?.length}
+          {@render renderLinks(section.links)}
+        {/if}
+      </section>
     {/each}
-  </ul>
+  {/if}
+  {#if favorite.links?.length}
+    {@render renderLinks(favorite.links)}
+  {/if}
 </main>
 
 <style>
@@ -58,6 +156,9 @@
   }
 
   .back a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
     color: inherit;
   }
 
@@ -95,9 +196,99 @@
     letter-spacing: -0.04em;
   }
 
-  .comment {
-    margin: 0 0 2rem;
+  .lines {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .lines p {
+    margin: 0;
     font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  .section {
+    margin-block-start: 2.25rem;
+  }
+
+  .section h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .gallery-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .gallery-frame {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--home-glacier-highlight);
+    border: 1px solid var(--home-nav-border);
+    border-radius: 1rem;
+  }
+
+  .gallery-frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 100%;
+    object-fit: contain;
+  }
+
+  .gallery:has(> :nth-child(2)) .gallery-frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .gallery:has(> :nth-child(2)) .gallery-frame img {
+    block-size: 100%;
+  }
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .caption {
+    font-weight: 600;
+  }
+
+  .credit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+
+  .credit a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin-block: -0.5rem;
+    color: inherit;
+    text-underline-offset: 0.2em;
   }
 
   .links {
@@ -122,17 +313,63 @@
     border-radius: 999px;
   }
 
+  .links li:has(> .link-card) {
+    inline-size: min(100%, 20rem);
+  }
+
+  .links a.link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+    inline-size: 100%;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 1rem;
+  }
+
+  .link-thumb {
+    display: block;
+    background: var(--home-glacier-highlight);
+    border-block-end: 1px solid var(--home-nav-border);
+  }
+
+  .link-thumb-img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: contain;
+  }
+
+  .link-card-label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 44px;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .credit a:hover,
   .links a:hover {
     color: var(--home-accent);
+  }
+
+  .links a:hover {
     border-color: var(--home-accent);
   }
 
+  .back a:focus-visible,
+  .credit a:focus-visible,
   .links a:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 3px;
   }
 
   .external {
+    flex-shrink: 0;
     inline-size: 0.8rem;
     block-size: 0.8rem;
     background-color: currentcolor;

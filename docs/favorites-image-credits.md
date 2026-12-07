@@ -4,18 +4,52 @@
 
 ## 現在の画像
 
-一覧・詳細の6枚は、自作の SVG イラスト5枚と、本人のプレイ画面1枚で構成している。いずれも公式素材でも第三者素材でもない。
+一覧・詳細の20枚は、本人のプレイ画面1枚・本人の写真2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト7枚・公式画像9枚で構成している。
 
-- `static/images/favorites/pogostuck.webp` — Pogostuck の本人のプレイ画面（1280×1280 WebP）
-- `static/images/favorites/jelly.svg` — 自作 SVG イラスト
-- `static/images/favorites/udon.svg` — 自作 SVG イラスト
-- `static/images/favorites/ramen.svg` — 自作 SVG イラスト
-- `static/images/favorites/keyboard.svg` — 自作 SVG イラスト
-- `static/images/favorites/penguin.svg` — 自作 SVG イラスト
+### 本人の写真・プレイ画面
 
-Pogostuck は nyatinte 本人が撮影したプレイ画面を使っている。公式のアートワークでも第三者素材でもなく、録画時に写り込んだ UI 部分はトリミングしてある。
+- `static/images/favorites/pogostuck.webp` — Pogostuck の本人のプレイ画面（1280×1280 WebP、録画時に写り込んだ UI 部分はトリミング済み）
+- `static/images/favorites/penguin-african.webp` — アフリカペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
+- `static/images/favorites/penguin-magellanic.webp` — マゼランペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 
-ゼリー、うどん、ラーメン、キーボード、ペンギンの5枚は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
+### 本人のYouTubeサムネイル
+
+- `static/images/favorites/elden-ring-radahn.webp` — nyatinte本人のYouTube動画（https://youtu.be/dZXQQgKW5hE）の公式サムネイルを `i.ytimg.com` から取得し、切り抜きせず縮小なしで WebP に変換した（1280×720）。ページ上に権利者表記は出さない（本人の動画）。ホットリンクはしない。
+
+### 自作 SVG イラスト
+
+以下の7枚は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
+
+- `static/images/favorites/fromsoftware.svg`
+- `static/images/favorites/apple.svg`
+- `static/images/favorites/keyboard.svg`
+- `static/images/favorites/ramen.svg`
+- `static/images/favorites/udon.svg`
+- `static/images/favorites/indie-games.svg`
+- `static/images/favorites/jelly.svg`
+
+### 公式画像
+
+| ファイル                                            | 出典URL                                                                                                      | 権利者表記                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `static/images/favorites/apple-iphone-17.webp`      | https://www.apple.com/newsroom/2025/09/apple-debuts-iphone-17/                                               | © Apple Inc.                                                              |
+| `static/images/favorites/apple-macbook-air-m5.webp` | https://www.apple.com/newsroom/2026/03/apple-introduces-the-new-macbook-air-with-m5/                         | © Apple Inc.                                                              |
+| `static/images/favorites/apple-ipad-mini.webp`      | https://www.apple.com/newsroom/2024/10/apple-introduces-powerful-new-ipad-mini-built-for-apple-intelligence/ | © Apple Inc.                                                              |
+| `static/images/favorites/apple-airpods-pro-3.webp`  | https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/              | © Apple Inc.                                                              |
+| `static/images/favorites/elden-ring.webp`           | https://store.steampowered.com/app/1245620/                                                                  | ©BANDAI NAMCO Entertainment Inc. / ©2022 FromSoftware, Inc.               |
+| `static/images/favorites/sekiro.webp`               | https://store.steampowered.com/app/814380/                                                                   | ©2019 FromSoftware, Inc.                                                  |
+| `static/images/favorites/bloodborne-1.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
+| `static/images/favorites/bloodborne-2.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
+| `static/images/favorites/bloodborne-3.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
+
+- Apple Newsroom の画像は個人的・非商用の利用条件に従い、切り抜き・加工はせず縮小とWebP変換のみ。
+- ELDEN RING と SEKIRO はフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）でキービジュアル・スクリーンショットを自分のWebサイトに掲載できる範囲で、Steam ストアのスクリーンショットを縮小して使う。
+- Bloodborne の公式スクリーンショットは、サイト運営者本人の判断で掲載する。参照として指定されたのはフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）である。このガイドラインは Bloodborne を対象外（著作権はソニー・インタラクティブエンタテインメント）と明記しており、Bloodborne を対象として許諾しているわけではない。画像は PlayStation 公式のゲームページ（https://www.playstation.com/ja-jp/games/bloodborne/）のスクリーンショットを、切り抜きせず縮小と WebP 変換のみして使う。権利者表記は同ページの「©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.」に従う。ホットリンクはしない。
+  - 元画像アセット URL（切り抜きなし、縮小と WebP 変換のみ）:
+    - `bloodborne-1.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTGUrxzBv9Nq3FLIHzPtYK/SS1.jpg
+    - `bloodborne-2.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTziTPVFoUzYCXnXKWHow5/SS2.jpg
+    - `bloodborne-3.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTXOepL74u8dPal5ZIluLe/SS3.jpg
+- ホットリンクはしない。
 
 ## 公式 Pogostuck 画像の検討（2026-12-02）
 
@@ -34,6 +68,6 @@ Pogostuck は nyatinte 本人が撮影したプレイ画面を使っている。
 
 ## 画像を差し替えるとき
 
-画像の差し替えは、その項目の `image`（`src`、`width`、`height`、`alt`）を `src/lib/favorites/favorites.ts` で変え、ファイルを `static/images/favorites/` に置くだけでよい。コンポーネント側のパスは変えない。
+画像の差し替えは、`src/lib/favorites/favorites.ts` の該当項目の `image`（`src`、`width`、`height`、`alt`）または `gallery`（`src`、`width`、`height`、`alt`、任意の `caption`、任意の `credit.notice` と `credit.sourceUrl`）を変え、ファイルを `static/images/favorites/` に置くだけでよい。コンポーネント側のパスは変えない。
 
 差し替える画像が自作でない場合は、先にこのファイルへ出典 URL、ライセンス、クレジット表記を記録する。利用条件を確認できない画像は使わず、ホットリンクもしない。

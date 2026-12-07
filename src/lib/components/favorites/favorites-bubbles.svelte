@@ -338,6 +338,7 @@
     color: var(--home-foreground);
     text-align: center;
     text-wrap: balance;
+    line-break: strict;
     line-clamp: 2;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
