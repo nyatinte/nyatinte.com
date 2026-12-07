@@ -4,7 +4,7 @@
 
 ## 現在の画像
 
-一覧・詳細の17枚は、本人のプレイ画面1枚・本人の写真2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト7枚・公式画像6枚で構成している。
+一覧・詳細の20枚は、本人のプレイ画面1枚・本人の写真2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト7枚・公式画像9枚で構成している。
 
 ### 本人の写真・プレイ画面
 
@@ -30,18 +30,25 @@
 
 ### 公式画像
 
-| ファイル                                            | 出典URL                                                                                                      | 権利者表記                                                  |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `static/images/favorites/apple-iphone-17.webp`      | https://www.apple.com/newsroom/2025/09/apple-debuts-iphone-17/                                               | © Apple Inc.                                                |
-| `static/images/favorites/apple-macbook-air-m5.webp` | https://www.apple.com/newsroom/2026/03/apple-introduces-the-new-macbook-air-with-m5/                         | © Apple Inc.                                                |
-| `static/images/favorites/apple-ipad-mini.webp`      | https://www.apple.com/newsroom/2024/10/apple-introduces-powerful-new-ipad-mini-built-for-apple-intelligence/ | © Apple Inc.                                                |
-| `static/images/favorites/apple-airpods-pro-3.webp`  | https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/              | © Apple Inc.                                                |
-| `static/images/favorites/elden-ring.webp`           | https://store.steampowered.com/app/1245620/                                                                  | ©BANDAI NAMCO Entertainment Inc. / ©2022 FromSoftware, Inc. |
-| `static/images/favorites/sekiro.webp`               | https://store.steampowered.com/app/814380/                                                                   | ©2019 FromSoftware, Inc.                                    |
+| ファイル                                            | 出典URL                                                                                                      | 権利者表記                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `static/images/favorites/apple-iphone-17.webp`      | https://www.apple.com/newsroom/2025/09/apple-debuts-iphone-17/                                               | © Apple Inc.                                                              |
+| `static/images/favorites/apple-macbook-air-m5.webp` | https://www.apple.com/newsroom/2026/03/apple-introduces-the-new-macbook-air-with-m5/                         | © Apple Inc.                                                              |
+| `static/images/favorites/apple-ipad-mini.webp`      | https://www.apple.com/newsroom/2024/10/apple-introduces-powerful-new-ipad-mini-built-for-apple-intelligence/ | © Apple Inc.                                                              |
+| `static/images/favorites/apple-airpods-pro-3.webp`  | https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/              | © Apple Inc.                                                              |
+| `static/images/favorites/elden-ring.webp`           | https://store.steampowered.com/app/1245620/                                                                  | ©BANDAI NAMCO Entertainment Inc. / ©2022 FromSoftware, Inc.               |
+| `static/images/favorites/sekiro.webp`               | https://store.steampowered.com/app/814380/                                                                   | ©2019 FromSoftware, Inc.                                                  |
+| `static/images/favorites/bloodborne-1.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
+| `static/images/favorites/bloodborne-2.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
+| `static/images/favorites/bloodborne-3.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
 
 - Apple Newsroom の画像は個人的・非商用の利用条件に従い、切り抜き・加工はせず縮小とWebP変換のみ。
 - ELDEN RING と SEKIRO はフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）でキービジュアル・スクリーンショットを自分のWebサイトに掲載できる範囲で、Steam ストアのスクリーンショットを縮小して使う。
-- Bloodborne はフロム・ソフトウェアのガイドライン対象外（著作権はソニー・インタラクティブエンタテインメント）。SIEの「著作権について」（https://www.playstation.com/ja-jp/legal/about-copyrights/）は、SIEウェブサイトや販促物の画像のウェブサイトへの転載を許諾していない。シェア機能で自分のプレイを対応サービスへ上げることは許されるが、公式画像の転載はできないので、公式画像は使わない。
+- Bloodborne の公式スクリーンショットは、サイト運営者本人の判断で掲載する。参照として指定されたのはフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）である。このガイドラインは Bloodborne を対象外（著作権はソニー・インタラクティブエンタテインメント）と明記しており、Bloodborne を対象として許諾しているわけではない。画像は PlayStation 公式のゲームページ（https://www.playstation.com/ja-jp/games/bloodborne/）のスクリーンショットを、切り抜きせず縮小と WebP 変換のみして使う。権利者表記は同ページの「©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.」に従う。ホットリンクはしない。
+  - 元画像アセット URL（切り抜きなし、縮小と WebP 変換のみ）:
+    - `bloodborne-1.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTGUrxzBv9Nq3FLIHzPtYK/SS1.jpg
+    - `bloodborne-2.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTziTPVFoUzYCXnXKWHow5/SS2.jpg
+    - `bloodborne-3.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTXOepL74u8dPal5ZIluLe/SS3.jpg
 - ホットリンクはしない。
 
 ## 公式 Pogostuck 画像の検討（2026-12-02）

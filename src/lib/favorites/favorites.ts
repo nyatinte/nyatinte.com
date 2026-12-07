@@ -126,6 +126,41 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
         lines: ["攻め力1縛りで遊んだりしてる"],
       },
       {
+        gallery: [
+          {
+            alt: "Bloodborne のスクリーンショット",
+            credit: {
+              notice:
+                "©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.",
+              sourceUrl: "https://www.playstation.com/ja-jp/games/bloodborne/",
+            },
+            height: 720,
+            src: "/images/favorites/bloodborne-1.webp",
+            width: 1280,
+          },
+          {
+            alt: "Bloodborne のスクリーンショット",
+            credit: {
+              notice:
+                "©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.",
+              sourceUrl: "https://www.playstation.com/ja-jp/games/bloodborne/",
+            },
+            height: 720,
+            src: "/images/favorites/bloodborne-2.webp",
+            width: 1280,
+          },
+          {
+            alt: "Bloodborne のスクリーンショット",
+            credit: {
+              notice:
+                "©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.",
+              sourceUrl: "https://www.playstation.com/ja-jp/games/bloodborne/",
+            },
+            height: 720,
+            src: "/images/favorites/bloodborne-3.webp",
+            width: 1280,
+          },
+        ],
         heading: "Bloodborne",
       },
     ],
@@ -270,7 +305,7 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
         heading: "推し",
         links: [
           {
-            href: "https://x.com/showamengyo",
+            href: "https://tabelog.com/kanagawa/A1401/A140307/14075882/",
             label: "川の先の上",
           },
         ],
