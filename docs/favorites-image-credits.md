@@ -4,13 +4,17 @@
 
 ## 現在の画像
 
-一覧・詳細の16枚は、本人のプレイ画面1枚・本人の写真2枚・自作 SVG イラスト7枚・公式画像6枚で構成している。
+一覧・詳細の17枚は、本人のプレイ画面1枚・本人の写真2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト7枚・公式画像6枚で構成している。
 
 ### 本人の写真・プレイ画面
 
 - `static/images/favorites/pogostuck.webp` — Pogostuck の本人のプレイ画面（1280×1280 WebP、録画時に写り込んだ UI 部分はトリミング済み）
 - `static/images/favorites/penguin-african.webp` — アフリカペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 - `static/images/favorites/penguin-magellanic.webp` — マゼランペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
+
+### 本人のYouTubeサムネイル
+
+- `static/images/favorites/elden-ring-radahn.webp` — nyatinte本人のYouTube動画（https://youtu.be/dZXQQgKW5hE）の公式サムネイルを `i.ytimg.com` から取得し、切り抜きせず縮小なしで WebP に変換した（1280×720）。ページ上に権利者表記は出さない（本人の動画）。ホットリンクはしない。
 
 ### 自作 SVG イラスト
 
@@ -37,7 +41,7 @@
 
 - Apple Newsroom の画像は個人的・非商用の利用条件に従い、切り抜き・加工はせず縮小とWebP変換のみ。
 - ELDEN RING と SEKIRO はフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）でキービジュアル・スクリーンショットを自分のWebサイトに掲載できる範囲で、Steam ストアのスクリーンショットを縮小して使う。
-- Bloodborne はガイドラインの対象外（著作権はソニー・インタラクティブエンタテインメント）なので公式画像は使わない。
+- Bloodborne はフロム・ソフトウェアのガイドライン対象外（著作権はソニー・インタラクティブエンタテインメント）。SIEの「著作権について」（https://www.playstation.com/ja-jp/legal/about-copyrights/）は、SIEウェブサイトや販促物の画像のウェブサイトへの転載を許諾していない。シェア機能で自分のプレイを対応サービスへ上げることは許されるが、公式画像の転載はできないので、公式画像は使わない。
 - ホットリンクはしない。
 
 ## 公式 Pogostuck 画像の検討（2026-12-02）

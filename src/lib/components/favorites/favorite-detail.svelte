@@ -59,17 +59,41 @@
       {@const external = link.href.startsWith("https://")}
       <li>
         <a
+          class:link-card={Boolean(link.thumbnail)}
           href={link.href}
           rel={external ? "noopener noreferrer" : undefined}
           target={external ? "_blank" : undefined}
         >
-          {link.label}
-          {#if external}
-            <span
-              aria-hidden="true"
-              class="external"
-              style:mask-image={`url("${externalLink}")`}
-            ></span>
+          {#if link.thumbnail}
+            <span class="link-thumb">
+              <img
+                alt={link.thumbnail.alt}
+                class="link-thumb-img"
+                height={link.thumbnail.height}
+                loading="lazy"
+                src={link.thumbnail.src}
+                width={link.thumbnail.width}
+              />
+            </span>
+            <span class="link-card-label">
+              <span>{link.label}</span>
+              {#if external}
+                <span
+                  aria-hidden="true"
+                  class="external"
+                  style:mask-image={`url("${externalLink}")`}
+                ></span>
+              {/if}
+            </span>
+          {:else}
+            {link.label}
+            {#if external}
+              <span
+                aria-hidden="true"
+                class="external"
+                style:mask-image={`url("${externalLink}")`}
+              ></span>
+            {/if}
           {/if}
         </a>
       </li>
@@ -289,6 +313,45 @@
     border-radius: 999px;
   }
 
+  .links li:has(> .link-card) {
+    inline-size: min(100%, 20rem);
+  }
+
+  .links a.link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+    inline-size: 100%;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 1rem;
+  }
+
+  .link-thumb {
+    display: block;
+    background: var(--home-glacier-highlight);
+    border-block-end: 1px solid var(--home-nav-border);
+  }
+
+  .link-thumb-img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: contain;
+  }
+
+  .link-card-label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 44px;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
   .credit a:hover,
   .links a:hover {
     color: var(--home-accent);
@@ -306,6 +369,7 @@
   }
 
   .external {
+    flex-shrink: 0;
     inline-size: 0.8rem;
     block-size: 0.8rem;
     background-color: currentcolor;

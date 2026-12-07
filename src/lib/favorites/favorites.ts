@@ -1,15 +1,16 @@
 import z from "zod/v4";
 
-const favoriteLinkSchema = z.object({
-  href: z.string().min(1),
-  label: z.string().min(1),
-});
-
 const favoriteImageSchema = z.object({
   alt: z.string().min(1),
   height: z.number().int().positive(),
   src: z.string().min(1),
   width: z.number().int().positive(),
+});
+
+const favoriteLinkSchema = z.object({
+  href: z.string().min(1),
+  label: z.string().min(1),
+  thumbnail: favoriteImageSchema.optional(),
 });
 
 const imageCreditSchema = z.object({
@@ -99,6 +100,12 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
           {
             href: "https://youtu.be/dZXQQgKW5hE",
             label: "【ELDEN RING】約束の王、ラダーン ほぼノーダメ…",
+            thumbnail: {
+              alt: "【ELDEN RING】約束の王、ラダーン ほぼノーダメ…",
+              height: 720,
+              src: "/images/favorites/elden-ring-radahn.webp",
+              width: 1280,
+            },
           },
         ],
       },
@@ -261,7 +268,12 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
     sections: [
       {
         heading: "推し",
-        lines: ["川の先の上"],
+        links: [
+          {
+            href: "https://x.com/showamengyo",
+            label: "川の先の上",
+          },
+        ],
       },
     ],
     slug: "ramen",
