@@ -1,7 +1,15 @@
-import { HydrationScript, type JSX } from "@solidjs/web";
+import { getRequestEvent, HydrationScript, type JSX } from "@solidjs/web";
 
 const themeBootstrapScript =
   'let theme;try{theme=localStorage.getItem("nyatinte-home-theme")}catch{}if(theme==="light"||theme==="dark"){document.documentElement.dataset.homeTheme=theme}';
+
+function pageNonce() {
+  const nonce = getRequestEvent()?.nonce;
+  if (typeof nonce === "string") {
+    return nonce;
+  }
+  return typeof nonce?.script === "string" ? nonce.script : undefined;
+}
 
 export default function Document(props: { children?: JSX.Element }) {
   return (
@@ -20,7 +28,7 @@ export default function Document(props: { children?: JSX.Element }) {
           rel="apple-touch-icon"
           sizes="180x180"
         />
-        <script innerHTML={themeBootstrapScript} />
+        <script innerHTML={themeBootstrapScript} nonce={pageNonce()} />
         <HydrationScript />
       </head>
       <body>{props.children}</body>

@@ -9,6 +9,7 @@ import {
 } from "./lib/server/agent-ready/headers";
 import { renderAgentMarkdown } from "./lib/server/agent-ready/markdown";
 import { matchAgentRoute } from "./lib/server/agent-ready/routes";
+import { buildContentSecurityPolicy, createCspNonce } from "./lib/server/csp";
 import { legacyDoneLocation } from "./lib/server/legacy-redirect";
 
 const api = createAPIHandler(routes);
@@ -61,6 +62,22 @@ function shouldEnrichResponse(
     (route.kind === "not-found" && status === 404)
   );
 }
+
+const contentSecurityPolicy: StartMiddleware = async (event, next) => {
+  const nonce = createCspNonce();
+  event.nonce = { script: nonce, style: false };
+  const response = await next();
+  if (!(response.headers.get("content-type") ?? "").includes("text/html")) {
+    return response;
+  }
+  const headers = new Headers(response.headers);
+  headers.set("Content-Security-Policy", buildContentSecurityPolicy(nonce));
+  return new Response(response.body, {
+    headers,
+    status: response.status,
+    statusText: response.statusText,
+  });
+};
 
 const redirectAndNegotiate: StartMiddleware = (event, next) => {
   const url = new URL(event.request.url);
@@ -139,4 +156,9 @@ const enrichPageHeaders: StartMiddleware = async (event, next) => {
   });
 };
 
-export default [redirectAndNegotiate, api, enrichPageHeaders];
+export default [
+  contentSecurityPolicy,
+  redirectAndNegotiate,
+  api,
+  enrichPageHeaders,
+];
