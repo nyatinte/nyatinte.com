@@ -6,7 +6,6 @@ export default {
     ".wrangler/**",
     "build/**",
     "dist/**",
-    "legacy-svelte/**",
     "node_modules/**",
   ],
   rules: {

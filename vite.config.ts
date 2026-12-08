@@ -45,7 +45,6 @@ const lint = {
     ".agents/**",
     "AGENTS.md",
     "README.md",
-    "legacy-svelte/**",
     "skills-lock.json",
     "worker-configuration.d.ts",
     "**/*.d.ts",
@@ -93,7 +92,6 @@ export default defineConfig(({ command, mode }) => ({
       "AGENTS.md",
       "build/**",
       "dist/**",
-      "legacy-svelte/**",
       "src/content/**",
       "pnpm-lock.yaml",
       "skills-lock.json",
@@ -128,7 +126,7 @@ export default defineConfig(({ command, mode }) => ({
   publicDir: "static",
   test: {
     environment: "node",
-    exclude: ["legacy-svelte/**", "node_modules/**", "dist/**"],
+    exclude: ["node_modules/**", "dist/**"],
     include: ["src/**/*.test.ts"],
   },
 }));
