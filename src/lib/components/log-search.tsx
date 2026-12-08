@@ -52,8 +52,8 @@ export function LogSearch() {
       reset();
       return;
     }
-    setRequestSeq((seq) => seq + 1);
-    const seq = requestSeq();
+    const seq = requestSeq() + 1;
+    setRequestSeq(seq);
     setStatus("loading");
     setMessage("");
     try {
