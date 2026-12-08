@@ -1,7 +1,7 @@
 import linkIcon from "@tabler/icons/outline/link.svg?url";
 import { useParams } from "@solidjs/router";
 import { httpStatus } from "@solidjs/web";
-import { createMemo, Show } from "solid-js";
+import { createMemo, lazy, Show } from "solid-js";
 import { ArticleBody } from "../../lib/components/article-body";
 import { ArticleShare } from "../../lib/components/article-share";
 import { ArticleToc } from "../../lib/components/article-toc";
@@ -25,6 +25,10 @@ import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
 import { createArticleJsonLd } from "../../lib/server/agent-ready/json-ld";
 import { resolvePageOgImage } from "../../lib/server/og-image";
 import "./article.css";
+
+const PreviewEdit = __PREVIEW_EDIT__
+  ? lazy(() => import("../../lib/components/preview-edit"))
+  : undefined;
 
 function ArticleView(props: { article: Article }) {
   const headings = extractHeadings(props.article.body);
@@ -89,6 +93,13 @@ function ArticleView(props: { article: Article }) {
             </div>
           </div>
           <div class="article-body">
+            {PreviewEdit ? (
+              <PreviewEdit
+                extension={props.article.extension}
+                slug={props.article.slug}
+                source={props.article.source}
+              />
+            ) : null}
             <p class="description">{props.article.description}</p>
             <Show when={Body}>
               {(component) => (
