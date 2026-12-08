@@ -3,7 +3,7 @@ import "./lib/styles/home-tokens.css";
 import "./lib/styles/share-action.css";
 import "./lib/styles/layout.css";
 import { Link, Meta } from "@solidjs/meta";
-import { createRouter, useRouteMatches } from "@solidjs/router";
+import { createRouter, useLocation, useRouteMatches } from "@solidjs/router";
 import { fileRoutes } from "@solidjs/router/fs";
 import { clientOnly, httpStatus, type JSX } from "@solidjs/web";
 import { createMemo, createSignal, Errored, onSettled, Show } from "solid-js";
@@ -19,8 +19,10 @@ import {
   readAppliedHomeTheme,
 } from "./lib/home-theme";
 import { HOME_THEME_COLOR } from "./lib/home-theme-color";
+import { getArticle } from "./lib/log/articles";
 import { logRssUrl, logTitle } from "./lib/log/constants";
 import { useViewTransitionNavigation } from "./lib/navigation-view-transition";
+import { matchAgentRoute } from "./lib/server/agent-ready/routes";
 
 const Router = createRouter({ routes: fileRoutes(pageRoutes) });
 
@@ -37,11 +39,17 @@ function RootLayout(props: { children?: JSX.Element }) {
   useViewTransitionNavigation();
 
   const matches = useRouteMatches();
-  const isErrorRoute = createMemo(
-    () =>
-      hasRuntimeError() ||
-      matches().some((match) => match.route.info?.isError === true),
-  );
+  const location = useLocation();
+  const isErrorRoute = createMemo(() => {
+    if (hasRuntimeError()) {
+      return true;
+    }
+    if (matches().some((match) => match.route.info?.isError === true)) {
+      return true;
+    }
+    const route = matchAgentRoute(location.pathname);
+    return route?.kind === "log-detail" && !getArticle(route.slug);
+  });
 
   onSettled(() => {
     setTheme(readAppliedHomeTheme());

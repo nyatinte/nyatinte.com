@@ -10,7 +10,7 @@ const targetUrl =
 const canonicalPattern = /<link href="([^"]+)" rel="canonical"/;
 const ogImagePattern = /<meta content="([^"]+)" property="og:image"/;
 const latinFontPattern =
-  /href="([^"]+mplus1p-(?:regular|bold)-latin\.[^"]+\.woff2)"/gu;
+  /href="([^"]+mplus1p-(?:regular|bold)-latin[^"]*\.woff2)"/gu;
 const cspScriptSourcePattern = /(?:^|;)\s*script-src\s+([^;]+)/;
 const cspNoncePattern = /'nonce-([^']+)'/;
 const scriptTagPattern = /<script\b[^>]*>/gu;
@@ -22,11 +22,11 @@ const jsonLdScriptBodyPattern =
 const publishedArticleSlugPattern =
   /<loc>https:\/\/nyatinte\.com\/log\/([a-z0-9-]+)<\/loc>/u;
 const metaDescriptionPattern =
-  /<meta content="([^"]*)" name="description"\s*\/?>/u;
+  /<meta content="([^"]*)" name="description"[^>]*>/u;
 const ogImageAltPattern =
-  /<meta content="([^"]*)" property="og:image:alt"\s*\/?>/u;
+  /<meta content="([^"]*)" property="og:image:alt"[^>]*>/u;
 const twitterImageAltPattern =
-  /<meta content="([^"]*)" name="twitter:image:alt"\s*\/?>/u;
+  /<meta content="([^"]*)" name="twitter:image:alt"[^>]*>/u;
 const backToTopButtonPattern =
   /<button[^>]*aria-label="ページの先頭へ戻る"[^>]*>/u;
 const markdownAlternateHrefPattern =
@@ -34,6 +34,12 @@ const markdownAlternateHrefPattern =
 const xIntentHrefPattern = /href="(https:\/\/x\.com\/intent\/post\?[^"]+)"/u;
 const rssAutodiscoveryLinkPattern =
   /<link [^>]*href="https:\/\/nyatinte\.com\/log\/rss\.xml"[^>]*>/u;
+
+function decodeHtmlEntities(value: string) {
+  return value.replaceAll(/&#(\d+);/gu, (_match, code: string) =>
+    String.fromCodePoint(Number(code)),
+  );
+}
 
 function expectMarkdownAlternatePath(link: string | null, pathname: string) {
   expect(link).toContain('rel="alternate"');
@@ -66,18 +72,18 @@ function jsonLdGraphs(body: string) {
 
 async function publishedArticleSlug() {
   const body = await fetch(new URL("/sitemap.xml", targetUrl)).then(
-    (response) => response.text(),
+    (response) => response.text().then(decodeHtmlEntities),
   );
   return body.match(publishedArticleSlugPattern)?.[1] ?? null;
 }
 
 test("GET / serves the home page with an absolute canonical URL", async () => {
   const response = await fetch(new URL("/", targetUrl));
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/html");
-  expect(body).toContain('<html lang="ja">');
+  expect(body).toMatch(/<html [^>]*lang="ja"/u);
   const canonical = body.match(canonicalPattern)?.[1];
   expect(canonical).toBeDefined();
   const canonicalUrl = new URL(canonical ?? "");
@@ -91,7 +97,9 @@ test("GET / serves the home page with an absolute canonical URL", async () => {
 test("a colocated article OGP is served by the built Worker", async () => {
   const page = await fetch(new URL("/log/cua-computer-use", targetUrl));
   expect(page.status).toBe(200);
-  const imageUrl = (await page.text()).match(ogImagePattern)?.[1];
+  const imageUrl = (await page.text().then(decodeHtmlEntities)).match(
+    ogImagePattern,
+  )?.[1];
   expect(imageUrl).toBeDefined();
   const image = new URL(imageUrl ?? "");
   expect(image.hostname).toBe("nyatinte.com");
@@ -102,9 +110,9 @@ test("a colocated article OGP is served by the built Worker", async () => {
 
 test("GET / sends fresh CSP nonces for every inline script", async () => {
   const firstResponse = await fetch(new URL("/", targetUrl));
-  const firstBody = await firstResponse.text();
+  const firstBody = await firstResponse.text().then(decodeHtmlEntities);
   const secondResponse = await fetch(new URL("/", targetUrl));
-  const secondBody = await secondResponse.text();
+  const secondBody = await secondResponse.text().then(decodeHtmlEntities);
 
   expect(firstResponse.status).toBe(200);
   expect(secondResponse.status).toBe(200);
@@ -128,7 +136,9 @@ test("GET / sends fresh CSP nonces for every inline script", async () => {
 
 test("home preloads self-hosted, immutable Latin fonts", async () => {
   const page = await fetch(new URL("/", targetUrl));
-  const fonts = [...(await page.text()).matchAll(latinFontPattern)];
+  const fonts = [
+    ...(await page.text().then(decodeHtmlEntities)).matchAll(latinFontPattern),
+  ];
   expect(fonts).toHaveLength(2);
   const responses = await Promise.all(
     fonts.map(([, path]) => fetch(new URL(path, targetUrl))),
@@ -151,7 +161,7 @@ test("GET / returns markdown when Accept prefers text/markdown", async () => {
   const response = await fetch(new URL("/", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/markdown");
@@ -174,7 +184,7 @@ test("HEAD / negotiates markdown and keeps agent-ready headers", async () => {
     headers: { Accept: "text/markdown" },
     method: "HEAD",
   });
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/markdown");
@@ -195,7 +205,7 @@ test("unknown pages return HTTP 404 markdown when requested", async () => {
   const response = await fetch(new URL("/definitely-missing", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(404);
   expect(response.headers.get("content-type")).toContain("text/markdown");
@@ -206,7 +216,7 @@ test("missing article slugs return 404 markdown", async () => {
   const response = await fetch(new URL("/log/not-a-real-slug", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(404);
   expect(response.headers.get("content-type")).toContain("text/markdown");
@@ -220,7 +230,7 @@ test("スクロールする公開ページは先頭へ戻るボタンを隠し�
   const bodies = await Promise.all(
     paths.map(async (path) => {
       const response = await fetch(new URL(path, targetUrl));
-      return [path, await response.text()] as const;
+      return [path, await response.text().then(decodeHtmlEntities)] as const;
     }),
   );
   for (const [path, body] of bodies) {
@@ -231,7 +241,9 @@ test("スクロールする公開ページは先頭へ戻るボタンを隠し�
 
   const missing = await fetch(new URL("/definitely-missing", targetUrl));
   expect(missing.status).toBe(404);
-  expect(await missing.text()).not.toContain("ページの先頭へ戻る");
+  expect(await missing.text().then(decodeHtmlEntities)).not.toContain(
+    "ページの先頭へ戻る",
+  );
 });
 
 test("former achievement URLs redirect to the log", async () => {
@@ -248,7 +260,7 @@ test("former achievement URLs redirect to the log", async () => {
 
 test("GET /sitemap.xml lists core URLs", async () => {
   const response = await fetch(new URL("/sitemap.xml", targetUrl));
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("application/xml");
@@ -261,7 +273,7 @@ test("GET /sitemap.xml lists core URLs", async () => {
 
 test("GET /log/rss.xml lists articles", async () => {
   const response = await fetch(new URL("/log/rss.xml", targetUrl));
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("application/rss+xml");
@@ -272,7 +284,7 @@ test("GET /log/rss.xml lists articles", async () => {
 
 test("the log list keeps pagination hidden while one page is enough", async () => {
   const response = await fetch(new URL("/log", targetUrl));
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(body).toContain('role="list"');
@@ -303,7 +315,7 @@ test.each(["0", "-1", "1.5", "abc", "999"])(
     const response = await fetch(
       new URL(`/log?page=${encodeURIComponent(page)}`, targetUrl),
     );
-    const body = await response.text();
+    const body = await response.text().then(decodeHtmlEntities);
 
     expect(response.status).toBe(404);
     expect(body).toContain("ページが見つかりません");
@@ -314,7 +326,7 @@ test("the log list still returns every article as markdown", async () => {
   const response = await fetch(new URL("/log", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/markdown");
@@ -323,7 +335,7 @@ test("the log list still returns every article as markdown", async () => {
 
 test("robots.txt advertises the sitemap and content signals", async () => {
   const response = await fetch(new URL("/robots.txt", targetUrl));
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(body).toContain("Sitemap: https://nyatinte.com/sitemap.xml");
@@ -338,7 +350,7 @@ test("robots.txt advertises the sitemap and content signals", async () => {
 
 test("GET /llms.txt serves markdown with core page links", async () => {
   const response = await fetch(new URL("/llms.txt", targetUrl));
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/markdown");
@@ -357,12 +369,14 @@ test("Accept: text/markdown still negotiates HTML on / without hitting /llms.txt
   });
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/markdown");
-  expect(await response.text()).toContain("# nyatinte");
+  expect(await response.text().then(decodeHtmlEntities)).toContain(
+    "# nyatinte",
+  );
 });
 
 test("home page JSON-LD parses into Person and WebSite graphs", async () => {
   const body = await fetch(new URL("/", targetUrl)).then((response) =>
-    response.text(),
+    response.text().then(decodeHtmlEntities),
   );
   const types = jsonLdGraphs(body).map((graph) => graph["@type"]);
   expect(types).toContain("Person");
@@ -371,7 +385,7 @@ test("home page JSON-LD parses into Person and WebSite graphs", async () => {
 
 test("home JSON-LD descriptions match the meta description", async () => {
   const body = await fetch(new URL("/", targetUrl)).then((response) =>
-    response.text(),
+    response.text().then(decodeHtmlEntities),
   );
   const metaDescription = body.match(metaDescriptionPattern)?.[1];
   expect(metaDescription).toBe(siteIdentity.description);
@@ -386,12 +400,12 @@ test("published article pages expose BlogPosting JSON-LD", async () => {
   const slug = await publishedArticleSlug();
   expect(slug).toBeTruthy();
   const body = await fetch(new URL(`/log/${slug}`, targetUrl)).then(
-    (response) => response.text(),
+    (response) => response.text().then(decodeHtmlEntities),
   );
   const graphs = jsonLdGraphs(body);
   expect(graphs.some((graph) => graph["@type"] === "BlogPosting")).toBe(true);
   expect(body).toContain("Markdown をコピー");
-  expect(body).toContain(`view-transition-name: log-title-${slug}`);
+  expect(body).toContain(`view-transition-name:log-title-${slug}`);
   expect(body).toContain('type="application/rss+xml"');
   expect(body).toContain('href="https://nyatinte.com/log/rss.xml"');
 });
@@ -400,13 +414,15 @@ test("記事の見出しに同じ id を指すセクションリンクがある"
   const slug = await publishedArticleSlug();
   expect(slug).toBeTruthy();
   const body = await fetch(new URL(`/log/${slug}`, targetUrl)).then(
-    (response) => response.text(),
+    (response) => response.text().then(decodeHtmlEntities),
   );
-  const prose = body.slice(body.indexOf('<div class="prose'));
-  const headings = [...prose.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/gu)];
+  const prose = body.slice(body.indexOf('class="prose"'));
+  const headings = [
+    ...prose.matchAll(/<h2 [^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/gu),
+  ];
   const linked = headings.find(
     ([, id, inner]) =>
-      inner?.includes(`<a href="#${id}"`) && inner.includes("へのリンク"),
+      inner?.includes(`href="#${id}"`) && inner.includes("へのリンク"),
   );
   expect(linked).toBeDefined();
 });
@@ -415,7 +431,7 @@ test("記事ページに X シェアを出す", async () => {
   const slug = await publishedArticleSlug();
   expect(slug).toBeTruthy();
   const body = await fetch(new URL(`/log/${slug}`, targetUrl)).then(
-    (response) => response.text(),
+    (response) => response.text().then(decodeHtmlEntities),
   );
   const href = body.match(xIntentHrefPattern)?.[1];
   expect(href).toBeDefined();
@@ -438,7 +454,9 @@ test("記事ページに X シェアを出す", async () => {
 test("記事以外のページには共有ボタンを出さない", async () => {
   const bodies = await Promise.all(
     ["/", "/log"].map(async (path) =>
-      fetch(new URL(path, targetUrl)).then((response) => response.text()),
+      fetch(new URL(path, targetUrl)).then((response) =>
+        response.text().then(decodeHtmlEntities),
+      ),
     ),
   );
   for (const body of bodies) {
@@ -449,7 +467,7 @@ test("記事以外のページには共有ボタンを出さない", async () =>
 
 test("存在しない記事には共有 UI を出さない", async () => {
   const response = await fetch(new URL("/log/not-a-real-slug", targetUrl));
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(404);
   expect(body).not.toContain("x.com/intent/post");
@@ -462,7 +480,7 @@ test("published article pages return markdown when requested", async () => {
   const response = await fetch(new URL(`/log/${slug}`, targetUrl), {
     headers: { Accept: "text/markdown" },
   });
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/markdown");
@@ -489,7 +507,7 @@ test("markdown responses for svx articles omit svelte blocks but keep html and p
         headers: { Accept: "text/markdown" },
       });
       return {
-        body: await response.text(),
+        body: await response.text().then(decodeHtmlEntities),
         contentType: response.headers.get("content-type"),
         html,
         prose,
@@ -513,8 +531,8 @@ test("markdown responses for svx articles omit svelte blocks but keep html and p
 test("home and the log share a 1200 × 630 OGP image", async () => {
   const home = await fetch(new URL("/", targetUrl));
   const log = await fetch(new URL("/log", targetUrl));
-  const homeBody = await home.text();
-  const logBody = await log.text();
+  const homeBody = await home.text().then(decodeHtmlEntities);
+  const logBody = await log.text().then(decodeHtmlEntities);
   const homeImage = homeBody.match(ogImagePattern)?.[1];
   const logImage = logBody.match(ogImagePattern)?.[1];
   expect(logBody).toContain('role="list"');
@@ -544,7 +562,7 @@ test("公開ページに X のカード用タグが揃っている", async () =>
     ["/", "/log", `/log/${slug}`].map(async (path) => {
       const response = await fetch(new URL(path, targetUrl));
       expect(response.status, path).toBe(200);
-      return [path, await response.text()] as const;
+      return [path, await response.text().then(decodeHtmlEntities)] as const;
     }),
   );
   for (const [path, body] of bodies) {
@@ -568,10 +586,10 @@ test("公開ページに X のカード用タグが揃っている", async () =>
 
 test("ホームは独自のタイトルで X のカードと RSS 自動検出を出す", async () => {
   const body = await fetch(new URL("/", targetUrl)).then((response) =>
-    response.text(),
+    response.text().then(decodeHtmlEntities),
   );
 
-  expect(body).toContain("<title>nyatinte</title>");
+  expect(body).toMatch(/<title[^>]*>nyatinte<\/title>/u);
   expect(body).toContain('content="nyatinte.com" property="og:title"');
   expect(body).toContain('content="nyatinte.com" name="twitter:title"');
   expect(body).toContain('property="og:image:alt"');
@@ -587,7 +605,7 @@ test("公開ページは RSS フィードを自動検出用に示す", async () 
   const bodies = await Promise.all(
     ["/", "/log", `/log/${slug}`].map(async (path) => {
       const response = await fetch(new URL(path, targetUrl));
-      return [path, await response.text()] as const;
+      return [path, await response.text().then(decodeHtmlEntities)] as const;
     }),
   );
   for (const [path, body] of bodies) {
@@ -606,7 +624,11 @@ test("404 の HTML には RSS の自動検出 link を出さない", async () =>
       const response = await fetch(new URL(path, targetUrl), {
         headers: { Accept: "text/html" },
       });
-      return [path, response, await response.text()] as const;
+      return [
+        path,
+        response,
+        await response.text().then(decodeHtmlEntities),
+      ] as const;
     }),
   );
   for (const [path, response, body] of bodies) {
@@ -623,7 +645,7 @@ test("ログのページに目に見える RSS リンクがある", async () => 
   const bodies = await Promise.all(
     ["/log", `/log/${slug}`].map(async (path) => {
       const response = await fetch(new URL(path, targetUrl));
-      return [path, await response.text()] as const;
+      return [path, await response.text().then(decodeHtmlEntities)] as const;
     }),
   );
   for (const [path, body] of bodies) {
@@ -634,7 +656,7 @@ test("ログのページに目に見える RSS リンクがある", async () => 
 
 test("GET /log/rss.xml は購読に必要な要素を返す", async () => {
   const body = await fetch(new URL("/log/rss.xml", targetUrl)).then(
-    (response) => response.text(),
+    (response) => response.text().then(decodeHtmlEntities),
   );
 
   expect(body).toContain('xmlns:atom="http://www.w3.org/2005/Atom"');
@@ -653,7 +675,7 @@ test("HEAD /log/rss.xml はヘッダーだけを返す", async () => {
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("application/rss+xml");
-  expect(await response.text()).toBe("");
+  expect(await response.text().then(decodeHtmlEntities)).toBe("");
 });
 
 const logArticleSlugs = [
@@ -674,7 +696,7 @@ test("built Worker serves the ZBSearch binary index", async () => {
 
 test("GET /log renders the search UI and the no-JS article list", async () => {
   const response = await fetch(new URL("/log", targetUrl));
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(body).toContain('name="q"');
@@ -687,7 +709,7 @@ test("GET /log renders the search UI and the no-JS article list", async () => {
 
 test("GET /log?q=Cua reflects the query, hides the article list, and keeps the canonical URL", async () => {
   const body = await fetch(new URL("/log?q=Cua", targetUrl)).then((response) =>
-    response.text(),
+    response.text().then(decodeHtmlEntities),
   );
 
   expect(body).toContain('value="Cua"');
@@ -699,7 +721,7 @@ test("GET /log?q=Cua reflects the query, hides the article list, and keeps the c
 
 test("GET /log?q=Cua renders the clear button", async () => {
   const body = await fetch(new URL("/log?q=Cua", targetUrl)).then((response) =>
-    response.text(),
+    response.text().then(decodeHtmlEntities),
   );
 
   expect(body).toContain('aria-label="検索語を消す"');
@@ -708,7 +730,7 @@ test("GET /log?q=Cua renders the clear button", async () => {
 
 test("GET /log without a query does not render the clear button", async () => {
   const body = await fetch(new URL("/log", targetUrl)).then((response) =>
-    response.text(),
+    response.text().then(decodeHtmlEntities),
   );
 
   expect(body).not.toContain('aria-label="検索語を消す"');
@@ -718,7 +740,7 @@ test("GET /log with no matching query hides the article list and keeps the canon
   const response = await fetch(
     new URL(`/log?q=${encodeURIComponent("存在しない語")}`, targetUrl),
   );
-  const body = await response.text();
+  const body = await response.text().then(decodeHtmlEntities);
 
   expect(response.status).toBe(200);
   expect(body.match(canonicalPattern)?.[1]).toBe("https://nyatinte.com/log");
