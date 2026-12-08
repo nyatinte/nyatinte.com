@@ -1,13 +1,32 @@
-import { createSignal, onCleanup } from "solid-js";
-import { setPicking, status, subscribe } from "solid-grab";
+import { createSignal, flush, onCleanup } from "solid-js";
+import { setPicking, subscribe } from "solid-grab";
 import "./solid-grab-touch-toggle.css";
 
 export function SolidGrabTouchToggle() {
-  const [enabled, setEnabled] = createSignal(status().picking);
+  const [enabled, setEnabled] = createSignal(false);
 
-  const unsubscribe = subscribe((next) => setEnabled(next.picking));
-  onCleanup(unsubscribe);
-  onCleanup(() => setPicking(false));
+  const update = (next: boolean) => {
+    setEnabled(next);
+    flush();
+    setPicking(next);
+  };
+
+  const unsubscribe = subscribe((next) => {
+    if (enabled() && !next.picking) {
+      setPicking(true);
+    }
+  });
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      update(false);
+    }
+  };
+  window.addEventListener("keydown", onKeydown, { capture: true });
+  onCleanup(() => {
+    unsubscribe();
+    window.removeEventListener("keydown", onKeydown, { capture: true });
+    setPicking(false);
+  });
 
   return (
     <button
@@ -15,7 +34,7 @@ export function SolidGrabTouchToggle() {
       aria-pressed={enabled() ? "true" : "false"}
       class="solid-grab-touch-toggle"
       data-solid-grab=""
-      onClick={() => setPicking(!enabled())}
+      onClick={() => update(!enabled())}
       type="button"
     >
       Grab
