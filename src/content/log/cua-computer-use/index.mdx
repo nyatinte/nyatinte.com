@@ -10,27 +10,11 @@ Computer Use などは以前からある概念なので、Cua の何が差別化
 ちなみに Cua は「クア」と発音するっぽい。「キュア」ではない。
 
 :::figure{eyebrow=BEFORE title="デスクトップ操作の側面しか見えてなかった Cua" note="Codex Computer Use でよくないか？"}
-
-<div
-  class="before-scene"
-  aria-label="Cua の周りに、デスクトップ操作という一つの機能が浮かんでいる図"
->
+<div class="before-scene" aria-label="Cua の周りに、デスクトップ操作という一つの機能が浮かんでいる図">
   <div class="orbit orbit-one"></div>
-  <div class="before-core">
-    <span>Cua</span>
-    <small>ひとつのツール？</small>
-  </div>
-  <div class="floating-action">
-    <span aria-hidden="true">↗</span>
-    <strong>デスクトップ操作</strong>
-    <small>クリック・入力など</small>
-  </div>
-  <span class="spark spark-one" aria-hidden="true">
-    ✳
-  </span>
-  <span class="spark spark-two" aria-hidden="true">
-    ✧
-  </span>
+  <div class="before-core"><span>Cua</span><small>ひとつのツール？</small></div>
+  <div class="floating-action"><span aria-hidden="true">↗</span><strong>デスクトップ操作</strong><small>クリック・入力など</small></div>
+  <span class="spark spark-one" aria-hidden="true">✳</span><span class="spark spark-two" aria-hidden="true">✧</span>
 </div>
 :::
 
@@ -39,58 +23,32 @@ Computer Use などは以前からある概念なので、Cua の何が差別化
 こんな感じの[エコシステム](https://github.com/trycua/cua#readme)の総称が Cua らしい。
 
 :::figure{eyebrow=AFTER title="エコシステムで見る Cua"}
-
 <div class="ecosystem-map">
-  <div class="map-branches">
-    <section class="map-group">
-      <h3>環境を用意・接続する</h3>
-      <div class="map-item">
-        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <path d="M32 7 54 19v26L32 57 10 45V19L32 7ZM10 19l22 13 22-13M32 32v25" />
-          <path d="M20 20 32 14l12 6-12 7-12-7Z" />
-        </svg>
-        <div>
-          <strong>Lume</strong>
-          <span>Apple Silicon で VM を管理する</span>
+    <div class="map-branches">
+      <section class="map-group">
+        <h3>環境を用意・接続する</h3>
+        <div class="map-item">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7 54 19v26L32 57 10 45V19L32 7ZM10 19l22 13 22-13M32 32v25" /><path d="M20 20 32 14l12 6-12 7-12-7Z" /></svg>
+          <div><strong>Lume</strong><span>Apple Silicon で VM を管理する</span></div>
         </div>
-      </div>
-      <div class="map-item">
-        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect x="5" y="9" width="35" height="26" rx="4" />
-          <rect x="24" y="29" width="35" height="26" rx="4" />
-          <path d="M5 17h35M24 37h35M11 13h1M30 33h1" />
-        </svg>
-        <div>
-          <strong>Cua Spaces</strong>
-          <span>実行環境を管理・接続する</span>
+        <div class="map-item">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="5" y="9" width="35" height="26" rx="4" /><rect x="24" y="29" width="35" height="26" rx="4" /><path d="M5 17h35M24 37h35M11 13h1M30 33h1" /></svg>
+          <div><strong>Cua Spaces</strong><span>実行環境を管理・接続する</span></div>
         </div>
-      </div>
-    </section>
-    <section class="map-group">
-      <h3>操作・評価する</h3>
-      <div class="map-item">
-        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect x="8" y="8" width="42" height="34" rx="4" />
-          <path d="M8 17h42M15 13h1M30 23v25l7-6 6 11 5-3-6-11h9L30 23Z" />
-        </svg>
-        <div>
-          <strong>Cua Driver</strong>
-          <span>デスクトップを操作する</span>
+      </section>
+      <section class="map-group">
+        <h3>操作・評価する</h3>
+        <div class="map-item">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="8" y="8" width="42" height="34" rx="4" /><path d="M8 17h42M15 13h1M30 23v25l7-6 6 11 5-3-6-11h9L30 23Z" /></svg>
+          <div><strong>Cua Driver</strong><span>デスクトップを操作する</span></div>
         </div>
-      </div>
-      <div class="map-item">
-        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect x="12" y="6" width="40" height="52" rx="4" />
-          <path d="m20 22 4 4 6-8M34 23h11M20 39l4 4 6-8M34 40h11" />
-        </svg>
-        <div>
-          <strong>Cua Bench</strong>
-          <span>エージェントを評価する</span>
+        <div class="map-item">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="4" /><path d="m20 22 4 4 6-8M34 23h11M20 39l4 4 6-8M34 40h11" /></svg>
+          <div><strong>Cua Bench</strong><span>エージェントを評価する</span></div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
-</div>
 :::
 
 Lume は「ルーメ」と読むっぽい（自信なし）。
@@ -108,12 +66,11 @@ Cua が話題になった時（2026年10月頃？）は、Cua Spaces の文脈�
 
 ::::figure{eyebrow=SPACES title="PC とエージェントは自分で用意する" note="Space の種類や接続先によって、利用できる機能は異なる。"}
 :::flow
-
 - Cua は提供しない | 手元の PC<br />またはクラウド VM
 - 管理・接続 | Cua Spaces
 - 自分で用意 | 自分・エージェント
-  :::
-  ::::
+:::
+::::
 
 - Space は必ずしも VM ではない。コンテナや VM のほか、設定を有効にすれば既存の PC のデスクトップも Space として扱える。
 - [Teleport](https://github.com/trycua/cua/blob/main/docs/content/docs/spaces/guides/teleport-an-app.mdx) では、Space にアプリをインストールし、対応するアプリならファイルやセッションの状態も持ち込める。

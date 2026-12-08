@@ -86,6 +86,7 @@ export default defineConfig(({ command, mode }) => ({
       "build/**",
       "dist/**",
       "legacy-svelte/**",
+      "src/content/**",
       "pnpm-lock.yaml",
       "skills-lock.json",
       "worker-configuration.d.ts",
@@ -105,7 +106,7 @@ export default defineConfig(({ command, mode }) => ({
           logFrontmatterPlugin(),
           varlockVitePlugin(),
           cloudflare({ viteEnvironment: { name: "ssr" } }),
-          fileRoutes(),
+          fileRoutes({ httpMethods: true }),
           ...logMarkdownPlugin(),
           solid({
             extensions: [".jsx", ".tsx"],
