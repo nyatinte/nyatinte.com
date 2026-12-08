@@ -5,7 +5,7 @@ import { articleFileName } from "./file-name";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const lineBreakPattern = /[\r\n]/u;
-const extensionPattern = /\.(md|svx)$/u;
+const extensionPattern = /\.(md|mdx)$/u;
 const localImagePattern =
   /^\.\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:png|jpe?g|webp|gif)$/u;
 
@@ -93,7 +93,7 @@ export interface Article {
   body: string;
   date: string;
   description: string;
-  extension: "md" | "svx";
+  extension: "md" | "mdx";
   image?: string;
   slug: string;
   source: string;
@@ -104,9 +104,9 @@ export interface Article {
 export function parseArticleSource(filename: string, source: string): Article {
   const extension = filename.match(extensionPattern)?.[1];
   const slug = filename.replace(extensionPattern, "");
-  if ((extension !== "md" && extension !== "svx") || !slugPattern.test(slug)) {
+  if ((extension !== "md" && extension !== "mdx") || !slugPattern.test(slug)) {
     throw new Error(
-      `${filename}: file name must be a slug with a .md or .svx extension`,
+      `${filename}: file name must be a slug with a .md or .mdx extension`,
     );
   }
   const split = splitFrontmatter(source);

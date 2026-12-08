@@ -1,6 +1,6 @@
 import "./article-closing.css";
 
-export function ArticleClosing(props: { image?: string; html: string }) {
+export function ArticleClosing(props: { image?: string; text?: string }) {
   return (
     <div class="closing-message">
       <img
@@ -9,7 +9,7 @@ export function ArticleClosing(props: { image?: string; html: string }) {
         src={props.image ?? "/images/chick-penguin.png"}
         width="90"
       />
-      <p innerHTML={props.html} />
+      <p>{props.text}</p>
     </div>
   );
 }

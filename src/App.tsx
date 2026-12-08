@@ -5,7 +5,7 @@ import "./lib/styles/layout.css";
 import { Link, Meta } from "@solidjs/meta";
 import { createRouter, useRouteMatches } from "@solidjs/router";
 import { fileRoutes } from "@solidjs/router/fs";
-import { httpStatus, isServer, type JSX } from "@solidjs/web";
+import { httpStatus, type JSX } from "@solidjs/web";
 import { createMemo, createSignal, Errored, onSettled, Show } from "solid-js";
 import { pageRoutes } from "virtual:file-routes";
 import { BackToTop } from "./lib/components/back-to-top";
@@ -36,11 +36,9 @@ function RootLayout(props: { children?: JSX.Element }) {
       matches().some((match) => match.route.info?.isError === true),
   );
 
-  if (!isServer) {
-    onSettled(() => {
-      setTheme(readAppliedHomeTheme());
-    });
-  }
+  onSettled(() => {
+    setTheme(readAppliedHomeTheme());
+  });
 
   function toggleTheme() {
     const next = nextHomeTheme(theme());

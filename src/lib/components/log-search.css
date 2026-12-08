@@ -1,0 +1,96 @@
+.log-search {
+  margin: 0 0 2rem;
+}
+
+.log-search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.log-search-field {
+  position: relative;
+}
+
+.log-search input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  padding-inline-end: 2.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--home-nav-background);
+  border: 1px solid var(--home-nav-border);
+  border-radius: 0.5rem;
+}
+
+.log-search input:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.log-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.log-search-clear {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.3rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  translate: 0 -50%;
+}
+
+.log-search-clear:hover {
+  color: var(--home-accent);
+}
+
+.log-search-clear:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.log-search-status {
+  min-height: 1.4rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+}
+
+.log-search-results {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+}
+
+.log-search-empty a:hover {
+  color: var(--home-accent);
+}
+
+.log-search-empty {
+  margin: 0.5rem 0 0;
+}
+
+.log-search-excerpt {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.log-search mark {
+  color: var(--home-background);
+  background: var(--home-accent);
+}

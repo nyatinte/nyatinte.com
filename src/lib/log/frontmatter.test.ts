@@ -30,9 +30,9 @@ test("reads required frontmatter and keeps the raw source", () => {
   expect(article.body.trim()).toBe("本文");
 });
 
-test("accepts optional updated and image fields on svx files", () => {
+test("accepts optional updated and image fields on mdx files", () => {
   const article = parseArticleSource(
-    "with-image.svx",
+    "with-image.mdx",
     `---
 title: 画像つき
 description: OGP 用のパスを持つ。
@@ -91,7 +91,7 @@ test("rejects duplicate slugs", () => {
   expect(() =>
     articlesFromSources({
       "same.md": valid,
-      "same.svx": valid,
+      "same.mdx": valid,
     }),
   ).toThrow("Duplicate article slug: same");
 });
@@ -127,7 +127,7 @@ test("rejects duplicate index files in an article directory", () => {
   const directory = mkdtempSync(join(tmpdir(), "log-"));
   mkdirSync(join(directory, "my-post"));
   writeFileSync(join(directory, "my-post", "index.md"), valid);
-  writeFileSync(join(directory, "my-post", "index.svx"), valid);
+  writeFileSync(join(directory, "my-post", "index.mdx"), valid);
   expect(() => loadArticlesFromDirectory(directory)).toThrow(
     "Duplicate article slug: my-post",
   );

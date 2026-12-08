@@ -1,4 +1,3 @@
-import { isServer } from "@solidjs/web";
 import arrowUp from "@tabler/icons/outline/arrow-up.svg?url";
 import { createMemo, createSignal, onSettled } from "solid-js";
 import { backToTopScrollBehavior, shouldShowBackToTop } from "../back-to-top";
@@ -23,13 +22,11 @@ export function BackToTop() {
   const visible = createMemo(() => shouldShowBackToTop(scrollY()));
   const updateScroll = () => setScrollY(window.scrollY);
 
-  if (!isServer) {
-    onSettled(() => {
-      updateScroll();
-      window.addEventListener("scroll", updateScroll, { passive: true });
-      return () => window.removeEventListener("scroll", updateScroll);
-    });
-  }
+  onSettled(() => {
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  });
 
   return (
     <button

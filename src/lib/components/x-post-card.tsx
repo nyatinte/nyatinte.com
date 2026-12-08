@@ -1,4 +1,3 @@
-import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled, Show } from "solid-js";
 import { type HomeTheme, readAppliedHomeTheme } from "../home-theme";
 import "./x-post-card.css";
@@ -26,7 +25,7 @@ function readTheme(): HomeTheme {
   );
 }
 
-export function XPostCard(props: { href: string; children?: JSX.Element }) {
+export function XPostCard(props: { href: string; text?: string }) {
   const [theme, setTheme] = createSignal<HomeTheme | null>(null);
   const [minBlockSize, setMinBlockSize] = createSignal<string>();
   const [wrapper, setWrapper] = createSignal<HTMLDivElement>();
@@ -105,11 +104,14 @@ export function XPostCard(props: { href: string; children?: JSX.Element }) {
           : { "min-block-size": minBlockSize() }
       }
     >
-      <Show keyed when={theme()}>
+      <Show keyed when={theme() ?? "initial"}>
         {(current) => (
           <div>
-            <blockquote class="twitter-tweet" data-theme={current}>
-              {props.children}
+            <blockquote
+              class="twitter-tweet"
+              data-theme={current === "initial" ? undefined : current}
+            >
+              {props.text}
               <a href={props.href}>{props.href}</a>
             </blockquote>
           </div>

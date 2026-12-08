@@ -1,13 +1,11 @@
-import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import "./article-figure.css";
 
 export function ArticleFigure(props: {
   eyebrow?: string;
-  title: string;
+  html: string;
   note?: string;
-  html?: string;
-  children?: JSX.Element;
+  title: string;
 }) {
   return (
     <figure class="thought">
@@ -17,10 +15,7 @@ export function ArticleFigure(props: {
         </Show>
         <strong>{props.title}</strong>
       </figcaption>
-      <Show when={props.html}>
-        {(html) => <div style={{ display: "contents" }} innerHTML={html()} />}
-      </Show>
-      {props.children}
+      <div style={{ display: "contents" }} innerHTML={props.html} />
       <Show when={props.note}>
         {(note) => <p class="figure-note">{note()}</p>}
       </Show>

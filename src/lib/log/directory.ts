@@ -25,10 +25,10 @@ export function loadArticlesFromDirectory(directory: string) {
     }
     const files = readdirSync(join(directory, entry.name));
     const articles = files.filter(
-      (name) => name === "index.md" || name === "index.svx",
+      (name) => name === "index.md" || name === "index.mdx",
     );
     if (articles.length === 0) {
-      throw new Error(`${entry.name}: missing index.md or index.svx`);
+      throw new Error(`${entry.name}: missing index.md or index.mdx`);
     }
     for (const name of articles) {
       sources[`${entry.name}/${name}`] = readFileSync(

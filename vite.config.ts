@@ -5,6 +5,7 @@ import { varlockVitePlugin } from "@varlock/vite-integration";
 import { fileRoutes } from "filesystem-routing/vite";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite-plus";
+import { logMarkdownPlugin } from "./src/lib/log/markdown-plugin";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
 import { buildZbSearchIndex } from "./src/lib/search/zb-build";
 
@@ -98,17 +99,18 @@ export default defineConfig(({ command, mode }) => ({
   lint,
   plugins:
     mode === "test"
-      ? [solid()]
+      ? [...logMarkdownPlugin(), solid()]
       : [
           zbSearchDevMiddleware(),
           logFrontmatterPlugin(),
           varlockVitePlugin(),
           cloudflare({ viteEnvironment: { name: "ssr" } }),
           fileRoutes(),
+          ...logMarkdownPlugin(),
           solid({
             extensions: [".jsx", ".tsx"],
             ssr: true,
-            start: true,
+            start: { middleware: "./src/middleware.ts" },
           }),
         ],
   publicDir: "static",
