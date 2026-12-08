@@ -1,9 +1,9 @@
 import { expect, test } from "vite-plus/test";
-import { logDescription } from "../lib/log/constants";
+import { logDescription } from "./lib/log/constants";
 import {
   canonicalSiteUrl,
   siteIdentity,
-} from "../lib/server/agent-ready/constants";
+} from "./lib/server/agent-ready/constants";
 
 const targetUrl =
   import.meta.env.VITE_HELLO_WORLD_URL ?? "http://127.0.0.1:8787";

@@ -108,7 +108,7 @@ export default defineConfig(({ command, mode }) => ({
   lint,
   plugins:
     mode === "test"
-      ? [...logMarkdownPlugin(), solid()]
+      ? [fileRoutes({ httpMethods: true }), ...logMarkdownPlugin(), solid()]
       : [
           zbSearchDevMiddleware(),
           logFrontmatterPlugin(),
