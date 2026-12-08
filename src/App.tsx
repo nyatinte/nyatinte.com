@@ -20,6 +20,7 @@ import {
 } from "./lib/home-theme";
 import { HOME_THEME_COLOR } from "./lib/home-theme-color";
 import { logRssUrl, logTitle } from "./lib/log/constants";
+import { useViewTransitionNavigation } from "./lib/navigation-view-transition";
 
 const Router = createRouter({ routes: fileRoutes(pageRoutes) });
 
@@ -28,6 +29,8 @@ function RootLayout(props: { children?: JSX.Element }) {
   const [themeMessage, setThemeMessage] = createSignal("");
   const [orbitTurn, setOrbitTurn] = createSignal<number | null>(null);
   const [hasRuntimeError, setHasRuntimeError] = createSignal(false);
+
+  useViewTransitionNavigation();
 
   const matches = useRouteMatches();
   const isErrorRoute = createMemo(
