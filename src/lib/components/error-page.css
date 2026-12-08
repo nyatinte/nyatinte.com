@@ -1,28 +1,5 @@
-<script lang="ts">
-  let { error: failure } = $props();
-
-  function getTitle(code?: App.Error["code"]) {
-    if (code === "NOT_FOUND") {
-      return "ページが見つかりません";
-    }
-    return "ページを表示できません";
-  }
-</script>
-
-<svelte:head>
-  <title>{getTitle(failure.code)} | nyatinte.com</title>
-  <meta content="noindex" name="robots" />
-</svelte:head>
-
-<main class="log error-page">
-  <a class="wordmark" href="/">nyatinte.com</a>
-  <h1>{getTitle(failure.code)}</h1>
-  <p class="message">{failure.message}</p>
-  <a class="back-link" href="/log">ログへ戻る</a>
-</main>
-
-<style>
-  .error-page {
+@scope (.error-page) {
+  :scope {
     display: grid;
     align-content: center;
     justify-items: center;
@@ -70,4 +47,4 @@
     outline: 2px solid currentcolor;
     outline-offset: 4px;
   }
-</style>
+}

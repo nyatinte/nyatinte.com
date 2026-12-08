@@ -1,0 +1,184 @@
+@font-face {
+  font-family: "M PLUS 1p";
+  src: url("../assets/fonts/mplus1p-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  unicode-range: U+0100-10FFFF;
+}
+@font-face {
+  font-family: "M PLUS 1p";
+  src: url("../assets/fonts/mplus1p-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0100-10FFFF;
+}
+@font-face {
+  font-family: "M PLUS 1p";
+  src: url("../assets/fonts/mplus1p-regular-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: optional;
+  unicode-range: U+0000-00FF;
+}
+@font-face {
+  font-family: "M PLUS 1p";
+  src: url("../assets/fonts/mplus1p-bold-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: optional;
+  unicode-range: U+0000-00FF;
+}
+@font-face {
+  font-family: "M PLUS 1p Fallback";
+  src:
+    local("Hiragino Kaku Gothic ProN W3"), local("Hiragino Sans W3"),
+    local("Hiragino Kaku Gothic ProN"), local("Hiragino Sans"),
+    local("Yu Gothic"), local("Meiryo"), local("Noto Sans CJK JP"),
+    local("Noto Sans JP");
+  font-weight: 400 500;
+  ascent-override: 107.5%;
+  descent-override: 32%;
+  line-gap-override: 9%;
+}
+@font-face {
+  font-family: "M PLUS 1p Fallback";
+  src:
+    local("Hiragino Kaku Gothic ProN W6"), local("Hiragino Sans W6"),
+    local("Yu Gothic Bold"), local("Meiryo Bold"),
+    local("Noto Sans CJK JP Bold"), local("Noto Sans JP Bold");
+  font-weight: 600 900;
+  ascent-override: 107.5%;
+  descent-override: 32%;
+  line-gap-override: 9%;
+}
+.site {
+  position: relative;
+  color: var(--home-foreground);
+  color-scheme: var(--home-scheme, light dark);
+}
+.theme-announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+:root::view-transition {
+  background-color: var(--home-background);
+}
+
+:root::view-transition-group(*) {
+  animation-duration: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root::view-transition-old(*),
+  :root::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+:root[data-home-transition]::view-transition-group(*) {
+  animation-duration: 670ms;
+}
+
+:root::view-transition-group(site-header) {
+  z-index: 10;
+}
+
+:root[data-home-transition="out"]::view-transition-old(scene-back),
+:root[data-home-transition="out"]::view-transition-old(scene-middle),
+:root[data-home-transition="out"]::view-transition-old(scene-front) {
+  animation: scene-out 600ms both cubic-bezier(0.4, 0, 1, 1);
+}
+:root[data-home-transition="in"]::view-transition-new(scene-back),
+:root[data-home-transition="in"]::view-transition-new(scene-middle),
+:root[data-home-transition="in"]::view-transition-new(scene-front) {
+  animation: scene-in 600ms both cubic-bezier(0, 0, 0.2, 1);
+}
+:root[data-home-transition]::view-transition-old(scene-middle),
+:root[data-home-transition]::view-transition-new(scene-middle) {
+  animation-delay: 35ms;
+}
+:root[data-home-transition]::view-transition-old(scene-front),
+:root[data-home-transition]::view-transition-new(scene-front) {
+  animation-delay: 70ms;
+}
+:root[data-home-transition]::view-transition-old(home-title),
+:root[data-home-transition]::view-transition-new(home-title),
+:root[data-home-transition]::view-transition-old(cloud-left),
+:root[data-home-transition]::view-transition-new(cloud-left) {
+  --travel-x: -100vw;
+}
+:root[data-home-transition]::view-transition-old(cloud-right),
+:root[data-home-transition]::view-transition-new(cloud-right) {
+  --travel-x: 100vw;
+}
+:root[data-home-transition]::view-transition-old(scene-aurora),
+:root[data-home-transition]::view-transition-new(scene-aurora),
+:root[data-home-transition]::view-transition-old(scene-sky),
+:root[data-home-transition]::view-transition-new(scene-sky) {
+  --travel-y: -100vh;
+}
+:root[data-home-transition]::view-transition-old(scene-sky),
+:root[data-home-transition]::view-transition-new(scene-sky) {
+  clip-path: inset(0 0 45% 0);
+}
+:root[data-home-transition="out"]::view-transition-old(home-title),
+:root[data-home-transition="out"]::view-transition-old(cloud-left),
+:root[data-home-transition="out"]::view-transition-old(cloud-right),
+:root[data-home-transition="out"]::view-transition-old(scene-aurora),
+:root[data-home-transition="out"]::view-transition-old(scene-sky) {
+  animation: detail-out 600ms both cubic-bezier(0.4, 0, 1, 1);
+}
+:root[data-home-transition="in"]::view-transition-new(home-title),
+:root[data-home-transition="in"]::view-transition-new(cloud-left),
+:root[data-home-transition="in"]::view-transition-new(cloud-right),
+:root[data-home-transition="in"]::view-transition-new(scene-aurora),
+:root[data-home-transition="in"]::view-transition-new(scene-sky) {
+  animation: detail-in 600ms both cubic-bezier(0, 0, 0.2, 1);
+}
+@keyframes detail-out {
+  to {
+    transform: translate(var(--travel-x, 0), var(--travel-y, 0));
+  }
+}
+@keyframes detail-in {
+  from {
+    transform: translate(var(--travel-x, 0), var(--travel-y, 0));
+  }
+}
+@keyframes scene-out {
+  to {
+    transform: translateY(100vh);
+  }
+}
+@keyframes scene-in {
+  from {
+    transform: translateY(100vh);
+  }
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    font-family:
+      "M PLUS 1p", "M PLUS 1p Fallback", "Hiragino Kaku Gothic ProN",
+      "Yu Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+    color-scheme: light;
+    text-rendering: optimizelegibility;
+  }
+  body {
+    margin: 0;
+    color: oklch(32% 0.025 150deg);
+    background: oklch(98% 0.006 100deg);
+  }
+}

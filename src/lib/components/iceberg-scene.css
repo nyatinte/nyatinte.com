@@ -1,0 +1,263 @@
+@layer components {
+  @scope (.landscape) {
+    :scope {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .stage {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      inline-size: max(100%, 160svh, 51.2rem);
+      block-size: max(100%, 62.5vw);
+      background: var(--home-sky);
+      transform: translate(-50%, -50%);
+    }
+    .art {
+      position: absolute;
+      inset: 0;
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+    .aurora {
+      view-transition-name: scene-aurora;
+
+      --veil-base: var(--home-aurora-base);
+      --veil-folds: linear-gradient(
+        105deg,
+        var(--veil-base) 0% 3%,
+        transparent 5% 6%,
+        var(--veil-base) 11%,
+        transparent 14% 18%,
+        var(--veil-base) 20% 27%,
+        transparent 30% 31%,
+        var(--veil-base) 33%,
+        transparent 39% 43%,
+        var(--veil-base) 49%,
+        transparent 54% 57%,
+        var(--veil-base) 61% 64%,
+        transparent 70% 75%,
+        var(--veil-base) 80% 86%,
+        transparent 90% 92%,
+        var(--veil-base) 97%
+      );
+      --ice-light: repeating-linear-gradient(
+        105deg,
+        var(--home-aurora-blue) 0%,
+        var(--home-aurora-violet) 19%,
+        var(--home-aurora-mint) 33%,
+        var(--home-aurora-blue) 48%
+      );
+      position: absolute;
+      inset: 0 0 auto;
+      block-size: 60%;
+      pointer-events: none;
+      background-image: var(--veil-folds), var(--ice-light);
+      background-position: 45% 50%;
+      background-size: 140%, 100%;
+      opacity: var(--aurora-opacity, 0);
+      mask-image: radial-gradient(
+        ellipse at 65% 0%,
+        var(--home-aurora-mask) 30%,
+        transparent 75%
+      );
+      transition: opacity var(--home-theme-duration) var(--home-theme-easing);
+    }
+    .aurora::after {
+      position: absolute;
+      inset: 0 -25%;
+      content: "";
+      background-image: var(--veil-folds), var(--ice-light);
+      background-position: 45% 50%;
+      background-size: 100%, 90%;
+      mix-blend-mode: difference;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .aurora::after {
+        animation: aurora-drift 24s ease-in-out infinite alternate;
+      }
+    }
+    @keyframes aurora-drift {
+      to {
+        transform: translateY(-12%);
+      }
+    }
+    .scene-back {
+      view-transition-name: scene-back;
+    }
+    .cloud-left {
+      view-transition-name: cloud-left;
+    }
+    .cloud-right {
+      view-transition-name: cloud-right;
+    }
+    .scene-middle {
+      view-transition-name: scene-middle;
+    }
+    .scene-front {
+      view-transition-name: scene-front;
+    }
+    .sky {
+      position: absolute;
+      inset-block-start: 10%;
+      inset-inline-start: 47%;
+      inline-size: 60%;
+      aspect-ratio: 1;
+      overflow: visible;
+      pointer-events: none;
+      view-transition-name: scene-sky;
+    }
+    .art path {
+      transition:
+        fill var(--home-theme-duration) var(--home-theme-easing),
+        stroke var(--home-theme-duration) var(--home-theme-easing);
+    }
+    .clouds {
+      fill: var(--home-cloud);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .cloud-left path {
+        animation: cloud-drift 28s ease-in-out infinite alternate;
+      }
+      .cloud-right path {
+        animation: cloud-drift 36s ease-in-out infinite alternate-reverse;
+      }
+    }
+    @keyframes cloud-drift {
+      from {
+        transform: translateX(-24px);
+      }
+      to {
+        transform: translateX(24px);
+      }
+    }
+    .far-ice {
+      fill: var(--home-far-ice);
+    }
+    .far-light {
+      fill: var(--home-far-ice-light);
+    }
+    .sea {
+      fill: var(--home-sea);
+    }
+    .distant-ice {
+      fill: var(--home-distant-ice);
+    }
+    .glacier {
+      fill: var(--home-glacier);
+    }
+    .ice-depth {
+      fill: var(--home-glacier-depth);
+    }
+    .ice-facet {
+      fill: var(--home-glacier-highlight);
+    }
+    .ice-surface {
+      opacity: 0.3;
+      fill: var(--home-glacier-depth);
+    }
+    .orbit {
+      position: absolute;
+      inset: 0;
+      rotate: var(--orbit-turn, var(--home-initial-orbit, 0deg));
+      transition: rotate var(--home-theme-duration) var(--home-theme-easing);
+      @starting-style {
+        rotate: var(--orbit-turn, var(--home-initial-orbit, 0deg));
+      }
+    }
+    .sun,
+    .moon {
+      position: absolute;
+      inline-size: clamp(3.5rem, 5vw, 5rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      translate: -50% -50%;
+    }
+    .sun {
+      inset-block-start: 8%;
+      inset-inline-start: 30%;
+    }
+    .moon {
+      inset-block-start: 92%;
+      inset-inline-start: 70%;
+      box-shadow: inset -0.9rem -0.4rem 0 0 var(--home-moon);
+      rotate: calc(-1 * var(--orbit-turn, var(--home-initial-orbit, 0deg)));
+      transition: rotate var(--home-theme-duration) var(--home-theme-easing);
+      @starting-style {
+        rotate: calc(-1 * var(--orbit-turn, var(--home-initial-orbit, 0deg)));
+      }
+    }
+    .penguin {
+      position: absolute;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+    }
+    .adult {
+      inset-block-start: 44.33%;
+      inset-inline-start: 56%;
+      inline-size: 11%;
+      block-size: 21%;
+    }
+    .chick {
+      inset-block-start: 51.33%;
+      inset-inline-start: 51%;
+      inline-size: 6%;
+      min-inline-size: 44px;
+      block-size: 14%;
+    }
+    .sr-only {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    .penguin:focus-visible {
+      outline: 3px solid var(--home-focus-inner);
+      outline-offset: 2px;
+      border-radius: 40%;
+      box-shadow: 0 0 0 6px var(--home-focus-outer);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .bouncing {
+        animation: bounce 450ms ease-out;
+      }
+    }
+    @keyframes bounce {
+      40% {
+        transform: translateY(-14px);
+      }
+      70% {
+        transform: translateY(0);
+      }
+      85% {
+        transform: translateY(-4px);
+      }
+    }
+    @media (width <= 700px) {
+      .stage {
+        transform: translate(-56%, -50%);
+      }
+    }
+    @media (aspect-ratio < 3 / 4) {
+      .stage {
+        transform: translate(-56%, -50%);
+      }
+      .adult {
+        inset-inline: max(56%, calc(56% - 50vw + 10px))
+          max(33%, calc(44% - 50vw + 10px));
+        inline-size: auto;
+      }
+      .chick {
+        inset-inline: max(51%, calc(56% - 50vw + 10px))
+          max(43%, calc(44% - 50vw + 10px));
+        inline-size: auto;
+      }
+    }
+  }
+}

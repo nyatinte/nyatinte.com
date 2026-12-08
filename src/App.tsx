@@ -1,0 +1,123 @@
+import "./lib/styles/theme-transition.css";
+import "./lib/styles/home-tokens.css";
+import "./lib/styles/share-action.css";
+import "./lib/styles/layout.css";
+import { Link, Meta } from "@solidjs/meta";
+import { createRouter, useRouteMatches } from "@solidjs/router";
+import { fileRoutes } from "@solidjs/router/fs";
+import { httpStatus, isServer, type JSX } from "@solidjs/web";
+import { createMemo, createSignal, Errored, onSettled, Show } from "solid-js";
+import { pageRoutes } from "virtual:file-routes";
+import { BackToTop } from "./lib/components/back-to-top";
+import { ErrorPage } from "./lib/components/error-page";
+import { HomeNavigation } from "./lib/components/home-navigation";
+import {
+  type HomeTheme,
+  homeThemeMessage,
+  nextHomeTheme,
+  persistHomeTheme,
+  readAppliedHomeTheme,
+} from "./lib/home-theme";
+import { HOME_THEME_COLOR } from "./lib/home-theme-color";
+import { logRssUrl, logTitle } from "./lib/log/constants";
+
+const Router = createRouter({ routes: fileRoutes(pageRoutes) });
+
+function RootLayout(props: { children?: JSX.Element }) {
+  const [theme, setTheme] = createSignal<HomeTheme | null>(null);
+  const [themeMessage, setThemeMessage] = createSignal("");
+  const [orbitTurn, setOrbitTurn] = createSignal<number | null>(null);
+  const [hasRuntimeError, setHasRuntimeError] = createSignal(false);
+
+  const matches = useRouteMatches();
+  const isErrorRoute = createMemo(
+    () =>
+      hasRuntimeError() ||
+      matches().some((match) => match.route.info?.isError === true),
+  );
+
+  if (!isServer) {
+    onSettled(() => {
+      setTheme(readAppliedHomeTheme());
+    });
+  }
+
+  function toggleTheme() {
+    const next = nextHomeTheme(theme());
+    setTheme(next);
+    setOrbitTurn((prev) => (prev ?? (next === "light" ? 180 : 0)) + 180);
+    setThemeMessage(homeThemeMessage(next));
+    persistHomeTheme(next);
+  }
+
+  return (
+    <>
+      <Meta content="light dark" name="color-scheme" />
+      <Show
+        fallback={
+          <>
+            <Meta
+              content={HOME_THEME_COLOR.light}
+              media="(prefers-color-scheme: light)"
+              name="theme-color"
+            />
+            <Meta
+              content={HOME_THEME_COLOR.dark}
+              media="(prefers-color-scheme: dark)"
+              name="theme-color"
+            />
+          </>
+        }
+        when={theme()}
+      >
+        {(currentTheme) => (
+          <Meta content={HOME_THEME_COLOR[currentTheme()]} name="theme-color" />
+        )}
+      </Show>
+      <Show when={!isErrorRoute()}>
+        <Link
+          href={logRssUrl}
+          rel="alternate"
+          title={logTitle}
+          type="application/rss+xml"
+        />
+      </Show>
+      <div
+        class="site"
+        style={
+          orbitTurn() === null
+            ? undefined
+            : { "--orbit-turn": `${orbitTurn()}deg` }
+        }
+      >
+        <Show when={!isErrorRoute()}>
+          <HomeNavigation toggleTheme={toggleTheme} />
+          <span aria-live="polite" class="theme-announcement">
+            {themeMessage()}
+          </span>
+          <BackToTop />
+        </Show>
+        <Errored
+          fallback={(err) => {
+            httpStatus(500);
+            setHasRuntimeError(true);
+            const failure = err();
+            const message =
+              failure instanceof Error
+                ? failure.message
+                : "予期しないエラーが発生しました。";
+            return <ErrorPage message={message} />;
+          }}
+        >
+          {props.children}
+        </Errored>
+      </div>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <Router>{(props) => <RootLayout>{props.children}</RootLayout>}</Router>
+  );
+}

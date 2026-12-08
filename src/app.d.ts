@@ -1,4 +1,14 @@
+/// <reference types="vite/client" />
+/// <reference types="filesystem-routing/types" />
+/// <reference types="@solidjs/vite-plugin/virtual-modules" />
+
 export {};
+
+declare module "@solidjs/router" {
+  interface RouteInfo {
+    isError?: boolean;
+  }
+}
 
 declare global {
   const __PREVIEW_EDIT__: boolean;
@@ -15,10 +25,6 @@ declare global {
   namespace App {
     interface Error {
       code?: "NOT_FOUND";
-    }
-
-    interface Platform {
-      env: Cloudflare.Env;
     }
   }
 }

@@ -1,7 +1,10 @@
 {
-  "extends": "$app/tsconfig",
   "compilerOptions": {
-    "rewriteRelativeImportExtensions": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
     "allowJs": true,
     "checkJs": false,
     "esModuleInterop": true,
@@ -10,14 +13,13 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": true,
-    "moduleResolution": "bundler",
-    "types": ["$app/types"]
+    "noEmit": true
   },
   "include": [
     "worker-configuration.d.ts",
     "src/**/*.d.ts",
     "src/**/*.ts",
-    "src/**/*.svelte"
+    "src/**/*.tsx"
   ],
-  "exclude": [".svelte-kit/**", "node_modules/**"]
+  "exclude": ["dist/**", "legacy-svelte/**", "node_modules/**"]
 }
