@@ -72,6 +72,9 @@ export default defineConfig(({ command, mode }) => ({
     fmt: true,
     lint: false,
   },
+  devtools: {
+    apply: "serve",
+  },
   define: {
     __PREVIEW_EDIT__: JSON.stringify(
       command === "serve" || process.env.PREVIEW_EDIT === "1",
