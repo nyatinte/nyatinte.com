@@ -1,0 +1,20 @@
+.x-post {
+  min-block-size: 453px;
+  min-inline-size: 0;
+}
+
+.x-post .twitter-tweet {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 700px) {
+  .x-post {
+    min-block-size: 625px;
+  }
+}
+
+iframe[id^="twitter-widget"] {
+  border-radius: 12px;
+}

@@ -1,0 +1,12 @@
+.share-action-labels {
+  display: grid;
+}
+
+.share-action-label {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.share-action-label.is-current {
+  visibility: visible;
+}
