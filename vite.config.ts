@@ -1,6 +1,7 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import nkzw from "@nkzw/oxlint-config";
 import solid from "@solidjs/vite-plugin";
+import solidGrab from "solid-grab/vite";
 import { varlockVitePlugin } from "@varlock/vite-integration";
 import { fileRoutes } from "filesystem-routing/vite";
 import type { Plugin } from "vite";
@@ -38,6 +39,7 @@ const lint = {
     __PREVIEW_EDIT__: "readonly",
     __PREVIEW_PR__: "readonly",
     __PREVIEW_SHA__: "readonly",
+    __SOLID_GRAB_ENABLED__: "readonly",
   },
   ignorePatterns: [
     ".agents/**",
@@ -76,6 +78,9 @@ export default defineConfig(({ command, mode }) => ({
     ),
     __PREVIEW_PR__: JSON.stringify(process.env.PREVIEW_PR ?? ""),
     __PREVIEW_SHA__: JSON.stringify(process.env.PREVIEW_SHA ?? ""),
+    __SOLID_GRAB_ENABLED__: JSON.stringify(
+      process.env.APP_ENV !== "production",
+    ),
   },
   fmt: {
     endOfLine: "lf",
@@ -108,6 +113,9 @@ export default defineConfig(({ command, mode }) => ({
           cloudflare({ viteEnvironment: { name: "ssr" } }),
           fileRoutes({ httpMethods: true }),
           ...logMarkdownPlugin(),
+          ...(process.env.APP_ENV === "production"
+            ? []
+            : [solidGrab({ autoImport: false })]),
           solid({
             extensions: [".jsx", ".tsx"],
             ssr: true,

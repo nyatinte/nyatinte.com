@@ -5,7 +5,7 @@ import "./lib/styles/layout.css";
 import { Link, Meta } from "@solidjs/meta";
 import { createRouter, useRouteMatches } from "@solidjs/router";
 import { fileRoutes } from "@solidjs/router/fs";
-import { httpStatus, type JSX } from "@solidjs/web";
+import { clientOnly, httpStatus, type JSX } from "@solidjs/web";
 import { createMemo, createSignal, Errored, onSettled, Show } from "solid-js";
 import { pageRoutes } from "virtual:file-routes";
 import { BackToTop } from "./lib/components/back-to-top";
@@ -23,6 +23,10 @@ import { logRssUrl, logTitle } from "./lib/log/constants";
 import { useViewTransitionNavigation } from "./lib/navigation-view-transition";
 
 const Router = createRouter({ routes: fileRoutes(pageRoutes) });
+
+const SolidGrabDevtools = __SOLID_GRAB_ENABLED__
+  ? clientOnly(() => import("./lib/components/solid-grab-devtools"))
+  : undefined;
 
 function RootLayout(props: { children?: JSX.Element }) {
   const [theme, setTheme] = createSignal<HomeTheme | null>(null);
@@ -112,6 +116,7 @@ function RootLayout(props: { children?: JSX.Element }) {
         >
           {props.children}
         </Errored>
+        {SolidGrabDevtools && <SolidGrabDevtools />}
       </div>
     </>
   );
