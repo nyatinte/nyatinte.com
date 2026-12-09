@@ -1,8 +1,8 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
-import { pulseHaptic } from "../log/toc-haptics";
-import { getTocVisibility } from "../log/toc-visibility";
 import type { TocHeading } from "../log/toc";
 import "./article-toc.css";
+
+const triggers = ["scroll", "pointerdown", "focusin", "keydown"] as const;
 
 export function ArticleToc(props: { headings: Array<TocHeading> }) {
   const [active, setActive] = createSignal("");
@@ -11,6 +11,27 @@ export function ArticleToc(props: { headings: Array<TocHeading> }) {
   const [labelIndex, setLabelIndex] = createSignal(-1);
   const [labelY, setLabelY] = createSignal(0);
   const [scrubber, setScrubber] = createSignal<HTMLDivElement>();
+  let pulse: (() => void) | undefined;
+  let stopObserving: (() => void) | undefined;
+  let disposed = false;
+
+  function loadTocClient() {
+    if (disposed) {
+      return;
+    }
+    void import("../log/toc-client").then((client) => {
+      if (disposed) {
+        return;
+      }
+      pulse = client.pulseHaptic;
+      stopObserving = client.observeToc({
+        headings: props.headings,
+        isDragging: dragging,
+        onActive: setActive,
+        onVisible: setVisible,
+      });
+    });
+  }
 
   function jump(index: number) {
     const heading = props.headings[index];
@@ -32,7 +53,7 @@ export function ArticleToc(props: { headings: Array<TocHeading> }) {
       return;
     }
     if (active() !== heading.id) {
-      pulseHaptic();
+      pulse?.();
     }
     setActive(heading.id);
     setLabelIndex(index);
@@ -56,36 +77,21 @@ export function ArticleToc(props: { headings: Array<TocHeading> }) {
   }
 
   onSettled(() => {
-    let frame = 0;
-    const update = () => {
-      if (frame) {
-        return;
+    const start = () => {
+      for (const trigger of triggers) {
+        window.removeEventListener(trigger, start);
       }
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const positions = props.headings.flatMap((heading) => {
-          const element = document.getElementById(heading.id);
-          return element
-            ? [{ id: heading.id, top: element.getBoundingClientRect().top }]
-            : [];
-        });
-        const next = getTocVisibility({
-          headingPositions: positions,
-          viewportHeight: window.innerHeight,
-        });
-        setVisible(next.visible);
-        if (!dragging()) {
-          setActive(next.activeId);
-        }
-      });
+      loadTocClient();
     };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    for (const trigger of triggers) {
+      window.addEventListener(trigger, start, { passive: true });
+    }
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      cancelAnimationFrame(frame);
+      disposed = true;
+      for (const trigger of triggers) {
+        window.removeEventListener(trigger, start);
+      }
+      stopObserving?.();
     };
   });
 
