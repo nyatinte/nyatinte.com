@@ -3,23 +3,10 @@ export default {
   extends: ["stylelint-config-standard"],
   ignoreFiles: [
     ".agents/**",
-    ".svelte-kit/**",
     ".wrangler/**",
-    "node_modules/**",
     "build/**",
     "dist/**",
-  ],
-  overrides: [
-    {
-      customSyntax: "postcss-html",
-      files: ["**/*.svelte"],
-      rules: {
-        "selector-pseudo-class-no-unknown": [
-          true,
-          { ignorePseudoClasses: ["global"] },
-        ],
-      },
-    },
+    "node_modules/**",
   ],
   rules: {
     "at-rule-empty-line-before": null,

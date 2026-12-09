@@ -1,9 +1,7 @@
-import { dirname, relative, sep } from "node:path";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkDirective from "remark-directive";
 
-const LOCAL_IMAGE = /^\.\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:png|jpe?g|webp|gif)$/u;
 const DIRECTIVE_OPEN =
   /^[ \t]*:{3,}[A-Za-z][\w-]*(?:\[.*\])?(?:\{[\s\S]*\})?[ \t]*$/u;
 const DIRECTIVE_CLOSE = /^[ \t]*:{3,}[ \t]*$/u;
@@ -14,7 +12,6 @@ const LINE_ENDING = /\r?\n$/u;
 const LINE_SPLIT = /(?<=\n)/u;
 const LIST_MARKER = /^[ \t]*(?:[-+*]|\d+[.)])[ \t]+/u;
 const ATTRIBUTE_VALUE = /(?:"([^"]*)"|'([^']*)'|=\s*([^\s}"']+))/gu;
-const MODULE_SCRIPT = /\b(?:module|context\s*=\s*["']module["'])/u;
 
 interface SourcePosition {
   end?: { offset?: number };
@@ -50,45 +47,24 @@ interface DirectiveNode extends NodeBase {
   type: "containerDirective" | "leafDirective" | "textDirective";
 }
 
-function toPosixPath(path: string) {
-  return path.split(sep).join("/");
-}
-
-function componentImportPath(filename: string, fromLib: string) {
-  const from = filename ? dirname(filename) : "src/content/log/article";
-  const path = toPosixPath(relative(from, `src/lib/${fromLib}`));
-  if (path.startsWith(".")) {
-    return path;
-  }
-  return `./${path}`;
-}
-
 export const ARTICLE_DIRECTIVES = {
   closing: {
     component: "ArticleClosing",
-    fromLib: "components/article-closing.svelte",
-    imageProps: ["image"],
     props: ["image"],
     required: [],
   },
   figure: {
     component: "ArticleFigure",
-    fromLib: "components/article-figure.svelte",
-    imageProps: [],
     props: ["eyebrow", "title", "note"],
     required: ["title"],
   },
   flow: {
     component: "ArticleFlow",
-    fromLib: "components/article-flow.svelte",
-    imageProps: [],
     props: [],
     required: [],
   },
   "x-post": {
     component: "XPostCard",
-    fromLib: "components/x-post-card.svelte",
-    imageProps: [],
     props: ["href"],
     required: ["href"],
   },
@@ -96,16 +72,9 @@ export const ARTICLE_DIRECTIVES = {
 
 export type ArticleDirectiveName = keyof typeof ARTICLE_DIRECTIVES;
 
-interface ImageImport {
-  id: string;
-  path: string;
-}
-
 interface TransformContext {
   body: string;
   filename: string;
-  images: Map<string, ImageImport>;
-  used: Set<ArticleDirectiveName>;
 }
 
 interface SourceRange {
@@ -243,28 +212,7 @@ function missingAttribute(
   fail(filename, `:::${name} is missing ${key}`);
 }
 
-function imageImport(path: string, context: TransformContext) {
-  const existing = context.images.get(path);
-  if (existing) {
-    return existing.id;
-  }
-  const image: ImageImport = {
-    id: `__directive_img_${context.images.size}`,
-    path,
-  };
-  context.images.set(path, image);
-  return image.id;
-}
-
-function svelteAttribute(
-  key: string,
-  value: string,
-  context: TransformContext,
-  imageProps: ReadonlyArray<string>,
-) {
-  if (imageProps.includes(key) && LOCAL_IMAGE.test(value)) {
-    return `${key}={${imageImport(value, context)}}`;
-  }
+function jsxAttribute(key: string, value: string) {
   return `${key}={${JSON.stringify(value)}}`;
 }
 
@@ -291,9 +239,9 @@ function openingTag(
     if (value === undefined) {
       continue;
     }
-    parts.push(svelteAttribute(key, value, context, definition.imageProps));
+    parts.push(jsxAttribute(key, value));
   }
-  return `<${parts.join(" ")}>`;
+  return parts.join(" ");
 }
 
 function directDirectives(node: { children?: Array<{ type: string }> }) {
@@ -352,7 +300,7 @@ function flowItems(node: DirectiveNode, body: string, filename: string) {
   });
 }
 
-function renderFlow(node: DirectiveNode, context: TransformContext) {
+function flowMarkup(node: DirectiveNode, context: TransformContext) {
   const items = flowItems(node, context.body, context.filename);
   const center = items.length % 2 === 1 ? Math.floor(items.length / 2) : -1;
   const parts: Array<string> = [];
@@ -365,10 +313,30 @@ function renderFlow(node: DirectiveNode, context: TransformContext) {
       `<div${className}><small>${item.label}</small><strong>${item.value}</strong></div>`,
     );
   });
-  return `${openingTag("flow", node, context)}\n${parts.join("\n")}\n</${ARTICLE_DIRECTIVES.flow.component}>`;
+  return parts.join("\n");
 }
 
-function renderInside(node: DirectiveNode, context: TransformContext) {
+function renderFlow(
+  node: DirectiveNode,
+  context: TransformContext,
+  nested: boolean,
+) {
+  const markup = flowMarkup(node, context);
+  if (nested) {
+    return `<div class="spaces-flow">\n${markup}\n</div>`;
+  }
+  const parts = [
+    ARTICLE_DIRECTIVES.flow.component,
+    `html={${JSON.stringify(markup)}}`,
+  ];
+  return `<${parts.join(" ")} />`;
+}
+
+function renderInside(
+  node: DirectiveNode,
+  context: TransformContext,
+  nested: boolean,
+) {
   const range = insideRange(node, context.body, context.filename);
   const inner = context.body.slice(range.start, range.end);
   const replacements = directDirectives(node).map((child) => {
@@ -376,7 +344,7 @@ function renderInside(node: DirectiveNode, context: TransformContext) {
     return {
       end: childRange.end - range.start,
       start: childRange.start - range.start,
-      text: renderDirective(child, context),
+      text: renderDirective(child, context, true),
     };
   });
   return applyReplacements(inner, replacements);
@@ -385,17 +353,18 @@ function renderInside(node: DirectiveNode, context: TransformContext) {
 function renderDirective(
   node: DirectiveNode,
   context: TransformContext,
+  nested = false,
 ): string {
   if (!isArticleDirectiveName(node.name)) {
     fail(context.filename, `unknown directive :::${node.name}`);
   }
-  context.used.add(node.name);
   if (node.name === "flow") {
-    return renderFlow(node, context);
+    return renderFlow(node, context, nested);
   }
-  const definition = ARTICLE_DIRECTIVES[node.name];
-  const inside = renderInside(node, context);
-  return `${openingTag(node.name, node, context)}\n${inside}</${definition.component}>`;
+  const tag = openingTag(node.name, node, context);
+  const inside = renderInside(node, context, nested);
+  const attribute = node.name === "figure" ? "html" : "text";
+  return `<${tag} ${attribute}={${JSON.stringify(inside)}} />`;
 }
 
 function walkNodes(node: NodeBase, visitNode: (node: NodeBase) => void) {
@@ -430,47 +399,11 @@ function parseBody(body: string) {
     .parse(body) as RootNode;
 }
 
-function importLines(context: TransformContext) {
-  const lines: Array<string> = [];
-  const names = [...context.used].sort();
-  for (const name of names) {
-    const definition = ARTICLE_DIRECTIVES[name];
-    lines.push(
-      `import ${definition.component} from "${componentImportPath(context.filename, definition.fromLib)}";`,
-    );
-  }
-  const images = [...context.images.values()].sort((left, right) =>
-    left.id.localeCompare(right.id),
-  );
-  for (const image of images) {
-    lines.push(`import ${image.id} from "${image.path}";`);
-  }
-  return lines;
-}
-
-function injectImports(prefix: string, body: string, lines: Array<string>) {
-  if (lines.length === 0) {
-    return `${prefix}${body}`;
-  }
-  const added = `${lines.map((line) => `  ${line}`).join("\n")}\n`;
-  const opening = body.match(/^[ \t]*<script([^>]*)>\r?\n/u);
-  if (opening && !MODULE_SCRIPT.test(opening[1] ?? "")) {
-    const index = opening[0].length;
-    return `${prefix}${body.slice(0, index)}${added}${body.slice(index)}`;
-  }
-  return `${prefix}<script>\n${added}</script>\n\n${body}`;
-}
-
 export function transformArticleDirectives(source: string, filename = "") {
   const { body, prefix } = splitFrontmatter(source);
   const tree = parseBody(body);
   assertKnownDirectives(tree, filename);
-  const context: TransformContext = {
-    body,
-    filename,
-    images: new Map(),
-    used: new Set(),
-  };
+  const context: TransformContext = { body, filename };
   const topLevel = (tree.children ?? []).filter((node) =>
     isContainerDirective(node),
   );
@@ -488,7 +421,7 @@ export function transformArticleDirectives(source: string, filename = "") {
       };
     }),
   );
-  return injectImports(prefix, nextBody, importLines(context));
+  return `${prefix}${nextBody}`;
 }
 
 function lineContent(line: string) {

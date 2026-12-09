@@ -87,7 +87,7 @@ test("creates a git-apply-able patch with preview headers", () => {
   const patch = createArticlePatch({
     after,
     before: source,
-    extension: "svx",
+    extension: "mdx",
     pr: "123",
     sha: "abcdef1234567890",
     slug: "sample",
@@ -97,8 +97,8 @@ test("creates a git-apply-able patch with preview headers", () => {
     throw new Error("patch was not created");
   }
   expect(patch.startsWith("# PR #123 @ abcdef1\n--- a/")).toBe(true);
-  expect(patch).toContain("--- a/src/content/log/sample/index.svx");
-  expect(patch).toContain("+++ b/src/content/log/sample/index.svx");
+  expect(patch).toContain("--- a/src/content/log/sample/index.mdx");
+  expect(patch).toContain("+++ b/src/content/log/sample/index.mdx");
   expect(patch).not.toContain("\n===");
   expect(patch).not.toMatch(/^(?:---|\+\+\+) .*\t$/mu);
   expect(applyPatch(source, patch)).toBe(after);
@@ -109,7 +109,7 @@ test("omits an unchanged patch and missing header parts", () => {
     createArticlePatch({
       after: source,
       before: source,
-      extension: "svx",
+      extension: "mdx",
       pr: "123",
       sha: "abcdef1",
       slug: "sample",
@@ -122,7 +122,7 @@ test("omits an unchanged patch and missing header parts", () => {
   const patch = createArticlePatch({
     after,
     before: source,
-    extension: "svx",
+    extension: "mdx",
     pr: "7",
     slug: "sample",
   });

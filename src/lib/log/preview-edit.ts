@@ -31,7 +31,7 @@ export interface ArticleBlock {
 export interface ArticlePatchInput {
   after: string;
   before: string;
-  extension: "md" | "svx";
+  extension: "md" | "mdx";
   pr?: string;
   sha?: string;
   slug: string;
