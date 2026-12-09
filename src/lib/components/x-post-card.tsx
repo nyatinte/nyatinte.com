@@ -90,8 +90,24 @@ export function XPostCard(props: { href: string; text?: string }) {
       attributeFilter: ["data-home-theme"],
       attributes: true,
     });
-    queueMicrotask(loadWidgets);
-    return () => observer.disconnect();
+    const element = wrapper();
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          return;
+        }
+        visibility.disconnect();
+        loadWidgets();
+      },
+      { rootMargin: "600px" },
+    );
+    if (element) {
+      visibility.observe(element);
+    }
+    return () => {
+      observer.disconnect();
+      visibility.disconnect();
+    };
   });
 
   return (
