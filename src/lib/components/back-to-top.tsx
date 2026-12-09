@@ -1,31 +1,37 @@
 import arrowUp from "@tabler/icons/outline/arrow-up.svg?url";
-import { createMemo, createSignal, onSettled } from "solid-js";
-import { backToTopScrollBehavior, shouldShowBackToTop } from "../back-to-top";
+import { createSignal, onSettled } from "solid-js";
 import "./back-to-top.css";
 
-function prefersReducedMotion() {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function backToTop() {
-  window.scrollTo({
-    behavior: backToTopScrollBehavior(prefersReducedMotion()),
-    top: 0,
-  });
-  document
-    .querySelector<HTMLElement>("header .wordmark")
-    ?.focus({ preventScroll: true });
-}
-
 export function BackToTop() {
-  const [scrollY, setScrollY] = createSignal(0);
-  const visible = createMemo(() => shouldShowBackToTop(scrollY()));
-  const updateScroll = () => setScrollY(window.scrollY);
+  const [visible, setVisible] = createSignal(false);
+  let scrollToTop: (() => void) | undefined;
 
   onSettled(() => {
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
+    let disposed = false;
+    const triggers = ["scroll", "pointerdown"] as const;
+    let stop: (() => void) | undefined;
+    const start = () => {
+      for (const trigger of triggers) {
+        window.removeEventListener(trigger, start);
+      }
+      void import("./back-to-top-client").then((client) => {
+        if (disposed) {
+          return;
+        }
+        scrollToTop = client.scrollToTop;
+        stop = client.observeBackToTop(setVisible);
+      });
+    };
+    for (const trigger of triggers) {
+      window.addEventListener(trigger, start, { passive: true });
+    }
+    return () => {
+      disposed = true;
+      for (const trigger of triggers) {
+        window.removeEventListener(trigger, start);
+      }
+      stop?.();
+    };
   });
 
   return (
@@ -33,7 +39,7 @@ export function BackToTop() {
       aria-label="ページの先頭へ戻る"
       class="back-to-top"
       hidden={!visible()}
-      onClick={backToTop}
+      onClick={() => scrollToTop?.()}
       style={{ "--back-to-top-icon": `url("${arrowUp}")` }}
       title="ページの先頭へ戻る"
       type="button"
