@@ -1,7 +1,6 @@
 import { useLocation } from "@solidjs/router";
 import { httpStatus } from "@solidjs/web";
-import { createMemo, For, Show } from "solid-js";
-import { ErrorPage } from "../../lib/components/error-page";
+import { createMemo, For, lazy, Show } from "solid-js";
 import { JsonLd } from "../../lib/components/json-ld";
 import { LogArticleTitle } from "../../lib/components/log-article-title";
 import { LogSearch } from "../../lib/components/log-search";
@@ -29,13 +28,17 @@ import { createLogJsonLd } from "../../lib/server/agent-ready/json-ld";
 import { resolvePageOgImage } from "../../lib/server/og-image";
 import "./index.css";
 
+const LogErrorPage = lazy(() => import("../../lib/components/error-page"), {
+  export: "ErrorPage",
+});
+
 export const route = {
   preload: () => getArticleSummaries(),
 };
 
 function LogNotFound() {
   httpStatus(404);
-  return <ErrorPage code="NOT_FOUND" message="ページが見つかりません。" />;
+  return <LogErrorPage code="NOT_FOUND" message="ページが見つかりません。" />;
 }
 
 function ArticleList(props: { articles: Array<ArticleSummary> }) {

@@ -7,7 +7,6 @@ import { ArticleBody } from "../../lib/components/article-body";
 import { ArticleShare } from "../../lib/components/article-share";
 import { ArticleToc } from "../../lib/components/article-toc";
 import { CopyMarkdownButton } from "../../lib/components/copy-mdx-button";
-import { ErrorPage } from "../../lib/components/error-page";
 import { JsonLd } from "../../lib/components/json-ld";
 import { PageMeta } from "../../lib/components/page-meta";
 import { RssLink } from "../../lib/components/rss-link";
@@ -26,6 +25,10 @@ import { createArticleJsonLd } from "../../lib/server/agent-ready/json-ld";
 import { resolvePageOgImage } from "../../lib/server/og-image";
 import "./article.css";
 
+const ArticleErrorPage = lazy(() => import("../../lib/components/error-page"), {
+  export: "ErrorPage",
+});
+
 const PreviewEdit = __PREVIEW_EDIT__
   ? lazy(() => import("../../lib/components/preview-edit"))
   : undefined;
@@ -43,7 +46,7 @@ function ArticleNotFound(props: { slug: string }) {
       status.setMissingSlug(slug);
     },
   );
-  return <ErrorPage code="NOT_FOUND" message="記事が見つかりません。" />;
+  return <ArticleErrorPage code="NOT_FOUND" message="記事が見つかりません。" />;
 }
 
 function ArticleView(props: { article: ArticlePageData }) {

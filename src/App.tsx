@@ -11,10 +11,16 @@ import {
   httpStatus,
   type JSX,
 } from "@solidjs/web";
-import { createMemo, createSignal, Errored, onSettled, Show } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  lazy,
+  onSettled,
+  Show,
+} from "solid-js";
 import { pageRoutes } from "virtual:file-routes";
 import { BackToTop } from "./lib/components/back-to-top";
-import { ErrorPage } from "./lib/components/error-page";
 import { HomeNavigation } from "./lib/components/home-navigation";
 import {
   type HomeTheme,
@@ -34,6 +40,10 @@ import { matchAgentRoute } from "./lib/server/agent-ready/routes";
 import { useViewTransitionNavigation } from "./lib/navigation-view-transition";
 
 const Router = createRouter({ routes: fileRoutes(pageRoutes) });
+
+const RuntimeErrorPage = lazy(() => import("./lib/components/error-page"), {
+  export: "ErrorPage",
+});
 
 const SolidGrabDevtools = __SOLID_GRAB_ENABLED__
   ? clientOnly(() => import("./lib/components/solid-grab-devtools"))
@@ -139,7 +149,7 @@ function RootLayout(props: { children?: JSX.Element }) {
               failure instanceof Error
                 ? failure.message
                 : "予期しないエラーが発生しました。";
-            return <ErrorPage message={message} />;
+            return <RuntimeErrorPage message={message} />;
           }}
         >
           {props.children}
