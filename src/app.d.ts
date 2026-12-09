@@ -8,6 +8,7 @@ export {};
 declare module "@solidjs/web" {
   interface RequestEventLocals {
     articleMissing?: boolean;
+    logPageMissing?: boolean;
   }
 }
 

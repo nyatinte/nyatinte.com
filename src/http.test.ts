@@ -322,6 +322,29 @@ test.each(["0", "-1", "1.5", "abc", "999"])(
   },
 );
 
+test("ログの範囲外ページは共通ナビのない404ページになる", async () => {
+  const paths = ["/log?page=999", "/log/nonexistent", "/definitely-missing"];
+  const results = await Promise.all(
+    paths.map(async (path) => {
+      const response = await fetch(new URL(path, targetUrl), {
+        headers: { Accept: "text/html" },
+      });
+      return [
+        path,
+        response.status,
+        await response.text().then(decodeHtmlEntities),
+      ] as const;
+    }),
+  );
+
+  for (const [path, status, body] of results) {
+    expect(status, path).toBe(404);
+    expect(body, path).not.toContain('aria-label="メインナビゲーション"');
+    expect(body, path).not.toContain("ライト・ダークを切り替え");
+    expect(body, path).toContain('class="log error-page"');
+  }
+});
+
 test("the log list still returns every article as markdown", async () => {
   const response = await fetch(new URL("/log", targetUrl), {
     headers: { Accept: "text/markdown" },

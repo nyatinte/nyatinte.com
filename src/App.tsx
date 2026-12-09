@@ -53,6 +53,8 @@ function RootLayout(props: { children?: JSX.Element }) {
   const articleRoute = createMemo(() => matchAgentRoute(location.pathname));
   const serverArticleMissing =
     getRequestEvent()?.locals.articleMissing === true;
+  const serverLogPageMissing =
+    getRequestEvent()?.locals.logPageMissing === true;
   const isErrorRoute = createMemo(() => {
     if (hasRuntimeError()) {
       return true;
@@ -64,6 +66,7 @@ function RootLayout(props: { children?: JSX.Element }) {
     const missing = articleStatus.missingSlug();
     return (
       serverArticleMissing ||
+      serverLogPageMissing ||
       (route?.kind === "log-detail" && route.slug === missing)
     );
   });

@@ -10,7 +10,8 @@ import {
 import { renderAgentMarkdown } from "./lib/server/agent-ready/markdown";
 import { matchAgentRoute } from "./lib/server/agent-ready/routes";
 import { buildContentSecurityPolicy, createCspNonce } from "./lib/server/csp";
-import { getArticle } from "./lib/log/articles";
+import { articles, getArticle } from "./lib/log/articles";
+import { logPageCount, parseLogPageParam } from "./lib/log/pagination";
 import { legacyDoneLocation } from "./lib/server/legacy-redirect";
 
 const api = createAPIHandler(routes);
@@ -64,11 +65,17 @@ function shouldEnrichResponse(
   );
 }
 
-const markMissingArticle: StartMiddleware = (event, next) => {
+const markMissingPage: StartMiddleware = (event, next) => {
   const url = new URL(event.request.url);
   const route = matchAgentRoute(url.pathname);
   if (route?.kind === "log-detail" && !getArticle(route.slug)) {
     event.locals.articleMissing = true;
+  }
+  if (route?.kind === "log-list") {
+    const parsed = parseLogPageParam(url.searchParams.get("page"));
+    event.locals.logPageMissing =
+      parsed.kind === "invalid" ||
+      (parsed.kind === "page" && parsed.page > logPageCount(articles.length));
   }
   return next();
 };
@@ -171,5 +178,5 @@ export default [
   redirectAndNegotiate,
   api,
   enrichPageHeaders,
-  markMissingArticle,
+  markMissingPage,
 ];
