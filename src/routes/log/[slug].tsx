@@ -1,7 +1,8 @@
+import { defineFileRoute } from "@solidjs/router/fs";
 import linkIcon from "@tabler/icons/outline/link.svg?url";
 import { useParams } from "@solidjs/router";
 import { httpStatus } from "@solidjs/web";
-import { createMemo, lazy, Show } from "solid-js";
+import { createEffect, createMemo, lazy, Show } from "solid-js";
 import { ArticleBody } from "../../lib/components/article-body";
 import { ArticleShare } from "../../lib/components/article-share";
 import { ArticleToc } from "../../lib/components/article-toc";
@@ -10,17 +11,16 @@ import { ErrorPage } from "../../lib/components/error-page";
 import { JsonLd } from "../../lib/components/json-ld";
 import { PageMeta } from "../../lib/components/page-meta";
 import { RssLink } from "../../lib/components/rss-link";
-import { getArticle } from "../../lib/log/articles";
+import type { ArticlePageData } from "../../lib/log/article-data";
+import { useArticleStatus } from "../../lib/log/article-status";
 import { articleComponent } from "../../lib/log/components";
 import { formatLogDate } from "../../lib/log/format-date";
 import { resolveArticleImage } from "../../lib/log/og-image";
-import { stripSvelteBlocks } from "../../lib/log/strip-svelte-blocks";
-import { extractHeadings } from "../../lib/log/toc";
+import { getArticlePage } from "../../lib/log/queries";
 import {
   articleDateTransitionName,
   articleTransitionName,
 } from "../../lib/log/view-transition";
-import type { Article } from "../../lib/log/frontmatter";
 import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
 import { createArticleJsonLd } from "../../lib/server/agent-ready/json-ld";
 import { resolvePageOgImage } from "../../lib/server/og-image";
@@ -30,8 +30,30 @@ const PreviewEdit = __PREVIEW_EDIT__
   ? lazy(() => import("../../lib/components/preview-edit"))
   : undefined;
 
-function ArticleView(props: { article: Article }) {
-  const headings = extractHeadings(props.article.body);
+export const route = defineFileRoute("/log/:slug", {
+  preload: ({ params }) => getArticlePage(params.slug ?? "", __PREVIEW_EDIT__),
+});
+
+function ArticleNotFound(props: { slug: string }) {
+  const status = useArticleStatus();
+  httpStatus(404);
+  createEffect(
+    () => props.slug,
+    (slug) => {
+      status.setMissingSlug(slug);
+    },
+  );
+  return <ErrorPage code="NOT_FOUND" message="記事が見つかりません。" />;
+}
+
+function ArticleView(props: { article: ArticlePageData }) {
+  const status = useArticleStatus();
+  createEffect(
+    () => undefined,
+    () => {
+      status.setMissingSlug(null);
+    },
+  );
   const canonicalUrl = canonicalSiteUrl(`/log/${props.article.slug}`);
   const Body = articleComponent(props.article.slug);
 
@@ -87,9 +109,7 @@ function ArticleView(props: { article: Article }) {
                   )}
                 </Show>
               </div>
-              <CopyMarkdownButton
-                source={stripSvelteBlocks(props.article.source)}
-              />
+              <CopyMarkdownButton slug={props.article.slug} />
             </div>
           </div>
           <div class="article-body">
@@ -97,7 +117,7 @@ function ArticleView(props: { article: Article }) {
               <PreviewEdit
                 extension={props.article.extension}
                 slug={props.article.slug}
-                source={props.article.source}
+                source={props.article.source ?? ""}
               />
             ) : null}
             <p class="description">{props.article.description}</p>
@@ -107,7 +127,10 @@ function ArticleView(props: { article: Article }) {
                   class="prose"
                   style={{ "--heading-anchor-icon": `url("${linkIcon}")` }}
                 >
-                  <ArticleBody component={component()} headings={headings} />
+                  <ArticleBody
+                    component={component()}
+                    headings={props.article.headings}
+                  />
                 </div>
               )}
             </Show>
@@ -117,8 +140,8 @@ function ArticleView(props: { article: Article }) {
             </div>
           </div>
         </main>
-        <Show when={headings.length > 0}>
-          <ArticleToc headings={headings} />
+        <Show when={props.article.headings.length > 0}>
+          <ArticleToc headings={props.article.headings} />
         </Show>
       </div>
     </>
@@ -127,18 +150,13 @@ function ArticleView(props: { article: Article }) {
 
 export default function ArticlePage() {
   const params = useParams();
-  const article = createMemo(() => {
-    const slug = params.slug;
-    return slug === undefined ? undefined : getArticle(slug);
-  });
-
-  if (!article()) {
-    httpStatus(404);
-  }
+  const article = createMemo(() =>
+    getArticlePage(params.slug ?? "", __PREVIEW_EDIT__),
+  );
 
   return (
     <Show
-      fallback={<ErrorPage code="NOT_FOUND" message="記事が見つかりません。" />}
+      fallback={<ArticleNotFound slug={params.slug ?? ""} />}
       keyed
       when={article()}
     >

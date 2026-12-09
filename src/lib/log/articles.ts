@@ -1,3 +1,5 @@
+import "server-only";
+
 import { articlesFromSources } from "./frontmatter";
 
 const rawFiles = import.meta.glob<string>(

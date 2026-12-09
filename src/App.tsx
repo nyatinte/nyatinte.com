@@ -5,7 +5,12 @@ import "./lib/styles/layout.css";
 import { Link, Meta } from "@solidjs/meta";
 import { createRouter, useLocation, useRouteMatches } from "@solidjs/router";
 import { fileRoutes } from "@solidjs/router/fs";
-import { clientOnly, httpStatus, type JSX } from "@solidjs/web";
+import {
+  clientOnly,
+  getRequestEvent,
+  httpStatus,
+  type JSX,
+} from "@solidjs/web";
 import { createMemo, createSignal, Errored, onSettled, Show } from "solid-js";
 import { pageRoutes } from "virtual:file-routes";
 import { BackToTop } from "./lib/components/back-to-top";
@@ -19,10 +24,14 @@ import {
   readAppliedHomeTheme,
 } from "./lib/home-theme";
 import { HOME_THEME_COLOR } from "./lib/home-theme-color";
-import { getArticle } from "./lib/log/articles";
+import {
+  ArticleStatusContext,
+  createArticleStatus,
+  useArticleStatus,
+} from "./lib/log/article-status";
 import { logRssUrl, logTitle } from "./lib/log/constants";
-import { useViewTransitionNavigation } from "./lib/navigation-view-transition";
 import { matchAgentRoute } from "./lib/server/agent-ready/routes";
+import { useViewTransitionNavigation } from "./lib/navigation-view-transition";
 
 const Router = createRouter({ routes: fileRoutes(pageRoutes) });
 
@@ -35,11 +44,15 @@ function RootLayout(props: { children?: JSX.Element }) {
   const [themeMessage, setThemeMessage] = createSignal("");
   const [orbitTurn, setOrbitTurn] = createSignal<number | null>(null);
   const [hasRuntimeError, setHasRuntimeError] = createSignal(false);
+  const articleStatus = useArticleStatus();
 
   useViewTransitionNavigation();
 
   const matches = useRouteMatches();
   const location = useLocation();
+  const articleRoute = createMemo(() => matchAgentRoute(location.pathname));
+  const serverArticleMissing =
+    getRequestEvent()?.locals.articleMissing === true;
   const isErrorRoute = createMemo(() => {
     if (hasRuntimeError()) {
       return true;
@@ -47,8 +60,12 @@ function RootLayout(props: { children?: JSX.Element }) {
     if (matches().some((match) => match.route.info?.isError === true)) {
       return true;
     }
-    const route = matchAgentRoute(location.pathname);
-    return route?.kind === "log-detail" && !getArticle(route.slug);
+    const route = articleRoute();
+    const missing = articleStatus.missingSlug();
+    return (
+      serverArticleMissing ||
+      (route?.kind === "log-detail" && route.slug === missing)
+    );
   });
 
   onSettled(() => {
@@ -131,7 +148,10 @@ function RootLayout(props: { children?: JSX.Element }) {
 }
 
 export default function App() {
+  const articleStatus = createArticleStatus();
   return (
-    <Router>{(props) => <RootLayout>{props.children}</RootLayout>}</Router>
+    <ArticleStatusContext value={articleStatus}>
+      <Router>{(props) => <RootLayout>{props.children}</RootLayout>}</Router>
+    </ArticleStatusContext>
   );
 }

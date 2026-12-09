@@ -1,4 +1,4 @@
-import type { Component } from "solid-js";
+import { lazy, type Component } from "solid-js";
 import { articleFileName } from "./file-name";
 
 const extensionPattern = /\.(md|mdx)$/u;
@@ -9,17 +9,28 @@ interface ArticleModule {
 
 const modules = import.meta.glob<ArticleModule>(
   "../../content/log/*/index.{md,mdx}",
-  { eager: true },
 );
 import.meta.glob("../../content/log/*/article.css", { eager: true });
 
-const components = new Map(
-  Object.entries(modules).map(([path, module]) => [
+const loaders = new Map(
+  Object.entries(modules).map(([path, loader]) => [
     articleFileName(path).replace(extensionPattern, ""),
-    module.default,
+    loader,
   ]),
 );
 
+const components = new Map<string, Component>();
+
 export function articleComponent(slug: string) {
-  return components.get(slug);
+  const cached = components.get(slug);
+  if (cached) {
+    return cached;
+  }
+  const loader = loaders.get(slug);
+  if (!loader) {
+    return undefined;
+  }
+  const component = lazy(loader);
+  components.set(slug, component);
+  return component;
 }

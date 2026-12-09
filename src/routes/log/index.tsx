@@ -8,7 +8,7 @@ import { LogSearch } from "../../lib/components/log-search";
 import { PageMeta } from "../../lib/components/page-meta";
 import { Pagination } from "../../lib/components/pagination";
 import { RssLink } from "../../lib/components/rss-link";
-import { articles } from "../../lib/log/articles";
+import type { ArticleSummary } from "../../lib/log/article-data";
 import { logDescription, logTitle } from "../../lib/log/constants";
 import { formatLogDate } from "../../lib/log/format-date";
 import { resolveArticleImage } from "../../lib/log/og-image";
@@ -19,6 +19,7 @@ import {
   paginateArticles,
   parseLogPageParam,
 } from "../../lib/log/pagination";
+import { getArticleSummaries } from "../../lib/log/queries";
 import {
   articleDateTransitionName,
   articleTransitionName,
@@ -28,7 +29,41 @@ import { createLogJsonLd } from "../../lib/server/agent-ready/json-ld";
 import { resolvePageOgImage } from "../../lib/server/og-image";
 import "./index.css";
 
-const totalPages = logPageCount(articles.length);
+export const route = {
+  preload: () => getArticleSummaries(),
+};
+
+function LogNotFound() {
+  httpStatus(404);
+  return <ErrorPage code="NOT_FOUND" message="ページが見つかりません。" />;
+}
+
+function ArticleList(props: { articles: Array<ArticleSummary> }) {
+  return (
+    <ol role="list">
+      <For each={props.articles}>
+        {(article) => (
+          <li>
+            <time
+              datetime={article.date}
+              style={{
+                "view-transition-name": articleDateTransitionName(article.slug),
+              }}
+            >
+              {formatLogDate(article.date)}
+            </time>
+            <LogArticleTitle
+              href={`/log/${article.slug}`}
+              title={article.title}
+              transitionName={articleTransitionName(article.slug)}
+            />
+            <p>{article.description}</p>
+          </li>
+        )}
+      </For>
+    </ol>
+  );
+}
 
 export default function LogPage() {
   const location = useLocation();
@@ -42,78 +77,48 @@ export default function LogPage() {
   const searching = createMemo(
     () => (new URLSearchParams(location.search).get("q") ?? "").trim() !== "",
   );
+  const summaries = createMemo(() => getArticleSummaries());
+  const totalPages = createMemo(() => logPageCount(summaries().length));
   const notFound = createMemo(
-    () => parsedPage().kind === "invalid" || currentPage() > totalPages,
+    () => parsedPage().kind === "invalid" || currentPage() > totalPages(),
   );
   const pageArticles = createMemo(() =>
-    paginateArticles(articles, currentPage()).map((article) => ({
-      date: article.date,
-      description: article.description,
-      slug: article.slug,
-      title: article.title,
-    })),
+    paginateArticles(summaries(), currentPage()),
   );
 
-  if (notFound()) {
-    httpStatus(404);
-  }
-
   return (
-    <Show
-      fallback={
-        <ErrorPage code="NOT_FOUND" message="ページが見つかりません。" />
-      }
-      when={!notFound()}
-    >
-      <JsonLd graphs={createLogJsonLd()} />
-      <PageMeta
-        canonicalUrl={canonicalSiteUrl(logPageHref(currentPage()))}
-        description={logDescription}
-        image={resolveArticleImage({ sharedUrl: resolvePageOgImage() })}
-        title={logPageTitle(currentPage())}
-      />
-      <main class="log-index">
-        <h1>{logTitle}</h1>
-        <p class="lead">{logDescription}</p>
-        <div class="subscribe">
-          <RssLink />
-        </div>
-        <LogSearch />
-        <Show when={!searching()}>
-          <Show
-            fallback={<p>記事はまだありません。</p>}
-            when={pageArticles().length > 0}
-          >
-            <ol role="list">
-              <For each={pageArticles()}>
-                {(article) => (
-                  <li>
-                    <time
-                      datetime={article.date}
-                      style={{
-                        "view-transition-name": articleDateTransitionName(
-                          article.slug,
-                        ),
-                      }}
-                    >
-                      {formatLogDate(article.date)}
-                    </time>
-                    <LogArticleTitle
-                      href={`/log/${article.slug}`}
-                      title={article.title}
-                      transitionName={articleTransitionName(article.slug)}
-                    />
-                    <p>{article.description}</p>
-                  </li>
-                )}
-              </For>
-            </ol>
-            <Show when={totalPages > 1}>
-              <Pagination currentPage={currentPage()} totalPages={totalPages} />
+    <Show when={summaries()}>
+      <Show fallback={<LogNotFound />} when={!notFound()}>
+        <JsonLd graphs={createLogJsonLd()} />
+        <PageMeta
+          canonicalUrl={canonicalSiteUrl(logPageHref(currentPage()))}
+          description={logDescription}
+          image={resolveArticleImage({ sharedUrl: resolvePageOgImage() })}
+          title={logPageTitle(currentPage())}
+        />
+        <main class="log-index">
+          <h1>{logTitle}</h1>
+          <p class="lead">{logDescription}</p>
+          <div class="subscribe">
+            <RssLink />
+          </div>
+          <LogSearch />
+          <Show when={!searching()}>
+            <Show
+              fallback={<p>記事はまだありません。</p>}
+              when={pageArticles().length > 0}
+            >
+              <ArticleList articles={pageArticles()} />
+              <Show when={totalPages() > 1}>
+                <Pagination
+                  currentPage={currentPage()}
+                  totalPages={totalPages()}
+                />
+              </Show>
             </Show>
           </Show>
-        </Show>
-      </main>
+        </main>
+      </Show>
     </Show>
   );
 }

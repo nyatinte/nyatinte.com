@@ -14,15 +14,23 @@ const resetDelay = 2000;
 export function CopyButton(props: {
   icon: string;
   label: string;
-  text: string;
+  text: string | (() => Promise<string>);
 }) {
   const [result, setResult] = createSignal<{
     message: string;
     text: string;
   } | null>(null);
-  const message = createMemo(() =>
-    result()?.text === props.text ? (result()?.message ?? "") : "",
+  const fixedText = createMemo(() =>
+    typeof props.text === "string" ? props.text : undefined,
   );
+  const message = createMemo(() => {
+    const current = result();
+    const text = fixedText();
+    if (!current || (text !== undefined && current.text !== text)) {
+      return "";
+    }
+    return current.message;
+  });
   const currentIcon = createMemo(() =>
     message() === copyFeedback.success ? check : props.icon,
   );
@@ -59,9 +67,10 @@ export function CopyButton(props: {
   onCleanup(clearTimer);
 
   async function copy() {
-    const target = props.text;
+    const target =
+      typeof props.text === "string" ? props.text : await props.text();
     const next = await copyText(target);
-    if (props.text !== target) {
+    if (fixedText() !== undefined && props.text !== target) {
       return;
     }
     setResult({ message: next, text: target });

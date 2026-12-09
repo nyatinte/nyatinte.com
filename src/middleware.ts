@@ -10,6 +10,7 @@ import {
 import { renderAgentMarkdown } from "./lib/server/agent-ready/markdown";
 import { matchAgentRoute } from "./lib/server/agent-ready/routes";
 import { buildContentSecurityPolicy, createCspNonce } from "./lib/server/csp";
+import { getArticle } from "./lib/log/articles";
 import { legacyDoneLocation } from "./lib/server/legacy-redirect";
 
 const api = createAPIHandler(routes);
@@ -62,6 +63,15 @@ function shouldEnrichResponse(
     (route.kind === "not-found" && status === 404)
   );
 }
+
+const markMissingArticle: StartMiddleware = (event, next) => {
+  const url = new URL(event.request.url);
+  const route = matchAgentRoute(url.pathname);
+  if (route?.kind === "log-detail" && !getArticle(route.slug)) {
+    event.locals.articleMissing = true;
+  }
+  return next();
+};
 
 const contentSecurityPolicy: StartMiddleware = async (event, next) => {
   const nonce = createCspNonce();
@@ -161,4 +171,5 @@ export default [
   redirectAndNegotiate,
   api,
   enrichPageHeaders,
+  markMissingArticle,
 ];
