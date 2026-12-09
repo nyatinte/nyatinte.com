@@ -120,6 +120,7 @@ export default defineConfig(({ command, mode }) => ({
           solid({
             extensions: [".jsx", ".tsx"],
             ssr: true,
+            serverFunctions: true,
             start: { middleware: "./src/middleware.ts" },
           }),
         ],
