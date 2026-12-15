@@ -1,7 +1,9 @@
+import "server-only";
+
 import { articlesFromSources } from "./frontmatter";
 
 const rawFiles = import.meta.glob<string>(
-  "../../content/log/*/index.{md,svx}",
+  "../../content/log/*/index.{md,mdx}",
   {
     eager: true,
     import: "default",

@@ -1,0 +1,30 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+html:has(.log-shell),
+body:has(.log-shell) {
+  background: var(--home-background);
+  transition: background-color var(--home-theme-duration)
+    var(--home-theme-easing);
+}
+
+.log-shell {
+  min-block-size: 100svh;
+  padding-block-start: 7rem;
+  background: var(--home-background);
+}
+
+@media (width <= 700px) {
+  .log-shell {
+    padding-block: 5rem 6rem;
+  }
+}
+
+@media (height <= 420px) {
+  .log-shell {
+    padding-block: 0;
+  }
+}

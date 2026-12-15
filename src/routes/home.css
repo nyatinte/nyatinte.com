@@ -1,0 +1,42 @@
+@layer components {
+  html:has(.home) {
+    background: var(--home-background);
+  }
+  @scope (.home) {
+    :scope {
+      --aurora-opacity: var(--home-initial-aurora-opacity, 0);
+      position: relative;
+      min-block-size: max(100svh, 32rem);
+      overflow: hidden;
+      background: var(--home-background);
+      isolation: isolate;
+    }
+    h1 {
+      position: absolute;
+      inset-block-start: 30%;
+      inset-inline-start: clamp(2rem, 8vw, 8rem);
+      margin: 0;
+      font-size: clamp(4rem, 3rem + 6vw, 9rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      view-transition-name: home-title;
+    }
+    h1 .dot {
+      color: var(--home-accent);
+    }
+    h1 .intro {
+      display: block;
+      margin-block-start: 0.4em;
+      font-size: clamp(1.5rem, 1rem + 2vw, 3rem);
+      letter-spacing: -0.03em;
+    }
+    @media (width <= 700px) {
+      h1 {
+        inset-block-start: 22%;
+        inset-inline-start: 1.5rem;
+        font-size: clamp(4rem, 2rem + 10vw, 6rem);
+      }
+    }
+  }
+}

@@ -46,7 +46,9 @@ export function createLogJsonLd() {
   ] as const;
 }
 
-export function createArticleJsonLd(article: Article) {
+export function createArticleJsonLd(
+  article: Pick<Article, "date" | "description" | "slug" | "title" | "updated">,
+) {
   const url = canonicalSiteUrl(`/log/${article.slug}`);
   return [
     {

@@ -7,6 +7,7 @@ export APP_ENV CF_SEND_TELEMETRY
 
 cd "$(dirname "$0")/.."
 pnpm build
+sh scripts/assert-no-dev-tools.sh
 
 tag="${DEPLOY_VERSION_TAG:-}"
 if [ -z "$tag" ]; then

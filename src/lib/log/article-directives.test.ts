@@ -1,11 +1,11 @@
+import { compile } from "solid-marked/compiler";
 import { expect, test } from "vite-plus/test";
-import { mdsvex } from "mdsvex";
+import { extractPlainText } from "../search/zb-extract";
 import {
   stripDirectiveMarkers,
   transformArticleDirectives,
 } from "./article-directives";
 import { stripSvelteBlocks } from "./strip-svelte-blocks";
-import { extractPlainText } from "../search/zb-extract";
 
 const article = `---
 title: 例
@@ -29,19 +29,16 @@ test("transformArticleDirectives leaves files without directives unchanged", () 
   ).toBe(source);
 });
 
-test("transformArticleDirectives converts figure to a Svelte component and injects the import", () => {
+test("transformArticleDirectives converts figure to the article component with its attributes", () => {
   const result = transformArticleDirectives(
     article,
     "src/content/log/example/index.md",
   );
   expect(result).toContain(
-    'import ArticleFigure from "../../../lib/components/article-figure.svelte";',
+    '<ArticleFigure eyebrow={"BEFORE"} title={"図のタイトル"} note={"注釈です"}',
   );
-  expect(result).toContain(
-    '<ArticleFigure eyebrow={"BEFORE"} title={"図のタイトル"} note={"注釈です"}>',
-  );
-  expect(result).toContain('<div class="scene">中身</div>');
-  expect(result).toContain("</ArticleFigure>");
+  expect(result).toContain(String.raw`<div class=\"scene\">中身</div>`);
+  expect(result).toMatch(/<ArticleFigure[\s\S]*?\/>/u);
   expect(result).not.toContain(":::figure");
   expect(result.startsWith("---\ntitle: 例\n")).toBe(true);
 });
@@ -57,18 +54,14 @@ test("transformArticleDirectives converts flow lists and nested figure children"
 `;
   const result = transformArticleDirectives(
     source,
-    "src/content/log/example/index.svx",
+    "src/content/log/example/index.md",
   );
-  expect(result).toContain("import ArticleFigure from");
-  expect(result).toContain("import ArticleFlow from");
-  expect(result).toContain('<ArticleFigure title={"流れ"}>');
-  expect(result).toContain("<ArticleFlow>");
-  expect(result).toContain('class="flow-center"');
+  expect(result).toContain('<ArticleFigure title={"流れ"}');
+  expect(result).toContain(String.raw`class=\"spaces-flow\"`);
+  expect(result).toContain(String.raw`class=\"flow-center\"`);
   expect(result).toContain("<small>中央</small><strong>Cua Spaces</strong>");
   expect(result).toContain("手元の PC<br />またはクラウド VM");
   expect(result).toContain("flow-arrow");
-  expect(result).toContain("</ArticleFlow>");
-  expect(result).toContain("</ArticleFigure>");
 });
 
 test("transformArticleDirectives converts x-post to the official embed component", () => {
@@ -78,13 +71,10 @@ test("transformArticleDirectives converts x-post to the official embed component
 `;
   const result = transformArticleDirectives(
     source,
-    "src/content/log/example/index.svx",
+    "src/content/log/example/index.md",
   );
   expect(result).toContain(
-    'import XPostCard from "../../../lib/components/x-post-card.svelte";',
-  );
-  expect(result).toContain(
-    '<XPostCard href={"https://x.com/nyatinte/status/1"}>',
+    '<XPostCard href={"https://x.com/nyatinte/status/1"}',
   );
   expect(result).toContain("ポストの本文");
   expect(result).not.toContain("__directive_img_");
@@ -93,36 +83,25 @@ test("transformArticleDirectives converts x-post to the official embed component
 
 test("transformArticleDirectives throws when x-post href is missing", () => {
   expect(() =>
-    transformArticleDirectives(":::x-post\n本文\n:::\n", "post.svx"),
-  ).toThrow("post.svx: :::x-post is missing href");
+    transformArticleDirectives(":::x-post\n本文\n:::\n", "post.md"),
+  ).toThrow("post.md: :::x-post is missing href");
 });
 
 test("transformArticleDirectives throws on an unknown x-post attribute", () => {
   expect(() =>
     transformArticleDirectives(
       ':::x-post{href="https://x.com/n/1" author=nyatinte}\n本文\n:::\n',
-      "post.svx",
+      "post.md",
     ),
-  ).toThrow("post.svx: :::x-post has an unknown attribute: author");
+  ).toThrow("post.md: :::x-post has an unknown attribute: author");
 });
 
-test("transformArticleDirectives merges imports into an existing script", () => {
-  const source = `<script>
-  const ready = true;
-</script>
-
-:::closing
-飛びつきます
-:::
-`;
+test("transformArticleDirectives converts closing into the article component", () => {
   const result = transformArticleDirectives(
-    source,
-    "src/content/log/example/index.svx",
+    ":::closing\n飛びつきます\n:::\n",
+    "src/content/log/example/index.md",
   );
-  expect(result).toMatch(
-    /<script>\n {2}import ArticleClosing from "..\/..\/..\/lib\/components\/article-closing\.svelte";\n {2}const ready = true;\n<\/script>/u,
-  );
-  expect(result).toContain("<ArticleClosing>");
+  expect(result).toContain("<ArticleClosing");
   expect(result).toContain("飛びつきます");
 });
 
@@ -152,19 +131,12 @@ test("transformArticleDirectives leaves a fenced ::: alone and does not inject i
   expect(transformArticleDirectives(source, "post.md")).toBe(source);
 });
 
-test("mdsvex compiles a transformed figure into the Svelte component tag", async () => {
-  const transformed = transformArticleDirectives(article, "example.svx");
-  const compiled = await mdsvex({
-    highlight: false,
-    smartypants: false,
-  }).markup({
-    content: transformed,
-    filename: "example.svx",
-  });
-  expect(compiled?.code).toContain("<ArticleFigure");
-  expect(compiled?.code).toContain("</ArticleFigure>");
-  expect(compiled?.code).toContain("図のタイトル");
-  expect(compiled?.code).toContain('class="scene"');
+test("solid-marked compiles a transformed figure into the article component tag", () => {
+  const transformed = transformArticleDirectives(article, "example.md");
+  const { code } = compile("example.md", transformed);
+  expect(code).toContain("components.ArticleFigure");
+  expect(code).toContain("図のタイトル");
+  expect(code).toContain(String.raw`html={"<div class=\"scene\">中身</div>`);
 });
 
 test("stripSvelteBlocks keeps directive source and still drops style", () => {
