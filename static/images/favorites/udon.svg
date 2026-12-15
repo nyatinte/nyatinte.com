@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef8ff"/>
+      <stop offset="1" stop-color="#cfe7f6"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86c3e0"/>
+      <stop offset="1" stop-color="#4f93b8"/>
+    </linearGradient>
+    <clipPath id="broth">
+      <ellipse cx="640" cy="566" rx="296" ry="60"/>
+    </clipPath>
+  </defs>
+  <rect width="1280" height="960" fill="url(#bg)"/>
+  <circle cx="238" cy="200" r="128" fill="#ffffff" opacity="0.35"/>
+  <circle cx="1050" cy="258" r="104" fill="#ffffff" opacity="0.25"/>
+  <path d="M300 560 C310 720 430 812 640 812 C850 812 970 720 980 560 Z" fill="url(#bowl)"/>
+  <path d="M360 660 C400 736 492 790 640 790 C700 790 752 780 796 762 C720 796 620 804 540 780 C456 754 396 712 360 660 Z" fill="#3f7897" opacity="0.5"/>
+  <ellipse cx="640" cy="560" rx="342" ry="80" fill="#f8fdff"/>
+  <ellipse cx="640" cy="566" rx="296" ry="60" fill="#f6e7c8"/>
+  <g clip-path="url(#broth)">
+    <path d="M390 566 C450 524 530 606 610 566 C690 526 770 606 850 566" fill="none" stroke="#fdf8ec" stroke-width="28" stroke-linecap="round"/>
+    <path d="M390 590 C450 548 530 630 610 590 C690 550 770 630 850 590" fill="none" stroke="#f3ead6" stroke-width="26" stroke-linecap="round"/>
+    <path d="M410 542 C470 500 546 574 626 540 C706 506 782 578 862 542" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(-8 508 540)">
+    <ellipse cx="508" cy="540" rx="56" ry="48" fill="#f8f3ea"/>
+    <ellipse cx="508" cy="540" rx="56" ry="48" fill="none" stroke="#e7dccb" stroke-width="4"/>
+    <path d="M508 512 C530 512 540 526 534 540 C528 554 508 556 500 546 C492 536 498 524 510 526 C522 528 522 540 512 542" fill="none" stroke="#f0a0a0" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <circle cx="740" cy="548" r="14" fill="#7fb58a"/>
+  <circle cx="770" cy="566" r="13" fill="#8fc79a"/>
+  <circle cx="748" cy="582" r="11" fill="#6ea27a"/>
+  <circle cx="792" cy="544" r="10" fill="#8fc79a"/>
+  <ellipse cx="640" cy="566" rx="296" ry="60" fill="none" stroke="#e7dccb" stroke-width="3"/>
+</svg>
