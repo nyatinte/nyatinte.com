@@ -144,6 +144,9 @@ export default defineConfig(({ command, mode }) => ({
       process.env.APP_ENV !== "production",
     ),
   },
+  devtools: {
+    apply: "serve",
+  },
   fmt: {
     endOfLine: "lf",
     ignorePatterns: [
