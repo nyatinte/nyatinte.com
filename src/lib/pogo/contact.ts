@@ -77,6 +77,7 @@ function applyLandingResolution(
   state.appliedAngularDegPerSec = resolution.angularVelocityDegPerSec;
   if (resolution.cancelBoost) {
     state.boostState = cancelBoost();
+    state.previousLaunchBoosted = false;
   }
   rig.removePivot();
   state.phase = "air";
@@ -95,10 +96,12 @@ function startCharge(
   accelDegPerSec2: number,
   tune: PogoTunables,
 ): void {
-  const impactSpeedPxPerSec = metersToPx(
+  const normalImpactSpeedPxPerSec = metersToPx(
     normalImpactSpeed(previousStickVelocity, normal),
   );
-  state.impactSpeedPxPerSec = impactSpeedPxPerSec;
+  state.impactSpeedPxPerSec = metersToPx(
+    Math.hypot(previousStickVelocity.x, previousStickVelocity.y),
+  );
   const resolution = resolveLanding(
     {
       alignmentAngleDeg: alignmentDegrees(rig.torsoBody.rotation(), normal),
@@ -126,13 +129,16 @@ function startCharge(
   );
   state.launchOnRelease = input.jump;
   state.contactRemainingMs = computeContactDurationMs(
-    impactSpeedPxPerSec,
+    normalImpactSpeedPxPerSec,
     tune,
   );
   state.boostState = handleContactBoost(state.boostState, {
     isTipContact: true,
     jumpHeld: input.jump,
   });
+  if (!input.jump) {
+    state.previousLaunchBoosted = false;
+  }
   state.compressionPx = computeCompressionPx(
     computeChargeLevel(state.chargeMs, tune),
     state.boostState.ready && input.jump,

@@ -13,6 +13,7 @@ export type SimulationState = {
   impactSpeedPxPerSec: number;
   launchOnRelease: boolean;
   boostState: BoostState;
+  previousLaunchBoosted: boolean;
   ouchFlashRemainingMs: number;
   reachedGoal: boolean;
   respawns: number;
@@ -39,6 +40,7 @@ export function createSimulationState(): SimulationState {
     launchOnRelease: false,
     ouchFlashRemainingMs: 0,
     phase: "air",
+    previousLaunchBoosted: false,
     physicsStepCount: 0,
     pressStartedAtMs: null,
     prevHeld: false,

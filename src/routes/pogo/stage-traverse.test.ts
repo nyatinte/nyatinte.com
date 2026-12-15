@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
-  CHARGED_APEX_PX,
   FIXED_STEP_MS,
   TIP_RADIUS,
   UNCHARGED_APEX_PX,
 } from "../../lib/pogo/constants";
+import { apexPxFromBp } from "../../lib/pogo/launch";
 import type { Point2D } from "../../lib/pogo/coords";
 import { loadRapier } from "../../lib/pogo/rapier-load";
 import { createPogoSimulation } from "../../lib/pogo/simulate";
@@ -20,6 +20,8 @@ import {
   STAGE_BOUNDS,
   STAGE_TERRAIN,
 } from "./stage-layout";
+
+const CHARGED_APEX_PX = apexPxFromBp(90);
 
 const STAGE_CLIMBS = [
   {

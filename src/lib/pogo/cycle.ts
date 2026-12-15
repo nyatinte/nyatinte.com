@@ -62,14 +62,15 @@ function launch(
 ): void {
   const launchBoost = consumeBoostOnLaunch(state.boostState, input.jump);
   state.boostState = launchBoost.nextState;
-  const speedPxPerSec = computeLaunchSpeedPxPerSec(
-    {
-      boosted: launchBoost.boosted,
-      chargeLevel: computeChargeLevel(state.chargeMs, tune),
-      impactSpeedPxPerSec: state.impactSpeedPxPerSec,
-    },
-    tune,
-  );
+  const consecutiveBoost =
+    launchBoost.boosted && state.previousLaunchBoosted;
+  const speedPxPerSec = computeLaunchSpeedPxPerSec({
+    boosted: launchBoost.boosted,
+    chargeLevel: computeChargeLevel(state.chargeMs, tune),
+    consecutiveBoost,
+    impactSpeedPxPerSec: state.impactSpeedPxPerSec,
+  });
+  state.previousLaunchBoosted = launchBoost.boosted;
   const rot = rig.torsoBody.rotation();
   const axis = { x: -Math.sin(rot), y: Math.cos(rot) };
   const launchDirection = computeLaunchDirection(
@@ -207,6 +208,7 @@ export function resetPogo(
   state.impactSpeedPxPerSec = 0;
   state.launchOnRelease = false;
   state.boostState = createBoostState();
+  state.previousLaunchBoosted = false;
   state.ouchFlashRemainingMs = 0;
   state.reachedGoal = false;
   state.appliedAngularDegPerSec = 0;

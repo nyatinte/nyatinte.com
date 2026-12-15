@@ -5,8 +5,6 @@ import {
   GROUND_CONTACT_BASE_MS,
   GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC,
   GROUND_CONTACT_MAX_MS,
-  IMPACT_SURPLUS_EXPONENT,
-  IMPACT_SURPLUS_GAIN,
   JUMP_PRE_LANDING_BUFFER_MS,
   MAX_COMPRESSION_PX,
   OUCH_BODY_LINEAR_KEEP,
@@ -28,8 +26,6 @@ export type PogoTunables = {
   readonly groundContactBaseMs: number;
   readonly groundContactFallMsPer100PxPerSec: number;
   readonly groundContactMaxMs: number;
-  readonly impactSurplusExponent: number;
-  readonly impactSurplusGain: number;
   readonly jumpPreLandingBufferMs: number;
   readonly launchNormalWeight: number;
   readonly launchStickWeight: number;
@@ -86,22 +82,6 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     min: 8,
     step: 0.5,
     unit: "px",
-  },
-  {
-    key: "impactSurplusGain",
-    label: "衝撃速度の上乗せ係数",
-    max: 1,
-    min: 0,
-    step: 0.01,
-    unit: "",
-  },
-  {
-    key: "impactSurplusExponent",
-    label: "衝撃速度の収穫逓減",
-    max: 1,
-    min: 0.1,
-    step: 0.01,
-    unit: "",
   },
   {
     key: "rotationMaxDegPerSec",
@@ -218,8 +198,6 @@ export function defaultTunables(): PogoTunables {
     groundContactFallMsPer100PxPerSec:
       GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC,
     groundContactMaxMs: GROUND_CONTACT_MAX_MS,
-    impactSurplusExponent: IMPACT_SURPLUS_EXPONENT,
-    impactSurplusGain: IMPACT_SURPLUS_GAIN,
     jumpPreLandingBufferMs: JUMP_PRE_LANDING_BUFFER_MS,
     launchNormalWeight: LAUNCH_NORMAL_WEIGHT,
     launchStickWeight: LAUNCH_STICK_WEIGHT,

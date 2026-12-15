@@ -8,8 +8,8 @@ import {
 } from "./boost";
 import { BOOST_ROTATION_DEGREES } from "./constants";
 
-describe("boost state accumulation", () => {
-  it("does not arm below the threshold", () => {
+describe("R2 ブースト 回転の蓄積", () => {
+  it("R2 ブースト 285度未満では発動しない", () => {
     const state = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES - 1,
@@ -17,13 +17,13 @@ describe("boost state accumulation", () => {
     expect(state.ready).toBe(false);
   });
 
-  it("arms on a clockwise rotation reaching 285 degrees", () => {
+  it("R2 ブースト 時計回り285度で発動する", () => {
     const step1 = accumulateAirborneRotation(createBoostState(), 140);
     const step2 = accumulateAirborneRotation(step1, 145);
     expect(step2.ready).toBe(true);
   });
 
-  it("arms on a counter-clockwise rotation reaching -285 degrees", () => {
+  it("R2 ブースト 反時計回り285度で発動する", () => {
     const state = accumulateAirborneRotation(
       createBoostState(),
       -BOOST_ROTATION_DEGREES,
@@ -31,7 +31,7 @@ describe("boost state accumulation", () => {
     expect(state.ready).toBe(true);
   });
 
-  it("does not arm when wiggling back and forth without net 285 degrees", () => {
+  it("R2 ブースト 往復回転で正味285度に届かなければ発動しない", () => {
     let state = createBoostState();
     state = accumulateAirborneRotation(state, 180);
     state = accumulateAirborneRotation(state, -180);
@@ -39,7 +39,7 @@ describe("boost state accumulation", () => {
     expect(state.ready).toBe(false);
   });
 
-  it("stays ready on minor counter-rotation or extra rotation past 285 degrees", () => {
+  it("R2 ブースト 285度超過や小さな逆回転でも発動状態を保つ", () => {
     let state = accumulateAirborneRotation(createBoostState(), 290);
     expect(state.ready).toBe(true);
 
@@ -51,8 +51,8 @@ describe("boost state accumulation", () => {
   });
 });
 
-describe("boost cancellation and launch consumption", () => {
-  it("cancels boost on non-tip contact even when jump is held", () => {
+describe("R2 ブースト 解除と消費", () => {
+  it("R2 ブースト ジャンプ保持中でも先端以外の接触で解除する", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -65,7 +65,7 @@ describe("boost cancellation and launch consumption", () => {
     expect(afterBodyHit.accumulatedDeg).toBe(0);
   });
 
-  it("cancels boost if jump is released during tip contact and does not restore on re-press", () => {
+  it("R2 ブースト 先端接地中にジャンプを離すと解除され再押しでも戻らない", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -83,7 +83,7 @@ describe("boost cancellation and launch consumption", () => {
     expect(repressed.ready).toBe(false);
   });
 
-  it("keeps boost armed while tip is in contact and jump stays held", () => {
+  it("R2 ブースト 先端接地中もジャンプを保持すれば発動状態を保つ", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -95,7 +95,7 @@ describe("boost cancellation and launch consumption", () => {
     expect(held.ready).toBe(true);
   });
 
-  it("consumes boost on launch when jump is held and resets state", () => {
+  it("R2 ブースト ジャンプ保持の離陸で消費して状態を戻す", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -105,7 +105,7 @@ describe("boost cancellation and launch consumption", () => {
     expect(nextState).toEqual({ accumulatedDeg: 0, ready: false });
   });
 
-  it("does not fire boost on launch when jump is released", () => {
+  it("R2 ブースト ジャンプを離した離陸では発動しない", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -115,7 +115,7 @@ describe("boost cancellation and launch consumption", () => {
     expect(nextState).toEqual({ accumulatedDeg: 0, ready: false });
   });
 
-  it("resets to unarmed state on cancelBoost", () => {
+  it("R2 ブースト 解除で未発動状態に戻す", () => {
     expect(cancelBoost()).toEqual({ accumulatedDeg: 0, ready: false });
   });
 });

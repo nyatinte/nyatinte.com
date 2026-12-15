@@ -1,11 +1,10 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
-  BOOST_APEX_PX,
-  CHARGED_APEX_PX,
   FIXED_STEP_HZ,
   FIXED_STEP_MS,
   UNCHARGED_APEX_PX,
 } from "./constants";
+import { apexPxFromBp } from "./launch";
 import type { Point2D } from "./coords";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
@@ -25,6 +24,8 @@ const INPUT_HOLD_RIGHT: PogoInputState = {
   right: true,
 };
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
+const CHARGED_APEX_PX = apexPxFromBp(90);
+const BOOST_APEX_PX = apexPxFromBp(120);
 const STAGE_BOUNDS = { maxX: 1760, maxY: 980, minX: 80, minY: 80 };
 
 function flatPad(): Array<Point2D> {

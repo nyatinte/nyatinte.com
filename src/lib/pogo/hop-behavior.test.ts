@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
-  CHARGED_APEX_PX,
   FIXED_STEP_MS,
   PLAYER_HEIGHT,
   PLAYER_WIDTH,
   TIP_RADIUS,
   UNCHARGED_APEX_PX,
 } from "./constants";
+import { apexPxFromBp } from "./launch";
 import type { Point2D } from "./coords";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
@@ -17,6 +17,7 @@ import type {
   PogoSimulationConfig,
 } from "./simulate-types";
 
+const CHARGED_APEX_PX = apexPxFromBp(90);
 const PAD_Y = 300;
 const START_PAD_Y = 860;
 const SPAWN = { x: 200, y: PAD_Y };
@@ -206,12 +207,15 @@ describe("hop apex", () => {
   });
 });
 
-async function hopsAfterDrop(dropPx: number): Promise<Array<number>> {
+async function hopsAfterDrop(
+  dropPx: number,
+  input: PogoInputState = HOLD,
+): Promise<Array<number>> {
   const sim = await createPogoSimulation(
     config(flatPad(), { x: SPAWN.x, y: PAD_Y - dropPx }),
   );
   try {
-    return collectHops(sim, FIXED_STEP_MS, NONE, 18, PAD_BODY_Y).slice(1);
+    return collectHops(sim, FIXED_STEP_MS, input, 18, PAD_BODY_Y).slice(1);
   } finally {
     sim.destroy();
   }
@@ -226,8 +230,8 @@ describe("launch direction", () => {
   });
 });
 
-describe("impact carry-over", () => {
-  it("jumps higher after a big drop than after a small drop", async () => {
+describe("R3 非線形ブースト数式 落下の引き継ぎ", () => {
+  it("R3 非線形ブースト数式 ジャンプを押し続けると深い落下ほど高く跳ぶ", async () => {
     const small = await hopsAfterDrop(200);
     const big = await hopsAfterDrop(800);
     const hard = await hopsAfterDrop(1600);
@@ -236,12 +240,16 @@ describe("impact carry-over", () => {
     expect(hard[0]).toBeGreaterThan(big[0]);
   });
 
-  it("decays a big drop back to the uncharged floor", async () => {
+  it("R3 非線形ブースト数式 深い落下の後は通常90BPの床へ収束する", async () => {
     const hops = await hopsAfterDrop(800);
-    for (let index = 0; index < 9; index += 1) {
-      expect(hops[index]).toBeGreaterThan(hops[index + 1] ?? 0);
-    }
-    expect(hops.at(-1)).toBeCloseTo(UNCHARGED_APEX_PX, -1);
+    expect(hops.at(-1)).toBeCloseTo(CHARGED_APEX_PX, -1);
+  });
+
+  it("R3 非線形ブースト数式 ジャンプを離すと深い落下でも短いホップになる", async () => {
+    const shallow = await hopsAfterDrop(200, NONE);
+    const deep = await hopsAfterDrop(1600, NONE);
+    expect(shallow[0]).toBeCloseTo(UNCHARGED_APEX_PX, -1);
+    expect(deep[0]).toBeCloseTo(UNCHARGED_APEX_PX, -1);
   });
 });
 

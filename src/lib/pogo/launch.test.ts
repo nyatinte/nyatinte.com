@@ -1,125 +1,24 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  BOOST_APEX_PX,
-  CHARGED_APEX_PX,
+  BP_APEX_TABLE_M,
+  BOOST_BP_BONUS,
+  BOOST_POWER_MAX,
+  BOOST_POWER_NORMAL_FLOOR,
+  CONSECUTIVE_BOOST_BP_BONUS,
   LAUNCH_NORMAL_WEIGHT,
   LAUNCH_STICK_WEIGHT,
-  UNCHARGED_APEX_PX,
+  REPORT_GRAVITY_M_PER_SEC2,
+  REPORT_PX_PER_M,
 } from "./constants";
 import {
-  apexSpeedPxPerSec,
+  apexHeightMFromBp,
+  computeBoostPower,
+  computeLaunchBp,
   computeLaunchDirection,
-  computeLaunchSpeedPxPerSec,
 } from "./launch";
-import { mergeTune } from "./tune";
 
-const IDLE_SPEED = apexSpeedPxPerSec(UNCHARGED_APEX_PX);
-const CHARGED_SPEED = apexSpeedPxPerSec(CHARGED_APEX_PX);
-const BOOST_SPEED = apexSpeedPxPerSec(BOOST_APEX_PX);
-
-describe("computeLaunchSpeedPxPerSec", () => {
-  it("uses the uncharged apex as the floor for idle and smaller impacts", () => {
-    for (const impactSpeedPxPerSec of [0, IDLE_SPEED / 2, IDLE_SPEED]) {
-      expect(
-        computeLaunchSpeedPxPerSec({
-          boosted: false,
-          chargeLevel: 0,
-          impactSpeedPxPerSec,
-        }),
-      ).toBeCloseTo(IDLE_SPEED, 9);
-    }
-  });
-
-  it("raises the floor with charge and more with boost", () => {
-    expect(
-      computeLaunchSpeedPxPerSec({
-        boosted: false,
-        chargeLevel: 0,
-        impactSpeedPxPerSec: 0,
-      }),
-    ).toBeCloseTo(IDLE_SPEED, 9);
-    expect(
-      computeLaunchSpeedPxPerSec({
-        boosted: false,
-        chargeLevel: 0.5,
-        impactSpeedPxPerSec: 0,
-      }),
-    ).toBeGreaterThan(IDLE_SPEED);
-    expect(
-      computeLaunchSpeedPxPerSec({
-        boosted: false,
-        chargeLevel: 1,
-        impactSpeedPxPerSec: 0,
-      }),
-    ).toBeCloseTo(CHARGED_SPEED, 9);
-    expect(
-      computeLaunchSpeedPxPerSec({
-        boosted: true,
-        chargeLevel: 1,
-        impactSpeedPxPerSec: 0,
-      }),
-    ).toBeCloseTo(BOOST_SPEED, 9);
-  });
-
-  it("adds a diminishing surplus for impacts above the hop floor", () => {
-    const near = computeLaunchSpeedPxPerSec({
-      boosted: false,
-      chargeLevel: 0,
-      impactSpeedPxPerSec: IDLE_SPEED * 1.5,
-    });
-    const far = computeLaunchSpeedPxPerSec({
-      boosted: false,
-      chargeLevel: 0,
-      impactSpeedPxPerSec: IDLE_SPEED * 3,
-    });
-    expect(near).toBeGreaterThan(IDLE_SPEED);
-    expect(near).toBeLessThan(IDLE_SPEED * 1.5);
-    expect(far).toBeGreaterThan(near);
-    expect(far).toBeLessThan(IDLE_SPEED * 3);
-  });
-
-  it("decays a large impact back toward the floor on later hops", () => {
-    let speed = computeLaunchSpeedPxPerSec({
-      boosted: false,
-      chargeLevel: 0,
-      impactSpeedPxPerSec: IDLE_SPEED * 4,
-    });
-    for (let hop = 0; hop < 16; hop += 1) {
-      const next = computeLaunchSpeedPxPerSec({
-        boosted: false,
-        chargeLevel: 0,
-        impactSpeedPxPerSec: speed,
-      });
-      expect(next).toBeLessThan(speed);
-      expect(next).toBeGreaterThan(IDLE_SPEED);
-      speed = next;
-    }
-    expect(speed).toBeLessThan(IDLE_SPEED * 1.02);
-  });
-
-  it("keeps charged hops stable instead of compounding the surplus", () => {
-    const speed = computeLaunchSpeedPxPerSec({
-      boosted: false,
-      chargeLevel: 1,
-      impactSpeedPxPerSec: CHARGED_SPEED,
-    });
-    expect(speed).toBeCloseTo(CHARGED_SPEED, 9);
-  });
-
-  it("disables the impact surplus when its gain is zero", () => {
-    const tune = mergeTune({ impactSurplusGain: 0 });
-    expect(
-      computeLaunchSpeedPxPerSec(
-        {
-          boosted: false,
-          chargeLevel: 0,
-          impactSpeedPxPerSec: IDLE_SPEED * 4,
-        },
-        tune,
-      ),
-    ).toBeCloseTo(IDLE_SPEED, 9);
-  });
-});
+const fallSpeedPxPerSec = (meters: number): number =>
+  Math.sqrt(2 * REPORT_GRAVITY_M_PER_SEC2 * meters) * REPORT_PX_PER_M;
 
 describe("R1 射出角", () => {
   const UP = { x: 0, y: 1 };
@@ -151,7 +50,6 @@ describe("R1 射出角", () => {
         180) /
       Math.PI;
     expect(pushedDeg).toBeCloseTo(formulaDeg, 6);
-    expect(pushedDeg).toBeCloseTo(8.0, 0);
     expect(Math.abs(pushedDeg - 8.0)).toBeLessThan(0.05);
     expect(direction.x).toBeGreaterThan(0);
     expect(Math.hypot(direction.x, direction.y)).toBeCloseTo(1, 9);
@@ -185,5 +83,57 @@ describe("R1 射出角", () => {
     const direction = computeLaunchDirection(STICK_AXIS, UP);
     expect(direction.x).toBeCloseTo(0, 9);
     expect(direction.y).toBeCloseTo(1, 9);
+  });
+});
+
+describe("R3 非線形ブースト数式", () => {
+  it("R3 非線形ブースト数式 75m落下の合成速度でBP300ちょうどになる", () => {
+    const bp = computeBoostPower(fallSpeedPxPerSec(75));
+    expect(bp).toBeCloseTo(BOOST_POWER_MAX, 6);
+  });
+
+  it("R3 非線形ブースト数式 5m落下は約90BPになる", () => {
+    const bp = computeBoostPower(fallSpeedPxPerSec(5));
+    expect(Math.abs(bp - 90)).toBeLessThanOrEqual(6);
+  });
+
+  it("R3 非線形ブースト数式 水平速度を加えた2D合成速度でBPが上がる", () => {
+    const verticalPxPerSec = fallSpeedPxPerSec(5);
+    const vertical = computeBoostPower(verticalPxPerSec);
+    const diagonal = computeBoostPower(
+      Math.hypot(verticalPxPerSec, verticalPxPerSec),
+    );
+    expect(diagonal).toBeGreaterThan(vertical);
+  });
+
+  it("R3 非線形ブースト数式 通常90BPと単発120BPと連続135BPの床を持つ", () => {
+    const input = { consecutiveBoost: false, impactSpeedPxPerSec: 0 };
+    expect(computeLaunchBp({ ...input, boosted: false })).toBe(
+      BOOST_POWER_NORMAL_FLOOR,
+    );
+    expect(computeLaunchBp({ ...input, boosted: true })).toBe(
+      BOOST_POWER_NORMAL_FLOOR + BOOST_BP_BONUS,
+    );
+    expect(
+      computeLaunchBp({ ...input, boosted: true, consecutiveBoost: true }),
+    ).toBe(BOOST_POWER_NORMAL_FLOOR + CONSECUTIVE_BOOST_BP_BONUS);
+  });
+
+  it("R3 非線形ブースト数式 落下のBPが床を超えれば床より優先する", () => {
+    const impactSpeedPxPerSec = fallSpeedPxPerSec(75);
+    const bp = computeLaunchBp({
+      boosted: true,
+      consecutiveBoost: true,
+      impactSpeedPxPerSec,
+    });
+    expect(bp).toBeCloseTo(BOOST_POWER_MAX, 6);
+  });
+
+  it("R3 非線形ブースト数式 到達高テーブルの6点をそのまま返し間を線形補間する", () => {
+    for (const [bp, heightM] of BP_APEX_TABLE_M) {
+      expect(apexHeightMFromBp(bp)).toBeCloseTo(heightM, 9);
+    }
+    expect(apexHeightMFromBp(105)).toBeCloseTo(6, 9);
+    expect(apexHeightMFromBp(300)).toBeCloseTo(57, 9);
   });
 });
