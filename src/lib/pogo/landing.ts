@@ -12,11 +12,12 @@ export type LandingOutcome = "clean" | "glancing" | "ouch";
 export function classifyLanding(
   contactPart: ContactPart,
   alignmentAngleDeg: number,
+  tipAlignMaxAngleDeg = TIP_ALIGN_MAX_ANGLE_DEG,
 ): LandingOutcome {
   if (contactPart === "body") {
     return "ouch";
   }
-  if (Math.abs(alignmentAngleDeg) <= TIP_ALIGN_MAX_ANGLE_DEG) {
+  if (Math.abs(alignmentAngleDeg) <= tipAlignMaxAngleDeg) {
     return "clean";
   }
   return "glancing";
@@ -100,7 +101,11 @@ export function resolveLanding(
   input: LandingInput,
   tune: PogoTunables = defaultTunables(),
 ): LandingResolution {
-  const outcome = classifyLanding(input.contactPart, input.alignmentAngleDeg);
+  const outcome = classifyLanding(
+    input.contactPart,
+    input.alignmentAngleDeg,
+    tune.tipAlignMaxAngleDeg,
+  );
 
   if (outcome === "clean") {
     return {

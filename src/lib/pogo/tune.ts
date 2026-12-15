@@ -16,6 +16,7 @@ import {
   ROTATION_MAX_DEG_PER_SEC,
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
   SLOPE_NORMAL_PUSH_WEIGHT,
+  TIP_ALIGN_MAX_ANGLE_DEG,
   UNCHARGED_COMPRESSION_PX,
 } from "./constants";
 
@@ -36,6 +37,7 @@ export type PogoTunables = {
   readonly rotationMaxDegPerSec: number;
   readonly rotationReleaseDecelDegPerSec2: number;
   readonly slopeNormalPushWeight: number;
+  readonly tipAlignMaxAngleDeg: number;
   readonly unchargedCompressionPx: number;
 };
 
@@ -164,6 +166,14 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     unit: "ms",
   },
   {
+    key: "tipAlignMaxAngleDeg",
+    label: "着地の角度上限",
+    max: 90,
+    min: 0,
+    step: 1,
+    unit: "°",
+  },
+  {
     key: "ouchBodyLinearKeep",
     label: "Ouch の運動量残し",
     max: 1,
@@ -208,6 +218,7 @@ export function defaultTunables(): PogoTunables {
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
     rotationReleaseDecelDegPerSec2: ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
     slopeNormalPushWeight: SLOPE_NORMAL_PUSH_WEIGHT,
+    tipAlignMaxAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG,
     unchargedCompressionPx: UNCHARGED_COMPRESSION_PX,
   };
 }

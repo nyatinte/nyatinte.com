@@ -160,6 +160,23 @@ describe("resolveLanding", () => {
     ).toBeCloseTo(-incoming, 9);
   });
 
+  it("uses the tuned tip alignment limit", () => {
+    const tune = mergeTune({ tipAlignMaxAngleDeg: 10 });
+    const base = {
+      angularVelocityDegPerSec: 0,
+      contactPart: "tip" as const,
+      normal: UP_NORMAL,
+      rotationInput: 0,
+      velocity: { x: 0, y: 10 },
+    };
+    expect(
+      resolveLanding({ ...base, alignmentAngleDeg: 5 }, tune).outcome,
+    ).toBe("clean");
+    expect(
+      resolveLanding({ ...base, alignmentAngleDeg: 20 }, tune).outcome,
+    ).toBe("glancing");
+  });
+
   it("does not pull a separating body hit back into the surface", () => {
     const input = {
       alignmentAngleDeg: 90,
