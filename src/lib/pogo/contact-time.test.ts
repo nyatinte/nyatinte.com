@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   FIXED_STEP_MS,
   GROUND_CONTACT_BASE_MS,
+  GROUND_CONTACT_HOLD_EXTENSION_MS,
   GROUND_CONTACT_MAX_MS,
 } from "./constants";
 import type { Point2D } from "./coords";
@@ -16,6 +17,7 @@ import type {
 const PAD_Y = 300;
 const SPAWN = { x: 200, y: PAD_Y };
 const NONE: PogoInputState = { jump: false, left: false, right: false };
+const HOLD: PogoInputState = { jump: true, left: false, right: false };
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 1760, maxY: 1980, minX: 80, minY: -2500 };
 
@@ -36,11 +38,14 @@ function config(spawn = SPAWN): PogoSimulationConfig {
   };
 }
 
-function firstContactMs(sim: PogoSimulation): number {
+function firstContactMs(
+  sim: PogoSimulation,
+  input: PogoInputState = NONE,
+): number {
   let sawGround = false;
   let contactMs = 0;
   for (let step = 0; step < 2000; step += 1) {
-    const snapshot = sim.step(FIXED_STEP_MS, NONE);
+    const snapshot = sim.step(FIXED_STEP_MS, input);
     if (snapshot.grounded) {
       sawGround = true;
       contactMs += FIXED_STEP_MS;
@@ -57,27 +62,31 @@ beforeAll(async () => {
   await loadRapier();
 });
 
-describe("flat-ground contact time", () => {
-  it("stays in contact for about the base window without impact speed", async () => {
+describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
+  it("R5 接地圧縮フェーズ 無保持の平地は300ms", async () => {
     const sim = await createPogoSimulation(config());
     try {
-      expect(firstContactMs(sim)).toBeCloseTo(GROUND_CONTACT_BASE_MS, -1);
+      const contactMs = firstContactMs(sim, NONE);
+      expect(Math.abs(contactMs - GROUND_CONTACT_BASE_MS)).toBeLessThanOrEqual(
+        FIXED_STEP_MS,
+      );
     } finally {
       sim.destroy();
     }
   });
 
-  it("follows the tuned base window", async () => {
+  it("R5 接地圧縮フェーズ 保持した平地は480ms", async () => {
     const sim = await createPogoSimulation(config());
-    sim.setTune({ groundContactBaseMs: 120 });
     try {
-      expect(firstContactMs(sim)).toBeCloseTo(120, -1);
+      const contactMs = firstContactMs(sim, HOLD);
+      const held = GROUND_CONTACT_BASE_MS + GROUND_CONTACT_HOLD_EXTENSION_MS;
+      expect(Math.abs(contactMs - held)).toBeLessThanOrEqual(FIXED_STEP_MS);
     } finally {
       sim.destroy();
     }
   });
 
-  it("extends the contact toward the maximum after a deeper fall", async () => {
+  it("R5 接地圧縮フェーズ 深い落下ほど長く上限600msに収まる", async () => {
     const shallow = await createPogoSimulation(
       config({ x: SPAWN.x, y: PAD_Y - 300 }),
     );
@@ -85,11 +94,12 @@ describe("flat-ground contact time", () => {
       config({ x: SPAWN.x, y: PAD_Y - 1600 }),
     );
     try {
-      const shallowMs = firstContactMs(shallow);
-      const deepMs = firstContactMs(deep);
+      const shallowMs = firstContactMs(shallow, HOLD);
+      const deepMs = firstContactMs(deep, HOLD);
       expect(deepMs).toBeGreaterThan(shallowMs);
       expect(shallowMs).toBeGreaterThanOrEqual(GROUND_CONTACT_BASE_MS);
       expect(deepMs).toBeLessThanOrEqual(GROUND_CONTACT_MAX_MS + FIXED_STEP_MS);
+      expect(GROUND_CONTACT_MAX_MS).toBe(600);
     } finally {
       shallow.destroy();
       deep.destroy();

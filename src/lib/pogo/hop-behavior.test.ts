@@ -23,8 +23,6 @@ const START_PAD_Y = 860;
 const SPAWN = { x: 200, y: PAD_Y };
 const NONE: PogoInputState = { jump: false, left: false, right: false };
 const HOLD: PogoInputState = { jump: true, left: false, right: false };
-const HOLD_RIGHT: PogoInputState = { jump: true, left: false, right: true };
-const HOLD_LEFT: PogoInputState = { jump: true, left: true, right: false };
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 1760, maxY: 1980, minX: 80, minY: -2000 };
 
@@ -93,12 +91,18 @@ function expectUnchargedFloor(hops: Array<number>): void {
   }
 }
 
-async function leaningTravel(input: PogoInputState): Promise<number> {
+async function leaningTravel(direction: -1 | 1): Promise<number> {
   const sim = await createPogoSimulation(config(flatPad()));
   try {
     let wasGrounded = false;
     let takeoffX = 0;
     for (let step = 0; step < 2400; step += 1) {
+      const lean = step < 30 ? direction : 0;
+      const input: PogoInputState = {
+        jump: true,
+        left: lean < 0,
+        right: lean > 0,
+      };
       let snapshot = sim.step(FIXED_STEP_MS, input);
       if (snapshot.grounded) {
         wasGrounded = true;
@@ -109,7 +113,7 @@ async function leaningTravel(input: PogoInputState): Promise<number> {
         continue;
       }
       for (let airStep = 0; airStep < 10; airStep += 1) {
-        snapshot = sim.step(FIXED_STEP_MS, input);
+        snapshot = sim.step(FIXED_STEP_MS, NONE);
       }
       return snapshot.body.x - takeoffX;
     }
@@ -223,8 +227,8 @@ async function hopsAfterDrop(
 
 describe("launch direction", () => {
   it("carries a held lean into horizontal travel", async () => {
-    const right = await leaningTravel(HOLD_RIGHT);
-    const left = await leaningTravel(HOLD_LEFT);
+    const right = await leaningTravel(1);
+    const left = await leaningTravel(-1);
     expect(right).toBeGreaterThan(20);
     expect(left).toBeLessThan(-20);
   });

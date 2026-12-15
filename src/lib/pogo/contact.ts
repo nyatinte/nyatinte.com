@@ -130,6 +130,7 @@ function startCharge(
   state.launchOnRelease = input.jump;
   state.contactRemainingMs = computeContactDurationMs(
     normalImpactSpeedPxPerSec,
+    input.jump,
     tune,
   );
   state.boostState = handleContactBoost(state.boostState, {
