@@ -94,8 +94,7 @@ export function computeLaunchBp(input: {
 }
 
 export function computeLaunchSpeedPxPerSec(input: LaunchInput): number {
-  const unchargedApexM =
-    UNCHARGED_APEX_BODY_HEIGHTS * REPORT_BODY_HEIGHT_M;
+  const unchargedApexM = UNCHARGED_APEX_BODY_HEIGHTS * REPORT_BODY_HEIGHT_M;
   if (input.boosted) {
     return apexSpeedPxPerSec(apexPxFromBp(computeLaunchBp(input)));
   }
@@ -104,7 +103,6 @@ export function computeLaunchSpeedPxPerSec(input: LaunchInput): number {
     return apexSpeedPxPerSec(UNCHARGED_APEX_PX);
   }
   const normalApexM = apexHeightMFromBp(computeLaunchBp(input));
-  const apexM =
-    unchargedApexM + (normalApexM - unchargedApexM) * chargeLevel;
+  const apexM = unchargedApexM + (normalApexM - unchargedApexM) * chargeLevel;
   return apexSpeedPxPerSec(apexM * REPORT_PX_PER_M);
 }

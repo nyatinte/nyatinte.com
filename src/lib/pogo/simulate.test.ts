@@ -1,9 +1,5 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import {
-  FIXED_STEP_HZ,
-  FIXED_STEP_MS,
-  UNCHARGED_APEX_PX,
-} from "./constants";
+import { FIXED_STEP_HZ, FIXED_STEP_MS, UNCHARGED_APEX_PX } from "./constants";
 import { apexPxFromBp } from "./launch";
 import type { Point2D } from "./coords";
 import { loadRapier } from "./rapier-load";

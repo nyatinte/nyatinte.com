@@ -40,8 +40,7 @@ describe("R1 射出角", () => {
   it("R1 射出角 45度斜面で垂直の機体軸が8.0度押される", () => {
     const slopeNormal = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
     const direction = computeLaunchDirection(STICK_AXIS, slopeNormal);
-    const pushedDeg =
-      (Math.atan2(direction.x, direction.y) * 180) / Math.PI;
+    const pushedDeg = (Math.atan2(direction.x, direction.y) * 180) / Math.PI;
     const formulaDeg =
       (Math.atan(
         (LAUNCH_NORMAL_WEIGHT * Math.SQRT1_2) /

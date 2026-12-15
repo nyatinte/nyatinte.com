@@ -1,5 +1,9 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import { BOOST_POWER_MAX, FIXED_STEP_MS, TIP_RADIUS } from "../../lib/pogo/constants";
+import {
+  BOOST_POWER_MAX,
+  FIXED_STEP_MS,
+  TIP_RADIUS,
+} from "../../lib/pogo/constants";
 import { apexPxFromBp } from "../../lib/pogo/launch";
 import { loadRapier } from "../../lib/pogo/rapier-load";
 import { createPogoSimulation } from "../../lib/pogo/simulate";

@@ -10,10 +10,7 @@ import {
 import type { Point2D } from "./coords";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
-import type {
-  PogoInputState,
-  PogoSimulationConfig,
-} from "./simulate-types";
+import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 
 const PAD_Y = 300;
 const NONE: PogoInputState = { jump: false, left: false, right: false };
@@ -52,7 +49,10 @@ beforeAll(async () => {
 
 describe("R1-R7 定理数契約", () => {
   it("定理数契約 constants.ts にimportとコメントがない", () => {
-    const source = readFileSync(new URL("./constants.ts", import.meta.url), "utf8");
+    const source = readFileSync(
+      new URL("./constants.ts", import.meta.url),
+      "utf8",
+    );
     expect(source).not.toMatch(/^import\s/m);
     expect(source).not.toMatch(/\/\//);
     expect(source).not.toMatch(/\/\*/);

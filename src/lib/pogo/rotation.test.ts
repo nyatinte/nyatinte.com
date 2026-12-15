@@ -7,7 +7,11 @@ import {
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
 } from "./constants";
 import { lerpAngleShortArc, lerpPose } from "./coords";
-import { applyStickLock, stepAngularVelocity, type RotationModel } from "./rotation";
+import {
+  applyStickLock,
+  stepAngularVelocity,
+  type RotationModel,
+} from "./rotation";
 
 const MODEL: RotationModel = {
   accelDegPerSec2: ROTATION_ACCEL_DEG_PER_SEC2,

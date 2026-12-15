@@ -118,9 +118,7 @@ describe("R7 ボンク resolveLanding", () => {
     expect(
       resolveLanding({ ...base, alignmentAngleDeg: 30, charged: true }).outcome,
     ).toBe("clean");
-    expect(
-      TIP_ALIGN_MAX_ANGLE_DEG - CHARGED_STEEP_ALIGN_PENALTY_DEG,
-    ).toBe(40);
+    expect(TIP_ALIGN_MAX_ANGLE_DEG - CHARGED_STEEP_ALIGN_PENALTY_DEG).toBe(40);
   });
 
   it("R7 ボンク 35度未満の斜面ではチャージ時も角度許容が下がらない", () => {

@@ -34,9 +34,7 @@ describe("R5 接地圧縮フェーズ", () => {
     expect(computeContactDurationMs(800, true)).toBeGreaterThan(
       computeContactDurationMs(200, true),
     );
-    expect(computeContactDurationMs(100_000, true)).toBe(
-      GROUND_CONTACT_MAX_MS,
-    );
+    expect(computeContactDurationMs(100_000, true)).toBe(GROUND_CONTACT_MAX_MS);
     expect(GROUND_CONTACT_MAX_MS).toBe(600);
   });
 });

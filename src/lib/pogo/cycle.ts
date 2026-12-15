@@ -62,8 +62,7 @@ function launch(
 ): void {
   const launchBoost = consumeBoostOnLaunch(state.boostState, input.jump);
   state.boostState = launchBoost.nextState;
-  const consecutiveBoost =
-    launchBoost.boosted && state.previousLaunchBoosted;
+  const consecutiveBoost = launchBoost.boosted && state.previousLaunchBoosted;
   const speedPxPerSec = computeLaunchSpeedPxPerSec({
     boosted: launchBoost.boosted,
     chargeLevel: computeChargeLevel(state.chargeMs, tune),
@@ -132,8 +131,7 @@ export function stepPogo(
     locked.inputDir,
     FIXED_STEP_SEC,
     {
-      accelDegPerSec2:
-        tune.rotationMaxDegPerSec / tune.rotationRampSec,
+      accelDegPerSec2: tune.rotationMaxDegPerSec / tune.rotationRampSec,
       maxDegPerSec: tune.rotationMaxDegPerSec,
       releaseDecelDegPerSec2:
         tune.rotationMaxDegPerSec / tune.rotationReleaseCoastSec,

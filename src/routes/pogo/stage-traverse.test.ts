@@ -226,8 +226,7 @@ function createClimbInput(aimDeg: number) {
       wasGrounded = true;
     }
     const angleRad = snapshot.body.angleRad;
-    const angularRadPerSec =
-      (angleRad - prevAngleRad) / (FIXED_STEP_MS / 1000);
+    const angularRadPerSec = (angleRad - prevAngleRad) / (FIXED_STEP_MS / 1000);
     prevAngleRad = angleRad;
     const projectedRad =
       angleRad + angularRadPerSec * ROTATION_RELEASE_COAST_SEC;
