@@ -15,6 +15,7 @@ import {
   ROTATION_ACCEL_DEG_PER_SEC2,
   ROTATION_MAX_DEG_PER_SEC,
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
+  SLOPE_NORMAL_PUSH_WEIGHT,
   UNCHARGED_COMPRESSION_PX,
 } from "./constants";
 
@@ -34,6 +35,7 @@ export type PogoTunables = {
   readonly rotationAccelDegPerSec2: number;
   readonly rotationMaxDegPerSec: number;
   readonly rotationReleaseDecelDegPerSec2: number;
+  readonly slopeNormalPushWeight: number;
   readonly unchargedCompressionPx: number;
 };
 
@@ -122,6 +124,14 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     unit: "deg/s²",
   },
   {
+    key: "slopeNormalPushWeight",
+    label: "斜面法線の押し",
+    max: 1,
+    min: 0,
+    step: 0.01,
+    unit: "",
+  },
+  {
     key: "jumpPreLandingBufferMs",
     label: "着地前入力バッファ",
     max: 400,
@@ -197,6 +207,7 @@ export function defaultTunables(): PogoTunables {
     rotationAccelDegPerSec2: ROTATION_ACCEL_DEG_PER_SEC2,
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
     rotationReleaseDecelDegPerSec2: ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
+    slopeNormalPushWeight: SLOPE_NORMAL_PUSH_WEIGHT,
     unchargedCompressionPx: UNCHARGED_COMPRESSION_PX,
   };
 }

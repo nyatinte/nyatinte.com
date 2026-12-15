@@ -56,6 +56,7 @@ export const ROTATION_ACCEL_DEG_PER_SEC2 =
 export const BOUNCE_ANGULAR_KEEP = 0.7;
 
 export const BOOST_ROTATION_DEGREES = 285;
+export const SLOPE_NORMAL_PUSH_WEIGHT = 0.15;
 export const TIP_ALIGN_MAX_ANGLE_DEG = 50;
 export const TIP_PIVOT_MAX_SLOPE_DEG = 55;
 export const TIP_PIVOT_MAX_FORCE_N = 60;

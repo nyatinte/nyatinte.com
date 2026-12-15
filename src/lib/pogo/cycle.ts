@@ -17,7 +17,7 @@ import {
 } from "./constants";
 import { pxToMeters } from "./coords";
 import { resolveContacts, updatePivot } from "./contact";
-import { computeLaunchSpeedPxPerSec } from "./launch";
+import { computeLaunchDirection, computeLaunchSpeedPxPerSec } from "./launch";
 import type { PogoWorld } from "./rapier-world";
 import { shouldCountFall, type RespawnReason } from "./respawn";
 import { stepAngularVelocity } from "./rotation";
@@ -72,16 +72,22 @@ function launch(
   );
   const rot = rig.torsoBody.rotation();
   const axis = { x: -Math.sin(rot), y: Math.cos(rot) };
+  const launchDirection = computeLaunchDirection(
+    axis,
+    state.groundNormal,
+    tune.slopeNormalPushWeight,
+  );
   const velocity = rig.stickBody.linvel();
-  const axisSpeed = velocity.x * axis.x + velocity.y * axis.y;
+  const directionSpeed =
+    velocity.x * launchDirection.x + velocity.y * launchDirection.y;
   const launchSpeedM = pxToMeters(speedPxPerSec);
   state.appliedAngularDegPerSec *= BOUNCE_ANGULAR_KEEP;
   rig.setJointLength(REST_LENGTH_M);
   rig.setMotor(REST_LENGTH_M, SPRING_LAUNCH_STIFFNESS, SPRING_LAUNCH_DAMPING);
   rig.setKinematics(
     {
-      x: velocity.x + (launchSpeedM - axisSpeed) * axis.x,
-      y: velocity.y + (launchSpeedM - axisSpeed) * axis.y,
+      x: velocity.x + (launchSpeedM - directionSpeed) * launchDirection.x,
+      y: velocity.y + (launchSpeedM - directionSpeed) * launchDirection.y,
     },
     state.appliedAngularDegPerSec,
   );
