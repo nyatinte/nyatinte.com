@@ -44,14 +44,15 @@ export const JUMP_PRE_LANDING_BUFFER_MS = 120;
 export const CHARGE_FULL_MS = 45;
 
 export const GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC = 12;
+export const ROTATION_RELEASE_DECEL_DEG_PER_SEC2 = 4000;
 
 // Pogostuck 低信頼のコミュニティ測定（verification.md A23 / impl-brief.md M11）
 export const GROUND_CONTACT_BASE_MS = 300;
 export const GROUND_CONTACT_MAX_MS = 480;
-
-export const ROTATION_MAX_DEG_PER_SEC = 480;
-export const ROTATION_ACCEL_DEG_PER_SEC2 = 4800;
-export const ROTATION_RELEASE_DECEL_DEG_PER_SEC2 = 4000;
+export const ROTATION_MAX_DEG_PER_SEC = 352;
+export const ROTATION_RAMP_SEC = 0.4;
+export const ROTATION_ACCEL_DEG_PER_SEC2 =
+  ROTATION_MAX_DEG_PER_SEC / ROTATION_RAMP_SEC;
 export const BOUNCE_ANGULAR_KEEP = 0.7;
 
 export const BOOST_ROTATION_DEGREES = 285;

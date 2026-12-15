@@ -107,7 +107,7 @@ async function leaningTravel(input: PogoInputState): Promise<number> {
       if (!wasGrounded) {
         continue;
       }
-      for (let airStep = 0; airStep < 60; airStep += 1) {
+      for (let airStep = 0; airStep < 10; airStep += 1) {
         snapshot = sim.step(FIXED_STEP_MS, input);
       }
       return snapshot.body.x - takeoffX;
