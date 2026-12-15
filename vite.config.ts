@@ -9,6 +9,7 @@ import nkzw from "@nkzw/oxlint-config";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
+import { transformArticleDirectives } from "./src/lib/log/article-directives";
 import { remarkHeadingIds } from "./src/lib/log/remark-heading-ids";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
 import { buildZbSearchIndex } from "./src/lib/search/zb-build";
@@ -46,8 +47,13 @@ function svelteMarkdown(): PreprocessorGroup {
   });
   return {
     async markup(options) {
+      const filename = options.filename ?? "";
+      const source =
+        filename.endsWith(".md") || filename.endsWith(".svx")
+          ? transformArticleDirectives(options.content, filename)
+          : options.content;
       const result = await processor.markup({
-        content: options.content,
+        content: source,
         filename: options.filename,
       });
       if (!result?.code) {
@@ -81,6 +87,10 @@ const lint = {
     $inspect: "readonly",
     $props: "readonly",
     $state: "readonly",
+    __PREVIEW_EDIT__: "readonly",
+    __PREVIEW_PR__: "readonly",
+    __PREVIEW_SHA__: "readonly",
+    __SVELTE_GRAB_ENABLED__: "readonly",
   },
   ignorePatterns: [
     ".agents/**",
@@ -112,10 +122,31 @@ const lint = {
   },
 };
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ command, mode }) => ({
+  build: {
+    rollupOptions: {
+      treeshake: {
+        moduleSideEffects: (id) =>
+          !id.includes("svelte-grab-touch-toggle.svelte"),
+      },
+    },
+  },
   check: {
     fmt: true,
     lint: false,
+  },
+  define: {
+    __PREVIEW_EDIT__: JSON.stringify(
+      command === "serve" || process.env.PREVIEW_EDIT === "1",
+    ),
+    __PREVIEW_PR__: JSON.stringify(process.env.PREVIEW_PR ?? ""),
+    __PREVIEW_SHA__: JSON.stringify(process.env.PREVIEW_SHA ?? ""),
+    __SVELTE_GRAB_ENABLED__: JSON.stringify(
+      process.env.APP_ENV !== "production",
+    ),
+  },
+  devtools: {
+    apply: "serve",
   },
   fmt: {
     endOfLine: "lf",
@@ -169,9 +200,10 @@ export default defineConfig(({ mode }) => ({
                 "font-src": ["self", "data:"],
                 "form-action": ["self"],
                 "frame-ancestors": ["none"],
+                "frame-src": ["self", "https://platform.twitter.com"],
                 "img-src": ["self", "https:", "data:"],
                 "object-src": ["none"],
-                "script-src": ["self"],
+                "script-src": ["self", "https://platform.twitter.com"],
                 "style-src": ["self"],
                 "style-src-attr": ["unsafe-inline"],
               },

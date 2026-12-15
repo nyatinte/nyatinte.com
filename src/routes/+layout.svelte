@@ -3,10 +3,17 @@
   import "../lib/styles/home-tokens.css";
   import "../lib/styles/share-action.css";
   import { onMount } from "svelte";
+  import { SvelteGrab } from "svelte-grab";
   import { onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
+  import SvelteGrabTouchToggle from "../lib/components/svelte-grab-touch-toggle.svelte";
+  import {
+    clearOrbTransitionSlug,
+    setOrbTransitionSlug,
+  } from "../lib/favorites/orb-transition.svelte";
+  import { favoriteTransitionSlug } from "../lib/favorites/view-transition";
   import {
     type HomeTheme,
     homeThemeMessage,
@@ -42,8 +49,9 @@
     const from = navigation.from?.url.pathname ?? "";
     const to = navigation.to.url.pathname;
     const direction = homeTransitionDirection(from, to);
+    const favoriteSlug = favoriteTransitionSlug(from, to);
     if (
-      !(direction || shouldStartArticleTransition(from, to)) ||
+      !(direction || shouldStartArticleTransition(from, to) || favoriteSlug) ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       typeof document.startViewTransition !== "function"
     ) {
@@ -54,6 +62,9 @@
       if (direction) {
         document.documentElement.dataset.homeTransition = direction;
       }
+      const favoriteToken = favoriteSlug
+        ? setOrbTransitionSlug(favoriteSlug)
+        : null;
       const transition = document.startViewTransition(async () => {
         resolve();
         await navigation.complete;
@@ -64,6 +75,9 @@
           document.documentElement.dataset.homeTransition === direction
         ) {
           delete document.documentElement.dataset.homeTransition;
+        }
+        if (favoriteToken !== null) {
+          clearOrbTransitionSlug(favoriteToken);
         }
       });
     });
@@ -106,6 +120,10 @@
     <BackToTop />
   {/if}
   {@render children()}
+  {#if __SVELTE_GRAB_ENABLED__}
+    <SvelteGrab />
+    <SvelteGrabTouchToggle />
+  {/if}
 </div>
 
 <style>
@@ -140,6 +158,29 @@
     font-weight: 600 900;
     font-display: optional;
     unicode-range: U+0000-00FF;
+  }
+  @font-face {
+    font-family: "M PLUS 1p Fallback";
+    src:
+      local("Hiragino Kaku Gothic ProN W3"), local("Hiragino Sans W3"),
+      local("Hiragino Kaku Gothic ProN"), local("Hiragino Sans"),
+      local("Yu Gothic"), local("Meiryo"), local("Noto Sans CJK JP"),
+      local("Noto Sans JP");
+    font-weight: 400 500;
+    ascent-override: 107.5%;
+    descent-override: 32%;
+    line-gap-override: 9%;
+  }
+  @font-face {
+    font-family: "M PLUS 1p Fallback";
+    src:
+      local("Hiragino Kaku Gothic ProN W6"), local("Hiragino Sans W6"),
+      local("Yu Gothic Bold"), local("Meiryo Bold"),
+      local("Noto Sans CJK JP Bold"), local("Noto Sans JP Bold");
+    font-weight: 600 900;
+    ascent-override: 107.5%;
+    descent-override: 32%;
+    line-gap-override: 9%;
   }
   .site {
     position: relative;
@@ -181,7 +222,7 @@
   :global(:root[data-home-transition="out"]::view-transition-old(scene-back)),
   :global(:root[data-home-transition="out"]::view-transition-old(scene-middle)),
   :global(:root[data-home-transition="out"]::view-transition-old(scene-front)) {
-    animation: scene-out 550ms both cubic-bezier(0.4, 0, 1, 1);
+    animation: scene-out 600ms both cubic-bezier(0.4, 0, 1, 1);
   }
   :global(:root[data-home-transition="in"]::view-transition-new(scene-back)),
   :global(:root[data-home-transition="in"]::view-transition-new(scene-middle)),
@@ -221,7 +262,7 @@
   :global(:root[data-home-transition="out"]::view-transition-old(cloud-right)),
   :global(:root[data-home-transition="out"]::view-transition-old(scene-aurora)),
   :global(:root[data-home-transition="out"]::view-transition-old(scene-sky)) {
-    animation: detail-out 550ms both cubic-bezier(0.4, 0, 1, 1);
+    animation: detail-out 600ms both cubic-bezier(0.4, 0, 1, 1);
   }
   :global(:root[data-home-transition="in"]::view-transition-new(home-title)),
   :global(:root[data-home-transition="in"]::view-transition-new(cloud-left)),
@@ -257,7 +298,8 @@
     }
     :global(html) {
       font-family:
-        "M PLUS 1p", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        "M PLUS 1p", "M PLUS 1p Fallback", "Hiragino Kaku Gothic ProN",
+        "Yu Gothic", sans-serif;
       -webkit-font-smoothing: antialiased;
       font-synthesis: none;
       color-scheme: light;

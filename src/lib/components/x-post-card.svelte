@@ -1,92 +1,130 @@
 <script lang="ts">
-  let {
-    href,
-    author,
-    handle,
-    avatar,
-    text,
-    image,
-    imageAlt,
-    date,
-  }: {
-    href: string;
-    author: string;
-    handle: string;
-    avatar: string;
-    text: string;
-    image: string;
-    imageAlt: string;
-    date: string;
-  } = $props();
+  import { onMount, tick } from "svelte";
+  import type { Snippet } from "svelte";
+  import { type HomeTheme, readAppliedHomeTheme } from "../home-theme";
+
+  let { href, children }: { href: string; children?: Snippet } = $props();
+
+  const widgetsUrl = "https://platform.twitter.com/widgets.js";
+
+  type TwitterWidgets = {
+    events?: {
+      bind: (
+        event: "rendered",
+        callback: (event: { target: HTMLElement }) => void,
+      ) => void;
+    };
+    widgets?: { load: (element: HTMLElement) => Promise<void> };
+  };
+
+  let theme = $state<HomeTheme | null>(null);
+  let wrapper = $state<HTMLDivElement>();
+  let minBlockSize = $state<string>();
+  let eventsBound = false;
+
+  function readTwitterWidgets() {
+    return (window as Window & { twttr?: TwitterWidgets }).twttr;
+  }
+
+  function readTheme(): HomeTheme {
+    return (
+      readAppliedHomeTheme() ??
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    );
+  }
+
+  function bindEvents(twttr: TwitterWidgets) {
+    if (eventsBound) {
+      return;
+    }
+    eventsBound = true;
+    twttr.events?.bind("rendered", (event) => {
+      if (wrapper?.contains(event.target)) {
+        minBlockSize = "auto";
+      }
+    });
+  }
+
+  function loadWidgets(wrapper: HTMLElement | undefined) {
+    if (!wrapper) {
+      return;
+    }
+    const twttr = readTwitterWidgets();
+    if (twttr?.widgets) {
+      bindEvents(twttr);
+      void twttr.widgets.load(wrapper);
+      return;
+    }
+    if (document.querySelector(`script[src="${widgetsUrl}"]`)) {
+      return;
+    }
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = widgetsUrl;
+    script.addEventListener("load", () => {
+      const loaded = readTwitterWidgets();
+      if (loaded) {
+        bindEvents(loaded);
+      }
+    });
+    script.addEventListener("error", () => {
+      minBlockSize = "auto";
+    });
+    document.head.insertAdjacentElement("beforeend", script);
+  }
+
+  onMount(() => {
+    theme = readTheme();
+    const observer = new MutationObserver(() => {
+      const next = readTheme();
+      if (next === theme) {
+        return;
+      }
+      if (wrapper) {
+        minBlockSize = `${wrapper.offsetHeight}px`;
+      }
+      theme = next;
+      void tick().then(() => loadWidgets(wrapper));
+    });
+    observer.observe(document.documentElement, {
+      attributeFilter: ["data-home-theme"],
+      attributes: true,
+    });
+    void tick().then(() => loadWidgets(wrapper));
+    return () => observer.disconnect();
+  });
 </script>
 
-<figure class="x-post-card">
-  <a aria-label={`X の ${author} のポストを開く`} {href}>
-    <header>
-      <img alt="" class="avatar" src={avatar} />
-      <span class="author"
-        ><strong>{author}</strong><small>@{handle}</small></span
-      >
-      <span aria-hidden="true" class="mark">𝕏</span>
-    </header>
-    <p>{text}</p>
-    <img alt={imageAlt} class="post-image" src={image} />
-    <small class="date">{date} · Xで見る</small>
-  </a>
-</figure>
+<div bind:this={wrapper} class="x-post" style:min-block-size={minBlockSize}>
+  {#key theme}
+    <div>
+      <blockquote class="twitter-tweet" data-theme={theme ?? undefined}>
+        {@render children?.()}
+        <a {href}>{href}</a>
+      </blockquote>
+    </div>
+  {/key}
+</div>
 
 <style>
-  .x-post-card {
-    margin: 1.5rem 0;
-    overflow: hidden;
-    background: var(--home-nav-background);
-    border: 1px solid var(--home-nav-border);
-    border-radius: 1rem;
+  .x-post {
+    min-block-size: 453px;
+    min-inline-size: 0;
   }
-  a {
-    display: grid;
-    gap: 0.8rem;
-    padding: 1rem;
-    color: inherit;
-    text-decoration: none;
+
+  .x-post :global(.twitter-tweet) {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
-  header {
-    display: flex;
-    gap: 0.65rem;
-    align-items: center;
+
+  @media (width >= 700px) {
+    .x-post {
+      min-block-size: 625px;
+    }
   }
-  .avatar {
-    width: 2.5rem;
-    height: 2.5rem;
-    object-fit: cover;
-    border-radius: 50%;
-  }
-  .author {
-    display: grid;
-    gap: 0.1rem;
-  }
-  .author small,
-  .date {
-    font-size: 0.75rem;
-    color: var(--home-accent);
-  }
-  .mark {
-    margin-left: auto;
-    font-size: 1.3rem;
-    font-weight: 700;
-  }
-  p {
-    margin: 0;
-    white-space: pre-line;
-  }
-  .post-image {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--home-nav-border);
-    border-radius: 0.75rem;
-  }
-  .date {
-    opacity: 0.85;
+
+  :global(iframe[id^="twitter-widget"]) {
+    border-radius: 12px;
   }
 </style>

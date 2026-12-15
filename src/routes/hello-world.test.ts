@@ -1,4 +1,5 @@
 import { expect, test } from "vite-plus/test";
+import { logDescription } from "../lib/log/constants";
 import {
   canonicalSiteUrl,
   siteIdentity,
@@ -84,6 +85,18 @@ test("GET / serves the home page with an absolute canonical URL", async () => {
   expect(canonicalUrl.pathname).toBe("/");
   if (new URL(targetUrl).protocol === "https:") {
     expect(canonicalUrl.href).toBe(new URL("/", targetUrl).href);
+  }
+});
+
+test("the built Worker does not serve Vite DevTools", async () => {
+  const response = await fetch(new URL("/", targetUrl));
+  expect(response.status).toBe(200);
+  const body = await response.text();
+  expect(body).not.toContain("/__devtools/embedded.js");
+
+  for (const path of ["/__devtools/", "/__devtools/embedded.js"]) {
+    const response = await fetch(new URL(path, targetUrl));
+    expect(response.status, path).toBe(404);
   }
 });
 
@@ -287,7 +300,7 @@ test("GET /log/rss.xml lists articles", async () => {
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("application/rss+xml");
   expect(body).toContain("<rss");
-  expect(body).toContain("わからなかったことを調べて書く");
+  expect(body).toContain(logDescription);
   expect(body).toContain("/log/template");
 });
 
@@ -417,7 +430,22 @@ test("published article pages expose BlogPosting JSON-LD", async () => {
   expect(body).toContain('href="https://nyatinte.com/log/rss.xml"');
 });
 
-test("記事ページに X シェアとリンクコピーを出す", async () => {
+test("記事の見出しに同じ id を指すセクションリンクがある", async () => {
+  const slug = await publishedArticleSlug();
+  expect(slug).toBeTruthy();
+  const body = await fetch(new URL(`/log/${slug}`, targetUrl)).then(
+    (response) => response.text(),
+  );
+  const prose = body.slice(body.indexOf('<div class="prose'));
+  const headings = [...prose.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/gu)];
+  const linked = headings.find(
+    ([, id, inner]) =>
+      inner?.includes(`<a href="#${id}"`) && inner.includes("へのリンク"),
+  );
+  expect(linked).toBeDefined();
+});
+
+test("記事ページに X シェアを出す", async () => {
   const slug = await publishedArticleSlug();
   expect(slug).toBeTruthy();
   const body = await fetch(new URL(`/log/${slug}`, targetUrl)).then(
@@ -437,7 +465,7 @@ test("記事ページに X シェアとリンクコピーを出す", async () =>
   expect(body).toContain('rel="noopener noreferrer"');
   expect(body).toContain('target="_blank"');
   expect(body).toContain("X でシェア");
-  expect(body).toContain("リンクをコピー");
+  expect(body).not.toContain("リンクをコピー");
   expect(body).toContain('aria-label="記事の共有"');
 });
 
@@ -478,12 +506,12 @@ test("published article pages return markdown when requested", async () => {
 test("markdown responses for svx articles omit svelte blocks but keep html and prose", async () => {
   const cases = [
     {
-      html: '<figure class="thought before">',
+      html: ':::figure{eyebrow=BEFORE title="デスクトップ操作の側面しか見えてなかった Cua" note="Codex Computer Use でよくないか？"}',
       prose: "https://x.com/trycua",
       slug: "cua-computer-use",
     },
     {
-      html: '<div class="closing-message">',
+      html: ":::closing",
       prose: "AI をはじめとした技術の進化が",
       slug: "stay-light-in-ai-era",
     },
