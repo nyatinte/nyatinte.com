@@ -7,7 +7,7 @@ import {
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
 } from "./constants";
 import { lerpAngleShortArc, lerpPose } from "./coords";
-import { stepAngularVelocity, type RotationModel } from "./rotation";
+import { applyStickLock, stepAngularVelocity, type RotationModel } from "./rotation";
 
 const MODEL: RotationModel = {
   accelDegPerSec2: ROTATION_ACCEL_DEG_PER_SEC2,
@@ -85,7 +85,7 @@ describe("R6 回転慣性 stepAngularVelocity", () => {
 });
 
 describe("R6 回転慣性 定数", () => {
-  it("R6 回転慣性 立ち上がり0.18秒と慣性0.12秒と最大242度毎秒を持つ", () => {
+  it("R6 回転慣性 立ち上がり0.18秒と慣性0.12秒と最大244度毎秒を持つ", () => {
     expect(ROTATION_RAMP_SEC).toBe(0.18);
     expect(ROTATION_RELEASE_COAST_SEC).toBe(0.12);
     expect(ROTATION_MAX_DEG_PER_SEC).toBeGreaterThanOrEqual(120);
@@ -118,5 +118,37 @@ describe("pose interpolation", () => {
     expect(pose.x).toBe(5);
     expect(pose.y).toBe(10);
     expect(pose.angleRad).toBeCloseTo(Math.PI / 4, 6);
+  });
+});
+
+describe("R7 ボンク スティックロック", () => {
+  const RIGHT_WALL = [{ x: -1, y: 0 }];
+  const LEFT_WALL = [{ x: 1, y: 0 }];
+
+  it("R7 ボンク 壁に接したまま壁へ押す回転は角速度を0にして入力を無視する", () => {
+    const locked = applyStickLock(180, 1, RIGHT_WALL);
+    expect(locked.angularDegPerSec).toBe(0);
+    expect(locked.inputDir).toBe(0);
+    expect(applyStickLock(0, 1, RIGHT_WALL)).toEqual({
+      angularDegPerSec: 0,
+      inputDir: 0,
+    });
+  });
+
+  it("R7 ボンク 壁から離れる回転は許可する", () => {
+    expect(applyStickLock(0, -1, RIGHT_WALL)).toEqual({
+      angularDegPerSec: 0,
+      inputDir: -1,
+    });
+    expect(applyStickLock(0, 1, LEFT_WALL)).toEqual({
+      angularDegPerSec: 0,
+      inputDir: 1,
+    });
+  });
+
+  it("R7 ボンク 壁へ向かう既存の角速度は0にして離れる入力で再加速できる", () => {
+    const locked = applyStickLock(200, -1, RIGHT_WALL);
+    expect(locked.angularDegPerSec).toBe(0);
+    expect(locked.inputDir).toBe(-1);
   });
 });

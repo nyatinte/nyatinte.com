@@ -1,5 +1,7 @@
 import {
   BOOST_COMPRESSION_PX,
+  CHARGED_STEEP_ALIGN_PENALTY_DEG,
+  CHARGED_STEEP_SLOPE_DEG,
   CHARGED_COMPRESSION_PX,
   CHARGE_FULL_MS,
   GROUND_CONTACT_BASE_MS,
@@ -9,7 +11,7 @@ import {
   JUMP_PRE_LANDING_BUFFER_MS,
   MAX_COMPRESSION_PX,
   OUCH_BODY_LINEAR_KEEP,
-  OUCH_BODY_RESTITUTION,
+  OUCH_RECOIL_SPEED_M_PER_SEC,
   OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
   LAUNCH_NORMAL_WEIGHT,
   LAUNCH_STICK_WEIGHT,
@@ -24,6 +26,8 @@ export type PogoTunables = {
   readonly boostCompressionPx: number;
   readonly chargedCompressionPx: number;
   readonly chargeFullMs: number;
+  readonly chargedSteepAlignPenaltyDeg: number;
+  readonly chargedSteepSlopeDeg: number;
   readonly groundContactBaseMs: number;
   readonly groundContactFallMsPer100PxPerSec: number;
   readonly groundContactHoldExtensionMs: number;
@@ -32,7 +36,7 @@ export type PogoTunables = {
   readonly launchNormalWeight: number;
   readonly launchStickWeight: number;
   readonly ouchBodyLinearKeep: number;
-  readonly ouchBodyRestitution: number;
+  readonly ouchRecoilSpeedMPerSec: number;
   readonly ouchTumbleAngularImpulseDegPerSec: number;
   readonly rotationMaxDegPerSec: number;
   readonly rotationRampSec: number;
@@ -190,12 +194,28 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     unit: "deg/s",
   },
   {
-    key: "ouchBodyRestitution",
-    label: "体ヒットの反発",
-    max: 1,
+    key: "chargedSteepSlopeDeg",
+    label: "チャージ時の急斜面しきい値",
+    max: 90,
     min: 0,
-    step: 0.05,
-    unit: "",
+    step: 1,
+    unit: "°",
+  },
+  {
+    key: "chargedSteepAlignPenaltyDeg",
+    label: "急斜面チャージの角度ペナルティ",
+    max: 50,
+    min: 0,
+    step: 1,
+    unit: "°",
+  },
+  {
+    key: "ouchRecoilSpeedMPerSec",
+    label: "ボンクのリコイル速度",
+    max: 5,
+    min: 0,
+    step: 0.01,
+    unit: "m/s",
   },
 ];
 
@@ -204,6 +224,8 @@ export function defaultTunables(): PogoTunables {
     boostCompressionPx: BOOST_COMPRESSION_PX,
     chargedCompressionPx: CHARGED_COMPRESSION_PX,
     chargeFullMs: CHARGE_FULL_MS,
+    chargedSteepAlignPenaltyDeg: CHARGED_STEEP_ALIGN_PENALTY_DEG,
+    chargedSteepSlopeDeg: CHARGED_STEEP_SLOPE_DEG,
     groundContactBaseMs: GROUND_CONTACT_BASE_MS,
     groundContactFallMsPer100PxPerSec:
       GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC,
@@ -213,7 +235,7 @@ export function defaultTunables(): PogoTunables {
     launchNormalWeight: LAUNCH_NORMAL_WEIGHT,
     launchStickWeight: LAUNCH_STICK_WEIGHT,
     ouchBodyLinearKeep: OUCH_BODY_LINEAR_KEEP,
-    ouchBodyRestitution: OUCH_BODY_RESTITUTION,
+    ouchRecoilSpeedMPerSec: OUCH_RECOIL_SPEED_M_PER_SEC,
     ouchTumbleAngularImpulseDegPerSec: OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
     rotationRampSec: ROTATION_RAMP_SEC,

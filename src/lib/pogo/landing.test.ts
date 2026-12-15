@@ -1,26 +1,34 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  CHARGED_STEEP_ALIGN_PENALTY_DEG,
+  CHARGED_STEEP_SLOPE_DEG,
+  OUCH_RECOIL_SPEED_M_PER_SEC,
   OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
+  PIXELS_PER_METER,
+  REPORT_PX_PER_M,
   TIP_ALIGN_MAX_ANGLE_DEG,
 } from "./constants";
 import { classifyLanding, resolveLanding } from "./landing";
 import { mergeTune } from "./tune";
 
-const UP_NORMAL = { x: 0, y: -1 };
+const UP_NORMAL = { x: 0, y: 1 };
+const TEST_NORMAL = { x: 0, y: -1 };
+const RECOIL_RAPIER_M_PER_SEC =
+  (OUCH_RECOIL_SPEED_M_PER_SEC * REPORT_PX_PER_M) / PIXELS_PER_METER;
 
-describe("classifyLanding", () => {
-  it("classifies body contact as ouch regardless of angle", () => {
+describe("R7 ボンク 着地分類", () => {
+  it("R7 ボンク 体の接触は角度によらずボンクにする", () => {
     expect(classifyLanding("body", 0)).toBe("ouch");
     expect(classifyLanding("body", 15)).toBe("ouch");
   });
 
-  it("classifies tip contact within alignment threshold as clean", () => {
+  it("R7 ボンク 先端が50度以内ならクリーン着地にする", () => {
     expect(classifyLanding("tip", 0)).toBe("clean");
     expect(classifyLanding("tip", TIP_ALIGN_MAX_ANGLE_DEG)).toBe("clean");
     expect(classifyLanding("tip", -TIP_ALIGN_MAX_ANGLE_DEG)).toBe("clean");
   });
 
-  it("classifies tip contact beyond alignment threshold as glancing", () => {
+  it("R7 ボンク 先端が50度を超えたら浅すぎる接地でボンクにする", () => {
     expect(classifyLanding("tip", TIP_ALIGN_MAX_ANGLE_DEG + 0.1)).toBe(
       "glancing",
     );
@@ -30,14 +38,15 @@ describe("classifyLanding", () => {
   });
 });
 
-describe("resolveLanding", () => {
-  it("starts the bounce cycle on a clean tip landing", () => {
+describe("R7 ボンク resolveLanding", () => {
+  it("R7 ボンク クリーンな先端着地は接地サイクルを始める", () => {
     const velocity = { x: 3, y: 12 };
     const result = resolveLanding({
       alignmentAngleDeg: 10,
       angularVelocityDegPerSec: 240,
+      charged: false,
       contactPart: "tip",
-      normal: UP_NORMAL,
+      normal: TEST_NORMAL,
       rotationInput: 1,
       velocity,
     });
@@ -49,10 +58,11 @@ describe("resolveLanding", () => {
     expect(result.angularVelocityDegPerSec).toBe(240);
   });
 
-  it("kills nearly all momentum and cancels boost on a body hit", () => {
+  it("R7 ボンク 体ヒットは速度と接線成分を0にし法線方向のリコイルだけ残す", () => {
     const result = resolveLanding({
       alignmentAngleDeg: 90,
       angularVelocityDegPerSec: 100,
+      charged: true,
       contactPart: "body",
       normal: UP_NORMAL,
       rotationInput: 0,
@@ -62,110 +72,96 @@ describe("resolveLanding", () => {
     expect(result.outcome).toBe("ouch");
     expect(result.startBounceCycle).toBe(false);
     expect(result.cancelBoost).toBe(true);
-    expect(Math.hypot(result.velocity.x, result.velocity.y)).toBeLessThan(1);
-    expect(
-      result.velocity.x * UP_NORMAL.x + result.velocity.y * UP_NORMAL.y,
-    ).toBeGreaterThan(0);
+    expect(result.velocity.x).toBeCloseTo(0, 9);
+    expect(result.velocity.y).toBeCloseTo(RECOIL_RAPIER_M_PER_SEC, 9);
+    expect(Math.hypot(result.velocity.x, result.velocity.y)).toBeCloseTo(
+      RECOIL_RAPIER_M_PER_SEC,
+      9,
+    );
+    expect(RECOIL_RAPIER_M_PER_SEC).toBeCloseTo(0.36, 9);
   });
 
-  it("keeps the body tumbling instead of resetting the angle", () => {
+  it("R7 ボンク 浅すぎる先端着地も速度を0にしてリコイルだけ残す", () => {
     const result = resolveLanding({
-      alignmentAngleDeg: 90,
-      angularVelocityDegPerSec: 100,
-      contactPart: "body",
-      normal: UP_NORMAL,
-      rotationInput: 0,
-      velocity: { x: 10, y: 20 },
-    });
-
-    expect(result.angularVelocityDegPerSec).toBe(
-      100 + OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
-    );
-  });
-
-  it("uses initial input to choose the tumble direction", () => {
-    const left = resolveLanding({
-      alignmentAngleDeg: 90,
-      angularVelocityDegPerSec: 0,
-      contactPart: "body",
-      normal: UP_NORMAL,
-      rotationInput: -1,
-      velocity: { x: 10, y: 20 },
-    });
-    const right = resolveLanding({
-      alignmentAngleDeg: 90,
-      angularVelocityDegPerSec: 0,
-      contactPart: "body",
-      normal: UP_NORMAL,
-      rotationInput: 1,
-      velocity: { x: 10, y: 20 },
-    });
-
-    expect(left.angularVelocityDegPerSec).toBe(
-      -OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
-    );
-    expect(right.angularVelocityDegPerSec).toBe(
-      OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
-    );
-  });
-
-  it("keeps more momentum on a glancing tip hit than on a body hit", () => {
-    const common = {
       alignmentAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG + 10,
       angularVelocityDegPerSec: 100,
+      charged: false,
+      contactPart: "tip",
       normal: UP_NORMAL,
       rotationInput: 0,
       velocity: { x: 10, y: 20 },
-    } as const;
-    const glancing = resolveLanding({ ...common, contactPart: "tip" });
-    const body = resolveLanding({ ...common, contactPart: "body" });
+    });
 
-    expect(glancing.outcome).toBe("glancing");
-    expect(glancing.startBounceCycle).toBe(false);
-    expect(glancing.cancelBoost).toBe(true);
-    expect(glancing.angularVelocityDegPerSec).toBe(100);
-    expect(
-      Math.hypot(glancing.velocity.x, glancing.velocity.y),
-    ).toBeGreaterThan(Math.hypot(body.velocity.x, body.velocity.y) * 3);
-    expect(
-      glancing.velocity.x * UP_NORMAL.x + glancing.velocity.y * UP_NORMAL.y,
-    ).toBeGreaterThan(0);
-    expect(
-      body.velocity.x * UP_NORMAL.x + body.velocity.y * UP_NORMAL.y,
-    ).toBeGreaterThan(0);
+    expect(result.outcome).toBe("glancing");
+    expect(result.cancelBoost).toBe(true);
+    expect(result.velocity.x).toBeCloseTo(0, 9);
+    expect(result.velocity.y).toBeCloseTo(RECOIL_RAPIER_M_PER_SEC, 9);
   });
 
-  it("kills body-hit momentum at restitution 0 and reflects at 1", () => {
-    const input = {
+  it("R7 ボンク 急斜面ではチャージ時に角度許容が10度厳しくなる", () => {
+    const slopeDeg = CHARGED_STEEP_SLOPE_DEG;
+    const slopeRad = (slopeDeg * Math.PI) / 180;
+    const slopeNormal = {
+      x: Math.sin(slopeRad),
+      y: Math.cos(slopeRad),
+    };
+    const base = {
+      alignmentAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG - 5,
+      angularVelocityDegPerSec: 0,
+      contactPart: "tip" as const,
+      normal: slopeNormal,
+      rotationInput: 0,
+      velocity: { x: 0, y: 2 },
+    };
+    expect(resolveLanding({ ...base, charged: false }).outcome).toBe("clean");
+    expect(resolveLanding({ ...base, charged: true }).outcome).toBe("glancing");
+    expect(
+      resolveLanding({ ...base, alignmentAngleDeg: 30, charged: true }).outcome,
+    ).toBe("clean");
+    expect(
+      TIP_ALIGN_MAX_ANGLE_DEG - CHARGED_STEEP_ALIGN_PENALTY_DEG,
+    ).toBe(40);
+  });
+
+  it("R7 ボンク 35度未満の斜面ではチャージ時も角度許容が下がらない", () => {
+    const slopeDeg = CHARGED_STEEP_SLOPE_DEG - 1;
+    const slopeRad = (slopeDeg * Math.PI) / 180;
+    const result = resolveLanding({
+      alignmentAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG - 2,
+      angularVelocityDegPerSec: 0,
+      charged: true,
+      contactPart: "tip",
+      normal: { x: Math.sin(slopeRad), y: Math.cos(slopeRad) },
+      rotationInput: 0,
+      velocity: { x: 0, y: 2 },
+    });
+    expect(result.outcome).toBe("clean");
+  });
+
+  it("R7 ボンク 体ヒットは回転方向へ転倒させる", () => {
+    const base = {
       alignmentAngleDeg: 90,
       angularVelocityDegPerSec: 0,
+      charged: false,
       contactPart: "body" as const,
-      normal: UP_NORMAL,
-      rotationInput: 0,
+      normal: TEST_NORMAL,
       velocity: { x: 10, y: 20 },
     };
-    const dead = resolveLanding(input, mergeTune({ ouchBodyRestitution: 0 }));
-    const bounce = resolveLanding(input, mergeTune({ ouchBodyRestitution: 1 }));
-    const incoming = 10 * UP_NORMAL.x + 20 * UP_NORMAL.y;
-
-    expect(dead.outcome).toBe("ouch");
-    expect(bounce.outcome).toBe("ouch");
-    expect(Math.hypot(dead.velocity.x, dead.velocity.y)).toBeLessThan(
-      Math.hypot(10, 20) * 0.2,
-    );
-    expect(bounce.velocity.x).toBeCloseTo(10, 9);
-    expect(bounce.velocity.y).toBeCloseTo(20 - 2 * incoming * UP_NORMAL.y, 9);
     expect(
-      bounce.velocity.x * UP_NORMAL.x + bounce.velocity.y * UP_NORMAL.y,
-    ).toBeCloseTo(-incoming, 9);
+      resolveLanding({ ...base, rotationInput: -1 }).angularVelocityDegPerSec,
+    ).toBe(-OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC);
+    expect(
+      resolveLanding({ ...base, rotationInput: 1 }).angularVelocityDegPerSec,
+    ).toBe(OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC);
   });
 
-  it("uses the tuned tip alignment limit", () => {
+  it("R7 ボンク 調整した先端角度上限を使う", () => {
     const tune = mergeTune({ tipAlignMaxAngleDeg: 10 });
     const base = {
       angularVelocityDegPerSec: 0,
+      charged: false,
       contactPart: "tip" as const,
-      normal: UP_NORMAL,
+      normal: TEST_NORMAL,
       rotationInput: 0,
       velocity: { x: 0, y: 10 },
     };
@@ -175,19 +171,5 @@ describe("resolveLanding", () => {
     expect(
       resolveLanding({ ...base, alignmentAngleDeg: 20 }, tune).outcome,
     ).toBe("glancing");
-  });
-
-  it("does not pull a separating body hit back into the surface", () => {
-    const input = {
-      alignmentAngleDeg: 90,
-      angularVelocityDegPerSec: 0,
-      contactPart: "body" as const,
-      normal: UP_NORMAL,
-      rotationInput: 0,
-      velocity: { x: 4, y: -12 },
-    };
-    const bounce = resolveLanding(input, mergeTune({ ouchBodyRestitution: 1 }));
-    expect(bounce.velocity.x).toBeCloseTo(4, 9);
-    expect(bounce.velocity.y).toBeCloseTo(-12, 9);
   });
 });

@@ -106,6 +106,7 @@ function startCharge(
     {
       alignmentAngleDeg: alignmentDegrees(rig.torsoBody.rotation(), normal),
       angularVelocityDegPerSec: state.appliedAngularDegPerSec,
+      charged: input.jump,
       contactPart: "tip",
       normal,
       rotationInput: rotationInput(input),
@@ -181,6 +182,7 @@ export function resolveContacts(
         {
           alignmentAngleDeg: 90,
           angularVelocityDegPerSec: state.appliedAngularDegPerSec,
+          charged: input.jump,
           contactPart: "body",
           normal: torsoNormal ?? { x: 0, y: 1 },
           rotationInput: rotationInput(input),

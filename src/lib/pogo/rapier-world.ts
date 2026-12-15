@@ -54,6 +54,7 @@ export type PogoWorld = {
   torsoPose(): Pose;
   tipPose(): Pose;
   bodyCenterStage(): Point2D;
+  contactNormals(): Array<Point2D>;
   tipNormal(): Point2D | null;
   torsoNormal(): Point2D | null;
   torsoTouching(): boolean;
@@ -186,24 +187,25 @@ export function createPogoWorld(
     return Math.hypot(torso.x - tip.x, torso.y - tip.y);
   }
 
-  function findTerrainContact(collider: Collider): Point2D | null {
+  function findTerrainContacts(collider: Collider): Array<Point2D> {
     const contacts: Array<Collider> = [];
     world.contactPairsWith(collider, (other) => {
       if (terrainHandles.has(other.handle)) {
         contacts.push(other);
       }
     });
-    let normal: Point2D | null = null;
+    const normals: Array<Point2D> = [];
     for (const other of contacts) {
       world.contactPair(collider, other, (manifold, _flipped) => {
-        if (normal) {
-          return;
-        }
         const vector = manifold.normal();
-        normal = { x: vector.x, y: vector.y };
+        normals.push({ x: vector.x, y: vector.y });
       });
     }
-    return normal;
+    return normals;
+  }
+
+  function findTerrainContact(collider: Collider): Point2D | null {
+    return findTerrainContacts(collider)[0] ?? null;
   }
 
   function removePivot(): void {
@@ -251,6 +253,10 @@ export function createPogoWorld(
       removePivot();
       world.free();
     },
+    contactNormals: () => [
+      ...findTerrainContacts(tipCollider),
+      ...findTerrainContacts(torsoCollider),
+    ],
     hasPivot: () => pivot !== null,
     jointLengthM,
     removePivot,

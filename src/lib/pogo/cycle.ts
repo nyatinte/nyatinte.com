@@ -20,7 +20,7 @@ import { resolveContacts, updatePivot } from "./contact";
 import { computeLaunchDirection, computeLaunchSpeedPxPerSec } from "./launch";
 import type { PogoWorld } from "./rapier-world";
 import { shouldCountFall, type RespawnReason } from "./respawn";
-import { stepAngularVelocity } from "./rotation";
+import { applyStickLock, stepAngularVelocity } from "./rotation";
 import type { PogoTunables } from "./tune";
 import type { SimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
@@ -117,10 +117,19 @@ export function stepPogo(
   state.prevHeld = input.jump;
 
   const stickVelocity = rig.stickBody.linvel();
+  const wallNormals = rig
+    .contactNormals()
+    .filter((normal) => Math.abs(normal.x) > normal.y);
+  const locked = applyStickLock(
+    state.appliedAngularDegPerSec,
+    rotationInput(input),
+    wallNormals,
+  );
+  state.appliedAngularDegPerSec = locked.angularDegPerSec;
   const previousDegPerSec = state.appliedAngularDegPerSec;
   const nextDegPerSec = stepAngularVelocity(
     previousDegPerSec,
-    rotationInput(input),
+    locked.inputDir,
     FIXED_STEP_SEC,
     {
       accelDegPerSec2:
