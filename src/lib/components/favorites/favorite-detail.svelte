@@ -137,7 +137,7 @@
           width={favorite.record.image.width}
         />
         <span class="record-label">
-          {favorite.record.video.label}
+          <cite>{favorite.record.video.label}</cite>
           <span
             aria-hidden="true"
             class="external"
@@ -279,7 +279,12 @@
     gap: 0.35rem;
     align-items: center;
     min-block-size: 44px;
-    padding-inline: 1rem;
+    padding: 0.6rem 1rem;
+    line-height: 1.45;
+  }
+
+  .record-label cite {
+    font-style: normal;
   }
 
   .gallery {
