@@ -288,8 +288,8 @@ beforeAll(async () => {
   await loadRapier();
 });
 
-describe("stage climbs", () => {
-  it("keeps every rise within the charged hop and easy rises within the uncharged hop", () => {
+describe("R3 非線形ブースト数式 stage climbs", () => {
+  it("R3 非線形ブースト数式 keeps every rise within the charged hop and easy rises within the uncharged hop", () => {
     for (const climb of STAGE_CLIMBS) {
       const rise = climb.from.y - climb.to.y;
       expect(rise).toBe(climb.rise);
@@ -302,7 +302,7 @@ describe("stage climbs", () => {
   });
 
   for (const climb of STAGE_CLIMBS) {
-    it(`reaches the upper pad of ${climb.name}`, async () => {
+    it(`R3 非線形ブースト数式 reaches the upper pad of ${climb.name}`, async () => {
       const snapshot = await reachUpperPad(climb);
       expect(
         snapshot,

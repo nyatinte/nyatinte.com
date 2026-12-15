@@ -39,10 +39,10 @@ describe("R5 接地圧縮フェーズ", () => {
   });
 });
 
-describe("computeContactChargeMs", () => {
+describe("R5 接地圧縮フェーズ computeContactChargeMs", () => {
   const contactStart = 1000;
 
-  it("credits a press that started before contact and is still held", () => {
+  it("R5 接地圧縮フェーズ credits a press that started before contact and is still held", () => {
     expect(
       computeContactChargeMs(
         {
@@ -55,7 +55,7 @@ describe("computeContactChargeMs", () => {
     ).toBe(60);
   });
 
-  it("keeps a press released inside the pre-landing buffer", () => {
+  it("R5 接地圧縮フェーズ keeps a press released inside the pre-landing buffer", () => {
     expect(
       computeContactChargeMs(
         {
@@ -68,7 +68,7 @@ describe("computeContactChargeMs", () => {
     ).toBe(60);
   });
 
-  it("ignores a press released before the buffer window", () => {
+  it("R5 接地圧縮フェーズ ignores a press released before the buffer window", () => {
     expect(
       computeContactChargeMs(
         {
@@ -81,7 +81,7 @@ describe("computeContactChargeMs", () => {
     ).toBe(0);
   });
 
-  it("returns nothing when the jump was never pressed", () => {
+  it("R5 接地圧縮フェーズ returns nothing when the jump was never pressed", () => {
     expect(
       computeContactChargeMs(
         { held: false, pressStartedAtMs: null, releasedAtMs: null },
@@ -91,15 +91,15 @@ describe("computeContactChargeMs", () => {
   });
 });
 
-describe("charge level", () => {
-  it("fills over CHARGE_FULL_MS and clamps", () => {
+describe("R5 接地圧縮フェーズ charge level", () => {
+  it("R5 接地圧縮フェーズ fills over CHARGE_FULL_MS and clamps", () => {
     expect(computeChargeLevel(0)).toBe(0);
     expect(computeChargeLevel(CHARGE_FULL_MS / 2)).toBeCloseTo(0.5, 9);
     expect(computeChargeLevel(CHARGE_FULL_MS * 2)).toBe(1);
     expect(computeChargeLevel(-10)).toBe(0);
   });
 
-  it("moves the compression from the auto-bounce to the charged target", () => {
+  it("R5 接地圧縮フェーズ moves the compression from the auto-bounce to the charged target", () => {
     expect(computeCompressionPx(0, false)).toBe(UNCHARGED_COMPRESSION_PX);
     expect(computeCompressionPx(1, false)).toBe(CHARGED_COMPRESSION_PX);
     expect(computeCompressionPx(0.5, false)).toBeCloseTo(
@@ -109,7 +109,7 @@ describe("charge level", () => {
     expect(computeCompressionPx(0, true)).toBe(BOOST_COMPRESSION_PX);
   });
 
-  it("clamps tuned compression at the safe joint limit", () => {
+  it("R5 接地圧縮フェーズ clamps tuned compression at the safe joint limit", () => {
     const tune = mergeTune({
       boostCompressionPx: 1000,
       chargedCompressionPx: 1000,

@@ -168,8 +168,8 @@ beforeAll(async () => {
   await loadRapier();
 });
 
-describe("hop apex", () => {
-  it("settles at the uncharged floor without hop-to-hop oscillation", async () => {
+describe("R3 非線形ブースト数式 hop apex", () => {
+  it("R3 非線形ブースト数式 settles at the uncharged floor without hop-to-hop oscillation", async () => {
     const sim = await createPogoSimulation(config(flatPad()));
     try {
       const hops = collectHops(sim, FIXED_STEP_MS, NONE, 6, PAD_BODY_Y);
@@ -180,7 +180,7 @@ describe("hop apex", () => {
     }
   });
 
-  it("matches across 30, 60, 120 and 144 Hz frame times", async () => {
+  it("R3 非線形ブースト数式 matches across 30, 60, 120 and 144 Hz frame times", async () => {
     const all: Array<number> = [];
     for (const hz of [30, 60, 120, 144]) {
       const sim = await createPogoSimulation(config(flatPad()));
@@ -195,7 +195,7 @@ describe("hop apex", () => {
     expectUnchargedFloor(all);
   });
 
-  it("reaches a higher stable apex when jump is held", async () => {
+  it("R3 非線形ブースト数式 reaches a higher stable apex when jump is held", async () => {
     const sim = await createPogoSimulation(config(flatPad()));
     try {
       const hops = collectHops(sim, FIXED_STEP_MS, HOLD, 4, PAD_BODY_Y);
@@ -225,8 +225,8 @@ async function hopsAfterDrop(
   }
 }
 
-describe("launch direction", () => {
-  it("carries a held lean into horizontal travel", async () => {
+describe("R1 射出角 launch direction", () => {
+  it("R1 射出角 carries a held lean into horizontal travel", async () => {
     const right = await leaningTravel(1);
     const left = await leaningTravel(-1);
     expect(right).toBeGreaterThan(20);
@@ -257,8 +257,8 @@ describe("R3 非線形ブースト数式 落下の引き継ぎ", () => {
   });
 });
 
-describe("torso clearance", () => {
-  it("stays above the pad through a hard landing", async () => {
+describe("R5 接地圧縮フェーズ torso clearance", () => {
+  it("R5 接地圧縮フェーズ stays above the pad through a hard landing", async () => {
     for (const input of [NONE, HOLD]) {
       const sim = await createPogoSimulation(
         config(flatPad(), { x: SPAWN.x, y: PAD_Y - 1600 }),
@@ -273,7 +273,7 @@ describe("torso clearance", () => {
     }
   });
 
-  it("stays above the pad at maximum tune compression", async () => {
+  it("R5 接地圧縮フェーズ stays above the pad at maximum tune compression", async () => {
     const sim = await createPogoSimulation(config(flatPad()));
     sim.setTune({
       boostCompressionPx: 1000,

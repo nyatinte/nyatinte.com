@@ -41,7 +41,7 @@ beforeAll(async () => {
 });
 
 describe("stage left wall", () => {
-  it("keeps the wall above the charged hop and inside the stage", () => {
+  it("R3 非線形ブースト数式 keeps the wall above the charged hop and inside the stage", () => {
     expect(START_PAD_Y - WALL_TOP_Y).toBeGreaterThan(
       apexPxFromBp(BOOST_POWER_MAX),
     );

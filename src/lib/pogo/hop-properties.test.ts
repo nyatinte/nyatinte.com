@@ -125,8 +125,8 @@ beforeAll(async () => {
   await loadRapier();
 });
 
-describe("uncharged hop convergence", () => {
-  it("converges to the uncharged floor from varied drop heights and pad positions", async () => {
+describe("R3 非線形ブースト数式 uncharged hop convergence", () => {
+  it("R3 非線形ブースト数式 converges to the uncharged floor from varied drop heights and pad positions", async () => {
     const next = createPrng(CONVERGENCE_SEED);
     for (let i = 0; i < CONVERGENCE_CASES; i += 1) {
       const dropPx = i === 0 ? 0 : randomInRange(next, 0, MAX_DROP_PX);
@@ -152,8 +152,8 @@ describe("uncharged hop convergence", () => {
   });
 });
 
-describe("torso clearance under compression", () => {
-  it("never sinks the torso below the pad across varied drops, compressions, and inputs", async () => {
+describe("R5 接地圧縮フェーズ torso clearance under compression", () => {
+  it("R5 接地圧縮フェーズ never sinks the torso below the pad across varied drops, compressions, and inputs", async () => {
     const next = createPrng(CLEARANCE_SEED);
     for (let i = 0; i < CLEARANCE_CASES; i += 1) {
       const dropPx = randomInRange(next, 0, MAX_DROP_PX);

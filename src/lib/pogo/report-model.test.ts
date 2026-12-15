@@ -48,7 +48,7 @@ beforeAll(async () => {
 });
 
 describe("R1-R7 定理数契約", () => {
-  it("定理数契約 constants.ts にimportとコメントがない", () => {
+  it("R1-R7 定理数契約 constants.ts にimportとコメントがない", () => {
     const source = readFileSync(
       new URL("./constants.ts", import.meta.url),
       "utf8",

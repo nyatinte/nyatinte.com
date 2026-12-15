@@ -8,8 +8,8 @@ import {
 } from "./boost";
 import { BOOST_ROTATION_DEGREES } from "./constants";
 
-describe("R2 ブースト 回転の蓄積", () => {
-  it("R2 ブースト 285度未満では発動しない", () => {
+describe("R2 ブースト発動角 回転の蓄積", () => {
+  it("R2 ブースト発動角 285度未満では発動しない", () => {
     const state = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES - 1,
@@ -17,13 +17,13 @@ describe("R2 ブースト 回転の蓄積", () => {
     expect(state.ready).toBe(false);
   });
 
-  it("R2 ブースト 時計回り285度で発動する", () => {
+  it("R2 ブースト発動角 時計回り285度で発動する", () => {
     const step1 = accumulateAirborneRotation(createBoostState(), 140);
     const step2 = accumulateAirborneRotation(step1, 145);
     expect(step2.ready).toBe(true);
   });
 
-  it("R2 ブースト 反時計回り285度で発動する", () => {
+  it("R2 ブースト発動角 反時計回り285度で発動する", () => {
     const state = accumulateAirborneRotation(
       createBoostState(),
       -BOOST_ROTATION_DEGREES,
@@ -31,7 +31,7 @@ describe("R2 ブースト 回転の蓄積", () => {
     expect(state.ready).toBe(true);
   });
 
-  it("R2 ブースト 往復回転で正味285度に届かなければ発動しない", () => {
+  it("R2 ブースト発動角 往復回転で正味285度に届かなければ発動しない", () => {
     let state = createBoostState();
     state = accumulateAirborneRotation(state, 180);
     state = accumulateAirborneRotation(state, -180);
@@ -39,7 +39,7 @@ describe("R2 ブースト 回転の蓄積", () => {
     expect(state.ready).toBe(false);
   });
 
-  it("R2 ブースト 285度超過や小さな逆回転でも発動状態を保つ", () => {
+  it("R2 ブースト発動角 285度超過や小さな逆回転でも発動状態を保つ", () => {
     let state = accumulateAirborneRotation(createBoostState(), 290);
     expect(state.ready).toBe(true);
 
@@ -51,8 +51,8 @@ describe("R2 ブースト 回転の蓄積", () => {
   });
 });
 
-describe("R2 ブースト 解除と消費", () => {
-  it("R2 ブースト ジャンプ保持中でも先端以外の接触で解除する", () => {
+describe("R2 ブースト発動角 解除と消費", () => {
+  it("R2 ブースト発動角 ジャンプ保持中でも先端以外の接触で解除する", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -65,7 +65,7 @@ describe("R2 ブースト 解除と消費", () => {
     expect(afterBodyHit.accumulatedDeg).toBe(0);
   });
 
-  it("R2 ブースト 先端接地中にジャンプを離すと解除され再押しでも戻らない", () => {
+  it("R2 ブースト発動角 先端接地中にジャンプを離すと解除され再押しでも戻らない", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -83,7 +83,7 @@ describe("R2 ブースト 解除と消費", () => {
     expect(repressed.ready).toBe(false);
   });
 
-  it("R2 ブースト 先端接地中もジャンプを保持すれば発動状態を保つ", () => {
+  it("R2 ブースト発動角 先端接地中もジャンプを保持すれば発動状態を保つ", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -95,7 +95,7 @@ describe("R2 ブースト 解除と消費", () => {
     expect(held.ready).toBe(true);
   });
 
-  it("R2 ブースト ジャンプ保持の離陸で消費して状態を戻す", () => {
+  it("R2 ブースト発動角 ジャンプ保持の離陸で消費して状態を戻す", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -105,7 +105,7 @@ describe("R2 ブースト 解除と消費", () => {
     expect(nextState).toEqual({ accumulatedDeg: 0, ready: false });
   });
 
-  it("R2 ブースト ジャンプを離した離陸では発動しない", () => {
+  it("R2 ブースト発動角 ジャンプを離した離陸では発動しない", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
@@ -115,7 +115,7 @@ describe("R2 ブースト 解除と消費", () => {
     expect(nextState).toEqual({ accumulatedDeg: 0, ready: false });
   });
 
-  it("R2 ブースト 解除で未発動状態に戻す", () => {
+  it("R2 ブースト発動角 解除で未発動状態に戻す", () => {
     expect(cancelBoost()).toEqual({ accumulatedDeg: 0, ready: false });
   });
 });

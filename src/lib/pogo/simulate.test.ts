@@ -116,7 +116,7 @@ beforeAll(async () => {
 });
 
 describe("Rapier pogo cycle", () => {
-  it("auto-bounces to the uncharged height goal", async () => {
+  it("R3 非線形ブースト数式 auto-bounces to the uncharged height goal", async () => {
     await withSim((sim) => {
       const flight = firstFlight(sim, INPUT_NONE);
       expect(flight.apexPx).toBeCloseTo(UNCHARGED_APEX_PX, -1);
@@ -125,7 +125,7 @@ describe("Rapier pogo cycle", () => {
     });
   });
 
-  it("hops higher when Space is held through the contact", async () => {
+  it("R3 非線形ブースト数式 hops higher when Space is held through the contact", async () => {
     await withSim((sim) => {
       const flight = firstFlight(sim, INPUT_HOLD);
       expect(flight.apexPx).toBeGreaterThan(UNCHARGED_APEX_PX * 1.3);
@@ -134,7 +134,7 @@ describe("Rapier pogo cycle", () => {
     });
   });
 
-  it("gives a shorter hop when Space is released early", async () => {
+  it("R3 非線形ブースト数式 gives a shorter hop when Space is released early", async () => {
     await withSim((sim) => {
       const early = firstFlight(sim, (step) => ({
         ...INPUT_HOLD,
@@ -145,7 +145,7 @@ describe("Rapier pogo cycle", () => {
     });
   });
 
-  it("keeps the grounded tip pinned while rotating", async () => {
+  it("R5 接地圧縮フェーズ keeps the grounded tip pinned while rotating", async () => {
     await withSim((sim) => {
       const flight = firstFlight(sim, INPUT_HOLD_RIGHT);
       expect(flight.groundedSteps).toBeGreaterThan(4);
@@ -154,7 +154,7 @@ describe("Rapier pogo cycle", () => {
     });
   });
 
-  it("releases the tip pivot after takeoff", async () => {
+  it("R5 接地圧縮フェーズ releases the tip pivot after takeoff", async () => {
     const sim = await createPogoSimulation(config());
     try {
       const flight = firstFlight(sim, INPUT_HOLD_RIGHT);
@@ -190,7 +190,7 @@ describe("Rapier pogo cycle", () => {
     });
   });
 
-  it("registers a Space press slightly before landing as a charged hop", async () => {
+  it("R5 接地圧縮フェーズ registers a Space press slightly before landing as a charged hop", async () => {
     await withSim((sim) => {
       firstFlight(sim, INPUT_NONE);
       let holdLeft = 0;
@@ -241,7 +241,7 @@ describe("Rapier pogo cycle", () => {
     });
   });
 
-  it("clears the ouch flash without locking later simulation steps", async () => {
+  it("R7 ボンク clears the ouch flash without locking later simulation steps", async () => {
     const bar = [
       { x: 190, y: 245 },
       { x: 210, y: 245 },
