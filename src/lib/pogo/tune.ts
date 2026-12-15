@@ -11,11 +11,11 @@ import {
   OUCH_BODY_LINEAR_KEEP,
   OUCH_BODY_RESTITUTION,
   OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
-  ROTATION_ACCEL_DEG_PER_SEC2,
-  ROTATION_MAX_DEG_PER_SEC,
   LAUNCH_NORMAL_WEIGHT,
   LAUNCH_STICK_WEIGHT,
-  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
+  ROTATION_MAX_DEG_PER_SEC,
+  ROTATION_RAMP_SEC,
+  ROTATION_RELEASE_COAST_SEC,
   TIP_ALIGN_MAX_ANGLE_DEG,
   UNCHARGED_COMPRESSION_PX,
 } from "./constants";
@@ -34,9 +34,9 @@ export type PogoTunables = {
   readonly ouchBodyLinearKeep: number;
   readonly ouchBodyRestitution: number;
   readonly ouchTumbleAngularImpulseDegPerSec: number;
-  readonly rotationAccelDegPerSec2: number;
   readonly rotationMaxDegPerSec: number;
-  readonly rotationReleaseDecelDegPerSec2: number;
+  readonly rotationRampSec: number;
+  readonly rotationReleaseCoastSec: number;
   readonly tipAlignMaxAngleDeg: number;
   readonly unchargedCompressionPx: number;
 };
@@ -94,20 +94,20 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     unit: "deg/s",
   },
   {
-    key: "rotationAccelDegPerSec2",
-    label: "回転の加速度",
-    max: 20_000,
-    min: 200,
-    step: 50,
-    unit: "deg/s²",
+    key: "rotationRampSec",
+    label: "最大速度までの立ち上がり",
+    max: 1,
+    min: 0.05,
+    step: 0.01,
+    unit: "s",
   },
   {
-    key: "rotationReleaseDecelDegPerSec2",
-    label: "離鍵時の減速度",
-    max: 20_000,
-    min: 200,
-    step: 50,
-    unit: "deg/s²",
+    key: "rotationReleaseCoastSec",
+    label: "離鍵後の慣性減速時間",
+    max: 1,
+    min: 0.02,
+    step: 0.01,
+    unit: "s",
   },
   {
     key: "launchStickWeight",
@@ -215,9 +215,9 @@ export function defaultTunables(): PogoTunables {
     ouchBodyLinearKeep: OUCH_BODY_LINEAR_KEEP,
     ouchBodyRestitution: OUCH_BODY_RESTITUTION,
     ouchTumbleAngularImpulseDegPerSec: OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
-    rotationAccelDegPerSec2: ROTATION_ACCEL_DEG_PER_SEC2,
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
-    rotationReleaseDecelDegPerSec2: ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
+    rotationRampSec: ROTATION_RAMP_SEC,
+    rotationReleaseCoastSec: ROTATION_RELEASE_COAST_SEC,
     tipAlignMaxAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG,
     unchargedCompressionPx: UNCHARGED_COMPRESSION_PX,
   };

@@ -123,9 +123,11 @@ export function stepPogo(
     rotationInput(input),
     FIXED_STEP_SEC,
     {
-      accelDegPerSec2: tune.rotationAccelDegPerSec2,
+      accelDegPerSec2:
+        tune.rotationMaxDegPerSec / tune.rotationRampSec,
       maxDegPerSec: tune.rotationMaxDegPerSec,
-      releaseDecelDegPerSec2: tune.rotationReleaseDecelDegPerSec2,
+      releaseDecelDegPerSec2:
+        tune.rotationMaxDegPerSec / tune.rotationReleaseCoastSec,
     },
   );
   state.appliedAngularDegPerSec = nextDegPerSec;
