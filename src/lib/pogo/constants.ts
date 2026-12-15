@@ -43,9 +43,11 @@ export const IMPACT_SURPLUS_EXPONENT = 0.85;
 export const JUMP_PRE_LANDING_BUFFER_MS = 120;
 export const CHARGE_FULL_MS = 45;
 
-export const GROUND_CONTACT_BASE_MS = 90;
 export const GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC = 12;
-export const GROUND_CONTACT_MAX_MS = 400;
+
+// Pogostuck 低信頼のコミュニティ測定（verification.md A23 / impl-brief.md M11）
+export const GROUND_CONTACT_BASE_MS = 300;
+export const GROUND_CONTACT_MAX_MS = 480;
 
 export const ROTATION_MAX_DEG_PER_SEC = 480;
 export const ROTATION_ACCEL_DEG_PER_SEC2 = 4800;

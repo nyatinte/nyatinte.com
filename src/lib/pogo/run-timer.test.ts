@@ -198,7 +198,8 @@ describe("run timer with simulation", () => {
 
       let reached = false;
       for (let step = 0; step < 2400 && !reached; step += 1) {
-        const snapshot = sim.step(FIXED_STEP_MS, RUN_INPUT);
+        const input = step < 4 ? RUN_INPUT : IDLE_INPUT;
+        const snapshot = sim.step(FIXED_STEP_MS, input);
         timer = timerTick(timer, snapshot, true);
         reached = snapshot.reachedGoal;
       }
