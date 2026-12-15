@@ -4,9 +4,10 @@
 
 ## 現在の画像
 
-一覧・詳細の6枚は、自作の SVG イラスト5枚と、本人のプレイ画面1枚で構成している。いずれも公式素材でも第三者素材でもない。
+一覧・詳細の7枚は、自作の SVG イラスト5枚と、本人のプレイ画面2枚で構成している。いずれも公式素材でも第三者素材でもない。
 
 - `static/images/favorites/pogostuck.webp` — Pogostuck の本人のプレイ画面（1280×1280 WebP）
+- `static/images/favorites/pogo-legend-974.webp` — 本人のプレイ画面（Pogo Legend #974 達成画面, 2560×1440 を 1280×720 に縮小して WebP 化）
 - `static/images/favorites/jelly.svg` — 自作 SVG イラスト
 - `static/images/favorites/udon.svg` — 自作 SVG イラスト
 - `static/images/favorites/ramen.svg` — 自作 SVG イラスト

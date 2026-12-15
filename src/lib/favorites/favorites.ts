@@ -10,11 +10,18 @@ export interface FavoriteImage {
   width: number;
 }
 
+export interface FavoriteRecord {
+  image: FavoriteImage;
+  text: string;
+  video: FavoriteLink;
+}
+
 export interface Favorite {
   comment: string;
   date: string;
   image: FavoriteImage;
   links: Array<FavoriteLink>;
+  record?: FavoriteRecord;
   slug: string;
   title: string;
 }
@@ -39,6 +46,19 @@ export const favorites: Array<Favorite> = [
         label: "このサイトのポゴのミニゲーム",
       },
     ],
+    record: {
+      image: {
+        alt: "Pogostuck で Pogo Legend #974 を達成した画面",
+        height: 720,
+        src: "/images/favorites/pogo-legend-974.webp",
+        width: 1280,
+      },
+      text: "Pogo Legend #974 達成（2026-12-16）",
+      video: {
+        href: "https://www.youtube.com/watch?v=mYWFdFBTRBI",
+        label: "クリア動画（YouTube）",
+      },
+    },
     slug: "pogostuck",
     title: "Pogostuck: Rage With Your Friends",
   },
