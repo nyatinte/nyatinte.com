@@ -197,6 +197,9 @@ export function createPogoWorld(
     const normals: Array<Point2D> = [];
     for (const other of contacts) {
       world.contactPair(collider, other, (manifold, _flipped) => {
+        if (manifold.numContacts() === 0) {
+          return;
+        }
         const vector = manifold.normal();
         normals.push({ x: vector.x, y: vector.y });
       });

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
   FIXED_STEP_MS,
+  ROTATION_RELEASE_COAST_SEC,
   TIP_RADIUS,
   UNCHARGED_APEX_PX,
 } from "../../lib/pogo/constants";
@@ -25,8 +26,8 @@ const CHARGED_APEX_PX = apexPxFromBp(90);
 
 const STAGE_CLIMBS = [
   {
+    aimDeg: 30,
     from: { x: 600, y: 2480 },
-    input: "pulse6",
     name: "easy-1",
     padMax: 1040,
     padMin: 720,
@@ -34,8 +35,8 @@ const STAGE_CLIMBS = [
     to: { x: 820, y: 2420 },
   },
   {
+    aimDeg: 32,
     from: { x: 900, y: 2420 },
-    input: "pulse6",
     name: "easy-2",
     padMax: 1320,
     padMin: 1040,
@@ -43,8 +44,8 @@ const STAGE_CLIMBS = [
     to: { x: 1140, y: 2360 },
   },
   {
+    aimDeg: 14,
     from: { x: 1280, y: 2360 },
-    input: "air-right",
     name: "easy-slope",
     padMax: 1840,
     padMin: 1680,
@@ -52,8 +53,8 @@ const STAGE_CLIMBS = [
     to: { x: 1740, y: 2290 },
   },
   {
+    aimDeg: 23,
     from: { x: 1740, y: 2290 },
-    input: "pulse6",
     name: "easy-3",
     padMax: 1960,
     padMin: 1840,
@@ -61,8 +62,8 @@ const STAGE_CLIMBS = [
     to: { x: 1880, y: 2230 },
   },
   {
+    aimDeg: 32,
     from: { x: 1860, y: 2230 },
-    input: "pulse6",
     name: "mid-1",
     padMax: 2160,
     padMin: 1960,
@@ -70,8 +71,8 @@ const STAGE_CLIMBS = [
     to: { x: 2040, y: 2135 },
   },
   {
+    aimDeg: 29,
     from: { x: 2060, y: 2135 },
-    input: "pulse6",
     name: "mid-2",
     padMax: 2340,
     padMin: 2160,
@@ -79,8 +80,8 @@ const STAGE_CLIMBS = [
     to: { x: 2240, y: 2035 },
   },
   {
+    aimDeg: 32,
     from: { x: 2300, y: 2035 },
-    input: "pulse6",
     name: "mid-slope",
     padMax: 2600,
     padMin: 2440,
@@ -88,8 +89,8 @@ const STAGE_CLIMBS = [
     to: { x: 2500, y: 1985 },
   },
   {
+    aimDeg: 29,
     from: { x: 2500, y: 1985 },
-    input: "pulse6",
     name: "mid-3",
     padMax: 2760,
     padMin: 2600,
@@ -97,8 +98,8 @@ const STAGE_CLIMBS = [
     to: { x: 2660, y: 1880 },
   },
   {
+    aimDeg: 29,
     from: { x: 2660, y: 1880 },
-    input: "pulse6",
     name: "narrow-1",
     padMax: 2900,
     padMin: 2760,
@@ -106,8 +107,8 @@ const STAGE_CLIMBS = [
     to: { x: 2820, y: 1770 },
   },
   {
+    aimDeg: 28,
     from: { x: 2820, y: 1770 },
-    input: "ground-right",
     name: "narrow-2",
     padMax: 3040,
     padMin: 2900,
@@ -115,8 +116,8 @@ const STAGE_CLIMBS = [
     to: { x: 2960, y: 1660 },
   },
   {
+    aimDeg: 28,
     from: { x: 2960, y: 1660 },
-    input: "ground-right",
     name: "narrow-3",
     padMax: 3200,
     padMin: 3040,
@@ -124,8 +125,8 @@ const STAGE_CLIMBS = [
     to: { x: 3100, y: 1550 },
   },
   {
+    aimDeg: 29,
     from: { x: 3100, y: 1550 },
-    input: "pulse6",
     name: "wall-1",
     padMax: 3340,
     padMin: 3200,
@@ -133,8 +134,8 @@ const STAGE_CLIMBS = [
     to: { x: 3260, y: 1440 },
   },
   {
+    aimDeg: 27,
     from: { x: 3260, y: 1440 },
-    input: "ground-right",
     name: "wall-2",
     padMax: 3480,
     padMin: 3340,
@@ -142,8 +143,8 @@ const STAGE_CLIMBS = [
     to: { x: 3400, y: 1330 },
   },
   {
+    aimDeg: 27,
     from: { x: 3400, y: 1330 },
-    input: "ground-right",
     name: "wall-3",
     padMax: 3720,
     padMin: 3480,
@@ -151,8 +152,8 @@ const STAGE_CLIMBS = [
     to: { x: 3560, y: 1220 },
   },
   {
+    aimDeg: 19,
     from: { x: 3540, y: 1220 },
-    input: "pulse6",
     name: "over-1",
     padMax: 4040,
     padMin: 3640,
@@ -160,8 +161,8 @@ const STAGE_CLIMBS = [
     to: { x: 3800, y: 1095 },
   },
   {
+    aimDeg: 19,
     from: { x: 3860, y: 1095 },
-    input: "pulse6",
     name: "over-2",
     padMax: 4300,
     padMin: 3960,
@@ -169,8 +170,8 @@ const STAGE_CLIMBS = [
     to: { x: 4100, y: 970 },
   },
   {
+    aimDeg: 14,
     from: { x: 4260, y: 970 },
-    input: "air-right",
     name: "final-slope",
     padMax: 4980,
     padMin: 4660,
@@ -178,8 +179,8 @@ const STAGE_CLIMBS = [
     to: { x: 4800, y: 900 },
   },
   {
+    aimDeg: 29,
     from: { x: 4880, y: 900 },
-    input: "pulse6",
     name: "final-1",
     padMax: 5140,
     padMin: 4980,
@@ -187,8 +188,8 @@ const STAGE_CLIMBS = [
     to: { x: 5060, y: 790 },
   },
   {
+    aimDeg: 14,
     from: { x: 5100, y: 790 },
-    input: "charge-right",
     name: "final-2",
     padMax: 5480,
     padMin: 5140,
@@ -201,7 +202,6 @@ type Climb = (typeof STAGE_CLIMBS)[number];
 
 const IDLE: PogoInputState = { jump: false, left: false, right: false };
 const MAX_CLIMB_STEPS = 1440;
-const TAKEOFF_PULSE_STEPS = 6;
 
 function config(spawn: Point2D) {
   return {
@@ -212,24 +212,30 @@ function config(spawn: Point2D) {
   };
 }
 
-function climbInput(
-  snapshot: PogoSnapshot,
-  airAge: number,
-  input: Climb["input"],
-): PogoInputState {
-  if (input === "air-right") {
-    return { jump: true, left: false, right: !snapshot.grounded };
-  }
-  if (input === "charge-right") {
-    return { jump: true, left: false, right: true };
-  }
-  if (input === "ground-right") {
-    return { jump: true, left: false, right: snapshot.grounded };
-  }
-  return {
-    jump: true,
-    left: false,
-    right: !snapshot.grounded && airAge > 0 && airAge < TAKEOFF_PULSE_STEPS,
+function createClimbInput(aimDeg: number) {
+  const targetRad = (aimDeg * Math.PI) / 180;
+  let prevAngleRad = 0;
+  let wasGrounded = true;
+  return (snapshot: PogoSnapshot): PogoInputState => {
+    if (!snapshot.grounded) {
+      wasGrounded = false;
+      return { jump: true, left: false, right: false };
+    }
+    if (!wasGrounded) {
+      prevAngleRad = snapshot.body.angleRad;
+      wasGrounded = true;
+    }
+    const angleRad = snapshot.body.angleRad;
+    const angularRadPerSec =
+      (angleRad - prevAngleRad) / (FIXED_STEP_MS / 1000);
+    prevAngleRad = angleRad;
+    const projectedRad =
+      angleRad + angularRadPerSec * ROTATION_RELEASE_COAST_SEC;
+    return {
+      jump: true,
+      left: projectedRad > targetRad,
+      right: projectedRad < targetRad,
+    };
   };
 }
 
@@ -257,26 +263,15 @@ async function reachUpperPad(climb: Climb): Promise<PogoSnapshot | null> {
       respawns: 0,
       tip: { angleRad: 0, x: climb.from.x, y: climb.from.y },
     };
-    let airAge = 0;
+    const input = createClimbInput(climb.aimDeg);
     for (let step = 0; step < MAX_CLIMB_STEPS; step += 1) {
-      if (snapshot.grounded) {
-        airAge = 0;
-      } else {
-        airAge += 1;
-      }
-      snapshot = sim.step(
-        FIXED_STEP_MS,
-        climbInput(snapshot, airAge, climb.input),
-      );
+      snapshot = sim.step(FIXED_STEP_MS, input(snapshot));
       if (landed(snapshot, climb)) {
         if (climb.name !== "final-2" || snapshot.reachedGoal) {
           return snapshot;
         }
         for (let extra = 0; extra < 240; extra += 1) {
-          snapshot = sim.step(
-            FIXED_STEP_MS,
-            climbInput(snapshot, 0, climb.input),
-          );
+          snapshot = sim.step(FIXED_STEP_MS, input(snapshot));
           if (snapshot.reachedGoal) {
             return snapshot;
           }
