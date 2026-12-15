@@ -4,11 +4,12 @@
 
 ## 現在の画像
 
-一覧・詳細の20枚は、本人のプレイ画面1枚・本人の写真2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト7枚・公式画像9枚で構成している。
+一覧・詳細の21枚は、本人のプレイ画面2枚・本人の写真2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト7枚・公式画像9枚で構成している。
 
 ### 本人の写真・プレイ画面
 
 - `static/images/favorites/pogostuck.webp` — Pogostuck の本人のプレイ画面（1280×1280 WebP、録画時に写り込んだ UI 部分はトリミング済み）
+- `static/images/favorites/pogo-legend-974.webp` — 本人のプレイ画面（Pogo Legend #974 達成画面, 2560×1440 を 1280×720 に縮小して WebP 化）
 - `static/images/favorites/penguin-african.webp` — アフリカペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 - `static/images/favorites/penguin-magellanic.webp` — マゼランペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 

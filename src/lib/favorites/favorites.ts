@@ -13,6 +13,12 @@ const favoriteLinkSchema = z.object({
   thumbnail: favoriteImageSchema.optional(),
 });
 
+const favoriteRecordSchema = z.object({
+  image: favoriteImageSchema,
+  text: z.string().min(1),
+  video: favoriteLinkSchema,
+});
+
 const imageCreditSchema = z.object({
   notice: z.string().min(1),
   sourceUrl: z.url(),
@@ -36,6 +42,7 @@ const favoriteSchema = z.object({
   image: favoriteImageSchema,
   lines: z.array(z.string().min(1)).optional(),
   links: z.array(favoriteLinkSchema).optional(),
+  record: favoriteRecordSchema.optional(),
   sections: z.array(favoriteSectionSchema).optional(),
   slug: z.string().min(1),
   title: z.string().min(1),
@@ -69,6 +76,19 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
         label: "このサイトのポゴのミニゲーム",
       },
     ],
+    record: {
+      image: {
+        alt: "Pogostuck で Pogo Legend #974 を達成した画面",
+        height: 720,
+        src: "/images/favorites/pogo-legend-974.webp",
+        width: 1280,
+      },
+      text: "Pogo Legend #974 達成（2026-12-16）",
+      video: {
+        href: "https://www.youtube.com/watch?v=mYWFdFBTRBI",
+        label: "クリア動画（YouTube）",
+      },
+    },
     slug: "pogostuck",
     title: "Pogostuck: Rage With Your Friends",
   },

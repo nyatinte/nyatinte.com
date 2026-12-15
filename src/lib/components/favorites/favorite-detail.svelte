@@ -120,6 +120,33 @@
   {#if favorite.lines?.length}
     {@render renderLines(favorite.lines)}
   {/if}
+  {#if favorite.record}
+    <section class="record">
+      <p class="record-text">{favorite.record.text}</p>
+      <a
+        class="record-link"
+        href={favorite.record.video.href}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <img
+          alt={favorite.record.image.alt}
+          height={favorite.record.image.height}
+          loading="lazy"
+          src={favorite.record.image.src}
+          width={favorite.record.image.width}
+        />
+        <span class="record-label">
+          {favorite.record.video.label}
+          <span
+            aria-hidden="true"
+            class="external"
+            style:mask-image={`url("${externalLink}")`}
+          ></span>
+        </span>
+      </a>
+    </section>
+  {/if}
   {#if favorite.gallery?.length}
     {@render renderGallery(favorite.gallery)}
   {/if}
@@ -218,6 +245,41 @@
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.02em;
+  }
+
+  .record {
+    margin: 0 0 2rem;
+  }
+
+  .record-text {
+    margin: 0 0 0.75rem;
+  }
+
+  .record-link {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    background: var(--home-nav-background);
+    border: 1px solid var(--home-nav-border);
+    border-radius: 0.75rem;
+  }
+
+  .record-link img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .record-label {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 1rem;
   }
 
   .gallery {
@@ -353,17 +415,20 @@
   }
 
   .credit a:hover,
-  .links a:hover {
+  .links a:hover,
+  .record-link:hover {
     color: var(--home-accent);
   }
 
-  .links a:hover {
+  .links a:hover,
+  .record-link:hover {
     border-color: var(--home-accent);
   }
 
   .back a:focus-visible,
   .credit a:focus-visible,
-  .links a:focus-visible {
+  .links a:focus-visible,
+  .record-link:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 3px;
   }
