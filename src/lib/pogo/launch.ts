@@ -2,6 +2,8 @@ import {
   BOOST_APEX_PX,
   CHARGED_APEX_PX,
   GRAVITY_PX_PER_SEC2,
+  LAUNCH_NORMAL_WEIGHT,
+  LAUNCH_STICK_WEIGHT,
   UNCHARGED_APEX_PX,
 } from "./constants";
 import { clamp, type Point2D } from "./coords";
@@ -20,22 +22,15 @@ export function apexSpeedPxPerSec(apexPx: number): number {
 export function computeLaunchDirection(
   stickAxis: Point2D,
   contactNormal: Point2D | null,
-  slopeNormalPushWeight: number,
+  stickWeight = LAUNCH_STICK_WEIGHT,
+  normalWeight = LAUNCH_NORMAL_WEIGHT,
 ): Point2D {
-  if (!contactNormal || slopeNormalPushWeight === 0) {
+  if (!contactNormal) {
     return stickAxis;
   }
-  const pushX = contactNormal.x;
-  const pushY = contactNormal.y - 1;
-  if (pushX === 0 && pushY === 0) {
-    return stickAxis;
-  }
-  const x = stickAxis.x + slopeNormalPushWeight * pushX;
-  const y = stickAxis.y + slopeNormalPushWeight * pushY;
+  const x = stickWeight * stickAxis.x + normalWeight * contactNormal.x;
+  const y = stickWeight * stickAxis.y + normalWeight * contactNormal.y;
   const length = Math.hypot(x, y);
-  if (length === 0) {
-    return stickAxis;
-  }
   return { x: x / length, y: y / length };
 }
 

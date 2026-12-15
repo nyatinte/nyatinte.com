@@ -2,7 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   BOOST_APEX_PX,
   CHARGED_APEX_PX,
-  SLOPE_NORMAL_PUSH_WEIGHT,
+  LAUNCH_NORMAL_WEIGHT,
+  LAUNCH_STICK_WEIGHT,
   UNCHARGED_APEX_PX,
 } from "./constants";
 import {
@@ -120,42 +121,69 @@ describe("computeLaunchSpeedPxPerSec", () => {
   });
 });
 
-describe("computeLaunchDirection", () => {
+describe("R1 射出角", () => {
   const UP = { x: 0, y: 1 };
   const STICK_AXIS = { x: 0, y: 1 };
 
-  it("leaves the stick axis unchanged on flat ground", () => {
-    const direction = computeLaunchDirection(
-      STICK_AXIS,
-      UP,
-      SLOPE_NORMAL_PUSH_WEIGHT,
-    );
-    expect(direction).toBe(STICK_AXIS);
-
+  it("R1 射出角 平地で傾けた機体軸を法線側へ寄せる", () => {
     const tilted = { x: 0.6, y: 0.8 };
-    expect(computeLaunchDirection(tilted, UP, SLOPE_NORMAL_PUSH_WEIGHT)).toBe(
-      tilted,
-    );
+    const direction = computeLaunchDirection(tilted, UP);
+    const raw = {
+      x: LAUNCH_STICK_WEIGHT * tilted.x + LAUNCH_NORMAL_WEIGHT * UP.x,
+      y: LAUNCH_STICK_WEIGHT * tilted.y + LAUNCH_NORMAL_WEIGHT * UP.y,
+    };
+    const length = Math.hypot(raw.x, raw.y);
+    expect(direction.x).toBeCloseTo(raw.x / length, 9);
+    expect(direction.y).toBeCloseTo(raw.y / length, 9);
+    expect(direction.x).toBeLessThan(tilted.x);
   });
 
-  it("pushes the launch direction toward the normal side on a 45 degree slope", () => {
+  it("R1 射出角 45度斜面で垂直の機体軸が8.0度押される", () => {
     const slopeNormal = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
-    const direction = computeLaunchDirection(
-      STICK_AXIS,
-      slopeNormal,
-      SLOPE_NORMAL_PUSH_WEIGHT,
-    );
-    const stickAlongNormal =
-      STICK_AXIS.x * slopeNormal.x + STICK_AXIS.y * slopeNormal.y;
-    const launchAlongNormal =
-      direction.x * slopeNormal.x + direction.y * slopeNormal.y;
-    expect(launchAlongNormal).toBeGreaterThan(stickAlongNormal);
+    const direction = computeLaunchDirection(STICK_AXIS, slopeNormal);
+    const pushedDeg =
+      (Math.atan2(direction.x, direction.y) * 180) / Math.PI;
+    const formulaDeg =
+      (Math.atan(
+        (LAUNCH_NORMAL_WEIGHT * Math.SQRT1_2) /
+          (LAUNCH_STICK_WEIGHT + LAUNCH_NORMAL_WEIGHT * Math.SQRT1_2),
+      ) *
+        180) /
+      Math.PI;
+    expect(pushedDeg).toBeCloseTo(formulaDeg, 6);
+    expect(pushedDeg).toBeCloseTo(8.0, 0);
+    expect(Math.abs(pushedDeg - 8.0)).toBeLessThan(0.05);
     expect(direction.x).toBeGreaterThan(0);
     expect(Math.hypot(direction.x, direction.y)).toBeCloseTo(1, 9);
   });
 
-  it("keeps the stick axis when the weight is zero", () => {
-    const slopeNormal = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
-    expect(computeLaunchDirection(STICK_AXIS, slopeNormal, 0)).toBe(STICK_AXIS);
+  it("R1 射出角 壁と天井にも同じ合成式を使う", () => {
+    const wallNormal = { x: 1, y: 0 };
+    const ceilingNormal = { x: 0, y: -1 };
+    const wall = computeLaunchDirection(STICK_AXIS, wallNormal);
+    const wallRaw = {
+      x: LAUNCH_STICK_WEIGHT * STICK_AXIS.x + LAUNCH_NORMAL_WEIGHT,
+      y: LAUNCH_STICK_WEIGHT * STICK_AXIS.y,
+    };
+    const wallLength = Math.hypot(wallRaw.x, wallRaw.y);
+    expect(wall.x).toBeCloseTo(wallRaw.x / wallLength, 9);
+    expect(wall.y).toBeCloseTo(wallRaw.y / wallLength, 9);
+
+    const tilted = { x: 0.6, y: 0.8 };
+    const ceiling = computeLaunchDirection(tilted, ceilingNormal);
+    const ceilingRaw = {
+      x: LAUNCH_STICK_WEIGHT * tilted.x,
+      y: LAUNCH_STICK_WEIGHT * tilted.y - LAUNCH_NORMAL_WEIGHT,
+    };
+    const ceilingLength = Math.hypot(ceilingRaw.x, ceilingRaw.y);
+    expect(ceiling.x).toBeCloseTo(ceilingRaw.x / ceilingLength, 9);
+    expect(ceiling.y).toBeCloseTo(ceilingRaw.y / ceilingLength, 9);
+    expect(ceiling.y).toBeLessThan(tilted.y);
+  });
+
+  it("R1 射出角 平地で真上なら機体軸のまま", () => {
+    const direction = computeLaunchDirection(STICK_AXIS, UP);
+    expect(direction.x).toBeCloseTo(0, 9);
+    expect(direction.y).toBeCloseTo(1, 9);
   });
 });

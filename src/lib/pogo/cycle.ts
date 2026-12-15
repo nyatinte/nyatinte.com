@@ -75,7 +75,8 @@ function launch(
   const launchDirection = computeLaunchDirection(
     axis,
     state.groundNormal,
-    tune.slopeNormalPushWeight,
+    tune.launchStickWeight,
+    tune.launchNormalWeight,
   );
   const velocity = rig.stickBody.linvel();
   const directionSpeed =

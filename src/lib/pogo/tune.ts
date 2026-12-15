@@ -14,8 +14,9 @@ import {
   OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
   ROTATION_ACCEL_DEG_PER_SEC2,
   ROTATION_MAX_DEG_PER_SEC,
+  LAUNCH_NORMAL_WEIGHT,
+  LAUNCH_STICK_WEIGHT,
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-  SLOPE_NORMAL_PUSH_WEIGHT,
   TIP_ALIGN_MAX_ANGLE_DEG,
   UNCHARGED_COMPRESSION_PX,
 } from "./constants";
@@ -30,13 +31,14 @@ export type PogoTunables = {
   readonly impactSurplusExponent: number;
   readonly impactSurplusGain: number;
   readonly jumpPreLandingBufferMs: number;
+  readonly launchNormalWeight: number;
+  readonly launchStickWeight: number;
   readonly ouchBodyLinearKeep: number;
   readonly ouchBodyRestitution: number;
   readonly ouchTumbleAngularImpulseDegPerSec: number;
   readonly rotationAccelDegPerSec2: number;
   readonly rotationMaxDegPerSec: number;
   readonly rotationReleaseDecelDegPerSec2: number;
-  readonly slopeNormalPushWeight: number;
   readonly tipAlignMaxAngleDeg: number;
   readonly unchargedCompressionPx: number;
 };
@@ -126,8 +128,16 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     unit: "deg/s²",
   },
   {
-    key: "slopeNormalPushWeight",
-    label: "斜面法線の押し",
+    key: "launchStickWeight",
+    label: "発射の機体軸の重み",
+    max: 1,
+    min: 0,
+    step: 0.01,
+    unit: "",
+  },
+  {
+    key: "launchNormalWeight",
+    label: "発射の法線の重み",
     max: 1,
     min: 0,
     step: 0.01,
@@ -211,13 +221,14 @@ export function defaultTunables(): PogoTunables {
     impactSurplusExponent: IMPACT_SURPLUS_EXPONENT,
     impactSurplusGain: IMPACT_SURPLUS_GAIN,
     jumpPreLandingBufferMs: JUMP_PRE_LANDING_BUFFER_MS,
+    launchNormalWeight: LAUNCH_NORMAL_WEIGHT,
+    launchStickWeight: LAUNCH_STICK_WEIGHT,
     ouchBodyLinearKeep: OUCH_BODY_LINEAR_KEEP,
     ouchBodyRestitution: OUCH_BODY_RESTITUTION,
     ouchTumbleAngularImpulseDegPerSec: OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
     rotationAccelDegPerSec2: ROTATION_ACCEL_DEG_PER_SEC2,
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
     rotationReleaseDecelDegPerSec2: ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-    slopeNormalPushWeight: SLOPE_NORMAL_PUSH_WEIGHT,
     tipAlignMaxAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG,
     unchargedCompressionPx: UNCHARGED_COMPRESSION_PX,
   };
