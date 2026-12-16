@@ -103,9 +103,9 @@ describe("S1 空気抵抗 頂点速度", () => {
 });
 
 describe("R3 非線形ブースト数式", () => {
-  it("R3 非線形ブースト数式 75m落下の合成速度でBP300ちょうどになる", () => {
-    const bp = computeBoostPower(fallSpeedPxPerSec(75));
-    expect(bp).toBeCloseTo(BOOST_POWER_MAX, 6);
+  it("R3 非線形ブースト数式 ドラッグ込み75m落下の合成速度でBP276になる", () => {
+    const dragFallSpeedPxPerSec = 67.26501638239081 * REPORT_PX_PER_M;
+    expect(computeBoostPower(dragFallSpeedPxPerSec)).toBeCloseTo(276, 1);
   });
 
   it("R3 非線形ブースト数式 5m落下は約90BPになる", () => {
@@ -135,14 +135,40 @@ describe("R3 非線形ブースト数式", () => {
     ).toBe(BOOST_POWER_NORMAL_FLOOR + CONSECUTIVE_BOOST_BP_BONUS);
   });
 
-  it("R3 非線形ブースト数式 落下のBPが床を超えれば床より優先する", () => {
-    const impactSpeedPxPerSec = fallSpeedPxPerSec(75);
-    const bp = computeLaunchBp({
-      boosted: true,
-      consecutiveBoost: true,
-      impactSpeedPxPerSec,
-    });
-    expect(bp).toBeCloseTo(BOOST_POWER_MAX, 6);
+  it("R3 非線形ブースト数式 落下BPにブーストボーナスを加算し300で上限にする", () => {
+    const impactSpeedPxPerSec = 40 * REPORT_PX_PER_M;
+    const fallBp = computeBoostPower(impactSpeedPxPerSec);
+    expect(fallBp).toBeGreaterThan(BOOST_POWER_NORMAL_FLOOR);
+    expect(fallBp).toBeLessThan(BOOST_POWER_MAX - CONSECUTIVE_BOOST_BP_BONUS);
+    expect(
+      computeLaunchBp({
+        boosted: false,
+        consecutiveBoost: false,
+        impactSpeedPxPerSec,
+      }),
+    ).toBeCloseTo(fallBp, 9);
+    expect(
+      computeLaunchBp({
+        boosted: true,
+        consecutiveBoost: false,
+        impactSpeedPxPerSec,
+      }),
+    ).toBeCloseTo(fallBp + BOOST_BP_BONUS, 9);
+    expect(
+      computeLaunchBp({
+        boosted: true,
+        consecutiveBoost: true,
+        impactSpeedPxPerSec,
+      }),
+    ).toBeCloseTo(fallBp + CONSECUTIVE_BOOST_BP_BONUS, 9);
+    const deepImpactSpeedPxPerSec = 67.26501638239081 * REPORT_PX_PER_M;
+    expect(
+      computeLaunchBp({
+        boosted: true,
+        consecutiveBoost: true,
+        impactSpeedPxPerSec: deepImpactSpeedPxPerSec,
+      }),
+    ).toBe(BOOST_POWER_MAX);
   });
 
   it("R3 非線形ブースト数式 到達高テーブルの6点をそのまま返し間を線形補間する", () => {

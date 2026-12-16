@@ -52,34 +52,15 @@ describe("R2 ブースト発動角 回転の蓄積", () => {
 });
 
 describe("R2 ブースト発動角 解除と消費", () => {
-  it("R2 ブースト発動角 ジャンプ保持中でも先端以外の接触で解除する", () => {
-    const armed = accumulateAirborneRotation(
-      createBoostState(),
-      BOOST_ROTATION_DEGREES,
-    );
-    const afterBodyHit = handleContactBoost(armed, {
-      isTipContact: false,
-      jumpHeld: true,
-    });
-    expect(afterBodyHit.ready).toBe(false);
-    expect(afterBodyHit.accumulatedDeg).toBe(0);
-  });
-
   it("R2 ブースト発動角 先端接地中にジャンプを離すと解除され再押しでも戻らない", () => {
     const armed = accumulateAirborneRotation(
       createBoostState(),
       BOOST_ROTATION_DEGREES,
     );
-    const released = handleContactBoost(armed, {
-      isTipContact: true,
-      jumpHeld: false,
-    });
+    const released = handleContactBoost(armed, false);
     expect(released.ready).toBe(false);
 
-    const repressed = handleContactBoost(released, {
-      isTipContact: true,
-      jumpHeld: true,
-    });
+    const repressed = handleContactBoost(released, true);
     expect(repressed.ready).toBe(false);
   });
 
@@ -88,10 +69,7 @@ describe("R2 ブースト発動角 解除と消費", () => {
       createBoostState(),
       BOOST_ROTATION_DEGREES,
     );
-    const held = handleContactBoost(armed, {
-      isTipContact: true,
-      jumpHeld: true,
-    });
+    const held = handleContactBoost(armed, true);
     expect(held.ready).toBe(true);
     expect(held.accumulatedDeg).toBe(0);
   });

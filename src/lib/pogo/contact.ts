@@ -138,10 +138,7 @@ function startCharge(
     normalImpactSpeedPxPerSec,
     tune,
   );
-  state.boostState = handleContactBoost(state.boostState, {
-    isTipContact: true,
-    jumpHeld: input.jump,
-  });
+  state.boostState = handleContactBoost(state.boostState, input.jump);
   if (!input.jump) {
     state.previousLaunchBoosted = false;
   }

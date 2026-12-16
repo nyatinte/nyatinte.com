@@ -99,20 +99,16 @@ export function computeLaunchBp(input: {
   readonly consecutiveBoost: boolean;
   readonly impactSpeedPxPerSec: number;
 }): number {
-  const impactBp = computeBoostPower(input.impactSpeedPxPerSec);
-  if (input.boosted) {
-    const bonus = input.consecutiveBoost
-      ? CONSECUTIVE_BOOST_BP_BONUS
-      : BOOST_BP_BONUS;
-    return Math.min(
-      BOOST_POWER_MAX,
-      Math.max(BOOST_POWER_NORMAL_FLOOR + bonus, impactBp),
-    );
-  }
-  return Math.min(
-    BOOST_POWER_MAX,
-    Math.max(BOOST_POWER_NORMAL_FLOOR, impactBp),
+  const fallBp = Math.max(
+    BOOST_POWER_NORMAL_FLOOR,
+    computeBoostPower(input.impactSpeedPxPerSec),
   );
+  const boostBonus = input.boosted
+    ? input.consecutiveBoost
+      ? CONSECUTIVE_BOOST_BP_BONUS
+      : BOOST_BP_BONUS
+    : 0;
+  return Math.min(BOOST_POWER_MAX, fallBp + boostBonus);
 }
 
 export function computeLaunchSpeedPxPerSec(input: LaunchInput): number {

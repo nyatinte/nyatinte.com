@@ -30,9 +30,9 @@ export function cancelBoost(): BoostState {
 
 export function handleContactBoost(
   state: BoostState,
-  options: { readonly isTipContact: boolean; readonly jumpHeld: boolean },
+  jumpHeld: boolean,
 ): BoostState {
-  if (!options.isTipContact || !options.jumpHeld) {
+  if (!jumpHeld) {
     return cancelBoost();
   }
   return { accumulatedDeg: 0, ready: state.ready };
