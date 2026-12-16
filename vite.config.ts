@@ -12,8 +12,10 @@ import { transformArticleDirectives } from "./src/lib/log/article-directives";
 import { remarkHeadingIds } from "./src/lib/log/remark-heading-ids";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
 import { buildZbSearchIndex } from "./src/lib/search/zb-build";
+import { transformSlideMarkdown } from "./src/lib/slides/parser";
 
 const pathSeparatorPattern = /[/\\]/;
+const slideSourcePattern = /src\/content\/slides\//u;
 
 function zbSearchDevMiddleware(): Plugin {
   return {
@@ -47,8 +49,10 @@ function svelteMarkdown(): PreprocessorGroup {
   return {
     async markup(options) {
       const filename = options.filename ?? "";
-      const source =
-        filename.endsWith(".md") || filename.endsWith(".svx")
+      const normalized = filename.split(pathSeparatorPattern).join("/");
+      const source = slideSourcePattern.test(normalized)
+        ? transformSlideMarkdown(options.content)
+        : filename.endsWith(".md") || filename.endsWith(".svx")
           ? transformArticleDirectives(options.content, filename)
           : options.content;
       const result = await processor.markup({
