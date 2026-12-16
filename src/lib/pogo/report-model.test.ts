@@ -59,8 +59,8 @@ beforeAll(async () => {
   await loadRapier();
 });
 
-describe("R1-R7 定理数契約", () => {
-  it("R1-R7 定理数契約 constants.ts にimportとコメントがない", () => {
+describe("S1-S4 定理数契約", () => {
+  it("S1-S4 定理数契約 constants.ts にimportとコメントがない", () => {
     const source = readFileSync(
       new URL("./constants.ts", import.meta.url),
       "utf8",
@@ -69,6 +69,50 @@ describe("R1-R7 定理数契約", () => {
     expect(source).not.toMatch(/\/\//);
     expect(source).not.toMatch(/\/\*/);
     expect(source).not.toMatch(/\bclass\s/);
+  });
+
+  it("S1-S4 定理数契約 constants.ts の全定数が S1-S4 の定数表に載る", () => {
+    const source = readFileSync(
+      new URL("./constants.ts", import.meta.url),
+      "utf8",
+    );
+    const docs = readFileSync(
+      new URL("../../../docs/pogo-requirements.md", import.meta.url),
+      "utf8",
+    );
+    const names = Array.from(
+      source.matchAll(/^export const ([A-Z0-9_]+)/gm),
+      ([, name]) => name,
+    );
+    const rows = new Map(
+      Array.from(
+        docs.matchAll(
+          /^\|\s*`([A-Z0-9_]+)`\s*\|[^|]+\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/gm,
+        ),
+        ([, name, section, origin]) => [
+          name,
+          { origin: origin.trim(), section: section.trim() },
+        ],
+      ),
+    );
+    const origins = new Set([
+      "pack計測・低信頼",
+      "レポート値",
+      "レポート数式",
+      "選択値 / chosen",
+    ]);
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      const row = rows.get(name);
+      expect(
+        row,
+        `${name} is missing from docs/pogo-requirements.md`,
+      ).toBeDefined();
+      expect(row?.section, `${name} section`).toMatch(
+        /^S[1-4](?:[,–]\s*S?[1-4])*$/u,
+      );
+      expect(origins.has(row?.origin ?? ""), `${name} origin`).toBe(true);
+    }
   });
 });
 
