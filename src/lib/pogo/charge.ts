@@ -11,16 +11,11 @@ export type JumpTiming = {
 
 export function computeContactDurationMs(
   impactSpeedPxPerSec: number,
-  jumpHeld: boolean,
   tune: PogoTunables = defaultTunables(),
 ): number {
   const impact = Math.max(0, impactSpeedPxPerSec);
   const scaled = (impact / 100) * tune.groundContactFallMsPer100PxPerSec;
-  const hold = jumpHeld ? tune.groundContactHoldExtensionMs : 0;
-  return Math.min(
-    tune.groundContactMaxMs,
-    tune.groundContactBaseMs + hold + scaled,
-  );
+  return Math.min(tune.groundContactMaxMs, tune.groundContactBaseMs + scaled);
 }
 
 export function computeContactChargeMs(

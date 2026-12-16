@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   FIXED_STEP_MS,
   GROUND_CONTACT_BASE_MS,
-  GROUND_CONTACT_HOLD_EXTENSION_MS,
   GROUND_CONTACT_MAX_MS,
 } from "./constants";
 import type { Point2D } from "./coords";
@@ -75,12 +74,42 @@ describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
     }
   });
 
-  it("R5 接地圧縮フェーズ 保持した平地は480ms", async () => {
+  it("R5 接地圧縮フェーズ 保持した平地も300msから延長しない", async () => {
     const sim = await createPogoSimulation(config());
     try {
       const contactMs = firstContactMs(sim, HOLD);
-      const held = GROUND_CONTACT_BASE_MS + GROUND_CONTACT_HOLD_EXTENSION_MS;
-      expect(Math.abs(contactMs - held)).toBeLessThanOrEqual(FIXED_STEP_MS);
+      expect(
+        Math.abs(contactMs - GROUND_CONTACT_BASE_MS),
+        `contact=${contactMs}ms`,
+      ).toBeLessThanOrEqual(FIXED_STEP_MS);
+    } finally {
+      sim.destroy();
+    }
+  });
+
+  it("R5 接地圧縮フェーズ 保持したままでも自動で繰り返しバウンスする", async () => {
+    const sim = await createPogoSimulation(config());
+    try {
+      const contacts: Array<number> = [];
+      let runSteps = 0;
+      for (let step = 0; step < 2400; step += 1) {
+        const snapshot = sim.step(FIXED_STEP_MS, HOLD);
+        if (snapshot.grounded) {
+          runSteps += 1;
+        } else if (runSteps > 0) {
+          contacts.push(runSteps * FIXED_STEP_MS);
+          runSteps = 0;
+        }
+      }
+      expect(
+        contacts.length,
+        `contacts=${contacts.join(",")}`,
+      ).toBeGreaterThanOrEqual(3);
+      for (const contactMs of contacts) {
+        expect(contactMs).toBeLessThanOrEqual(
+          GROUND_CONTACT_MAX_MS + FIXED_STEP_MS,
+        );
+      }
     } finally {
       sim.destroy();
     }

@@ -4,7 +4,6 @@ import {
   CHARGED_COMPRESSION_PX,
   CHARGE_FULL_MS,
   GROUND_CONTACT_BASE_MS,
-  GROUND_CONTACT_HOLD_EXTENSION_MS,
   GROUND_CONTACT_MAX_MS,
   JUMP_PRE_LANDING_BUFFER_MS,
   MAX_COMPRESSION_PX,
@@ -19,22 +18,15 @@ import {
 import { mergeTune } from "./tune";
 
 describe("R5 接地圧縮フェーズ", () => {
-  it("R5 接地圧縮フェーズ 無保持の平地は基準300ms", () => {
-    expect(computeContactDurationMs(0, false)).toBe(GROUND_CONTACT_BASE_MS);
-  });
-
-  it("R5 接地圧縮フェーズ 保持した平地は480ms", () => {
-    expect(computeContactDurationMs(0, true)).toBe(
-      GROUND_CONTACT_BASE_MS + GROUND_CONTACT_HOLD_EXTENSION_MS,
-    );
-    expect(computeContactDurationMs(0, true)).toBe(480);
+  it("R5 接地圧縮フェーズ 平地は基準300ms", () => {
+    expect(computeContactDurationMs(0)).toBe(GROUND_CONTACT_BASE_MS);
   });
 
   it("R5 接地圧縮フェーズ 深い落下ほど長く上限600msで切る", () => {
-    expect(computeContactDurationMs(800, true)).toBeGreaterThan(
-      computeContactDurationMs(200, true),
+    expect(computeContactDurationMs(800)).toBeGreaterThan(
+      computeContactDurationMs(200),
     );
-    expect(computeContactDurationMs(100_000, true)).toBe(GROUND_CONTACT_MAX_MS);
+    expect(computeContactDurationMs(100_000)).toBe(GROUND_CONTACT_MAX_MS);
     expect(GROUND_CONTACT_MAX_MS).toBe(600);
   });
 });

@@ -49,7 +49,6 @@ export const BP_APEX_TABLE_M = [
 ] as const;
 
 export const GROUND_CONTACT_BASE_MS = 300;
-export const GROUND_CONTACT_HOLD_EXTENSION_MS = 180;
 export const GROUND_CONTACT_MAX_MS = 600;
 export const GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC = 12;
 

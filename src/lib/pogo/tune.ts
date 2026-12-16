@@ -6,7 +6,6 @@ import {
   CHARGE_FULL_MS,
   GROUND_CONTACT_BASE_MS,
   GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC,
-  GROUND_CONTACT_HOLD_EXTENSION_MS,
   GROUND_CONTACT_MAX_MS,
   JUMP_PRE_LANDING_BUFFER_MS,
   MAX_COMPRESSION_PX,
@@ -27,7 +26,6 @@ export type PogoTunables = {
   readonly chargedSteepSlopeDeg: number;
   readonly groundContactBaseMs: number;
   readonly groundContactFallMsPer100PxPerSec: number;
-  readonly groundContactHoldExtensionMs: number;
   readonly groundContactMaxMs: number;
   readonly jumpPreLandingBufferMs: number;
   readonly launchNormalWeight: number;
@@ -148,14 +146,6 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     unit: "ms",
   },
   {
-    key: "groundContactHoldExtensionMs",
-    label: "接地時間（ジャンプ保持の延長）",
-    max: 400,
-    min: 0,
-    step: 5,
-    unit: "ms",
-  },
-  {
     key: "groundContactMaxMs",
     label: "接地時間（上限）",
     max: 1000,
@@ -199,7 +189,6 @@ export function defaultTunables(): PogoTunables {
     groundContactBaseMs: GROUND_CONTACT_BASE_MS,
     groundContactFallMsPer100PxPerSec:
       GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC,
-    groundContactHoldExtensionMs: GROUND_CONTACT_HOLD_EXTENSION_MS,
     groundContactMaxMs: GROUND_CONTACT_MAX_MS,
     jumpPreLandingBufferMs: JUMP_PRE_LANDING_BUFFER_MS,
     launchNormalWeight: LAUNCH_NORMAL_WEIGHT,
