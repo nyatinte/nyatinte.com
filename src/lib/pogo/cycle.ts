@@ -118,7 +118,7 @@ export function stepPogo(
   const stickVelocity = rig.stickBody.linvel();
   const wallNormals = rig
     .contactNormals()
-    .filter((normal) => Math.abs(normal.x) > normal.y);
+    .filter((normal) => Math.abs(normal.x) > Math.abs(normal.y));
   const locked = applyStickLock(
     state.appliedAngularDegPerSec,
     rotationInput(input),
