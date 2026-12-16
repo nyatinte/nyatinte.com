@@ -122,14 +122,7 @@
     }
   }
   onMount(() => {
-    if (
-      !viewportEl ||
-      !worldEl ||
-      !bodyEl ||
-      !stickEl ||
-      !tipEl ||
-      !sparksEl
-    ) {
+    if (!viewportEl || !worldEl || !bodyEl || !stickEl || !tipEl || !sparksEl) {
       return;
     }
     const currentViewport = viewportEl;
@@ -285,11 +278,7 @@
         style:inset-inline-start="{GRID_MIN_X}px"
       ></div>
       <PogoStage debugPolygons={debugEnabled ? debugPolygons : []} />
-      <div
-        aria-hidden="true"
-        bind:this={sparksEl}
-        class="pogo-sparks-anchor"
-      >
+      <div aria-hidden="true" bind:this={sparksEl} class="pogo-sparks-anchor">
         <PogoSparks active={boostReady} />
       </div>
       <div
