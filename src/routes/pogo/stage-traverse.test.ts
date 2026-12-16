@@ -80,7 +80,7 @@ const STAGE_CLIMBS = [
     to: { x: 2240, y: 2035 },
   },
   {
-    aimDeg: 32,
+    aimDeg: 36,
     from: { x: 2300, y: 2035 },
     name: "mid-slope",
     padMax: 2600,
@@ -152,8 +152,8 @@ const STAGE_CLIMBS = [
     to: { x: 3560, y: 1220 },
   },
   {
-    aimDeg: 26,
-    from: { x: 3540, y: 1220 },
+    aimDeg: 20,
+    from: { x: 3580, y: 1220 },
     name: "over-1",
     padMax: 4040,
     padMin: 3640,
@@ -161,8 +161,8 @@ const STAGE_CLIMBS = [
     to: { x: 3800, y: 1095 },
   },
   {
-    aimDeg: 26,
-    from: { x: 3860, y: 1095 },
+    aimDeg: 20,
+    from: { x: 3890, y: 1095 },
     name: "over-2",
     padMax: 4300,
     padMin: 3960,
