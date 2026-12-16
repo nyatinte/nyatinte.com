@@ -125,6 +125,7 @@ export function stepPogo(
   state.prevHeld = input.jump;
 
   const stickVelocity = rig.stickBody.linvel();
+  const torsoVelocity = rig.torsoBody.linvel();
   const wallNormals = rig
     .contactNormals()
     .filter(
@@ -133,7 +134,7 @@ export function stepPogo(
   const locked = applyStickLock(
     state.appliedAngularDegPerSec,
     rotationInput(input),
-    rapierVelocityToStage(stickVelocity),
+    rapierVelocityToStage(torsoVelocity),
     wallNormals,
   );
   state.appliedAngularDegPerSec = locked.angularDegPerSec;
@@ -207,6 +208,7 @@ export function stepPogo(
     state,
     input,
     stickVelocity,
+    torsoVelocity,
     accelDegPerSec2,
     tune,
   );

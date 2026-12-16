@@ -376,3 +376,50 @@ describe("S3 回転 非スティックロック遷移", () => {
     }
   });
 });
+
+describe("S1 スティックロック 胴体速度", () => {
+  it("S1 先端が反対へ動いていても胴体が壁へ向かっていればスティックロックが発動する", async () => {
+    const wallCfg: PogoSimulationConfig = {
+      goalZone: GOAL_ZONE,
+      spawn: { x: 200, y: 200 },
+      stageBounds: STAGE_BOUNDS,
+      terrain: [
+        {
+          closed: false,
+          points: [
+            { x: 0, y: 500 },
+            { x: 400, y: 500 },
+          ],
+        },
+        {
+          closed: false,
+          points: [
+            { x: 204, y: 180 },
+            { x: 204, y: 220 },
+          ],
+        },
+      ],
+    };
+    const api = await loadRapier();
+    const rig = createPogoWorld(api, wallCfg);
+    const state = createSimulationState();
+    try {
+      rig.world.step();
+      expect(rig.contactNormals().some((n) => n.x < -0.5)).toBe(true);
+      state.tipWasGrounded = true;
+      state.appliedAngularDegPerSec = 300;
+      rig.torsoBody.setLinvel({ x: 4, y: 0 }, true);
+      rig.stickBody.setLinvel({ x: -4, y: 0 }, true);
+      stepPogo(
+        rig,
+        wallCfg,
+        state,
+        { jump: false, left: false, right: true },
+        defaultTunables(),
+      );
+      expect(state.appliedAngularDegPerSec).toBe(0);
+    } finally {
+      rig.destroy();
+    }
+  });
+});

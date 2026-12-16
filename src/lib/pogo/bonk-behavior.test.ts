@@ -127,6 +127,30 @@ describe("S2 ボンク速度分解と最小リコイル", () => {
       result.rig.destroy();
     }
   });
+
+  it("S2 胴体ボンクはスティック先端ではなく胴体速度を使って跳ね返る", async () => {
+    const config = wallConfig(208, 500);
+    const api = await loadRapier();
+    const rig = createPogoWorld(api, config);
+    const state = createSimulationState();
+    rig.torsoBody.setLinvel(rapierVelocityFromStage(400, 200), true);
+    rig.stickBody.setLinvel(rapierVelocityFromStage(-100, -100), true);
+    try {
+      stepPogo(rig, config, state, NONE, defaultTunables());
+      const velocityAfter = rig.stickBody.linvel();
+      expect(state.ouchFlashRemainingMs).toBeGreaterThan(0);
+      expect(velocityAfter.x).toBeCloseTo(
+        (-400 * BONK_NORMAL_RESTITUTION) / PIXELS_PER_METER,
+        4,
+      );
+      expect(velocityAfter.y).toBeCloseTo(
+        (-200 * BONK_TANGENT_KEEP) / PIXELS_PER_METER,
+        4,
+      );
+    } finally {
+      rig.destroy();
+    }
+  });
 });
 
 describe("S2 ボンクの状態ゼロ化", () => {
@@ -169,9 +193,33 @@ describe("S2 ボンクの部位別回転衝撃", () => {
   });
 });
 
+function centeredCeilingBonkConfig(floorY: number): PogoSimulationConfig {
+  return {
+    goalZone: GOAL_ZONE,
+    spawn: { x: 200, y: 200 },
+    stageBounds: STAGE_BOUNDS,
+    terrain: [
+      {
+        closed: false,
+        points: [
+          { x: 50, y: floorY },
+          { x: 350, y: floorY },
+        ],
+      },
+      {
+        closed: false,
+        points: [
+          { x: 200, y: 100 },
+          { x: 200, y: 128 },
+        ],
+      },
+    ],
+  };
+}
+
 describe("S2 ボンク後のスプリングロック", () => {
   it("S2 ボンクから200ms以内の先端接地では跳ねず、200ms経過後に再開する", async () => {
-    const config = wallConfig(208, 212);
+    const config = centeredCeilingBonkConfig(212);
     const api = await loadRapier();
     const rig = createPogoWorld(api, config);
     const state = createSimulationState();
@@ -211,7 +259,7 @@ describe("S2 ボンク後のスプリングロック", () => {
   });
 
   it("S2 ボンクから200msより後の先端接地は即座に跳ねる", async () => {
-    const config = wallConfig(208, 240);
+    const config = centeredCeilingBonkConfig(250);
     const api = await loadRapier();
     const rig = createPogoWorld(api, config);
     const state = createSimulationState();

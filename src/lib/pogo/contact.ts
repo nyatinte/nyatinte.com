@@ -167,6 +167,7 @@ export function resolveContacts(
   state: SimulationState,
   input: PogoInputState,
   previousStickVelocity: Point2D,
+  previousTorsoVelocity: Point2D,
   accelDegPerSec2: number,
   tune: PogoTunables,
 ): void {
@@ -187,7 +188,7 @@ export function resolveContacts(
           contactOffset: torsoContact.offset,
           contactPart: torsoContact.part,
           normal: torsoContact.normal,
-          velocity: rapierVelocityToStage(previousStickVelocity),
+          velocity: rapierVelocityToStage(previousTorsoVelocity),
         },
         tune,
       ),
