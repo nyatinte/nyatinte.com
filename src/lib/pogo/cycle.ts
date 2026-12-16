@@ -15,7 +15,7 @@ import {
   SPRING_LAUNCH_DAMPING,
   SPRING_LAUNCH_STIFFNESS,
 } from "./constants";
-import { pxToMeters, rapierVelocityToStage } from "./coords";
+import { degToRad, pxToMeters, rapierVelocityToStage } from "./coords";
 import { resolveContacts, updatePivot } from "./contact";
 import { computeLaunchDirection, computeLaunchSpeedPxPerSec } from "./launch";
 import type { PogoWorld } from "./rapier-world";
@@ -192,7 +192,13 @@ export function stepPogo(
   if (state.phase === "air") {
     rig.applyAirDrag();
   }
+  const preStepAngleRad = rig.torsoPose().angleRad;
   rig.world.step();
+  if (state.phase === "charging") {
+    rig.setChargingAngle(
+      preStepAngleRad + degToRad(nextDegPerSec * FIXED_STEP_SEC),
+    );
+  }
   state.physicsStepCount += 1;
 
   resolveContacts(
