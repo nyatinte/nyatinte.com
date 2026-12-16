@@ -7,6 +7,7 @@ import {
   type Canvas3DTarget,
   type GlLike,
 } from "./renderer-3d";
+import { FRAGMENT_SHADER } from "./webgl-program";
 
 const glbBytes = readFileSync(
   new URL("../../../static/pogo/pogo-model.glb", import.meta.url),
@@ -184,6 +185,41 @@ describe("3D WebGL レンダラーとフォールバック", () => {
       tipY: 2475,
     });
     expect(fake.getDrawCalls()).toBe(expectedPrimitives);
+
+    renderer!.destroy();
+  });
+
+  it("render() 時に gl.isContextLost() が true なら onContextLost を1回だけ呼び乗算済みアルファを出力する", () => {
+    let contextLost = false;
+    const fake = createFakeGl();
+    fake.gl.isContextLost = vi.fn(() => contextLost);
+    const canvas = createCanvasStub(() => fake.gl);
+    const onContextLost = vi.fn();
+    const renderer = createPogoRenderer3D(canvas, model, { onContextLost });
+    expect(renderer).not.toBeNull();
+
+    contextLost = true;
+    renderer!.render({
+      angleRad: 0,
+      boostReady: false,
+      compressionRatio: 0,
+      ouch: false,
+      tipX: 300,
+      tipY: 2475,
+    });
+
+    expect(fake.getDrawCalls()).toBe(0);
+    expect(renderer!.isLost()).toBe(true);
+    expect(onContextLost).toHaveBeenCalledTimes(1);
+
+    canvas.dispatch(
+      "webglcontextlost",
+      new Event("webglcontextlost", { cancelable: true }),
+    );
+    expect(onContextLost).toHaveBeenCalledTimes(1);
+    expect(FRAGMENT_SHADER).toContain(
+      "vec4(srgb * uBaseColor.a, uBaseColor.a)",
+    );
 
     renderer!.destroy();
   });

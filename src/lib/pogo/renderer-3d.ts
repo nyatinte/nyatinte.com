@@ -172,6 +172,9 @@ export function createPogoRenderer3D(
 
   const handleContextLost = (event: Event): void => {
     event.preventDefault();
+    if (lost) {
+      return;
+    }
     lost = true;
     options?.onContextLost?.();
   };
@@ -188,7 +191,12 @@ export function createPogoRenderer3D(
   }
 
   function render(pose: ModelRenderPose): void {
-    if (lost || destroyed || gl.isContextLost()) {
+    if (lost || destroyed) {
+      return;
+    }
+    if (gl.isContextLost()) {
+      lost = true;
+      options?.onContextLost?.();
       return;
     }
     syncViewport();

@@ -95,7 +95,7 @@ void main() {
   lit += vec3(0.28) * spec * (0.18 + 0.82 * uMetallic);
   lit = mix(lit, uTint, uTintMix);
   vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
-  gl_FragColor = vec4(srgb, uBaseColor.a);
+  gl_FragColor = vec4(srgb * uBaseColor.a, uBaseColor.a);
 }
 `;
 
