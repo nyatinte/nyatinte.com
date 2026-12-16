@@ -53,6 +53,11 @@
   --slide-code-dot-gap: 12px;
   --slide-code-gap: 48px;
   --slide-title-gap: 56px;
+  --slide-scene-image-height: 820px;
+  --slide-scene-gap: 96px;
+  --slide-refs-size: 30px;
+  --slide-refs-line-height: 1.6;
+  --slide-refs-gap: 16px;
   --slide-meta-gap: 12px;
   --slide-fullscreen-inset: 24px;
   --slide-fullscreen-button-padding-inline: 18px;

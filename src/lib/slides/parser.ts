@@ -6,6 +6,8 @@ export const SLIDE_LAYOUTS = [
   "center",
   "bullets",
   "code",
+  "scene",
+  "refs",
 ] as const;
 
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];

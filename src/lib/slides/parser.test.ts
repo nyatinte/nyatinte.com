@@ -36,7 +36,7 @@ test("コードフェンス内の --- では分割しない", () => {
   expect(slides[2]?.markdown).toBe("# last");
 });
 
-test.each(["title", "section", "center", "bullets", "code"])(
+test.each(["title", "section", "center", "bullets", "code", "scene", "refs"])(
   "layout: %s を読み取って本文から取り除く",
   (layout) => {
     const slides = splitSlides(`layout: ${layout}\n\n# heading`);
