@@ -4,7 +4,6 @@ import {
   BOOST_POWER_NORMAL_FLOOR,
   FIXED_STEP_MS,
   FIXED_STEP_SEC,
-  ROTATION_RELEASE_COAST_SEC,
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
   TIP_ALIGN_MAX_ANGLE_DEG,
   TIP_RADIUS,
@@ -34,8 +33,8 @@ const KEYBOARD_STAGE_BOUNDS = {
   minX: -4000,
   minY: -4000,
 };
-const ROTATION_LEAD_MS = 100;
-const ROTATION_HOLD_AFTER_TAKEOFF_MS = 550;
+const ROTATION_LEAD_MS = 120;
+const ROTATION_HOLD_AFTER_TAKEOFF_MS = 460;
 const MIN_ROTATION_MARGIN = 0.15;
 
 function config(): PogoSimulationConfig {
@@ -232,8 +231,6 @@ async function recoverFromBonk(bonkInput: PogoInputState): Promise<void> {
     let flatAtMs = Number.NaN;
     let flatAngleRad = 0;
     let prevOuch = false;
-    let previousAngleRad = 0;
-    let angleBeforePreviousRad = 0;
     for (let step = 0; step < 600; step += 1) {
       const snapshot = sim.step(FIXED_STEP_MS, bonkInput);
       if (snapshot.ouch && !prevOuch) {
@@ -250,8 +247,6 @@ async function recoverFromBonk(bonkInput: PogoInputState): Promise<void> {
         break;
       }
       prevOuch = snapshot.ouch;
-      angleBeforePreviousRad = previousAngleRad;
-      previousAngleRad = snapshot.body.angleRad;
     }
     expect(Number.isFinite(flatAtMs)).toBe(true);
 
@@ -263,19 +258,14 @@ async function recoverFromBonk(bonkInput: PogoInputState): Promise<void> {
     let hopMs = Number.NaN;
     let hopAngleRad = Number.NaN;
     let lastAngleRad = flatAngleRad;
-    let angularRadPerSec =
-      (previousAngleRad - angleBeforePreviousRad) / FIXED_STEP_SEC;
+    const releaseAngleRad = (TIP_ALIGN_MAX_ANGLE_DEG * Math.PI) / 180;
     for (let step = 0; step < 240; step += 1) {
-      const projectedRad =
-        lastAngleRad + angularRadPerSec * ROTATION_RELEASE_COAST_SEC * 0.5;
-      if (!released && projectedRad * direction >= 0) {
+      if (!released && Math.abs(lastAngleRad) <= releaseAngleRad) {
         released = true;
       }
       const input = released ? HOLD : recoveryInput;
       const snapshot = sim.step(FIXED_STEP_MS, input);
       const elapsedMs = (step + 1) * FIXED_STEP_MS;
-      angularRadPerSec =
-        (snapshot.body.angleRad - lastAngleRad) / FIXED_STEP_SEC;
       lastAngleRad = snapshot.body.angleRad;
       if (Number.isNaN(uprightMs) && Math.abs(snapshot.body.angleRad) <= 0.1) {
         uprightMs = elapsedMs;

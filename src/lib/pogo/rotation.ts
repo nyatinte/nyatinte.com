@@ -40,6 +40,13 @@ export function stepAngularVelocity(
       model.releaseDecelDegPerSec2 * dtSec,
     );
   }
+  if (currentDegPerSec * direction < 0) {
+    return moveToward(
+      currentDegPerSec,
+      0,
+      model.releaseDecelDegPerSec2 * dtSec,
+    );
+  }
   return moveToward(
     currentDegPerSec,
     direction * model.maxDegPerSec,

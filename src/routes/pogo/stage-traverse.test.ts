@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
   FIXED_STEP_MS,
-  ROTATION_RELEASE_COAST_SEC,
+  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
   TIP_RADIUS,
   UNCHARGED_APEX_PX,
 } from "../../lib/pogo/constants";
@@ -214,6 +214,8 @@ function config(spawn: Point2D) {
 
 function createClimbInput(aimDeg: number) {
   const targetRad = (aimDeg * Math.PI) / 180;
+  const releaseDecelRadPerSec2 =
+    (ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * Math.PI) / 180;
   let prevAngleRad = 0;
   let wasGrounded = true;
   return (snapshot: PogoSnapshot): PogoInputState => {
@@ -228,8 +230,8 @@ function createClimbInput(aimDeg: number) {
     const angleRad = snapshot.body.angleRad;
     const angularRadPerSec = (angleRad - prevAngleRad) / (FIXED_STEP_MS / 1000);
     prevAngleRad = angleRad;
-    const projectedRad =
-      angleRad + angularRadPerSec * ROTATION_RELEASE_COAST_SEC;
+    const leadSec = (2 * Math.abs(angularRadPerSec)) / releaseDecelRadPerSec2;
+    const projectedRad = angleRad + angularRadPerSec * leadSec;
     return {
       jump: true,
       left: projectedRad > targetRad,

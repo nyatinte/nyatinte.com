@@ -5,7 +5,6 @@ import {
   ROTATION_ACCEL_DEG_PER_SEC2,
   ROTATION_MAX_DEG_PER_SEC,
   ROTATION_RAMP_SEC,
-  ROTATION_RELEASE_COAST_SEC,
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
 } from "./constants";
 import { lerpAngleShortArc, lerpPose } from "./coords";
@@ -39,7 +38,7 @@ describe("R6 回転慣性 stepAngularVelocity", () => {
     expect(degPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
   });
 
-  it("R6 回転慣性 離鍵後は0.12秒で減速して静止し行き過ぎない", () => {
+  it("R6 回転慣性 離鍵後は0.30秒で減速して静止し行き過ぎない", () => {
     let degPerSec = ROTATION_MAX_DEG_PER_SEC;
     const dtSec = 0.01;
     const releaseSteps = Math.ceil(
@@ -54,15 +53,27 @@ describe("R6 回転慣性 stepAngularVelocity", () => {
     expect(degPerSec).toBe(0);
   });
 
-  it("R6 回転慣性 逆入力でゼロを越えて反転する", () => {
-    const dtSec = ROTATION_RAMP_SEC / 2;
+  it("R6 回転慣性 逆入力はまず解除減速で0まで下がりその後加速して反転する", () => {
+    const dtSec = 0.01;
     let degPerSec = ROTATION_MAX_DEG_PER_SEC;
-    for (let i = 0; i < 2; i += 1) {
+    degPerSec = stepAngularVelocity(degPerSec, -1, dtSec, MODEL);
+    expect(degPerSec).toBeCloseTo(
+      ROTATION_MAX_DEG_PER_SEC - ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * dtSec,
+      6,
+    );
+
+    const brakeSteps = Math.ceil(
+      ROTATION_MAX_DEG_PER_SEC / (ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * dtSec),
+    );
+    for (let i = 1; i < brakeSteps; i += 1) {
       degPerSec = stepAngularVelocity(degPerSec, -1, dtSec, MODEL);
     }
     expect(degPerSec).toBeCloseTo(0, 6);
 
-    for (let i = 0; i < 2; i += 1) {
+    const windupSteps = Math.ceil(
+      ROTATION_MAX_DEG_PER_SEC / (ROTATION_ACCEL_DEG_PER_SEC2 * dtSec),
+    );
+    for (let i = 0; i < windupSteps; i += 1) {
       degPerSec = stepAngularVelocity(degPerSec, -1, dtSec, MODEL);
     }
     expect(degPerSec).toBeCloseTo(-ROTATION_MAX_DEG_PER_SEC, 6);
@@ -91,18 +102,14 @@ describe("R6 回転慣性 stepAngularVelocity", () => {
 });
 
 describe("R6 回転慣性 定数", () => {
-  it("R6 回転慣性 立ち上がり0.18秒と慣性0.12秒と最大600度毎秒を持つ", () => {
+  it("R6 回転慣性 立ち上がり0.18秒と慣性減速2000度毎秒二乗と最大600度毎秒を持つ", () => {
     expect(ROTATION_RAMP_SEC).toBe(0.18);
-    expect(ROTATION_RELEASE_COAST_SEC).toBe(0.12);
     expect(ROTATION_MAX_DEG_PER_SEC).toBe(600);
     expect(ROTATION_ACCEL_DEG_PER_SEC2).toBeCloseTo(
       ROTATION_MAX_DEG_PER_SEC / 0.18,
       9,
     );
-    expect(ROTATION_RELEASE_DECEL_DEG_PER_SEC2).toBeCloseTo(
-      ROTATION_MAX_DEG_PER_SEC / 0.12,
-      9,
-    );
+    expect(ROTATION_RELEASE_DECEL_DEG_PER_SEC2).toBe(2000);
   });
 });
 
@@ -121,7 +128,7 @@ describe("S3 回転 120Hzステップ", () => {
     ).toBeLessThanOrEqual(FIXED_STEP_SEC + 1e-9);
   });
 
-  it("S3 回転 離鍵後も回転し0.12秒以内に0へ収まる", () => {
+  it("S3 回転 離鍵後も回転し0.30秒以内に0へ収まり約90度惰走する", () => {
     let degPerSec = ROTATION_MAX_DEG_PER_SEC;
     let coastDeg = 0;
     let steps = 0;
@@ -131,23 +138,43 @@ describe("S3 回転 120Hzステップ", () => {
       steps += 1;
     }
     expect(degPerSec).toBe(0);
-    expect(coastDeg).toBeGreaterThan(30);
-    expect(coastDeg).toBeLessThan(37);
+    expect(coastDeg).toBeGreaterThan(90 * 0.85);
+    expect(coastDeg).toBeLessThan(90 * 1.15);
     expect(steps / FIXED_STEP_HZ).toBeLessThanOrEqual(
-      ROTATION_RELEASE_COAST_SEC + FIXED_STEP_SEC + 1e-9,
+      ROTATION_MAX_DEG_PER_SEC / ROTATION_RELEASE_DECEL_DEG_PER_SEC2 +
+        FIXED_STEP_SEC +
+        1e-9,
     );
   });
 
-  it("S3 回転 逆入力で+600から-600へ0.36秒以内に反転する", () => {
+  it("S3 回転 逆入力で0.30秒で0を通過し0.48秒以内に-600へ反転する", () => {
     let degPerSec = ROTATION_MAX_DEG_PER_SEC;
     let steps = 0;
+    let zeroCrossStep: number | null = null;
+    let previous = degPerSec;
     while (degPerSec > -ROTATION_MAX_DEG_PER_SEC && steps < 200) {
       degPerSec = stepAngularVelocity(degPerSec, -1, FIXED_STEP_SEC, MODEL);
+      expect(degPerSec).toBeLessThanOrEqual(previous);
+      previous = degPerSec;
       steps += 1;
+      if (zeroCrossStep === null && degPerSec <= 0) {
+        zeroCrossStep = steps;
+      }
     }
     expect(degPerSec).toBe(-ROTATION_MAX_DEG_PER_SEC);
+    expect(zeroCrossStep).not.toBeNull();
     expect(
-      Math.abs(steps / FIXED_STEP_HZ - 2 * ROTATION_RAMP_SEC),
+      Math.abs(
+        zeroCrossStep! / FIXED_STEP_HZ -
+          ROTATION_MAX_DEG_PER_SEC / ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
+      ),
+    ).toBeLessThanOrEqual(FIXED_STEP_SEC + 1e-9);
+    expect(
+      Math.abs(
+        steps / FIXED_STEP_HZ -
+          (ROTATION_MAX_DEG_PER_SEC / ROTATION_RELEASE_DECEL_DEG_PER_SEC2 +
+            ROTATION_RAMP_SEC),
+      ),
     ).toBeLessThanOrEqual(FIXED_STEP_SEC + 1e-9);
   });
 });

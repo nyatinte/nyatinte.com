@@ -13,7 +13,7 @@ import {
   LAUNCH_STICK_WEIGHT,
   ROTATION_MAX_DEG_PER_SEC,
   ROTATION_RAMP_SEC,
-  ROTATION_RELEASE_COAST_SEC,
+  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
   TIP_ALIGN_MAX_ANGLE_DEG,
   UNCHARGED_COMPRESSION_PX,
 } from "./constants";
@@ -32,7 +32,7 @@ export type PogoTunables = {
   readonly launchStickWeight: number;
   readonly rotationMaxDegPerSec: number;
   readonly rotationRampSec: number;
-  readonly rotationReleaseCoastSec: number;
+  readonly rotationReleaseDecelDegPerSec2: number;
   readonly tipAlignMaxAngleDeg: number;
   readonly unchargedCompressionPx: number;
 };
@@ -98,12 +98,12 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     unit: "s",
   },
   {
-    key: "rotationReleaseCoastSec",
-    label: "離鍵後の慣性減速時間",
-    max: 1,
-    min: 0.02,
-    step: 0.01,
-    unit: "s",
+    key: "rotationReleaseDecelDegPerSec2",
+    label: "離鍵後の慣性減速率",
+    max: 6000,
+    min: 200,
+    step: 100,
+    unit: "deg/s²",
   },
   {
     key: "launchStickWeight",
@@ -195,7 +195,7 @@ export function defaultTunables(): PogoTunables {
     launchStickWeight: LAUNCH_STICK_WEIGHT,
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
     rotationRampSec: ROTATION_RAMP_SEC,
-    rotationReleaseCoastSec: ROTATION_RELEASE_COAST_SEC,
+    rotationReleaseDecelDegPerSec2: ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
     tipAlignMaxAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG,
     unchargedCompressionPx: UNCHARGED_COMPRESSION_PX,
   };
