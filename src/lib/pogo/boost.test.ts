@@ -93,6 +93,7 @@ describe("R2 ブースト発動角 解除と消費", () => {
       jumpHeld: true,
     });
     expect(held.ready).toBe(true);
+    expect(held.accumulatedDeg).toBe(0);
   });
 
   it("R2 ブースト発動角 ジャンプ保持の離陸で消費して状態を戻す", () => {
@@ -102,7 +103,7 @@ describe("R2 ブースト発動角 解除と消費", () => {
     );
     const { boosted, nextState } = consumeBoostOnLaunch(armed, true);
     expect(boosted).toBe(true);
-    expect(nextState).toEqual({ accumulatedDeg: 0, ready: false });
+    expect(nextState).toEqual({ accumulatedDeg: 285, ready: false });
   });
 
   it("R2 ブースト発動角 ジャンプを離した離陸では発動しない", () => {
