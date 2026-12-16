@@ -1,5 +1,5 @@
 import { createCameraState } from "../../lib/pogo/camera";
-import { MAX_FRAME_DT_MS } from "../../lib/pogo/constants";
+import { MAX_FRAME_DT_MS, TIP_RADIUS } from "../../lib/pogo/constants";
 import type { Point2D } from "../../lib/pogo/coords";
 import type { PogoRenderer3D } from "../../lib/pogo/renderer-3d";
 import type {
@@ -8,7 +8,11 @@ import type {
   PogoSnapshot,
 } from "../../lib/pogo/simulate-types";
 import type { PogoTuneOverrides } from "../../lib/pogo/tune";
-import { applyTransforms, type PogoRigElements } from "./pogo-transforms";
+import {
+  applyTransforms,
+  formatCanvas3dTransform,
+  type PogoRigElements,
+} from "./pogo-transforms";
 import { GOAL_ZONE, SPAWN, STAGE_BOUNDS, STAGE_TERRAIN } from "./stage-layout";
 
 export type PogoSessionCallbacks = {
@@ -46,7 +50,9 @@ export function startPogoSession(
         await import("../../lib/pogo/renderer-3d");
       const mounted = await mountPogoRenderer3D(rig.canvas3d, {
         onContextLost: () => {
-          callbacks.onRender3dState(false);
+          if (!disposed) {
+            callbacks.onRender3dState(false);
+          }
         },
       });
       if (disposed) {
@@ -58,10 +64,15 @@ export function startPogoSession(
         return;
       }
       renderer3d = mounted;
-      callbacks.onRender3dState(true);
+      const initialTip = lastSnapshot?.tip ?? {
+        x: SPAWN.x,
+        y: SPAWN.y - TIP_RADIUS,
+      };
+      rig.canvas3d.style.transform = formatCanvas3dTransform(initialTip);
       if (lastSnapshot) {
         renderer3d.renderSnapshot(lastSnapshot);
       }
+      callbacks.onRender3dState(true);
     } catch {
       if (!disposed) {
         callbacks.onRender3dState(false);
@@ -112,7 +123,9 @@ export function startPogoSession(
       };
       rafId = requestAnimationFrame(tick);
     } catch {
-      callbacks.onLoadFailed();
+      if (!disposed) {
+        callbacks.onLoadFailed();
+      }
     }
   }
 
