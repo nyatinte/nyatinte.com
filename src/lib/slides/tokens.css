@@ -3,7 +3,12 @@
   --slide-text: #fff;
   --slide-accent: #a1c8fe;
   --slide-muted: #a19c95;
+  --slide-surface: #5e5e5e;
+  --slide-ok: #8fd19e;
+  --slide-ng: #f28b82;
+  --slide-mark: rgb(161 200 254 / 45%);
   --slide-code-bg: #090b0a;
+  --slide-code-text: #fff;
   --slide-code-border: #434448;
   --slide-code-dots: #3a3a3a;
   --slide-callout-bg: #fff;
@@ -58,6 +63,25 @@
   --slide-refs-size: 30px;
   --slide-refs-line-height: 1.6;
   --slide-refs-gap: 16px;
+  --slide-page-number-size: 27px;
+  --slide-page-number-bottom: 40px;
+  --slide-icon-gap: 0.3em;
+  --slide-flow-item-width: 375px;
+  --slide-flow-item-min-height: 200px;
+  --slide-flow-item-padding: 28px;
+  --slide-flow-column-gap: 72px;
+  --slide-flow-row-gap: 56px;
+  --slide-flow-label-size: 35px;
+  --slide-flow-label-line-height: 1.4;
+  --slide-flow-icon-size: 64px;
+  --slide-flow-note-size: 27px;
+  --slide-flow-current-ring: 6px;
+  --slide-flow-token-size: 40px;
+  --slide-flow-todo-opacity: 0.25;
+  --slide-transition-duration: 280ms;
+  --slide-number-size: 360px;
+  --slide-center-note-gap: 48px;
+  --slide-number-weight: 700;
   --slide-meta-gap: 12px;
   --slide-fullscreen-inset: 24px;
   --slide-fullscreen-button-padding-inline: 18px;
@@ -65,4 +89,24 @@
   --slide-fullscreen-button-radius: 9999px;
   --slide-fullscreen-button-font-size: 14px;
   --slide-fullscreen-button-weight: 700;
+}
+
+:root:has(.slide-viewer[data-theme="light"]) {
+  --slide-bg: #f7f6f2;
+  --slide-text: #1f2023;
+  --slide-accent: #2b6cd4;
+  --slide-muted: #6f6a63;
+  --slide-surface: #e9e7e1;
+  --slide-ok: #2f8f57;
+  --slide-ng: #cf3f3f;
+  --slide-mark: rgb(255 212 71 / 60%);
+  --slide-callout-bg: #1f2023;
+  --slide-callout-text: #fff;
+  --slide-heading-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --slide-transition-duration: 0ms;
+  }
 }

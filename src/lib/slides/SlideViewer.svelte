@@ -5,22 +5,32 @@
   import "./tokens.css";
   import "./viewer.css";
   import "./layouts.css";
-  import { onMount, type Component } from "svelte";
+  import { flushSync, onMount, type Component } from "svelte";
   import { replaceState } from "$app/navigation";
   import { page } from "$app/state";
+  import type { SlideTheme } from "./decks";
+  import { moveSlidePosition, type SlideDirection } from "./navigation";
 
-  let { component: Deck, title }: { component: Component; title: string } =
-    $props();
+  let {
+    component: Deck,
+    theme,
+    title,
+  }: { component: Component; theme: SlideTheme; title: string } = $props();
 
   let viewport: HTMLDivElement | undefined = $state();
   let stage: HTMLDivElement | undefined = $state();
   let scale = $state(1);
-  let total = $state(0);
+  let stepCounts: Array<number> = $state([]);
+  let requestedStep = $state(0);
+  const total = $derived(stepCounts.length);
   let requestedPage = $state(readPageParam(page.url.searchParams.get("page")));
   let fullscreen = $state(false);
 
   const currentPage = $derived(
     total === 0 ? 1 : Math.min(Math.max(requestedPage, 1), total),
+  );
+  const currentStep = $derived(
+    Math.min(requestedStep, stepCounts[currentPage - 1] ?? 0),
   );
 
   function readPageParam(value: string | null) {
@@ -32,11 +42,69 @@
     scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
   }
 
-  function go(delta: number) {
+  function countSteps(slide: HTMLElement) {
+    if (slide.dataset.layout !== "flow") {
+      return 0;
+    }
+    return Math.max(slide.querySelectorAll(":scope > ul > li").length - 1, 0);
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function go(direction: SlideDirection) {
     if (total === 0) {
       return;
     }
-    requestedPage = Math.min(Math.max(currentPage + delta, 1), total);
+    const next = moveSlidePosition(
+      { page: currentPage, step: currentStep },
+      direction,
+      stepCounts,
+    );
+    const apply = () => {
+      requestedPage = next.page;
+      requestedStep = next.step;
+    };
+    if (
+      next.page === currentPage ||
+      prefersReducedMotion() ||
+      typeof document.startViewTransition !== "function"
+    ) {
+      apply();
+      return;
+    }
+    document.startViewTransition(() => {
+      flushSync(apply);
+    });
+  }
+
+  function updateFlow(slide: HTMLElement, activeStep: number | null) {
+    const list = slide.querySelector<HTMLElement>(":scope > ul");
+    if (!list) {
+      return;
+    }
+    const items = [...list.querySelectorAll<HTMLElement>(":scope > li")];
+    if (activeStep === null) {
+      delete list.dataset.step;
+      for (const item of items) {
+        delete item.dataset.state;
+      }
+      return;
+    }
+    list.dataset.step = String(activeStep);
+    for (const [index, item] of items.entries()) {
+      item.dataset.state =
+        index < activeStep ? "done" : index === activeStep ? "current" : "todo";
+    }
+    const current = items[activeStep];
+    if (current) {
+      list.style.setProperty(
+        "--flow-token-x",
+        `${current.offsetLeft + current.offsetWidth}px`,
+      );
+      list.style.setProperty("--flow-token-y", `${current.offsetTop}px`);
+    }
   }
 
   async function toggleFullscreen() {
@@ -92,12 +160,23 @@
       return;
     }
     const slides = [...stage.querySelectorAll<HTMLElement>(".slide")];
-    total = slides.length;
+    stepCounts = slides.map(countSteps);
+  });
+
+  $effect(() => {
+    if (!stage) {
+      return;
+    }
+    const slides = [...stage.querySelectorAll<HTMLElement>(".slide")];
     for (const [index, slide] of slides.entries()) {
-      if (index === currentPage - 1) {
+      const active = index === currentPage - 1;
+      if (active) {
         slide.dataset.active = "true";
       } else {
         delete slide.dataset.active;
+      }
+      if (slide.dataset.layout === "flow") {
+        updateFlow(slide, active ? currentStep : null);
       }
     }
   });
@@ -123,7 +202,7 @@
 <svelte:window onkeydown={onKeydown} onresize={updateScale} />
 <svelte:document onfullscreenchange={onFullscreenChange} />
 
-<div class="slide-viewer" bind:this={viewport}>
+<div class="slide-viewer" bind:this={viewport} data-theme={theme}>
   <div
     class="slide-stage"
     bind:this={stage}

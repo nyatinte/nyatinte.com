@@ -3,10 +3,15 @@ import { parse } from "yaml";
 import z from "zod/v4";
 import { splitFrontmatter } from "../log/frontmatter";
 
+export const SLIDE_THEMES = ["dark", "light"] as const;
+
+export type SlideTheme = (typeof SLIDE_THEMES)[number];
+
 export interface DeckMeta {
   date: string;
   description: string;
   id: string;
+  theme: SlideTheme;
   title: string;
 }
 
@@ -44,6 +49,7 @@ const deckFrontmatterSchema = z
   .object({
     date: isoDate,
     description: singleLine,
+    theme: z.enum(SLIDE_THEMES).default("dark"),
     title: singleLine,
   })
   .strict();

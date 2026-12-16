@@ -45,6 +45,17 @@ body:has(.slide-viewer) {
   transform-origin: center center;
 }
 
+.slide[data-active="true"][data-layout="scene"] img {
+  view-transition-name: slide-character;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(slide-character) {
+  animation-duration: var(--slide-transition-duration);
+  animation-timing-function: ease-out;
+}
+
 @media print {
   @page slide {
     size: 1920px 1080px;

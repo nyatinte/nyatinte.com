@@ -1,4 +1,5 @@
 import { splitFrontmatter } from "../log/frontmatter";
+import { assertSlideIcon, renderSlideIcon } from "./icons";
 
 export const SLIDE_LAYOUTS = [
   "title",
@@ -8,6 +9,8 @@ export const SLIDE_LAYOUTS = [
   "code",
   "scene",
   "refs",
+  "flow",
+  "number",
 ] as const;
 
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];
@@ -20,6 +23,14 @@ export interface SlideBlock {
 const layoutLinePattern = /^layout:\s*(\S+)\s*$/u;
 const fenceStartPattern = /^ {0,3}(?:(`{3,})[^`]*|(~{3,}).*)$/u;
 const fenceEndPattern = /^ {0,3}(`+|~+)[ \t]*$/u;
+const iconShortcodePattern = /:i-([a-z0-9-]+):/gu;
+const highlightPattern = /==([^=\n]+?)==/gu;
+const iconStart = "\uE000";
+const iconEnd = "\uE001";
+const highlightStart = "\uE002";
+const highlightEnd = "\uE003";
+const iconMarkerPattern = /\uE000([a-z0-9-]+)\uE001/gu;
+const inlineCodePattern = /(`+)[^`]*?\1/gu;
 
 interface OpenFence {
   char: string;
@@ -92,13 +103,65 @@ export function splitSlides(body: string): Array<SlideBlock> {
   return blocks;
 }
 
+function decorateText(text: string) {
+  return text
+    .replaceAll(iconShortcodePattern, (_, name: string) => {
+      assertSlideIcon(name);
+      return `${iconStart}${name}${iconEnd}`;
+    })
+    .replaceAll(
+      highlightPattern,
+      (_, content: string) => `${highlightStart}${content}${highlightEnd}`,
+    );
+}
+
+export function renderSlideDecorations(html: string) {
+  return html
+    .replaceAll(iconMarkerPattern, (_, name: string) => renderSlideIcon(name))
+    .replaceAll(highlightStart, "<mark>")
+    .replaceAll(highlightEnd, "</mark>");
+}
+
+function decorateLine(line: string) {
+  let result = "";
+  let cursor = 0;
+  for (const match of line.matchAll(inlineCodePattern)) {
+    result += decorateText(line.slice(cursor, match.index)) + match[0];
+    cursor = match.index + match[0].length;
+  }
+  return result + decorateText(line.slice(cursor));
+}
+
+export function decorateSlideMarkdown(markdown: string) {
+  let openFence: OpenFence | null = null;
+  return markdown
+    .split("\n")
+    .map((line) => {
+      if (openFence) {
+        if (closesFence(line, openFence)) {
+          openFence = null;
+        }
+        return line;
+      }
+      const fenceMatch = line.match(fenceStartPattern);
+      const opening = fenceMatch?.[1] ?? fenceMatch?.[2];
+      if (opening) {
+        openFence = { char: opening[0] ?? "", length: opening.length };
+        return line;
+      }
+      return decorateLine(line);
+    })
+    .join("\n");
+}
+
 export function transformSlideMarkdown(source: string) {
   const split = splitFrontmatter(source);
   const body = split ? split.body : source;
-  const sections = splitSlides(body)
+  const slides = splitSlides(body);
+  const sections = slides
     .map(
-      ({ layout, markdown }) =>
-        `<section class="slide" data-layout="${layout}">\n\n${markdown}\n\n</section>`,
+      ({ layout, markdown }, index) =>
+        `<section class="slide" data-layout="${layout}" data-page="${index + 1}" data-total="${slides.length}">\n\n${decorateSlideMarkdown(markdown)}\n\n</section>`,
     )
     .join("\n\n");
   return split
