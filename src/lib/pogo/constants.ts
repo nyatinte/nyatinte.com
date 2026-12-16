@@ -28,6 +28,8 @@ export const AIR_DRAG_X_PER_SEC = 1.0;
 export const AIR_DRAG_Y_PER_SEC = 0.2;
 
 export const BOOST_ROTATION_DEGREES = 285;
+export const BOOST_BURST_PARTICLE_COUNT = 12;
+export const BOOST_BURST_DURATION_MS = 420;
 
 export const BOOST_POWER_EXPONENT = 0.925;
 export const BOOST_POWER_COEFFICIENT = 1.65;

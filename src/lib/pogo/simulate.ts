@@ -101,6 +101,7 @@ export async function createPogoSimulation(
       const alpha = Math.min(1, Math.max(0, accumulatorMs / FIXED_STEP_MS));
       return {
         body: lerpPose(prevBodyPose, currBodyPose, alpha),
+        boostLaunchCount: state.boostLaunchCount,
         boostReady: state.boostState.ready,
         fixedStepHz: FIXED_STEP_HZ,
         grounded: state.phase !== "air",

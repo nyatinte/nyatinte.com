@@ -37,7 +37,7 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 3. 角速度を 0 にするのは壁・天井のスティックロックのみ。胴体中心の速度と面法線の内積 `v · n < 0`（面へ向かう速度）のときだけ角速度を 0 にし、面へ押す回転入力を無視する。離脱（`> 0`）・平行（`≈ 0`）ではロックしない。胴体接地後の先端着地リセットや `inputDir === 0` によるゼロ化は行わない。
 4. キーボードブースト列は 600°/s に再調整する。離陸 1691.67ms に対し回転開始を 120ms 前（1575.00ms）、離陸後 460ms まで保持し、回転開始から 575.00ms（2150.00ms）で `boostReady`、2675.00ms に左右とも着地角 ±2.4° でクリーン着地、3041.67ms にブースト離陸する。回転予算 1100.00ms に対する到達時間は 52.3% で余裕 47.7%（`R2 キーボードでブーストできる` テストで左右を確認）。
 
-## 定数一覧（`src/lib/pogo/constants.ts` 全 78 定数）
+## 定数一覧（`src/lib/pogo/constants.ts` 全 80 定数）
 
 出典区分は `レポート数式`（原レポートの数式から算出）、`レポート値`（原レポートに明記された値）、`pack計測・低信頼`（pack の単一コミュニティ測定など低信頼の計測由来）、`選択値 / chosen`（原レポートの範囲または未指定に対して本仕様・実装が選択した値）を表す。仕様節は S1 接地・ジャンプ、S2 ボンク、S3 回転、S4 ブーストへの対応を示す。
 
@@ -67,6 +67,8 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 | `AIR_DRAG_X_PER_SEC`                        | `1.0`                                                  | S1, S4 | 選択値 / chosen  | 空中のX方向線形抵抗係数 k_x。`dv/dt = g - k v` を軸別に適用                                                    |
 | `AIR_DRAG_Y_PER_SEC`                        | `0.2`                                                  | S1, S4 | 選択値 / chosen  | 空中のY方向線形抵抗係数 k_y。75m落下で276BP程度、5m落下で約86.5BPとなり90BP床を超えない                        |
 | `BOOST_ROTATION_DEGREES`                    | `285`                                                  | S4     | レポート値       | ブースト発動の実質回転閾値285°。645°／720°モードはスコープ外                                                   |
+| `BOOST_BURST_PARTICLE_COUNT`                | `12`                                                   | S4     | 選択値 / chosen  | ブースト離陸時のバースト火花パーティクル数                                                                     |
+| `BOOST_BURST_DURATION_MS`                   | `420`                                                  | S4     | 選択値 / chosen  | ブースト離陸時のバースト火花表示時間ms                                                                         |
 | `BOOST_POWER_EXPONENT`                      | `0.925`                                                | S4     | レポート数式     | `pow(vec_length(speed), 0.925) * 1.65`                                                                         |
 | `BOOST_POWER_COEFFICIENT`                   | `1.65`                                                 | S4     | レポート数式     | `pow(vec_length(speed), 0.925) * 1.65`                                                                         |
 | `BOOST_POWER_MAX`                           | `300`                                                  | S4     | レポート値       | 上限300BP（到達高57m、75m落下で到達）                                                                          |

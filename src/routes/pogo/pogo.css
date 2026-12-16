@@ -316,7 +316,8 @@
     pointer-events: none;
   }
 
-  .pogo-sparks[data-active="true"] {
+  .pogo-sparks[data-active="true"],
+  .pogo-sparks[data-burst-active="true"] {
     opacity: 1;
   }
 
@@ -336,6 +337,22 @@
     animation-delay: calc(var(--spark-index) * -0.08s);
   }
 
+  .pogo-burst-spark {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: #fef08a;
+    box-shadow: 0 0 6px #f59e0b;
+    opacity: 1;
+    transform: translate(-50%, -50%)
+      rotate(calc(var(--burst-index) * 360deg / var(--burst-count)))
+      translateY(-12px) scale(1);
+    animation: pogo-burst-expand var(--burst-duration, 420ms) ease-out forwards;
+  }
+
   @keyframes pogo-spark-flicker {
     from {
       opacity: 0.35;
@@ -350,9 +367,33 @@
     }
   }
 
+  @keyframes pogo-burst-expand {
+    from {
+      opacity: 1;
+      transform: translate(-50%, -50%)
+        rotate(calc(var(--burst-index) * 360deg / var(--burst-count)))
+        translateY(-12px) scale(1.15);
+    }
+
+    to {
+      opacity: 0;
+      transform: translate(-50%, -50%)
+        rotate(calc(var(--burst-index) * 360deg / var(--burst-count)))
+        translateY(-54px) scale(0.35);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .pogo-spark {
       animation: none;
+    }
+
+    .pogo-burst-spark {
+      animation: none;
+      opacity: 0.85;
+      transform: translate(-50%, -50%)
+        rotate(calc(var(--burst-index) * 360deg / var(--burst-count)))
+        translateY(-30px) scale(0.9);
     }
   }
 

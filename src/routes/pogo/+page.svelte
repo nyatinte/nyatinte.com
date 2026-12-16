@@ -33,6 +33,7 @@
   import PogoClear from "./pogo-clear.svelte";
   import PogoHud from "./pogo-hud.svelte";
   import PogoSky from "./pogo-sky.svelte";
+  import { createBoostBurstState, stepBoostBurst } from "./pogo-burst";
   import PogoSparks from "./pogo-sparks.svelte";
   import PogoStage from "./pogo-stage.svelte";
   import PogoTouchControls from "./pogo-touch-controls.svelte";
@@ -59,6 +60,8 @@
   let tipEl: HTMLDivElement | undefined = $state();
   let sparksEl: HTMLDivElement | undefined = $state();
   let boostReady = $state(false);
+  let boostLaunchCount = $state(0);
+  let boostBurst = $state(createBoostBurstState());
   let ouch = $state(false);
   let reachedGoal = $state(false);
   let physicsStepCount = $state(0);
@@ -83,6 +86,8 @@
     runTimer = idleRunTimer();
     const snapshot = simulation.step(0, pogoInputState(machine));
     lastResetCount = snapshot.resetCount;
+    boostLaunchCount = snapshot.boostLaunchCount;
+    boostBurst = createBoostBurstState(snapshot.boostLaunchCount);
     reachedGoal = snapshot.reachedGoal;
   }
   const pressedKeys = new SvelteSet<string>();
@@ -162,7 +167,10 @@
         sim.setTune(tuneOverrides);
         debugPolygons = sim.getTerrainPolylines();
         bestTimeMs = readBestTimeMs();
-        lastResetCount = sim.step(0, pogoInputState(machine)).resetCount;
+        const initSnapshot = sim.step(0, pogoInputState(machine));
+        lastResetCount = initSnapshot.resetCount;
+        boostLaunchCount = initSnapshot.boostLaunchCount;
+        boostBurst = createBoostBurstState(initSnapshot.boostLaunchCount);
         ready = true;
         const tick = (timestamp: number): void => {
           if (disposed) {
@@ -187,6 +195,12 @@
           }
           runTimer = nextTimer;
           boostReady = snapshot.boostReady;
+          boostLaunchCount = snapshot.boostLaunchCount;
+          boostBurst = stepBoostBurst(
+            boostBurst,
+            snapshot.boostLaunchCount,
+            clampedDtMs,
+          );
           ouch = snapshot.ouch;
           reachedGoal = snapshot.reachedGoal;
           physicsStepCount = snapshot.physicsStepCount;
@@ -245,6 +259,7 @@
     aria-label="ポゴ物理ステージ"
     bind:this={viewportEl}
     class="pogo-viewport"
+    data-boost-launch-count={boostLaunchCount}
   >
     <PogoSky />
     {#if reachedGoal}
@@ -279,7 +294,11 @@
       ></div>
       <PogoStage debugPolygons={debugEnabled ? debugPolygons : []} />
       <div aria-hidden="true" bind:this={sparksEl} class="pogo-sparks-anchor">
-        <PogoSparks active={boostReady} />
+        <PogoSparks
+          active={boostReady}
+          burstActive={boostBurst.active}
+          burstId={boostBurst.burstId}
+        />
       </div>
       <div
         bind:this={tipEl}

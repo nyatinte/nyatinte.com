@@ -13,6 +13,7 @@ export type SimulationState = {
   impactSpeedPxPerSec: number;
   launchOnRelease: boolean;
   boostState: BoostState;
+  boostLaunchCount: number;
   previousLaunchBoosted: boolean;
   ouchFlashRemainingMs: number;
   springLockRemainingMs: number;
@@ -32,6 +33,7 @@ export type SimulationState = {
 export function createSimulationState(): SimulationState {
   return {
     appliedAngularDegPerSec: 0,
+    boostLaunchCount: 0,
     boostState: createBoostState(),
     chargeMs: 0,
     compressionPx: 0,

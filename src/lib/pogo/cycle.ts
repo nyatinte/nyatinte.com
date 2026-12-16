@@ -62,6 +62,9 @@ function launch(
 ): void {
   const launchBoost = consumeBoostOnLaunch(state.boostState, input.jump);
   state.boostState = launchBoost.nextState;
+  if (launchBoost.boosted) {
+    state.boostLaunchCount += 1;
+  }
   const consecutiveBoost = launchBoost.boosted && state.previousLaunchBoosted;
   const speedPxPerSec = computeLaunchSpeedPxPerSec({
     boosted: launchBoost.boosted,

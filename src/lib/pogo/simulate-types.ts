@@ -10,6 +10,7 @@ export type PogoInputState = {
 
 export type PogoSnapshot = {
   readonly body: Pose;
+  readonly boostLaunchCount: number;
   readonly boostReady: boolean;
   readonly fixedStepHz: number;
   readonly grounded: boolean;
