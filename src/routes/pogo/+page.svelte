@@ -9,9 +9,8 @@
     GRID_MAX_Y,
     GRID_MIN_X,
     GRID_MIN_Y,
-    MAX_FRAME_DT_MS,
+    MODEL_CANVAS_SIZE_PX,
   } from "../../lib/pogo/constants";
-  import { createCameraState } from "../../lib/pogo/camera";
   import type { Point2D } from "../../lib/pogo/coords";
   import {
     applyPogoInput,
@@ -30,23 +29,16 @@
   import type { PogoSimulation } from "../../lib/pogo/simulate-types";
   import { mergeTune, type PogoTuneOverrides } from "../../lib/pogo/tune";
   import type { PageProps } from "./$types";
+  import { createBoostBurstState, stepBoostBurst } from "./pogo-burst";
   import PogoClear from "./pogo-clear.svelte";
   import PogoHud from "./pogo-hud.svelte";
+  import { startPogoSession } from "./pogo-session";
   import PogoSky from "./pogo-sky.svelte";
-  import { createBoostBurstState, stepBoostBurst } from "./pogo-burst";
   import PogoSparks from "./pogo-sparks.svelte";
   import PogoStage from "./pogo-stage.svelte";
   import PogoTouchControls from "./pogo-touch-controls.svelte";
-  import { applyTransforms } from "./pogo-transforms";
   import PogoTuneGate from "./pogo-tune-gate.svelte";
-  import {
-    GOAL_ZONE,
-    SPAWN,
-    STAGE_BOUNDS,
-    STAGE_HEIGHT,
-    STAGE_TERRAIN,
-    STAGE_WIDTH,
-  } from "./stage-layout";
+  import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage-layout";
   import "./pogo.css";
   let { data }: PageProps = $props();
   const debugEnabled = $derived(page.url.searchParams.get("debug") === "1");
@@ -59,6 +51,7 @@
   let stickEl: HTMLDivElement | undefined = $state();
   let tipEl: HTMLDivElement | undefined = $state();
   let sparksEl: HTMLDivElement | undefined = $state();
+  let canvas3dEl: HTMLCanvasElement | undefined = $state();
   let boostReady = $state(false);
   let boostLaunchCount = $state(0);
   let boostBurst = $state(createBoostBurstState());
@@ -68,6 +61,7 @@
   let debugPolygons: ReadonlyArray<ReadonlyArray<Point2D>> = $state([]);
   let ready = $state(false);
   let loadFailed = $state(false);
+  let render3dReady = $state(false);
   let tuneOverrides: PogoTuneOverrides = $state({});
   const tunables = $derived(mergeTune(tuneOverrides));
   let runTimer = $state(idleRunTimer());
@@ -130,57 +124,22 @@
     if (!viewportEl || !worldEl || !bodyEl || !stickEl || !tipEl || !sparksEl) {
       return;
     }
-    const currentViewport = viewportEl;
-    const currentWorld = worldEl;
-    const currentBody = bodyEl;
-    const currentStick = stickEl;
-    const currentTip = tipEl;
-    const currentSparks = sparksEl;
-    let disposed = false;
-    let rafId = 0;
-    let lastTimestamp = 0;
-    const camera = createCameraState(SPAWN);
-    const rig = {
-      body: currentBody,
-      sparks: currentSparks,
-      stick: currentStick,
-      tip: currentTip,
-      viewport: currentViewport,
-      world: currentWorld,
-    };
-    async function start(): Promise<void> {
-      currentWorld.style.transform = "none";
-      try {
-        const { createPogoSimulation } =
-          await import("../../lib/pogo/simulate");
-        const sim = await createPogoSimulation({
-          goalZone: GOAL_ZONE,
-          spawn: SPAWN,
-          stageBounds: STAGE_BOUNDS,
-          terrain: [STAGE_TERRAIN],
-        });
-        if (disposed) {
-          sim.destroy();
-          return;
-        }
-        simulation = sim;
-        sim.setTune(tuneOverrides);
-        debugPolygons = sim.getTerrainPolylines();
-        bestTimeMs = readBestTimeMs();
-        const initSnapshot = sim.step(0, pogoInputState(machine));
-        lastResetCount = initSnapshot.resetCount;
-        boostLaunchCount = initSnapshot.boostLaunchCount;
-        boostBurst = createBoostBurstState(initSnapshot.boostLaunchCount);
-        ready = true;
-        const tick = (timestamp: number): void => {
-          if (disposed) {
-            return;
-          }
-          const dtMs = lastTimestamp === 0 ? 0 : timestamp - lastTimestamp;
-          lastTimestamp = timestamp;
-          const clampedDtMs = Math.min(MAX_FRAME_DT_MS, Math.max(0, dtMs));
+    return startPogoSession(
+      {
+        body: bodyEl,
+        canvas3d: canvas3dEl,
+        sparks: sparksEl,
+        stick: stickEl,
+        tip: tipEl,
+        viewport: viewportEl,
+        world: worldEl,
+      },
+      {
+        getInput: () => pogoInputState(machine),
+        getPressedKeys: () => pressedKeys,
+        getTuneOverrides: () => tuneOverrides,
+        onFrame: (snapshot, clampedDtMs) => {
           const input = pogoInputState(machine);
-          const snapshot = sim.step(dtMs, input);
           const inputActive = input.jump || input.left || input.right;
           const reset = snapshot.resetCount !== lastResetCount;
           lastResetCount = snapshot.resetCount;
@@ -204,27 +163,24 @@
           ouch = snapshot.ouch;
           reachedGoal = snapshot.reachedGoal;
           physicsStepCount = snapshot.physicsStepCount;
-          applyTransforms(
-            rig,
-            camera,
-            pressedKeys,
-            snapshot,
-            clampedDtMs / 1000,
-          );
-          rafId = requestAnimationFrame(tick);
-        };
-        rafId = requestAnimationFrame(tick);
-      } catch {
-        loadFailed = true;
-      }
-    }
-    void start();
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(rafId);
-      simulation?.destroy();
-      simulation = null;
-    };
+        },
+        onLoadFailed: () => {
+          loadFailed = true;
+        },
+        onReady: (sim, polygons, initSnapshot) => {
+          simulation = sim;
+          debugPolygons = polygons;
+          bestTimeMs = readBestTimeMs();
+          lastResetCount = initSnapshot.resetCount;
+          boostLaunchCount = initSnapshot.boostLaunchCount;
+          boostBurst = createBoostBurstState(initSnapshot.boostLaunchCount);
+          ready = true;
+        },
+        onRender3dState: (active) => {
+          render3dReady = active;
+        },
+      },
+    );
   });
 </script>
 
@@ -260,6 +216,7 @@
     bind:this={viewportEl}
     class="pogo-viewport"
     data-boost-launch-count={boostLaunchCount}
+    data-render-mode={render3dReady ? "3d" : "2d"}
   >
     <PogoSky />
     {#if reachedGoal}
@@ -293,6 +250,14 @@
         style:inset-inline-start="{GRID_MIN_X}px"
       ></div>
       <PogoStage debugPolygons={debugEnabled ? debugPolygons : []} />
+      <canvas
+        aria-hidden="true"
+        bind:this={canvas3dEl}
+        class="pogo-canvas-3d"
+        height={MODEL_CANVAS_SIZE_PX}
+        hidden={!render3dReady}
+        width={MODEL_CANVAS_SIZE_PX}
+      ></canvas>
       <div aria-hidden="true" bind:this={sparksEl} class="pogo-sparks-anchor">
         <PogoSparks
           active={boostReady}
@@ -305,18 +270,21 @@
         class="pogo-tip"
         data-boost-ready={boostReady}
         data-ouch={ouch}
+        hidden={render3dReady}
       ></div>
       <div
         bind:this={stickEl}
         class="pogo-stick"
         data-boost-ready={boostReady}
         data-ouch={ouch}
+        hidden={render3dReady}
       ></div>
       <div
         bind:this={bodyEl}
         class="pogo-body"
         data-boost-ready={boostReady}
         data-ouch={ouch}
+        hidden={render3dReady}
       ></div>
     </div>
   </div>

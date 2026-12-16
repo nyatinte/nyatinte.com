@@ -1,0 +1,280 @@
+import { MODEL_CANVAS_SIZE_PX } from "./constants";
+import { parseGlb, type GlbPartRole, type ParsedGlbModel } from "./glb-parser";
+import {
+  buildNodeMatrices,
+  computeCompressionRatio,
+  type ModelRenderPose,
+} from "./model-transform";
+import type { PogoSnapshot } from "./simulate-types";
+import {
+  linkPogoProgram,
+  type Canvas3DTarget,
+  type GlLike,
+} from "./webgl-program";
+
+export type { Canvas3DTarget, GlLike } from "./webgl-program";
+
+export type PogoRenderer3D = {
+  destroy(): void;
+  isLost(): boolean;
+  render(pose: ModelRenderPose): void;
+  renderSnapshot(snapshot: PogoSnapshot): void;
+};
+
+export type Renderer3DOptions = {
+  readonly fetchImpl?: typeof fetch;
+  readonly modelUrl?: string;
+  readonly onContextLost?: () => void;
+};
+
+type GpuPrimitive = {
+  readonly indexBuffer: WebGLBuffer;
+  readonly indexCount: number;
+  readonly indexType: number;
+  readonly materialIndex: number;
+  readonly normalBuffer: WebGLBuffer;
+  readonly positionBuffer: WebGLBuffer;
+};
+
+type GpuNode = {
+  readonly name: string;
+  readonly offset: readonly [number, number, number];
+  readonly primitives: ReadonlyArray<GpuPrimitive>;
+  readonly role: GlbPartRole;
+};
+
+type NodeTint = {
+  readonly color: readonly [number, number, number];
+  readonly mix: number;
+};
+
+function tintForNode(role: GlbPartRole, pose: ModelRenderPose): NodeTint {
+  if (pose.ouch) {
+    return { color: [0.95, 0.22, 0.22], mix: 0.45 };
+  }
+  if (pose.boostReady && (role === "tip" || role === "spring")) {
+    return { color: [0.99, 0.82, 0.12], mix: 0.7 };
+  }
+  return { color: [0, 0, 0], mix: 0 };
+}
+
+function uploadModelNodes(
+  gl: GlLike,
+  model: ParsedGlbModel,
+): {
+  readonly buffers: ReadonlyArray<WebGLBuffer>;
+  readonly nodes: ReadonlyArray<GpuNode>;
+} | null {
+  const nodes: Array<GpuNode> = [];
+  const buffers: Array<WebGLBuffer> = [];
+
+  for (const node of model.nodes) {
+    const primitives: Array<GpuPrimitive> = [];
+    for (const prim of node.primitives) {
+      const positionBuffer = gl.createBuffer();
+      const normalBuffer = gl.createBuffer();
+      const indexBuffer = gl.createBuffer();
+      if (!positionBuffer || !normalBuffer || !indexBuffer) {
+        for (const buf of buffers) {
+          gl.deleteBuffer(buf);
+        }
+        if (positionBuffer) {
+          gl.deleteBuffer(positionBuffer);
+        }
+        if (normalBuffer) {
+          gl.deleteBuffer(normalBuffer);
+        }
+        if (indexBuffer) {
+          gl.deleteBuffer(indexBuffer);
+        }
+        return null;
+      }
+      buffers.push(positionBuffer, normalBuffer, indexBuffer);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, prim.positions, gl.STATIC_DRAW);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, prim.normals, gl.STATIC_DRAW);
+
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, prim.indices, gl.STATIC_DRAW);
+
+      primitives.push({
+        indexBuffer,
+        indexCount: prim.indices.length,
+        indexType:
+          prim.indices.BYTES_PER_ELEMENT === 4
+            ? gl.UNSIGNED_INT
+            : gl.UNSIGNED_SHORT,
+        materialIndex: prim.materialIndex,
+        normalBuffer,
+        positionBuffer,
+      });
+    }
+    nodes.push({
+      name: node.name,
+      offset: node.offset,
+      primitives,
+      role: node.role,
+    });
+  }
+
+  return { buffers, nodes };
+}
+
+export function createPogoRenderer3D(
+  canvas: Canvas3DTarget,
+  model: ParsedGlbModel,
+  options?: Renderer3DOptions,
+): PogoRenderer3D | null {
+  const contextOptions: WebGLContextAttributes = {
+    alpha: true,
+    antialias: true,
+    depth: true,
+    premultipliedAlpha: true,
+  };
+  const maybeGl =
+    canvas.getContext("webgl2", contextOptions) ??
+    canvas.getContext("webgl", contextOptions);
+  if (!maybeGl) {
+    return null;
+  }
+  const gl = maybeGl;
+
+  const program = linkPogoProgram(gl);
+  if (!program) {
+    return null;
+  }
+
+  const aPosition = gl.getAttribLocation(program, "aPosition");
+  const aNormal = gl.getAttribLocation(program, "aNormal");
+  const uMvp = gl.getUniformLocation(program, "uMvp");
+  const uNormalMatrix = gl.getUniformLocation(program, "uNormalMatrix");
+  const uBaseColor = gl.getUniformLocation(program, "uBaseColor");
+  const uMetallic = gl.getUniformLocation(program, "uMetallic");
+  const uTint = gl.getUniformLocation(program, "uTint");
+  const uTintMix = gl.getUniformLocation(program, "uTintMix");
+
+  if (aPosition < 0 || aNormal < 0 || !uMvp || !uNormalMatrix || !uBaseColor) {
+    gl.deleteProgram(program);
+    return null;
+  }
+
+  const uploaded = uploadModelNodes(gl, model);
+  if (!uploaded) {
+    gl.deleteProgram(program);
+    return null;
+  }
+
+  let lost = false;
+  let destroyed = false;
+
+  const handleContextLost = (event: Event): void => {
+    event.preventDefault();
+    lost = true;
+    options?.onContextLost?.();
+  };
+  canvas.addEventListener("webglcontextlost", handleContextLost);
+
+  function syncViewport(): void {
+    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    const targetSize = Math.round(MODEL_CANVAS_SIZE_PX * dpr);
+    if (canvas.width !== targetSize || canvas.height !== targetSize) {
+      canvas.width = targetSize;
+      canvas.height = targetSize;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  function render(pose: ModelRenderPose): void {
+    if (lost || destroyed || gl.isContextLost()) {
+      return;
+    }
+    syncViewport();
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(program);
+    gl.enableVertexAttribArray(aPosition);
+    gl.enableVertexAttribArray(aNormal);
+
+    const canvasHalfPx = MODEL_CANVAS_SIZE_PX / 2;
+    for (let i = 0; i < uploaded!.nodes.length; i += 1) {
+      const gpuNode = uploaded!.nodes[i];
+      const modelNode = model.nodes[i];
+      const matrices = buildNodeMatrices(model, modelNode, pose, canvasHalfPx);
+      gl.uniformMatrix4fv(uMvp, false, matrices.mvp);
+      gl.uniformMatrix3fv(uNormalMatrix, false, matrices.normalMat);
+      const tint = tintForNode(gpuNode.role, pose);
+      if (uTint) {
+        gl.uniform3fv(uTint, tint.color);
+      }
+      if (uTintMix) {
+        gl.uniform1f(uTintMix, tint.mix);
+      }
+
+      for (const prim of gpuNode.primitives) {
+        const mat = model.materials[prim.materialIndex] ?? model.materials[0];
+        gl.uniform4fv(uBaseColor, mat.baseColor);
+        if (uMetallic) {
+          gl.uniform1f(uMetallic, mat.metallicFactor);
+        }
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, prim.positionBuffer);
+        gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, prim.normalBuffer);
+        gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, prim.indexBuffer);
+        gl.drawElements(gl.TRIANGLES, prim.indexCount, prim.indexType, 0);
+      }
+    }
+  }
+
+  return {
+    destroy(): void {
+      if (destroyed) {
+        return;
+      }
+      destroyed = true;
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      for (const buf of uploaded.buffers) {
+        gl.deleteBuffer(buf);
+      }
+      gl.deleteProgram(program);
+    },
+    isLost: () => lost,
+    render,
+    renderSnapshot(snapshot: PogoSnapshot): void {
+      render({
+        angleRad: snapshot.body.angleRad,
+        boostReady: snapshot.boostReady,
+        compressionRatio: computeCompressionRatio(snapshot.body, snapshot.tip),
+        ouch: snapshot.ouch,
+        tipX: snapshot.tip.x,
+        tipY: snapshot.tip.y,
+      });
+    },
+  };
+}
+
+export async function mountPogoRenderer3D(
+  canvas: Canvas3DTarget,
+  options?: Renderer3DOptions,
+): Promise<PogoRenderer3D | null> {
+  try {
+    const fetchFn = options?.fetchImpl ?? globalThis.fetch;
+    const response = await fetchFn(options?.modelUrl ?? "/pogo/pogo-model.glb");
+    if (!response.ok) {
+      return null;
+    }
+    const model = parseGlb(await response.arrayBuffer());
+    return createPogoRenderer3D(canvas, model, options);
+  } catch {
+    return null;
+  }
+}

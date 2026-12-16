@@ -106,3 +106,9 @@ export const GRID_MIN_X = -4000;
 export const GRID_MAX_X = 6000;
 export const GRID_MIN_Y = -4000;
 export const GRID_MAX_Y = 4000;
+
+export const MODEL_VISUAL_HEIGHT_PX =
+  BODY_TO_TIP_PX + PLAYER_HEIGHT / 2 + TIP_RADIUS;
+export const MODEL_CANVAS_SIZE_PX = 180;
+export const MODEL_YAW_RAD = Math.PI / 2;
+export const MODEL_MAX_COMPRESSION_OFFSET = 0.18;

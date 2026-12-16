@@ -241,6 +241,24 @@
     transition: fill var(--home-theme-duration) var(--home-theme-easing);
   }
 
+  .pogo-canvas-3d {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 180px;
+    block-size: 180px;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .pogo-canvas-3d[hidden],
+  .pogo-body[hidden],
+  .pogo-stick[hidden],
+  .pogo-tip[hidden] {
+    display: none;
+  }
+
   .pogo-body {
     position: absolute;
     z-index: 3;

@@ -37,7 +37,7 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 3. 角速度を 0 にするのは壁・天井のスティックロックのみ。胴体中心の速度と面法線の内積 `v · n < 0`（面へ向かう速度）のときだけ角速度を 0 にし、面へ押す回転入力を無視する。離脱（`> 0`）・平行（`≈ 0`）ではロックしない。胴体接地後の先端着地リセットや `inputDir === 0` によるゼロ化は行わない。
 4. キーボードブースト列は 600°/s に再調整する。離陸 1691.67ms に対し回転開始を 120ms 前（1575.00ms）、離陸後 460ms まで保持し、回転開始から 575.00ms（2150.00ms）で `boostReady`、2675.00ms に左右とも着地角 ±2.4° でクリーン着地、3041.67ms にブースト離陸する。回転予算 1100.00ms に対する到達時間は 52.3% で余裕 47.7%（`R2 キーボードでブーストできる` テストで左右を確認）。
 
-## 定数一覧（`src/lib/pogo/constants.ts` 全 80 定数）
+## 定数一覧（`src/lib/pogo/constants.ts` 全 84 定数）
 
 出典区分は `レポート数式`（原レポートの数式から算出）、`レポート値`（原レポートに明記された値）、`pack計測・低信頼`（pack の単一コミュニティ測定など低信頼の計測由来）、`選択値 / chosen`（原レポートの範囲または未指定に対して本仕様・実装が選択した値）を表す。仕様節は S1 接地・ジャンプ、S2 ボンク、S3 回転、S4 ブーストへの対応を示す。
 
@@ -123,6 +123,10 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 | `GRID_MAX_X`                                | `6000`                                                 | S1–S4  | 選択値 / chosen  | メモリグリッド最大X                                                                                            |
 | `GRID_MIN_Y`                                | `-4000`                                                | S1–S4  | 選択値 / chosen  | メモリグリッド最小Y                                                                                            |
 | `GRID_MAX_Y`                                | `4000`                                                 | S1–S4  | 選択値 / chosen  | メモリグリッド最大Y                                                                                            |
+| `MODEL_VISUAL_HEIGHT_PX`                    | `73`                                                   | S1–S4  | 選択値 / chosen  | 3Dモデルの視覚的基準高さpx（`BODY_TO_TIP_PX + PLAYER_HEIGHT / 2 + TIP_RADIUS`）                                |
+| `MODEL_CANVAS_SIZE_PX`                      | `180`                                                  | S1–S4  | 選択値 / chosen  | 3Dキャラクター描画用キャンバスの辺長px                                                                         |
+| `MODEL_YAW_RAD`                             | `Math.PI / 2`                                          | S1–S4  | 選択値 / chosen  | 横向き表示のY軸回転角rad（`+Z`正面を`+X`右向きへ揃える）                                                       |
+| `MODEL_MAX_COMPRESSION_OFFSET`              | `0.18`                                                 | S1     | 選択値 / chosen  | 接地圧縮時の`UpperRig`最大沈み込み量（モデル単位）                                                             |
 
 ## 実装メモ
 
