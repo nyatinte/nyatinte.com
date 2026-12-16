@@ -163,6 +163,7 @@ export function createPogoWorld(
   );
 
   let pivot: ImpulseJoint | null = null;
+  let pivotAnchor: Point2D | null = null;
 
   function jointLengthM(): number {
     const torso = torsoBody.translation();
@@ -179,6 +180,9 @@ export function createPogoWorld(
   });
 
   function removePivot(): void {
+    torsoBody.setGravityScale(1, true);
+    stickBody.setGravityScale(1, true);
+    pivotAnchor = null;
     if (!pivot) {
       return;
     }
@@ -225,9 +229,14 @@ export function createPogoWorld(
         return;
       }
       const tip = stickBody.translation();
+      pivotAnchor = { x: tip.x, y: tip.y };
+      torsoBody.setGravityScale(0, true);
+      stickBody.setGravityScale(0, true);
+      torsoBody.setLinvel({ x: 0, y: 0 }, true);
+      stickBody.setLinvel({ x: 0, y: 0 }, true);
       const pivotData = api.JointData.revolute(
         { x: 0, y: 0 },
-        { x: tip.x, y: tip.y },
+        { x: pivotAnchor.x, y: pivotAnchor.y },
       );
       pivot = world.createImpulseJoint(pivotData, stickBody, terrainBody, true);
     },
@@ -246,8 +255,8 @@ export function createPogoWorld(
       stickBody.setAngvel(angvel, true);
     },
     setChargingAngle(angleRad: number, revertAngleRad: number): boolean {
+      const tip = pivotAnchor ?? stickBody.translation();
       const poseAt = (targetAngleRad: number) => {
-        const tip = stickBody.translation();
         const lengthM = jointLengthM();
         const rapierAngle = stageAngleToRapier(targetAngleRad);
         return {
@@ -278,6 +287,10 @@ export function createPogoWorld(
         }
       }
       const applied = collides ? poseAt(revertAngleRad) : proposed;
+      if (pivotAnchor) {
+        stickBody.setTranslation(pivotAnchor, true);
+        stickBody.setLinvel({ x: 0, y: 0 }, true);
+      }
       torsoBody.setTranslation(applied.position, true);
       torsoBody.setRotation(applied.rapierAngle, true);
       stickBody.setRotation(applied.rapierAngle, true);

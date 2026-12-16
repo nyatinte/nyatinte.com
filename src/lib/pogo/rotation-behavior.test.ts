@@ -5,7 +5,7 @@ import {
   FIXED_STEP_MS,
   FIXED_STEP_SEC,
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-  TIP_ALIGN_MAX_ANGLE_DEG,
+  PLANTED_LEAN_MAX_DEG,
   TIP_RADIUS,
 } from "./constants";
 import { stepPogo } from "./cycle";
@@ -23,8 +23,6 @@ const SPAWN = { x: 200, y: PAD_Y };
 const KEYBOARD_SPAWN = { x: 0, y: PAD_Y };
 const NONE: PogoInputState = { jump: false, left: false, right: false };
 const HOLD: PogoInputState = { jump: true, left: false, right: false };
-const HOLD_RIGHT: PogoInputState = { jump: true, left: false, right: true };
-const HOLD_LEFT: PogoInputState = { jump: true, left: true, right: false };
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 1760, maxY: 1980, minX: 80, minY: -4000 };
 const KEYBOARD_STAGE_BOUNDS = {
@@ -224,92 +222,6 @@ async function runKeyboardBoost(
   }
 }
 
-async function recoverFromBonk(direction: "left" | "right"): Promise<void> {
-  const bonkInput = direction === "right" ? HOLD_RIGHT : HOLD_LEFT;
-  const wallX = direction === "right" ? 208 : 192;
-  const bonkConfig: PogoSimulationConfig = {
-    goalZone: GOAL_ZONE,
-    spawn: { x: 200, y: 200 },
-    stageBounds: STAGE_BOUNDS,
-    terrain: [
-      {
-        closed: false,
-        points: [
-          { x: 0, y: 380 },
-          { x: 800, y: 380 },
-        ],
-      },
-      {
-        closed: false,
-        points: [
-          { x: wallX, y: 100 },
-          { x: wallX, y: 180 },
-        ],
-      },
-    ],
-  };
-  const sim = await createPogoSimulation(bonkConfig);
-  try {
-    let bonked = false;
-    let flatAtMs = Number.NaN;
-    let flatAngleRad = 0;
-    let prevOuch = false;
-    for (let step = 0; step < 600; step += 1) {
-      const snapshot = sim.step(FIXED_STEP_MS, bonkInput);
-      if (snapshot.ouch && !prevOuch) {
-        bonked = true;
-      }
-      if (
-        bonked &&
-        !snapshot.ouch &&
-        !snapshot.grounded &&
-        Math.abs(Math.abs(snapshot.body.angleRad) - Math.PI / 2) < 0.02
-      ) {
-        flatAtMs = (step + 1) * FIXED_STEP_MS;
-        flatAngleRad = snapshot.body.angleRad;
-        break;
-      }
-      prevOuch = snapshot.ouch;
-    }
-    expect(Number.isFinite(flatAtMs)).toBe(true);
-
-    const direction = flatAngleRad > 0 ? -1 : 1;
-    const recoveryInput = direction > 0 ? HOLD_RIGHT : HOLD_LEFT;
-    let wasGrounded = false;
-    let released = false;
-    let uprightMs = Number.NaN;
-    let hopMs = Number.NaN;
-    let hopAngleRad = Number.NaN;
-    let lastAngleRad = flatAngleRad;
-    const releaseAngleRad = (TIP_ALIGN_MAX_ANGLE_DEG * Math.PI) / 180;
-    for (let step = 0; step < 240; step += 1) {
-      if (!released && Math.abs(lastAngleRad) <= releaseAngleRad) {
-        released = true;
-      }
-      const input = released ? HOLD : recoveryInput;
-      const snapshot = sim.step(FIXED_STEP_MS, input);
-      const elapsedMs = (step + 1) * FIXED_STEP_MS;
-      lastAngleRad = snapshot.body.angleRad;
-      if (Number.isNaN(uprightMs) && Math.abs(snapshot.body.angleRad) <= 0.1) {
-        uprightMs = elapsedMs;
-      }
-      if (!snapshot.grounded && wasGrounded && !snapshot.ouch) {
-        hopMs = elapsedMs;
-        hopAngleRad = snapshot.body.angleRad;
-        break;
-      }
-      wasGrounded = snapshot.grounded;
-    }
-    expect(uprightMs).toBeLessThanOrEqual(1000);
-    expect(hopMs).toBeLessThanOrEqual(1500);
-    expect(Math.abs((hopAngleRad * 180) / Math.PI)).toBeLessThanOrEqual(
-      TIP_ALIGN_MAX_ANGLE_DEG,
-    );
-  } finally {
-    sim.destroy();
-  }
-}
-
 beforeAll(async () => {
   await loadRapier();
 });
@@ -323,7 +235,7 @@ describe("R2 キーボードブースト", () => {
       expect(result.releaseStep, direction).toBeLessThan(result.landingStep);
       expect(result.landingReady, direction).toBe(true);
       expect(Math.abs(result.landingAlignDeg), direction).toBeLessThanOrEqual(
-        TIP_ALIGN_MAX_ANGLE_DEG,
+        PLANTED_LEAN_MAX_DEG,
       );
       expect(result.boostedLaunch, direction).toBe(true);
       expect(result.boostReadyAfterLaunch, direction).toBe(false);
@@ -336,13 +248,6 @@ describe("R2 キーボードブースト", () => {
         apexPxFromBp(BOOST_POWER_NORMAL_FLOOR),
       );
     }
-  });
-});
-
-describe("R7 ボンク 平地からの復帰", () => {
-  it("R7 ボンク 倒れた後も回転キーを保持して1秒以内に起き上がり直後に再ホップする", async () => {
-    await recoverFromBonk("right");
-    await recoverFromBonk("left");
   });
 });
 

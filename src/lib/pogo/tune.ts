@@ -1,7 +1,5 @@
 import {
   BOOST_COMPRESSION_PX,
-  CHARGED_STEEP_ALIGN_PENALTY_DEG,
-  CHARGED_STEEP_SLOPE_DEG,
   CHARGED_COMPRESSION_PX,
   CHARGE_FULL_MS,
   GROUND_CONTACT_BASE_MS,
@@ -14,7 +12,6 @@ import {
   ROTATION_MAX_DEG_PER_SEC,
   ROTATION_RAMP_SEC,
   ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-  TIP_ALIGN_MAX_ANGLE_DEG,
   UNCHARGED_COMPRESSION_PX,
 } from "./constants";
 
@@ -22,8 +19,6 @@ export type PogoTunables = {
   readonly boostCompressionPx: number;
   readonly chargedCompressionPx: number;
   readonly chargeFullMs: number;
-  readonly chargedSteepAlignPenaltyDeg: number;
-  readonly chargedSteepSlopeDeg: number;
   readonly groundContactBaseMs: number;
   readonly groundContactFallMsPer100PxPerSec: number;
   readonly groundContactMaxMs: number;
@@ -33,7 +28,6 @@ export type PogoTunables = {
   readonly rotationMaxDegPerSec: number;
   readonly rotationRampSec: number;
   readonly rotationReleaseDecelDegPerSec2: number;
-  readonly tipAlignMaxAngleDeg: number;
   readonly unchargedCompressionPx: number;
 };
 
@@ -153,30 +147,6 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     step: 10,
     unit: "ms",
   },
-  {
-    key: "tipAlignMaxAngleDeg",
-    label: "着地の角度上限",
-    max: 90,
-    min: 0,
-    step: 1,
-    unit: "°",
-  },
-  {
-    key: "chargedSteepSlopeDeg",
-    label: "チャージ時の急斜面しきい値",
-    max: 90,
-    min: 0,
-    step: 1,
-    unit: "°",
-  },
-  {
-    key: "chargedSteepAlignPenaltyDeg",
-    label: "急斜面チャージの角度ペナルティ",
-    max: 50,
-    min: 0,
-    step: 1,
-    unit: "°",
-  },
 ];
 
 export function defaultTunables(): PogoTunables {
@@ -184,8 +154,6 @@ export function defaultTunables(): PogoTunables {
     boostCompressionPx: BOOST_COMPRESSION_PX,
     chargedCompressionPx: CHARGED_COMPRESSION_PX,
     chargeFullMs: CHARGE_FULL_MS,
-    chargedSteepAlignPenaltyDeg: CHARGED_STEEP_ALIGN_PENALTY_DEG,
-    chargedSteepSlopeDeg: CHARGED_STEEP_SLOPE_DEG,
     groundContactBaseMs: GROUND_CONTACT_BASE_MS,
     groundContactFallMsPer100PxPerSec:
       GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC,
@@ -196,7 +164,6 @@ export function defaultTunables(): PogoTunables {
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
     rotationRampSec: ROTATION_RAMP_SEC,
     rotationReleaseDecelDegPerSec2: ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-    tipAlignMaxAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG,
     unchargedCompressionPx: UNCHARGED_COMPRESSION_PX,
   };
 }

@@ -3,32 +3,18 @@ import {
   BONK_VX_KEEP,
   BONK_VX_MAX_M_PER_SEC,
   PIXELS_PER_METER,
-  TIP_ALIGN_MAX_ANGLE_DEG,
 } from "./constants";
-import { clamp, slopeDegFromUpNormal, type Point2D } from "./coords";
-import { defaultTunables, type PogoTunables } from "./tune";
+import { clamp, type Point2D } from "./coords";
 
 export type ContactPart = "head" | "body" | "stick";
-export type LandingOutcome = "clean" | "glancing" | "ouch";
+export type LandingOutcome = "clean" | "ouch";
 
-export function classifyLanding(
-  contactPart: ContactPart,
-  alignmentAngleDeg: number,
-  tipAlignMaxAngleDeg = TIP_ALIGN_MAX_ANGLE_DEG,
-): LandingOutcome {
-  if (contactPart === "head" || contactPart === "body") {
-    return "ouch";
-  }
-  if (Math.abs(alignmentAngleDeg) <= tipAlignMaxAngleDeg) {
-    return "clean";
-  }
-  return "glancing";
+export function classifyLanding(contactPart: ContactPart): LandingOutcome {
+  return contactPart === "stick" ? "clean" : "ouch";
 }
 
 export type LandingInput = {
-  readonly alignmentAngleDeg: number;
   readonly angularVelocityDegPerSec: number;
-  readonly charged: boolean;
   readonly contactOffset: Point2D;
   readonly contactPart: ContactPart;
   readonly normal: Point2D;
@@ -62,23 +48,8 @@ function bonkSpinDegPerSec(input: LandingInput): number {
   return spinSign * BONK_SPIN_DEG_PER_SEC;
 }
 
-export function resolveLanding(
-  input: LandingInput,
-  tune: PogoTunables = defaultTunables(),
-): LandingResolution {
-  const slopeDeg = slopeDegFromUpNormal({
-    x: input.normal.x,
-    y: -input.normal.y,
-  });
-  const alignLimit =
-    input.charged && slopeDeg >= tune.chargedSteepSlopeDeg
-      ? tune.tipAlignMaxAngleDeg - tune.chargedSteepAlignPenaltyDeg
-      : tune.tipAlignMaxAngleDeg;
-  const outcome = classifyLanding(
-    input.contactPart,
-    input.alignmentAngleDeg,
-    alignLimit,
-  );
+export function resolveLanding(input: LandingInput): LandingResolution {
+  const outcome = classifyLanding(input.contactPart);
 
   if (outcome === "clean") {
     return {

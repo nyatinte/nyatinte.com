@@ -61,9 +61,7 @@ export const ROTATION_ACCEL_DEG_PER_SEC2 =
   ROTATION_MAX_DEG_PER_SEC / ROTATION_RAMP_SEC;
 export const ROTATION_RELEASE_DECEL_DEG_PER_SEC2 = 2000;
 
-export const TIP_ALIGN_MAX_ANGLE_DEG = 50;
-export const CHARGED_STEEP_SLOPE_DEG = 35;
-export const CHARGED_STEEP_ALIGN_PENALTY_DEG = 10;
+export const PLANTED_LEAN_MAX_DEG = 75;
 export const BONK_VX_KEEP = 0.5;
 export const BONK_VX_MAX_REPORT_M_PER_SEC = 9.0;
 export const BONK_VX_MAX_M_PER_SEC =
@@ -90,8 +88,6 @@ export const JUMP_PRE_LANDING_BUFFER_MS = 120;
 export const CHARGE_FULL_MS = 45;
 export const BOUNCE_ANGULAR_KEEP = 0.7;
 
-export const TIP_PIVOT_MAX_SLOPE_DEG = 55;
-export const TIP_PIVOT_MAX_FORCE_N = 60;
 export const OUCH_FLASH_MS = 260;
 
 export const TERRAIN_MIN_EDGE_PX = 2;

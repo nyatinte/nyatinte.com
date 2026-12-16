@@ -20,11 +20,11 @@ describe("mergeTune", () => {
   });
 
   it("overrides only the provided keys and rereads defaults each call", () => {
-    const first = mergeTune({ chargeFullMs: 90, tipAlignMaxAngleDeg: 30 });
+    const first = mergeTune({ chargeFullMs: 90, rotationMaxDegPerSec: 300 });
     expect(first.chargeFullMs).toBe(90);
-    expect(first.tipAlignMaxAngleDeg).toBe(30);
+    expect(first.rotationMaxDegPerSec).toBe(300);
     expect(first.unchargedCompressionPx).toBe(UNCHARGED_COMPRESSION_PX);
-    expect(mergeTune({ chargeFullMs: 20 }).tipAlignMaxAngleDeg).toBe(50);
+    expect(mergeTune({ chargeFullMs: 20 }).rotationMaxDegPerSec).toBe(600);
     expect(mergeTune({}).chargeFullMs).toBe(CHARGE_FULL_MS);
   });
 });
@@ -44,8 +44,8 @@ describe("patchTuneOverrides", () => {
     const once = patchTuneOverrides({}, "chargeFullMs", 90);
     expect(once).toEqual({ chargeFullMs: 90 });
     expect(Object.keys(once)).toEqual(["chargeFullMs"]);
-    const twice = patchTuneOverrides(once, "tipAlignMaxAngleDeg", 30);
-    expect(twice).toEqual({ chargeFullMs: 90, tipAlignMaxAngleDeg: 30 });
+    const twice = patchTuneOverrides(once, "rotationMaxDegPerSec", 300);
+    expect(twice).toEqual({ chargeFullMs: 90, rotationMaxDegPerSec: 300 });
     expect(mergeTune(twice).unchargedCompressionPx).toBe(
       UNCHARGED_COMPRESSION_PX,
     );

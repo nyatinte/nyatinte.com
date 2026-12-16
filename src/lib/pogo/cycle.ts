@@ -3,20 +3,31 @@ import {
   consumeBoostOnLaunch,
   createBoostState,
 } from "./boost";
-import { computeChargeLevel, computeCompressionPx } from "./charge";
+import {
+  computeChargeLevel,
+  computeCompressionPx,
+  safeMinJointLengthPx,
+} from "./charge";
 import {
   BOUNCE_ANGULAR_KEEP,
   BODY_TO_TIP_PX,
   FIXED_STEP_MS,
   FIXED_STEP_SEC,
+  PLANTED_LEAN_MAX_DEG,
   SAFE_MIN_JOINT_LENGTH_PX,
   SPRING_CHARGE_DAMPING,
   SPRING_CHARGE_STIFFNESS,
   SPRING_LAUNCH_DAMPING,
   SPRING_LAUNCH_STIFFNESS,
 } from "./constants";
-import { degToRad, pxToMeters, rapierVelocityToStage } from "./coords";
-import { resolveContacts, updatePivot } from "./contact";
+import {
+  alignmentDegrees,
+  degToRad,
+  pxToMeters,
+  rapierVelocityToStage,
+  stageAngleToRapier,
+} from "./coords";
+import { resolveContacts, triggerPlantedLeanBonk } from "./contact";
 import { computeLaunchDirection, computeLaunchSpeedPxPerSec } from "./launch";
 import type { PogoWorld } from "./rapier-world";
 import { shouldCountFall, type RespawnReason } from "./respawn";
@@ -146,7 +157,6 @@ export function stepPogo(
     },
   );
   state.appliedAngularDegPerSec = nextDegPerSec;
-  const accelDegPerSec2 = (nextDegPerSec - previousDegPerSec) / FIXED_STEP_SEC;
   if (rotationInput(input) !== 0) {
     state.boostState = accumulateAirborneRotation(
       state.boostState,
@@ -156,7 +166,6 @@ export function stepPogo(
 
   let launched = false;
   if (state.phase === "charging") {
-    updatePivot(rig, state, accelDegPerSec2);
     if (state.launchOnRelease && !input.jump && state.jumpTimerMs <= 0) {
       launch(rig, state, input, tune);
       launched = true;
@@ -169,8 +178,16 @@ export function stepPogo(
         state.boostState.ready && input.jump,
         tune,
       );
+      const alignDeg = state.groundNormal
+        ? alignmentDegrees(rig.torsoBody.rotation(), state.groundNormal)
+        : 0;
+      const minLengthPx = safeMinJointLengthPx(alignDeg);
+      const targetLengthPx = Math.max(
+        minLengthPx,
+        BODY_TO_TIP_PX - state.compressionPx,
+      );
       rig.setMotor(
-        REST_LENGTH_M - pxToMeters(state.compressionPx),
+        pxToMeters(targetLengthPx),
         SPRING_CHARGE_STIFFNESS,
         SPRING_CHARGE_DAMPING,
       );
@@ -191,28 +208,51 @@ export function stepPogo(
   }
   const preStepAngleRad = rig.torsoPose().angleRad;
   rig.world.step();
+  let leanBonked = false;
   if (state.phase === "charging") {
-    const reverted = rig.setChargingAngle(
-      preStepAngleRad + degToRad(nextDegPerSec * FIXED_STEP_SEC),
-      preStepAngleRad,
-    );
-    if (reverted) {
-      state.appliedAngularDegPerSec = 0;
-      rig.setAngularVelocity(0);
+    const proposedAngleRad =
+      preStepAngleRad + degToRad(nextDegPerSec * FIXED_STEP_SEC);
+    const prevAlignDeg = state.groundNormal
+      ? alignmentDegrees(
+          stageAngleToRapier(preStepAngleRad),
+          state.groundNormal,
+        )
+      : 0;
+    const proposedAlignDeg = state.groundNormal
+      ? alignmentDegrees(
+          stageAngleToRapier(proposedAngleRad),
+          state.groundNormal,
+        )
+      : 0;
+    if (
+      state.groundNormal &&
+      proposedAlignDeg > PLANTED_LEAN_MAX_DEG &&
+      proposedAlignDeg > prevAlignDeg + 1e-6
+    ) {
+      rig.setChargingAngle(proposedAngleRad, preStepAngleRad);
+      triggerPlantedLeanBonk(rig, state);
+      leanBonked = true;
+    } else {
+      const reverted = rig.setChargingAngle(proposedAngleRad, preStepAngleRad);
+      if (reverted) {
+        state.appliedAngularDegPerSec = 0;
+        rig.setAngularVelocity(0);
+      }
     }
   }
   state.physicsStepCount += 1;
 
-  resolveContacts(
-    rig,
-    config,
-    state,
-    input,
-    stickVelocity,
-    torsoVelocity,
-    accelDegPerSec2,
-    tune,
-  );
+  if (!leanBonked) {
+    resolveContacts(
+      rig,
+      config,
+      state,
+      input,
+      stickVelocity,
+      torsoVelocity,
+      tune,
+    );
+  }
 
   if (state.ouchFlashRemainingMs > 0) {
     state.ouchFlashRemainingMs = Math.max(
