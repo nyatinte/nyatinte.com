@@ -28,6 +28,7 @@ import {
   metersToPx,
   pxToMeters,
   rapierAngleToStage,
+  rapierPointToStage,
   stageAngleToRapier,
   stagePointToRapier,
   type Point2D,
@@ -35,6 +36,15 @@ import {
 } from "./coords";
 import type { RapierApi } from "./rapier-load";
 import type { PogoSimulationConfig, TerrainPolyline } from "./simulate-types";
+
+export type WorldContact = {
+  readonly normal: Point2D;
+  readonly offset: Point2D;
+};
+
+export type TorsoWorldContact = WorldContact & {
+  readonly part: "head" | "body";
+};
 
 export type PogoWorld = {
   readonly world: World;
@@ -55,9 +65,8 @@ export type PogoWorld = {
   tipPose(): Pose;
   bodyCenterStage(): Point2D;
   contactNormals(): Array<Point2D>;
-  tipNormal(): Point2D | null;
-  torsoNormal(): Point2D | null;
-  torsoTouching(): boolean;
+  tipContact(): WorldContact | null;
+  torsoContact(): TorsoWorldContact | null;
   setJointLength(lengthM: number): void;
   reset(): void;
   terrainPolylines(): Array<Array<Point2D>>;
@@ -187,28 +196,72 @@ export function createPogoWorld(
     return Math.hypot(torso.x - tip.x, torso.y - tip.y);
   }
 
-  function findTerrainContacts(collider: Collider): Array<Point2D> {
+  function findTerrainSamples(
+    collider: Collider,
+  ): Array<{ readonly normal: Point2D; readonly point: Point2D }> {
     const contacts: Array<Collider> = [];
     world.contactPairsWith(collider, (other) => {
       if (terrainHandles.has(other.handle)) {
         contacts.push(other);
       }
     });
-    const normals: Array<Point2D> = [];
+    const samples: Array<{
+      readonly normal: Point2D;
+      readonly point: Point2D;
+    }> = [];
     for (const other of contacts) {
       world.contactPair(collider, other, (manifold, _flipped) => {
-        if (manifold.numContacts() === 0) {
+        if (manifold.numSolverContacts() === 0) {
+          return;
+        }
+        const point = manifold.solverContactPoint(0);
+        if (!point) {
           return;
         }
         const vector = manifold.normal();
-        normals.push({ x: vector.x, y: vector.y });
+        samples.push({
+          normal: { x: vector.x, y: -vector.y },
+          point: rapierPointToStage(point),
+        });
       });
     }
-    return normals;
+    return samples;
   }
 
-  function findTerrainContact(collider: Collider): Point2D | null {
-    return findTerrainContacts(collider)[0] ?? null;
+  function contactFromSample(sample: {
+    readonly normal: Point2D;
+    readonly point: Point2D;
+  }): WorldContact {
+    const center = torsoBody.translation();
+    return {
+      normal: sample.normal,
+      offset: {
+        x: sample.point.x - metersToPx(center.x),
+        y: sample.point.y + metersToPx(center.y),
+      },
+    };
+  }
+
+  function findTipContact(): WorldContact | null {
+    const sample = findTerrainSamples(tipCollider)[0];
+    return sample ? contactFromSample(sample) : null;
+  }
+
+  function findTorsoContact(): TorsoWorldContact | null {
+    const sample = findTerrainSamples(torsoCollider)[0];
+    if (!sample) {
+      return null;
+    }
+    const center = torsoBody.translation();
+    const rotation = torsoBody.rotation();
+    const point = stagePointToRapier(sample.point);
+    const offsetX = point.x - center.x;
+    const offsetY = point.y - center.y;
+    const along = offsetX * -Math.sin(rotation) + offsetY * Math.cos(rotation);
+    return {
+      ...contactFromSample(sample),
+      part: along > 0 ? "head" : "body",
+    };
   }
 
   function removePivot(): void {
@@ -257,8 +310,8 @@ export function createPogoWorld(
       world.free();
     },
     contactNormals: () => [
-      ...findTerrainContacts(tipCollider),
-      ...findTerrainContacts(torsoCollider),
+      ...findTerrainSamples(tipCollider).map((sample) => sample.normal),
+      ...findTerrainSamples(torsoCollider).map((sample) => sample.normal),
     ],
     hasPivot: () => pivot !== null,
     jointLengthM,
@@ -297,13 +350,12 @@ export function createPogoWorld(
       return config.terrain.map((polyline) => [...polyline.points]);
     },
     tipCollider,
-    tipNormal: () => findTerrainContact(tipCollider),
+    tipContact: findTipContact,
     tipPose: () => poseOf(stickBody),
     torsoBody,
     torsoCollider,
-    torsoNormal: () => findTerrainContact(torsoCollider),
+    torsoContact: findTorsoContact,
     torsoPose: () => poseOf(torsoBody),
-    torsoTouching: () => findTerrainContact(torsoCollider) !== null,
     world,
   };
 }

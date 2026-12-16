@@ -1,6 +1,7 @@
 import { cancelBoost, handleContactBoost } from "./boost";
 import {
   BODY_TO_TIP_PX,
+  BONK_SPRING_LOCK_MS,
   GRAVITY_M_PER_SEC2,
   OUCH_FLASH_MS,
   SPRING_CHARGE_DAMPING,
@@ -18,15 +19,16 @@ import {
   alignmentDegrees,
   degToRad,
   isInsideBox,
-  metersToPx,
   normalImpactSpeed,
   pxToMeters,
+  rapierVelocityToStage,
   slopeDegFromUpNormal,
+  stageVelocityToRapier,
   type Point2D,
 } from "./coords";
 import { resolveLanding, type LandingResolution } from "./landing";
 import { evaluateTipPivot, estimatePivotLateralForceN } from "./pivot";
-import type { PogoWorld } from "./rapier-world";
+import type { PogoWorld, WorldContact } from "./rapier-world";
 import type { SimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 import type { PogoTunables } from "./tune";
@@ -35,10 +37,6 @@ const REST_LENGTH_M = pxToMeters(BODY_TO_TIP_PX);
 const TOTAL_MASS_KG = TORSO_MASS_KG + STICK_MASS_KG;
 const COM_FROM_TIP_M =
   (pxToMeters(BODY_TO_TIP_PX) * TORSO_MASS_KG) / TOTAL_MASS_KG;
-
-function rotationInput(input: PogoInputState): number {
-  return (input.right ? 1 : 0) - (input.left ? 1 : 0);
-}
 
 export function updatePivot(
   rig: PogoWorld,
@@ -73,16 +71,22 @@ function applyLandingResolution(
   state: SimulationState,
   resolution: LandingResolution,
 ): void {
-  rig.setKinematics(resolution.velocity, resolution.angularVelocityDegPerSec);
+  rig.setKinematics(
+    stageVelocityToRapier(resolution.velocity),
+    resolution.angularVelocityDegPerSec,
+  );
   state.appliedAngularDegPerSec = resolution.angularVelocityDegPerSec;
   if (resolution.cancelBoost) {
     state.boostState = cancelBoost();
     state.previousLaunchBoosted = false;
+    state.impactSpeedPxPerSec = 0;
   }
   rig.removePivot();
   state.phase = "air";
   state.chargeMs = 0;
   state.compressionPx = 0;
+  state.groundNormal = null;
+  state.springLockRemainingMs = BONK_SPRING_LOCK_MS;
   state.ouchFlashRemainingMs = OUCH_FLASH_MS;
 }
 
@@ -91,27 +95,29 @@ function startCharge(
   config: PogoSimulationConfig,
   state: SimulationState,
   input: PogoInputState,
-  normal: Point2D,
+  contact: WorldContact,
   previousStickVelocity: Point2D,
   accelDegPerSec2: number,
   tune: PogoTunables,
   wasTorsoOnFloor: boolean,
 ): void {
-  const normalImpactSpeedPxPerSec = metersToPx(
-    normalImpactSpeed(previousStickVelocity, normal),
-  );
-  state.impactSpeedPxPerSec = metersToPx(
-    Math.hypot(previousStickVelocity.x, previousStickVelocity.y),
-  );
+  const normal = contact.normal;
+  const normalRapier = { x: normal.x, y: -normal.y };
+  const velocityStage = rapierVelocityToStage(previousStickVelocity);
+  const normalImpactSpeedPxPerSec = normalImpactSpeed(velocityStage, normal);
+  state.impactSpeedPxPerSec = Math.hypot(velocityStage.x, velocityStage.y);
   const resolution = resolveLanding(
     {
-      alignmentAngleDeg: alignmentDegrees(rig.torsoBody.rotation(), normal),
+      alignmentAngleDeg: alignmentDegrees(
+        rig.torsoBody.rotation(),
+        normalRapier,
+      ),
       angularVelocityDegPerSec: state.appliedAngularDegPerSec,
       charged: input.jump,
-      contactPart: "tip",
+      contactOffset: contact.offset,
+      contactPart: "stick",
       normal,
-      rotationInput: rotationInput(input),
-      velocity: previousStickVelocity,
+      velocity: velocityStage,
     },
     tune,
   );
@@ -152,7 +158,7 @@ function startCharge(
   );
   state.ouchFlashRemainingMs = 0;
   state.phase = "charging";
-  state.groundNormal = normal;
+  state.groundNormal = normalRapier;
   rig.setMotor(
     REST_LENGTH_M - pxToMeters(state.compressionPx),
     SPRING_CHARGE_STIFFNESS,
@@ -173,9 +179,9 @@ export function resolveContacts(
   accelDegPerSec2: number,
   tune: PogoTunables,
 ): void {
-  const normal = rig.tipNormal();
-  const torsoNormal = rig.torsoNormal();
-  const torsoTouching = torsoNormal !== null;
+  const tipContact = rig.tipContact();
+  const torsoContact = rig.torsoContact();
+  const torsoTouching = torsoContact !== null;
   let failedThisStep = false;
 
   if (torsoTouching && !state.torsoWasTouching) {
@@ -187,10 +193,10 @@ export function resolveContacts(
           alignmentAngleDeg: 90,
           angularVelocityDegPerSec: state.appliedAngularDegPerSec,
           charged: input.jump,
-          contactPart: "body",
-          normal: torsoNormal ?? { x: 0, y: 1 },
-          rotationInput: rotationInput(input),
-          velocity: previousStickVelocity,
+          contactOffset: torsoContact.offset,
+          contactPart: torsoContact.part,
+          normal: torsoContact.normal,
+          velocity: rapierVelocityToStage(previousStickVelocity),
         },
         tune,
       ),
@@ -200,24 +206,31 @@ export function resolveContacts(
   const wasTorsoOnFloor = state.torsoWasTouching;
   state.torsoWasTouching = torsoTouching;
 
-  if (normal && !state.tipWasGrounded && !failedThisStep && !torsoTouching) {
+  if (
+    tipContact &&
+    !state.tipWasGrounded &&
+    !failedThisStep &&
+    !torsoTouching &&
+    state.springLockRemainingMs <= 0
+  ) {
     startCharge(
       rig,
       config,
       state,
       input,
-      normal,
+      tipContact,
       previousStickVelocity,
       accelDegPerSec2,
       tune,
       wasTorsoOnFloor,
     );
-  } else if (!normal && state.phase !== "air") {
+  } else if (!tipContact && state.phase !== "air") {
     rig.removePivot();
     state.phase = "air";
     state.chargeMs = 0;
     state.compressionPx = 0;
     state.groundNormal = null;
   }
-  state.tipWasGrounded = normal !== null && !torsoTouching;
+  state.tipWasGrounded =
+    tipContact !== null && !torsoTouching && state.springLockRemainingMs <= 0;
 }

@@ -1,13 +1,17 @@
 import {
-  OUCH_GLANCING_LINEAR_KEEP,
-  PIXELS_PER_METER,
+  BONK_MIN_RECOIL_M_PER_SEC,
+  BONK_NORMAL_RESTITUTION,
+  BONK_SPIN_BODY_DEG_PER_SEC,
+  BONK_SPIN_HEAD_DEG_PER_SEC,
+  BONK_SPIN_STICK_DEG_PER_SEC,
+  BONK_TANGENT_KEEP,
   REPORT_PX_PER_M,
   TIP_ALIGN_MAX_ANGLE_DEG,
 } from "./constants";
 import { slopeDegFromUpNormal, type Point2D } from "./coords";
 import { defaultTunables, type PogoTunables } from "./tune";
 
-export type ContactPart = "body" | "tip";
+export type ContactPart = "head" | "body" | "stick";
 export type LandingOutcome = "clean" | "glancing" | "ouch";
 
 export function classifyLanding(
@@ -15,7 +19,7 @@ export function classifyLanding(
   alignmentAngleDeg: number,
   tipAlignMaxAngleDeg = TIP_ALIGN_MAX_ANGLE_DEG,
 ): LandingOutcome {
-  if (contactPart === "body") {
+  if (contactPart === "head" || contactPart === "body") {
     return "ouch";
   }
   if (Math.abs(alignmentAngleDeg) <= tipAlignMaxAngleDeg) {
@@ -28,9 +32,9 @@ export type LandingInput = {
   readonly alignmentAngleDeg: number;
   readonly angularVelocityDegPerSec: number;
   readonly charged: boolean;
+  readonly contactOffset: Point2D;
   readonly contactPart: ContactPart;
   readonly normal: Point2D;
-  readonly rotationInput: number;
   readonly velocity: Point2D;
 };
 
@@ -42,28 +46,27 @@ export type LandingResolution = {
   readonly velocity: Point2D;
 };
 
-function tumbleDirection(input: LandingInput, tangentialSign: number): number {
-  const inputSign = Math.sign(input.rotationInput);
-  if (inputSign !== 0) {
-    return inputSign;
+function spinShockDegPerSec(contactPart: ContactPart): number {
+  if (contactPart === "head") {
+    return BONK_SPIN_HEAD_DEG_PER_SEC;
   }
-  return tangentialSign === 0 ? 1 : tangentialSign;
+  if (contactPart === "body") {
+    return BONK_SPIN_BODY_DEG_PER_SEC;
+  }
+  return BONK_SPIN_STICK_DEG_PER_SEC;
 }
 
-function failedLandingVelocity(
-  velocity: Point2D,
-  normal: Point2D,
-  linearKeep: number,
-  recoilRapierMPerSec: number,
-): Point2D {
-  const normalSpeed = velocity.x * normal.x + velocity.y * normal.y;
-  const tangentX = velocity.x - normal.x * normalSpeed;
-  const tangentY = velocity.y - normal.y * normalSpeed;
-  const outwardNormalSpeed =
-    Math.max(0, normalSpeed) * linearKeep + recoilRapierMPerSec;
+function bonkVelocity(velocity: Point2D, normal: Point2D): Point2D {
+  const normalComponent = velocity.x * normal.x + velocity.y * normal.y;
+  const tangentX = velocity.x - normalComponent * normal.x;
+  const tangentY = velocity.y - normalComponent * normal.y;
+  const outwardNormalSpeed = Math.max(
+    BONK_NORMAL_RESTITUTION * Math.abs(normalComponent),
+    BONK_MIN_RECOIL_M_PER_SEC * REPORT_PX_PER_M,
+  );
   return {
-    x: tangentX * linearKeep + normal.x * outwardNormalSpeed,
-    y: tangentY * linearKeep + normal.y * outwardNormalSpeed,
+    x: tangentX * BONK_TANGENT_KEEP + normal.x * outwardNormalSpeed,
+    y: tangentY * BONK_TANGENT_KEEP + normal.y * outwardNormalSpeed,
   };
 }
 
@@ -71,7 +74,10 @@ export function resolveLanding(
   input: LandingInput,
   tune: PogoTunables = defaultTunables(),
 ): LandingResolution {
-  const slopeDeg = slopeDegFromUpNormal(input.normal);
+  const slopeDeg = slopeDegFromUpNormal({
+    x: input.normal.x,
+    y: -input.normal.y,
+  });
   const alignLimit =
     input.charged && slopeDeg >= tune.chargedSteepSlopeDeg
       ? tune.tipAlignMaxAngleDeg - tune.chargedSteepAlignPenaltyDeg
@@ -92,30 +98,18 @@ export function resolveLanding(
     };
   }
 
-  const isBodyHit = outcome === "ouch";
-  const tangentialSign = Math.sign(
-    input.velocity.y * input.normal.x - input.velocity.x * input.normal.y,
-  );
-  const tumble =
-    (isBodyHit ? tune.ouchTumbleAngularImpulseDegPerSec : 0) *
-    tumbleDirection(input, tangentialSign);
-  const linearKeep = isBodyHit
-    ? tune.ouchBodyLinearKeep
-    : OUCH_GLANCING_LINEAR_KEEP;
-  const recoilRapierMPerSec =
-    (tune.ouchRecoilSpeedMPerSec * REPORT_PX_PER_M) / PIXELS_PER_METER;
-  const velocity = failedLandingVelocity(
-    input.velocity,
-    input.normal,
-    linearKeep,
-    recoilRapierMPerSec,
-  );
+  const cross =
+    input.contactOffset.x * input.normal.y -
+    input.contactOffset.y * input.normal.x;
+  const spinDirection = Math.sign(cross);
 
   return {
-    angularVelocityDegPerSec: input.angularVelocityDegPerSec + tumble,
+    angularVelocityDegPerSec:
+      input.angularVelocityDegPerSec +
+      spinDirection * spinShockDegPerSec(input.contactPart),
     cancelBoost: true,
     outcome,
     startBounceCycle: false,
-    velocity,
+    velocity: bonkVelocity(input.velocity, input.normal),
   };
 }

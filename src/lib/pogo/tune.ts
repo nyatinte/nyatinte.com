@@ -10,9 +10,6 @@ import {
   GROUND_CONTACT_MAX_MS,
   JUMP_PRE_LANDING_BUFFER_MS,
   MAX_COMPRESSION_PX,
-  OUCH_BODY_LINEAR_KEEP,
-  OUCH_RECOIL_SPEED_M_PER_SEC,
-  OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
   LAUNCH_NORMAL_WEIGHT,
   LAUNCH_STICK_WEIGHT,
   ROTATION_MAX_DEG_PER_SEC,
@@ -35,9 +32,6 @@ export type PogoTunables = {
   readonly jumpPreLandingBufferMs: number;
   readonly launchNormalWeight: number;
   readonly launchStickWeight: number;
-  readonly ouchBodyLinearKeep: number;
-  readonly ouchRecoilSpeedMPerSec: number;
-  readonly ouchTumbleAngularImpulseDegPerSec: number;
   readonly rotationMaxDegPerSec: number;
   readonly rotationRampSec: number;
   readonly rotationReleaseCoastSec: number;
@@ -178,22 +172,6 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     unit: "°",
   },
   {
-    key: "ouchBodyLinearKeep",
-    label: "Ouch の運動量残し",
-    max: 1,
-    min: 0,
-    step: 0.01,
-    unit: "",
-  },
-  {
-    key: "ouchTumbleAngularImpulseDegPerSec",
-    label: "Ouch の転倒",
-    max: 720,
-    min: 0,
-    step: 5,
-    unit: "deg/s",
-  },
-  {
     key: "chargedSteepSlopeDeg",
     label: "チャージ時の急斜面しきい値",
     max: 90,
@@ -208,14 +186,6 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     min: 0,
     step: 1,
     unit: "°",
-  },
-  {
-    key: "ouchRecoilSpeedMPerSec",
-    label: "ボンクのリコイル速度",
-    max: 5,
-    min: 0,
-    step: 0.01,
-    unit: "m/s",
   },
 ];
 
@@ -234,9 +204,6 @@ export function defaultTunables(): PogoTunables {
     jumpPreLandingBufferMs: JUMP_PRE_LANDING_BUFFER_MS,
     launchNormalWeight: LAUNCH_NORMAL_WEIGHT,
     launchStickWeight: LAUNCH_STICK_WEIGHT,
-    ouchBodyLinearKeep: OUCH_BODY_LINEAR_KEEP,
-    ouchRecoilSpeedMPerSec: OUCH_RECOIL_SPEED_M_PER_SEC,
-    ouchTumbleAngularImpulseDegPerSec: OUCH_TUMBLE_ANGULAR_IMPULSE_DEG_PER_SEC,
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
     rotationRampSec: ROTATION_RAMP_SEC,
     rotationReleaseCoastSec: ROTATION_RELEASE_COAST_SEC,
