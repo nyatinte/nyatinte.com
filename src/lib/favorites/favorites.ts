@@ -71,10 +71,6 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
         href: "https://store.steampowered.com/app/688130/Pogostuck_Rage_With_Your_Friends/",
         label: "Steam ストアページ",
       },
-      {
-        href: "/pogo",
-        label: "このサイトのポゴのミニゲーム",
-      },
     ],
     record: {
       image: {
@@ -86,7 +82,8 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
       text: "Pogo Legend #974 達成（2026-12-16）",
       video: {
         href: "https://www.youtube.com/watch?v=mYWFdFBTRBI",
-        label: "クリア動画（YouTube）",
+        label:
+          "Pogostuck Legend 試験 合格 #974 — にちんてクリエイティブ（YouTube）",
       },
     },
     slug: "pogostuck",
