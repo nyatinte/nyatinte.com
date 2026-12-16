@@ -422,4 +422,48 @@ describe("S1 スティックロック 胴体速度", () => {
       rig.destroy();
     }
   });
+
+  it("S1 天井接触中に回転入力を続けても同ステップで再加速しない", async () => {
+    const ceilingCfg: PogoSimulationConfig = {
+      goalZone: GOAL_ZONE,
+      spawn: { x: 200, y: 200 },
+      stageBounds: STAGE_BOUNDS,
+      terrain: [
+        {
+          closed: false,
+          points: [
+            { x: 0, y: 500 },
+            { x: 400, y: 500 },
+          ],
+        },
+        {
+          closed: false,
+          points: [
+            { x: 100, y: 128 },
+            { x: 300, y: 128 },
+          ],
+        },
+      ],
+    };
+    const api = await loadRapier();
+    const rig = createPogoWorld(api, ceilingCfg);
+    const state = createSimulationState();
+    try {
+      rig.world.step();
+      expect(rig.contactNormals().some((n) => n.y > 0.5)).toBe(true);
+      state.torsoWasTouching = true;
+      state.appliedAngularDegPerSec = 240;
+      rig.torsoBody.setLinvel({ x: 0, y: 4 }, true);
+      stepPogo(
+        rig,
+        ceilingCfg,
+        state,
+        { jump: false, left: false, right: true },
+        defaultTunables(),
+      );
+      expect(state.appliedAngularDegPerSec).toBe(0);
+    } finally {
+      rig.destroy();
+    }
+  });
 });

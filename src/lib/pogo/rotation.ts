@@ -68,17 +68,17 @@ export function applyStickLock(
   if (wallNormals.length === 0) {
     return { angularDegPerSec, inputDir };
   }
-  const movingIntoWall = wallNormals.some(
+  const activeNormals = wallNormals.filter(
     (normal) => velocity.x * normal.x + velocity.y * normal.y < 0,
   );
-  if (!movingIntoWall) {
+  if (activeNormals.length === 0) {
     return { angularDegPerSec, inputDir };
   }
-  const inputPushesIntoWall = wallNormals.some(
-    (normal) => inputDir * normal.x < 0,
+  const suppressInput = activeNormals.some(
+    (normal) => normal.y > Math.abs(normal.x) || inputDir * normal.x < 0,
   );
   return {
     angularDegPerSec: 0,
-    inputDir: inputPushesIntoWall ? 0 : inputDir,
+    inputDir: suppressInput ? 0 : inputDir,
   };
 }

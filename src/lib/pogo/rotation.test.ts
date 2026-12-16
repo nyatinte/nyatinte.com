@@ -247,8 +247,16 @@ describe("S1 スティックロック 壁と天井", () => {
     });
   });
 
-  it("S1 スティックロック 天井へ向かう速度では角速度を0にし離脱・平行ならロックしない", () => {
+  it("S1 スティックロック 天井へ向かう速度では角速度と回転入力を0にし離脱・平行ならロックしない", () => {
     expect(applyStickLock(240, 0, INTO_CEILING, CEILING)).toEqual({
+      angularDegPerSec: 0,
+      inputDir: 0,
+    });
+    expect(applyStickLock(240, 1, INTO_CEILING, CEILING)).toEqual({
+      angularDegPerSec: 0,
+      inputDir: 0,
+    });
+    expect(applyStickLock(240, -1, INTO_CEILING, CEILING)).toEqual({
       angularDegPerSec: 0,
       inputDir: 0,
     });
@@ -259,6 +267,15 @@ describe("S1 スティックロック 壁と天井", () => {
     expect(applyStickLock(240, 1, PARALLEL_TO_CEILING, CEILING)).toEqual({
       angularDegPerSec: 240,
       inputDir: 1,
+    });
+  });
+
+  it("S1 スティックロック 複数法線では接近中の壁に押す入力だけを抑止する", () => {
+    expect(
+      applyStickLock(200, -1, INTO_RIGHT_WALL, [RIGHT_WALL[0], LEFT_WALL[0]]),
+    ).toEqual({
+      angularDegPerSec: 0,
+      inputDir: -1,
     });
   });
 });
