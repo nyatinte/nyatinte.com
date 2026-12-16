@@ -59,7 +59,7 @@ export type PogoWorld = {
   setMotor(targetLengthM: number, stiffness: number, damping: number): void;
   setKinematics(velocity: Point2D, angularDegPerSec: number): void;
   setAngularVelocity(angularDegPerSec: number): void;
-  setChargingAngle(angleRad: number, revertAngleRad: number): void;
+  setChargingAngle(angleRad: number, revertAngleRad: number): boolean;
   jointLengthM(): number;
   torsoPose(): Pose;
   tipPose(): Pose;
@@ -245,7 +245,7 @@ export function createPogoWorld(
       torsoBody.setAngvel(angvel, true);
       stickBody.setAngvel(angvel, true);
     },
-    setChargingAngle(angleRad: number, revertAngleRad: number): void {
+    setChargingAngle(angleRad: number, revertAngleRad: number): boolean {
       const poseAt = (targetAngleRad: number) => {
         const tip = stickBody.translation();
         const lengthM = jointLengthM();
@@ -281,6 +281,7 @@ export function createPogoWorld(
       torsoBody.setTranslation(applied.position, true);
       torsoBody.setRotation(applied.rapierAngle, true);
       stickBody.setRotation(applied.rapierAngle, true);
+      return collides;
     },
     setJointLength(lengthM: number): void {
       const tip = stickBody.translation();

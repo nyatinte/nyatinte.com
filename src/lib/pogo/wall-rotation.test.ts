@@ -55,13 +55,19 @@ describe("S3 c_rotate 壁接触時の回転巻き戻し", () => {
     try {
       let previousAngle = rig.torsoPose().angleRad;
       let reverted = false;
+      let angularDegPerSecWhenPinned = Number.NaN;
       let sawOuch = false;
       let maxAngle = Number.NEGATIVE_INFINITY;
       for (let step = 0; step < 30; step += 1) {
         stepPogo(rig, cfg, state, HOLD_RIGHT, defaultTunables());
         const angle = rig.torsoPose().angleRad;
-        if (Math.abs(angle - previousAngle) < 1e-9 && step > 0) {
+        if (
+          Math.abs(angle - previousAngle) < 1e-9 &&
+          step > 0 &&
+          maxAngle > 0.005
+        ) {
           reverted = true;
+          angularDegPerSecWhenPinned = state.appliedAngularDegPerSec;
         }
         previousAngle = angle;
         maxAngle = Math.max(maxAngle, angle);
@@ -71,6 +77,7 @@ describe("S3 c_rotate 壁接触時の回転巻き戻し", () => {
       }
       expect(sawOuch).toBe(false);
       expect(reverted).toBe(true);
+      expect(angularDegPerSecWhenPinned).toBe(0);
       expect(maxAngle).toBeGreaterThan(0.005);
       expect(maxAngle).toBeLessThan((3 * Math.PI) / 180);
     } finally {

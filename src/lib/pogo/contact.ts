@@ -77,7 +77,6 @@ function applyLandingResolution(
     resolution.angularVelocityDegPerSec,
   );
   state.appliedAngularDegPerSec = resolution.angularVelocityDegPerSec;
-  state.previousLaunchBoosted = false;
   state.impactSpeedPxPerSec = 0;
   rig.removePivot();
   state.phase = "air";

@@ -65,7 +65,6 @@ export const TIP_ALIGN_MAX_ANGLE_DEG = 50;
 export const CHARGED_STEEP_SLOPE_DEG = 35;
 export const CHARGED_STEEP_ALIGN_PENALTY_DEG = 10;
 export const BONK_VX_KEEP = 0.5;
-export const BONK_VY_KEEP = 0;
 export const BONK_VX_MAX_REPORT_M_PER_SEC = 9.0;
 export const BONK_VX_MAX_M_PER_SEC =
   (BONK_VX_MAX_REPORT_M_PER_SEC * REPORT_PX_PER_M) / PIXELS_PER_METER;

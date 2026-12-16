@@ -70,13 +70,13 @@ describe("R7 ボンク resolveLanding", () => {
     const result = resolveLanding(
       baseInput({
         alignmentAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG + 10,
-        velocity: { x: 100, y: 200 },
+        velocity: { x: 100, y: -200 },
       }),
     );
 
     expect(result.outcome).toBe("glancing");
     expect(result.velocity.x).toBeCloseTo(100 * BONK_VX_KEEP, 9);
-    expect(result.velocity.y).toBeCloseTo(0, 9);
+    expect(result.velocity.y).toBe(0);
   });
 
   it("R7 ボンク ボンクのvxは上下限でクランプする", () => {
@@ -144,7 +144,7 @@ describe("R7 ボンク resolveLanding", () => {
     expect(result.angularVelocityDegPerSec).toBe(BONK_SPIN_DEG_PER_SEC);
   });
 
-  it("R7 ボンク 接触外積が0なら現在の角速度と逆符号の回転にする", () => {
+  it("R7 ボンク 接触外積が0なら現在の角速度と逆符号、角速度0なら正方向の回転にする", () => {
     const fromPositive = resolveLanding(
       baseInput({
         angularVelocityDegPerSec: 200,
@@ -159,9 +159,17 @@ describe("R7 ボンク resolveLanding", () => {
         alignmentAngleDeg: 90,
       }),
     );
+    const fromZero = resolveLanding(
+      baseInput({
+        angularVelocityDegPerSec: 0,
+        contactOffset: ZERO_OFFSET,
+        alignmentAngleDeg: 90,
+      }),
+    );
 
     expect(fromPositive.angularVelocityDegPerSec).toBe(-BONK_SPIN_DEG_PER_SEC);
     expect(fromNegative.angularVelocityDegPerSec).toBe(BONK_SPIN_DEG_PER_SEC);
+    expect(fromZero.angularVelocityDegPerSec).toBe(BONK_SPIN_DEG_PER_SEC);
   });
 
   it("R7 ボンク 急斜面ではチャージ時に角度許容が10度厳しくなる", () => {

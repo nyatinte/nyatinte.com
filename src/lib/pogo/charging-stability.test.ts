@@ -47,11 +47,17 @@ async function verifyBonkRecoveryStability(
   try {
     let bonked = false;
     let knockedFlat = false;
+    let released = false;
     let settledFlatSteps = 0;
     let flatAngleRad = Number.NaN;
+    let previousAngleDeg = 0;
     for (let step = 0; step < 1200; step += 1) {
-      const snapshot = sim.step(FIXED_STEP_MS, knockedFlat ? NONE : bonkInput);
+      if (!released && Math.abs(previousAngleDeg) >= 85) {
+        released = true;
+      }
+      const snapshot = sim.step(FIXED_STEP_MS, released ? NONE : bonkInput);
       const angleDeg = signedAngleDeg(snapshot.body.angleRad);
+      previousAngleDeg = angleDeg;
       if (snapshot.ouch) {
         bonked = true;
       }

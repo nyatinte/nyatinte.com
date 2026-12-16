@@ -2,7 +2,6 @@ import {
   BONK_SPIN_DEG_PER_SEC,
   BONK_VX_KEEP,
   BONK_VX_MAX_M_PER_SEC,
-  BONK_VY_KEEP,
   PIXELS_PER_METER,
   TIP_ALIGN_MAX_ANGLE_DEG,
 } from "./constants";
@@ -47,7 +46,7 @@ function bonkVelocity(velocity: Point2D): Point2D {
   const maxX = BONK_VX_MAX_M_PER_SEC * PIXELS_PER_METER;
   return {
     x: clamp(velocity.x * BONK_VX_KEEP, -maxX, maxX),
-    y: velocity.y * BONK_VY_KEEP,
+    y: 0,
   };
 }
 
@@ -57,7 +56,9 @@ function bonkSpinDegPerSec(input: LandingInput): number {
     input.contactOffset.y * input.normal.x;
   const torqueSign = Math.sign(cross);
   const spinSign =
-    torqueSign !== 0 ? torqueSign : -Math.sign(input.angularVelocityDegPerSec);
+    torqueSign !== 0
+      ? torqueSign
+      : -Math.sign(input.angularVelocityDegPerSec) || 1;
   return spinSign * BONK_SPIN_DEG_PER_SEC;
 }
 

@@ -192,10 +192,14 @@ export function stepPogo(
   const preStepAngleRad = rig.torsoPose().angleRad;
   rig.world.step();
   if (state.phase === "charging") {
-    rig.setChargingAngle(
+    const reverted = rig.setChargingAngle(
       preStepAngleRad + degToRad(nextDegPerSec * FIXED_STEP_SEC),
       preStepAngleRad,
     );
+    if (reverted) {
+      state.appliedAngularDegPerSec = 0;
+      rig.setAngularVelocity(0);
+    }
   }
   state.physicsStepCount += 1;
 

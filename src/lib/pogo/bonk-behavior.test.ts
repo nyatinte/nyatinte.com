@@ -85,50 +85,44 @@ async function stepWallBonk(
   };
 }
 
-function centeredCeilingBonkConfig(floorY: number): PogoSimulationConfig {
+function flatTimerConfig(): PogoSimulationConfig {
   return {
     goalZone: GOAL_ZONE,
-    spawn: { x: 200, y: 200 },
+    spawn: { x: 200, y: 300 },
     stageBounds: STAGE_BOUNDS,
     terrain: [
       {
         closed: false,
         points: [
-          { x: 50, y: floorY },
-          { x: 350, y: floorY },
-        ],
-      },
-      {
-        closed: false,
-        points: [
-          { x: 200, y: 100 },
-          { x: 200, y: 128 },
+          { x: 50, y: 300 },
+          { x: 350, y: 300 },
         ],
       },
     ],
   };
 }
 
-type BonkTimeline = {
-  readonly bonkStep: number;
-  readonly tipContactStep: number;
-  readonly chargingStep: number;
-  readonly launchStep: number;
+type TimerTimeline = {
+  readonly chargingTimeMs: number;
+  readonly launchTimeMs: number;
+  readonly tipContactWhileStunned: boolean;
 };
 
-async function runBonkTimeline(
-  floorY: number,
+async function runTimerTimeline(
+  stunnedMs: number,
+  jumpLockMs: number,
   releaseOnCharge: boolean,
-): Promise<BonkTimeline> {
-  const config = centeredCeilingBonkConfig(floorY);
+): Promise<TimerTimeline> {
+  const config = flatTimerConfig();
   const api = await loadRapier();
   const rig = createPogoWorld(api, config);
   const state = createSimulationState();
+  state.stunnedTimerMs = stunnedMs;
+  state.jumpTimerMs = jumpLockMs;
   try {
-    let bonkStep = -1;
-    let tipContactStep = -1;
-    let chargingStep = -1;
-    let launchStep = -1;
+    let chargingTimeMs = Number.NaN;
+    let launchTimeMs = Number.NaN;
+    let tipContactWhileStunned = false;
     let releaseNext = false;
     let input: PogoInputState = HOLD;
     for (let step = 0; step < 160; step += 1) {
@@ -138,26 +132,23 @@ async function runBonkTimeline(
       }
       const prevPhase = state.phase;
       stepPogo(rig, config, state, input, defaultTunables());
-      if (bonkStep < 0 && state.ouchFlashRemainingMs > 0) {
-        bonkStep = step;
+      if (state.stunnedTimerMs > 0 && rig.tipContact() !== null) {
+        tipContactWhileStunned = true;
       }
-      if (bonkStep >= 0 && tipContactStep < 0 && rig.tipContact() !== null) {
-        tipContactStep = step;
-      }
-      if (bonkStep >= 0 && chargingStep < 0 && state.phase === "charging") {
-        chargingStep = step;
+      if (Number.isNaN(chargingTimeMs) && state.phase === "charging") {
+        chargingTimeMs = state.simTimeMs;
         releaseNext = releaseOnCharge;
       }
       if (
-        chargingStep >= 0 &&
+        !Number.isNaN(chargingTimeMs) &&
         prevPhase === "charging" &&
         state.phase === "air"
       ) {
-        launchStep = step;
+        launchTimeMs = state.simTimeMs;
         break;
       }
     }
-    return { bonkStep, chargingStep, launchStep, tipContactStep };
+    return { chargingTimeMs, launchTimeMs, tipContactWhileStunned };
   } finally {
     rig.destroy();
   }
@@ -232,7 +223,7 @@ describe("S2 ボンクの状態", () => {
         accumulatedDeg: 300,
         ready: true,
       });
-      expect(result.state.previousLaunchBoosted).toBe(false);
+      expect(result.state.previousLaunchBoosted).toBe(true);
       expect(result.state.impactSpeedPxPerSec).toBe(0);
     } finally {
       result.rig.destroy();
@@ -286,41 +277,53 @@ describe("S2 ボンクの回転", () => {
 
 describe("S2 ボンク後のタイマー", () => {
   it("S2 スタン中は先端着地を無視し250ms経過後に接地を再開する", async () => {
-    const timeline = await runBonkTimeline(212, false);
-    expect(timeline.bonkStep).toBeGreaterThanOrEqual(0);
-    expect(timeline.tipContactStep).toBeGreaterThanOrEqual(timeline.bonkStep);
-    expect(
-      (timeline.tipContactStep - timeline.bonkStep) * FIXED_STEP_MS,
-    ).toBeLessThan(BONK_STUNNED_MS);
-    expect(timeline.chargingStep).toBeGreaterThan(timeline.tipContactStep);
-    expect(
-      (timeline.chargingStep - timeline.bonkStep) * FIXED_STEP_MS,
-    ).toBeGreaterThanOrEqual(BONK_STUNNED_MS - 1e-6);
+    const timeline = await runTimerTimeline(BONK_STUNNED_MS, 0, false);
+    expect(timeline.tipContactWhileStunned).toBe(true);
+    expect(timeline.chargingTimeMs).toBeGreaterThanOrEqual(
+      BONK_STUNNED_MS - 1e-6,
+    );
+    expect(timeline.chargingTimeMs).toBeLessThan(
+      BONK_STUNNED_MS + 2 * FIXED_STEP_MS,
+    );
+  });
+
+  it("S2 ジャンプロック中は自動バウンスせず500ms経過後に離陸する", async () => {
+    const timeline = await runTimerTimeline(0, BONK_JUMP_LOCK_MS, false);
+    expect(timeline.chargingTimeMs).toBeGreaterThan(0);
+    expect(timeline.launchTimeMs).toBeGreaterThanOrEqual(
+      BONK_JUMP_LOCK_MS - 1e-6,
+    );
+    expect(timeline.launchTimeMs).toBeLessThan(
+      BONK_JUMP_LOCK_MS + 2 * FIXED_STEP_MS,
+    );
   });
 
   it("S2 ジャンプロック中はリリースしても離陸せず500ms経過後に離陸する", async () => {
-    const timeline = await runBonkTimeline(212, true);
-    expect(timeline.chargingStep).toBeGreaterThanOrEqual(0);
-    expect(
-      (timeline.chargingStep - timeline.bonkStep) * FIXED_STEP_MS,
-    ).toBeLessThan(BONK_JUMP_LOCK_MS);
-    expect(timeline.launchStep).toBeGreaterThan(timeline.chargingStep);
-    expect(
-      (timeline.launchStep - timeline.bonkStep) * FIXED_STEP_MS,
-    ).toBeGreaterThanOrEqual(BONK_JUMP_LOCK_MS - 1e-6);
-    expect(
-      (timeline.launchStep - timeline.bonkStep) * FIXED_STEP_MS,
-    ).toBeLessThan(BONK_JUMP_LOCK_MS + 2 * FIXED_STEP_MS);
+    const timeline = await runTimerTimeline(
+      BONK_STUNNED_MS,
+      BONK_JUMP_LOCK_MS,
+      true,
+    );
+    expect(timeline.chargingTimeMs).toBeGreaterThanOrEqual(
+      BONK_STUNNED_MS - 1e-6,
+    );
+    expect(timeline.chargingTimeMs).toBeLessThan(BONK_JUMP_LOCK_MS);
+    expect(timeline.launchTimeMs).toBeGreaterThanOrEqual(
+      BONK_JUMP_LOCK_MS - 1e-6,
+    );
+    expect(timeline.launchTimeMs).toBeLessThan(
+      BONK_JUMP_LOCK_MS + 2 * FIXED_STEP_MS,
+    );
   });
 
   it("S2 ジャンプロック経過後の先端着地はリリースで即座に離陸する", async () => {
-    const timeline = await runBonkTimeline(340, true);
-    expect(timeline.tipContactStep).toBeGreaterThanOrEqual(0);
-    expect(
-      (timeline.tipContactStep - timeline.bonkStep) * FIXED_STEP_MS,
-    ).toBeGreaterThan(BONK_JUMP_LOCK_MS);
-    expect(timeline.chargingStep).toBe(timeline.tipContactStep);
-    expect(timeline.launchStep).toBeGreaterThanOrEqual(timeline.chargingStep);
-    expect(timeline.launchStep - timeline.chargingStep).toBeLessThanOrEqual(1);
+    const timeline = await runTimerTimeline(0, 0, true);
+    expect(timeline.chargingTimeMs).toBeGreaterThan(0);
+    expect(timeline.launchTimeMs).toBeGreaterThanOrEqual(
+      timeline.chargingTimeMs,
+    );
+    expect(timeline.launchTimeMs - timeline.chargingTimeMs).toBeLessThanOrEqual(
+      FIXED_STEP_MS + 1e-6,
+    );
   });
 });
