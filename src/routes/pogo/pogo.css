@@ -298,6 +298,64 @@
     background: linear-gradient(to bottom, #ef4444 0 38%, #f87171 38% 100%);
   }
 
+  .pogo-sparks-anchor {
+    position: absolute;
+    z-index: 4;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 18px;
+    block-size: 44px;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .pogo-sparks {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pogo-sparks[data-active="true"] {
+    opacity: 1;
+  }
+
+  .pogo-spark {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 3px;
+    block-size: 3px;
+    border-radius: 50%;
+    background: #fde047;
+    box-shadow: 0 0 4px #f59e0b;
+    opacity: 0.35;
+    transform: translate(-50%, -50%) rotate(calc(var(--spark-index) * 45deg))
+      translateY(-21px) scale(0.7);
+    animation: pogo-spark-flicker 0.4s ease-in-out infinite alternate;
+    animation-delay: calc(var(--spark-index) * -0.08s);
+  }
+
+  @keyframes pogo-spark-flicker {
+    from {
+      opacity: 0.35;
+      transform: translate(-50%, -50%) rotate(calc(var(--spark-index) * 45deg))
+        translateY(-21px) scale(0.7);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) rotate(calc(var(--spark-index) * 45deg))
+        translateY(-27px) scale(1.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pogo-spark {
+      animation: none;
+    }
+  }
+
   @media (hover: none) and (pointer: coarse) {
     .pogo-page {
       display: flex;

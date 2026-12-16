@@ -5,6 +5,7 @@ import { BODY_HEIGHT, BODY_WIDTH, STICK_WIDTH, TIP_SIZE } from "./stage-layout";
 
 export type PogoRigElements = {
   readonly body: HTMLDivElement;
+  readonly sparks: HTMLDivElement;
   readonly stick: HTMLDivElement;
   readonly tip: HTMLDivElement;
   readonly viewport: HTMLDivElement;
@@ -26,6 +27,7 @@ export function applyTransforms(
   rig.stick.style.transform = `translate3d(${(body.x - STICK_WIDTH / 2).toFixed(2)}px, ${body.y.toFixed(2)}px, 0) rotate(${body.angleRad.toFixed(4)}rad)`;
   rig.stick.style.blockSize = `${stickLength.toFixed(2)}px`;
   rig.tip.style.transform = `translate3d(${(tip.x - TIP_SIZE / 2).toFixed(2)}px, ${(tip.y - TIP_SIZE / 2).toFixed(2)}px, 0)`;
+  rig.sparks.style.transform = `translate3d(${(body.x - BODY_WIDTH / 2).toFixed(2)}px, ${(body.y - BODY_HEIGHT / 2).toFixed(2)}px, 0)`;
 
   const panDirectionX = cameraPanDirectionX(pressedKeys);
   const panDirectionY = cameraPanDirectionY(pressedKeys);

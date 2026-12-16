@@ -33,6 +33,7 @@
   import PogoClear from "./pogo-clear.svelte";
   import PogoHud from "./pogo-hud.svelte";
   import PogoSky from "./pogo-sky.svelte";
+  import PogoSparks from "./pogo-sparks.svelte";
   import PogoStage from "./pogo-stage.svelte";
   import PogoTouchControls from "./pogo-touch-controls.svelte";
   import { applyTransforms } from "./pogo-transforms";
@@ -56,6 +57,7 @@
   let bodyEl: HTMLDivElement | undefined = $state();
   let stickEl: HTMLDivElement | undefined = $state();
   let tipEl: HTMLDivElement | undefined = $state();
+  let sparksEl: HTMLDivElement | undefined = $state();
   let boostReady = $state(false);
   let ouch = $state(false);
   let reachedGoal = $state(false);
@@ -120,7 +122,14 @@
     }
   }
   onMount(() => {
-    if (!viewportEl || !worldEl || !bodyEl || !stickEl || !tipEl) {
+    if (
+      !viewportEl ||
+      !worldEl ||
+      !bodyEl ||
+      !stickEl ||
+      !tipEl ||
+      !sparksEl
+    ) {
       return;
     }
     const currentViewport = viewportEl;
@@ -128,12 +137,14 @@
     const currentBody = bodyEl;
     const currentStick = stickEl;
     const currentTip = tipEl;
+    const currentSparks = sparksEl;
     let disposed = false;
     let rafId = 0;
     let lastTimestamp = 0;
     const camera = createCameraState(SPAWN);
     const rig = {
       body: currentBody,
+      sparks: currentSparks,
       stick: currentStick,
       tip: currentTip,
       viewport: currentViewport,
@@ -274,6 +285,13 @@
         style:inset-inline-start="{GRID_MIN_X}px"
       ></div>
       <PogoStage debugPolygons={debugEnabled ? debugPolygons : []} />
+      <div
+        aria-hidden="true"
+        bind:this={sparksEl}
+        class="pogo-sparks-anchor"
+      >
+        <PogoSparks active={boostReady} />
+      </div>
       <div
         bind:this={tipEl}
         class="pogo-tip"
