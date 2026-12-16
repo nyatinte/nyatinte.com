@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  FIXED_STEP_HZ,
+  FIXED_STEP_SEC,
   ROTATION_ACCEL_DEG_PER_SEC2,
   ROTATION_MAX_DEG_PER_SEC,
   ROTATION_RAMP_SEC,
@@ -89,11 +91,10 @@ describe("R6 回転慣性 stepAngularVelocity", () => {
 });
 
 describe("R6 回転慣性 定数", () => {
-  it("R6 回転慣性 立ち上がり0.18秒と慣性0.12秒と最大328度毎秒を持つ", () => {
+  it("R6 回転慣性 立ち上がり0.18秒と慣性0.12秒と最大600度毎秒を持つ", () => {
     expect(ROTATION_RAMP_SEC).toBe(0.18);
     expect(ROTATION_RELEASE_COAST_SEC).toBe(0.12);
-    expect(ROTATION_MAX_DEG_PER_SEC).toBeGreaterThanOrEqual(120);
-    expect(ROTATION_MAX_DEG_PER_SEC).toBeLessThanOrEqual(360);
+    expect(ROTATION_MAX_DEG_PER_SEC).toBe(600);
     expect(ROTATION_ACCEL_DEG_PER_SEC2).toBeCloseTo(
       ROTATION_MAX_DEG_PER_SEC / 0.18,
       9,
@@ -102,6 +103,52 @@ describe("R6 回転慣性 定数", () => {
       ROTATION_MAX_DEG_PER_SEC / 0.12,
       9,
     );
+  });
+});
+
+describe("S3 回転 120Hzステップ", () => {
+  it("S3 回転 静止から0.18秒以内に600deg/sへ到達する", () => {
+    let degPerSec = 0;
+    let steps = 0;
+    const limit = Math.ceil(ROTATION_RAMP_SEC * FIXED_STEP_HZ) + 1;
+    while (degPerSec < ROTATION_MAX_DEG_PER_SEC && steps < limit) {
+      degPerSec = stepAngularVelocity(degPerSec, 1, FIXED_STEP_SEC, MODEL);
+      steps += 1;
+    }
+    expect(degPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
+    expect(
+      Math.abs(steps / FIXED_STEP_HZ - ROTATION_RAMP_SEC),
+    ).toBeLessThanOrEqual(FIXED_STEP_SEC + 1e-9);
+  });
+
+  it("S3 回転 離鍵後も回転し0.12秒以内に0へ収まる", () => {
+    let degPerSec = ROTATION_MAX_DEG_PER_SEC;
+    let coastDeg = 0;
+    let steps = 0;
+    while (degPerSec > 0 && steps < 100) {
+      degPerSec = stepAngularVelocity(degPerSec, 0, FIXED_STEP_SEC, MODEL);
+      coastDeg += degPerSec * FIXED_STEP_SEC;
+      steps += 1;
+    }
+    expect(degPerSec).toBe(0);
+    expect(coastDeg).toBeGreaterThan(30);
+    expect(coastDeg).toBeLessThan(37);
+    expect(steps / FIXED_STEP_HZ).toBeLessThanOrEqual(
+      ROTATION_RELEASE_COAST_SEC + FIXED_STEP_SEC + 1e-9,
+    );
+  });
+
+  it("S3 回転 逆入力で+600から-600へ0.36秒以内に反転する", () => {
+    let degPerSec = ROTATION_MAX_DEG_PER_SEC;
+    let steps = 0;
+    while (degPerSec > -ROTATION_MAX_DEG_PER_SEC && steps < 200) {
+      degPerSec = stepAngularVelocity(degPerSec, -1, FIXED_STEP_SEC, MODEL);
+      steps += 1;
+    }
+    expect(degPerSec).toBe(-ROTATION_MAX_DEG_PER_SEC);
+    expect(
+      Math.abs(steps / FIXED_STEP_HZ - 2 * ROTATION_RAMP_SEC),
+    ).toBeLessThanOrEqual(FIXED_STEP_SEC + 1e-9);
   });
 });
 
@@ -125,34 +172,66 @@ describe("pose interpolation", () => {
   });
 });
 
-describe("R7 ボンク スティックロック", () => {
+describe("S1 スティックロック 壁と天井", () => {
   const RIGHT_WALL = [{ x: -1, y: 0 }];
   const LEFT_WALL = [{ x: 1, y: 0 }];
+  const CEILING = [{ x: 0, y: 1 }];
+  const INTO_RIGHT_WALL = { x: 1, y: 0 };
+  const AWAY_FROM_RIGHT_WALL = { x: -1, y: 0 };
+  const PARALLEL_TO_WALL = { x: 0, y: 1 };
+  const INTO_CEILING = { x: 0, y: -1 };
+  const AWAY_FROM_CEILING = { x: 0, y: 1 };
+  const PARALLEL_TO_CEILING = { x: 1, y: 0 };
 
-  it("R7 ボンク 壁に接したまま壁へ押す回転は角速度を0にして入力を無視する", () => {
-    const locked = applyStickLock(180, 1, RIGHT_WALL);
-    expect(locked.angularDegPerSec).toBe(0);
-    expect(locked.inputDir).toBe(0);
-    expect(applyStickLock(0, 1, RIGHT_WALL)).toEqual({
+  it("S1 スティックロック 壁へ向かう速度では角速度を0にし壁へ押す入力を無視する", () => {
+    expect(applyStickLock(180, 1, INTO_RIGHT_WALL, RIGHT_WALL)).toEqual({
+      angularDegPerSec: 0,
+      inputDir: 0,
+    });
+    expect(applyStickLock(0, 1, INTO_RIGHT_WALL, RIGHT_WALL)).toEqual({
+      angularDegPerSec: 0,
+      inputDir: 0,
+    });
+    expect(applyStickLock(180, 0, INTO_RIGHT_WALL, RIGHT_WALL)).toEqual({
       angularDegPerSec: 0,
       inputDir: 0,
     });
   });
 
-  it("R7 ボンク 壁から離れる回転は許可する", () => {
-    expect(applyStickLock(0, -1, RIGHT_WALL)).toEqual({
+  it("S1 スティックロック 壁へ向かう速度でも離れる入力は残し角速度だけ0にする", () => {
+    expect(applyStickLock(200, -1, INTO_RIGHT_WALL, RIGHT_WALL)).toEqual({
       angularDegPerSec: 0,
       inputDir: -1,
     });
-    expect(applyStickLock(0, 1, LEFT_WALL)).toEqual({
-      angularDegPerSec: 0,
+  });
+
+  it("S1 スティックロック 壁から離れる・平行ならロックしない", () => {
+    expect(applyStickLock(180, 1, AWAY_FROM_RIGHT_WALL, RIGHT_WALL)).toEqual({
+      angularDegPerSec: 180,
+      inputDir: 1,
+    });
+    expect(applyStickLock(180, 1, PARALLEL_TO_WALL, RIGHT_WALL)).toEqual({
+      angularDegPerSec: 180,
+      inputDir: 1,
+    });
+    expect(applyStickLock(180, 1, PARALLEL_TO_WALL, LEFT_WALL)).toEqual({
+      angularDegPerSec: 180,
       inputDir: 1,
     });
   });
 
-  it("R7 ボンク 壁へ向かう既存の角速度は0にして離れる入力で再加速できる", () => {
-    const locked = applyStickLock(200, -1, RIGHT_WALL);
-    expect(locked.angularDegPerSec).toBe(0);
-    expect(locked.inputDir).toBe(-1);
+  it("S1 スティックロック 天井へ向かう速度では角速度を0にし離脱・平行ならロックしない", () => {
+    expect(applyStickLock(240, 0, INTO_CEILING, CEILING)).toEqual({
+      angularDegPerSec: 0,
+      inputDir: 0,
+    });
+    expect(applyStickLock(240, 1, AWAY_FROM_CEILING, CEILING)).toEqual({
+      angularDegPerSec: 240,
+      inputDir: 1,
+    });
+    expect(applyStickLock(240, 1, PARALLEL_TO_CEILING, CEILING)).toEqual({
+      angularDegPerSec: 240,
+      inputDir: 1,
+    });
   });
 });

@@ -99,7 +99,6 @@ function startCharge(
   previousStickVelocity: Point2D,
   accelDegPerSec2: number,
   tune: PogoTunables,
-  wasTorsoOnFloor: boolean,
 ): void {
   const normal = contact.normal;
   const normalRapier = { x: normal.x, y: -normal.y };
@@ -125,10 +124,6 @@ function startCharge(
     applyLandingResolution(rig, state, resolution);
     return;
   }
-  if (wasTorsoOnFloor) {
-    state.appliedAngularDegPerSec = 0;
-  }
-
   state.chargeMs = computeContactChargeMs(
     {
       held: input.jump,
@@ -203,7 +198,6 @@ export function resolveContacts(
     );
     failedThisStep = true;
   }
-  const wasTorsoOnFloor = state.torsoWasTouching;
   state.torsoWasTouching = torsoTouching;
 
   if (
@@ -222,7 +216,6 @@ export function resolveContacts(
       previousStickVelocity,
       accelDegPerSec2,
       tune,
-      wasTorsoOnFloor,
     );
   } else if (!tipContact && state.phase !== "air") {
     rig.removePivot();

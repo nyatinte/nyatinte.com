@@ -55,23 +55,23 @@ export type StickLockResult = {
 export function applyStickLock(
   angularDegPerSec: number,
   inputDir: number,
+  velocity: { readonly x: number; readonly y: number },
   wallNormals: ReadonlyArray<{ readonly x: number; readonly y: number }>,
 ): StickLockResult {
   if (wallNormals.length === 0) {
     return { angularDegPerSec, inputDir };
   }
+  const movingIntoWall = wallNormals.some(
+    (normal) => velocity.x * normal.x + velocity.y * normal.y < 0,
+  );
+  if (!movingIntoWall) {
+    return { angularDegPerSec, inputDir };
+  }
   const inputPushesIntoWall = wallNormals.some(
     (normal) => inputDir * normal.x < 0,
   );
-  const spinPushesIntoWall = wallNormals.some(
-    (normal) => angularDegPerSec * normal.x < 0,
-  );
-  const lockedAngular =
-    inputPushesIntoWall || spinPushesIntoWall || inputDir === 0
-      ? 0
-      : angularDegPerSec;
   return {
-    angularDegPerSec: lockedAngular,
+    angularDegPerSec: 0,
     inputDir: inputPushesIntoWall ? 0 : inputDir,
   };
 }

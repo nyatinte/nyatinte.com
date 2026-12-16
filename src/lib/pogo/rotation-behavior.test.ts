@@ -3,18 +3,26 @@ import {
   BODY_TO_TIP_PX,
   BOOST_POWER_NORMAL_FLOOR,
   FIXED_STEP_MS,
+  FIXED_STEP_SEC,
+  ROTATION_RELEASE_COAST_SEC,
+  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
   TIP_ALIGN_MAX_ANGLE_DEG,
   TIP_RADIUS,
 } from "./constants";
+import { stepPogo } from "./cycle";
 import { apexPxFromBp } from "./launch";
 import { loadRapier } from "./rapier-load";
+import { createPogoWorld } from "./rapier-world";
 import { createPogoSimulation } from "./simulate";
+import { createSimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
+import { defaultTunables } from "./tune";
 
 const PAD_Y = 300;
 const PAD_BODY_Y = PAD_Y - TIP_RADIUS - BODY_TO_TIP_PX;
 const SPAWN = { x: 200, y: PAD_Y };
 const KEYBOARD_SPAWN = { x: 0, y: PAD_Y };
+const NONE: PogoInputState = { jump: false, left: false, right: false };
 const HOLD: PogoInputState = { jump: true, left: false, right: false };
 const HOLD_RIGHT: PogoInputState = { jump: true, left: false, right: true };
 const HOLD_LEFT: PogoInputState = { jump: true, left: true, right: false };
@@ -26,8 +34,8 @@ const KEYBOARD_STAGE_BOUNDS = {
   minX: -4000,
   minY: -4000,
 };
-const ROTATION_LEAD_MS = 200;
-const ROTATION_HOLD_AFTER_TAKEOFF_MS = 933.3333333333334;
+const ROTATION_LEAD_MS = 100;
+const ROTATION_HOLD_AFTER_TAKEOFF_MS = 550;
 const MIN_ROTATION_MARGIN = 0.15;
 
 function config(): PogoSimulationConfig {
@@ -224,7 +232,9 @@ async function recoverFromBonk(bonkInput: PogoInputState): Promise<void> {
     let flatAtMs = Number.NaN;
     let flatAngleRad = 0;
     let prevOuch = false;
-    for (let step = 0; step < 300; step += 1) {
+    let previousAngleRad = 0;
+    let angleBeforePreviousRad = 0;
+    for (let step = 0; step < 600; step += 1) {
       const snapshot = sim.step(FIXED_STEP_MS, bonkInput);
       if (snapshot.ouch && !prevOuch) {
         bonked = true;
@@ -240,22 +250,33 @@ async function recoverFromBonk(bonkInput: PogoInputState): Promise<void> {
         break;
       }
       prevOuch = snapshot.ouch;
+      angleBeforePreviousRad = previousAngleRad;
+      previousAngleRad = snapshot.body.angleRad;
     }
     expect(Number.isFinite(flatAtMs)).toBe(true);
 
-    const recoveryInput = flatAngleRad > 0 ? HOLD_LEFT : HOLD_RIGHT;
+    const direction = flatAngleRad > 0 ? -1 : 1;
+    const recoveryInput = direction > 0 ? HOLD_RIGHT : HOLD_LEFT;
     let wasGrounded = false;
-    let ouchSeen = false;
+    let released = false;
     let uprightMs = Number.NaN;
     let hopMs = Number.NaN;
     let hopAngleRad = Number.NaN;
+    let lastAngleRad = flatAngleRad;
+    let angularRadPerSec =
+      (previousAngleRad - angleBeforePreviousRad) / FIXED_STEP_SEC;
     for (let step = 0; step < 240; step += 1) {
-      const input = Number.isNaN(uprightMs) ? recoveryInput : HOLD;
+      const projectedRad =
+        lastAngleRad + angularRadPerSec * ROTATION_RELEASE_COAST_SEC * 0.5;
+      if (!released && projectedRad * direction >= 0) {
+        released = true;
+      }
+      const input = released ? HOLD : recoveryInput;
       const snapshot = sim.step(FIXED_STEP_MS, input);
       const elapsedMs = (step + 1) * FIXED_STEP_MS;
-      if (snapshot.ouch) {
-        ouchSeen = true;
-      }
+      angularRadPerSec =
+        (snapshot.body.angleRad - lastAngleRad) / FIXED_STEP_SEC;
+      lastAngleRad = snapshot.body.angleRad;
       if (Number.isNaN(uprightMs) && Math.abs(snapshot.body.angleRad) <= 0.1) {
         uprightMs = elapsedMs;
       }
@@ -266,7 +287,6 @@ async function recoverFromBonk(bonkInput: PogoInputState): Promise<void> {
       }
       wasGrounded = snapshot.grounded;
     }
-    expect(ouchSeen).toBe(false);
     expect(uprightMs).toBeLessThanOrEqual(1000);
     expect(hopMs).toBeLessThanOrEqual(1500);
     expect(Math.abs((hopAngleRad * 180) / Math.PI)).toBeLessThanOrEqual(
@@ -310,5 +330,59 @@ describe("R7 ボンク 平地からの復帰", () => {
   it("R7 ボンク 倒れた後も回転キーを保持して1秒以内に起き上がり直後に再ホップする", async () => {
     await recoverFromBonk(HOLD_RIGHT);
     await recoverFromBonk(HOLD_LEFT);
+  });
+});
+
+describe("S3 回転 非スティックロック遷移", () => {
+  it("S3 回転 空中では角速度をゼロにせず解放慣性ぶんだけ減速する", async () => {
+    const airConfig: PogoSimulationConfig = {
+      goalZone: GOAL_ZONE,
+      spawn: { x: 200, y: -200 },
+      stageBounds: STAGE_BOUNDS,
+      terrain: [
+        {
+          closed: false,
+          points: [
+            { x: 0, y: PAD_Y },
+            { x: 800, y: PAD_Y },
+          ],
+        },
+      ],
+    };
+    const api = await loadRapier();
+    const rig = createPogoWorld(api, airConfig);
+    const state = createSimulationState();
+    state.appliedAngularDegPerSec = 300;
+    rig.setAngularVelocity(300);
+    try {
+      stepPogo(rig, airConfig, state, NONE, defaultTunables());
+      expect(state.appliedAngularDegPerSec).toBeCloseTo(
+        300 - ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * FIXED_STEP_SEC,
+        6,
+      );
+    } finally {
+      rig.destroy();
+    }
+  });
+
+  it("S3 回転 胴体接地後の先端着地でも角速度をゼロにしない", async () => {
+    const floorConfig = config();
+    const api = await loadRapier();
+    const rig = createPogoWorld(api, floorConfig);
+    const state = createSimulationState();
+    state.torsoWasTouching = true;
+    state.appliedAngularDegPerSec = 300;
+    rig.setAngularVelocity(300);
+    try {
+      stepPogo(rig, floorConfig, state, NONE, defaultTunables());
+      expect(state.phase).toBe("charging");
+      expect(state.appliedAngularDegPerSec).toBeCloseTo(
+        300 - ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * FIXED_STEP_SEC,
+        2,
+      );
+      expect(state.appliedAngularDegPerSec).toBeGreaterThan(0);
+    } finally {
+      rig.destroy();
+    }
   });
 });

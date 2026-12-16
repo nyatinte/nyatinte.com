@@ -15,7 +15,7 @@ import {
   SPRING_LAUNCH_DAMPING,
   SPRING_LAUNCH_STIFFNESS,
 } from "./constants";
-import { pxToMeters } from "./coords";
+import { pxToMeters, rapierVelocityToStage } from "./coords";
 import { resolveContacts, updatePivot } from "./contact";
 import { computeLaunchDirection, computeLaunchSpeedPxPerSec } from "./launch";
 import type { PogoWorld } from "./rapier-world";
@@ -124,10 +124,13 @@ export function stepPogo(
   const stickVelocity = rig.stickBody.linvel();
   const wallNormals = rig
     .contactNormals()
-    .filter((normal) => Math.abs(normal.x) > Math.abs(normal.y));
+    .filter(
+      (normal) => normal.y > 0 || Math.abs(normal.x) > Math.abs(normal.y),
+    );
   const locked = applyStickLock(
     state.appliedAngularDegPerSec,
     rotationInput(input),
+    rapierVelocityToStage(stickVelocity),
     wallNormals,
   );
   state.appliedAngularDegPerSec = locked.angularDegPerSec;

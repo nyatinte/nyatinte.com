@@ -7,6 +7,7 @@ import {
   BONK_TANGENT_KEEP,
   FIXED_STEP_MS,
   PIXELS_PER_METER,
+  PLAYER_HEIGHT,
   PLAYER_WIDTH,
   REPORT_PX_PER_M,
 } from "./constants";
@@ -293,9 +294,13 @@ describe("S2 炭鉱の通路での反発", () => {
           );
         }
         prevOuch = ouch;
+        const angle = rig.torsoBody.rotation();
+        const halfWidth =
+          (PLAYER_WIDTH / 2) * Math.abs(Math.cos(angle)) +
+          (PLAYER_HEIGHT / 2) * Math.abs(Math.sin(angle));
         if (
           firstBonkVelocityBefore !== null &&
-          rig.bodyCenterStage().x <= leftWallX + PLAYER_WIDTH / 2 + 1
+          rig.bodyCenterStage().x - halfWidth <= leftWallX + 1
         ) {
           reachedOppositeWall = true;
           break;

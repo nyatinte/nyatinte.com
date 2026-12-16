@@ -97,7 +97,7 @@ async function leaningTravel(direction: -1 | 1): Promise<number> {
     let wasGrounded = false;
     let takeoffX = 0;
     for (let step = 0; step < 2400; step += 1) {
-      const lean = step < 16 ? direction : 0;
+      const lean = step < 10 ? direction : 0;
       const input: PogoInputState = {
         jump: true,
         left: lean < 0,
