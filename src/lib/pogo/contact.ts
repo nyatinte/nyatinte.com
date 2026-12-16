@@ -1,7 +1,8 @@
-import { cancelBoost, handleContactBoost } from "./boost";
+import { handleContactBoost } from "./boost";
 import {
   BODY_TO_TIP_PX,
-  BONK_SPRING_LOCK_MS,
+  BONK_JUMP_LOCK_MS,
+  BONK_STUNNED_MS,
   GRAVITY_M_PER_SEC2,
   OUCH_FLASH_MS,
   SPRING_CHARGE_DAMPING,
@@ -76,17 +77,15 @@ function applyLandingResolution(
     resolution.angularVelocityDegPerSec,
   );
   state.appliedAngularDegPerSec = resolution.angularVelocityDegPerSec;
-  if (resolution.cancelBoost) {
-    state.boostState = cancelBoost();
-    state.previousLaunchBoosted = false;
-    state.impactSpeedPxPerSec = 0;
-  }
+  state.previousLaunchBoosted = false;
+  state.impactSpeedPxPerSec = 0;
   rig.removePivot();
   state.phase = "air";
   state.chargeMs = 0;
   state.compressionPx = 0;
   state.groundNormal = null;
-  state.springLockRemainingMs = BONK_SPRING_LOCK_MS;
+  state.stunnedTimerMs = BONK_STUNNED_MS;
+  state.jumpTimerMs = BONK_JUMP_LOCK_MS;
   state.ouchFlashRemainingMs = OUCH_FLASH_MS;
 }
 
@@ -176,7 +175,7 @@ export function resolveContacts(
   const torsoTouching = torsoContact !== null;
   let failedThisStep = false;
 
-  if (torsoTouching && !state.torsoWasTouching) {
+  if (state.stunnedTimerMs <= 0 && torsoTouching && !state.torsoWasTouching) {
     applyLandingResolution(
       rig,
       state,
@@ -202,7 +201,7 @@ export function resolveContacts(
     !state.tipWasGrounded &&
     !failedThisStep &&
     !torsoTouching &&
-    state.springLockRemainingMs <= 0
+    state.stunnedTimerMs <= 0
   ) {
     startCharge(
       rig,
@@ -222,5 +221,5 @@ export function resolveContacts(
     state.groundNormal = null;
   }
   state.tipWasGrounded =
-    tipContact !== null && !torsoTouching && state.springLockRemainingMs <= 0;
+    tipContact !== null && !torsoTouching && state.stunnedTimerMs <= 0;
 }

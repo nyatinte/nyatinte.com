@@ -1,21 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  BONK_MIN_RECOIL_M_PER_SEC,
-  BONK_NORMAL_RESTITUTION,
-  BONK_SPIN_BODY_DEG_PER_SEC,
-  BONK_SPIN_HEAD_DEG_PER_SEC,
-  BONK_SPIN_STICK_DEG_PER_SEC,
-  BONK_TANGENT_KEEP,
+  BONK_SPIN_DEG_PER_SEC,
+  BONK_VX_KEEP,
+  BONK_VX_MAX_M_PER_SEC,
   CHARGED_STEEP_ALIGN_PENALTY_DEG,
   CHARGED_STEEP_SLOPE_DEG,
-  REPORT_PX_PER_M,
+  PIXELS_PER_METER,
   TIP_ALIGN_MAX_ANGLE_DEG,
 } from "./constants";
 import { classifyLanding, resolveLanding, type LandingInput } from "./landing";
 import { mergeTune } from "./tune";
 
 const FLOOR_NORMAL = { x: 0, y: -1 };
-const RECOIL_PX_PER_SEC = BONK_MIN_RECOIL_M_PER_SEC * REPORT_PX_PER_M;
+const BONK_VX_MAX_PX_PER_SEC = BONK_VX_MAX_M_PER_SEC * PIXELS_PER_METER;
 const ZERO_OFFSET = { x: 0, y: 0 };
 
 function baseInput(overrides: Partial<LandingInput> = {}): LandingInput {
@@ -64,12 +61,11 @@ describe("R7 ボンク resolveLanding", () => {
 
     expect(result.outcome).toBe("clean");
     expect(result.startBounceCycle).toBe(true);
-    expect(result.cancelBoost).toBe(false);
     expect(result.velocity).toEqual(velocity);
     expect(result.angularVelocityDegPerSec).toBe(240);
   });
 
-  it("R7 ボンク 斜めボンクは法線0.5倍と接線0.35倍へ分解する", () => {
+  it("R7 ボンク ボンクはvxを半分にしvyを0にする", () => {
     const result = resolveLanding(
       baseInput({
         alignmentAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG + 10,
@@ -78,23 +74,29 @@ describe("R7 ボンク resolveLanding", () => {
     );
 
     expect(result.outcome).toBe("glancing");
-    expect(result.velocity.x).toBeCloseTo(100 * BONK_TANGENT_KEEP, 9);
-    expect(result.velocity.y).toBeCloseTo(-200 * BONK_NORMAL_RESTITUTION, 9);
+    expect(result.velocity.x).toBeCloseTo(100 * BONK_VX_KEEP, 9);
+    expect(result.velocity.y).toBeCloseTo(0, 9);
   });
 
-  it("R7 ボンク 低速ボンクでも最小リコイル2m/sで外向きに跳ね返る", () => {
-    const result = resolveLanding(
+  it("R7 ボンク ボンクのvxは上下限でクランプする", () => {
+    const fast = resolveLanding(
       baseInput({
         alignmentAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG + 10,
-        velocity: { x: 10, y: 20 },
+        velocity: { x: BONK_VX_MAX_PX_PER_SEC * 4, y: 200 },
+      }),
+    );
+    const fastNegative = resolveLanding(
+      baseInput({
+        alignmentAngleDeg: TIP_ALIGN_MAX_ANGLE_DEG + 10,
+        velocity: { x: -BONK_VX_MAX_PX_PER_SEC * 4, y: -200 },
       }),
     );
 
-    expect(result.velocity.x).toBeCloseTo(10 * BONK_TANGENT_KEEP, 9);
-    expect(result.velocity.y).toBeCloseTo(-RECOIL_PX_PER_SEC, 9);
+    expect(fast.velocity.x).toBeCloseTo(BONK_VX_MAX_PX_PER_SEC, 9);
+    expect(fastNegative.velocity.x).toBeCloseTo(-BONK_VX_MAX_PX_PER_SEC, 9);
   });
 
-  it("R7 ボンク 部位別の回転衝撃は接触点と法線の外積符号に従う", () => {
+  it("R7 ボンク ボンクの回転は接触外積の符号で640deg/sにする", () => {
     const clockwise = resolveLanding(
       baseInput({
         contactOffset: { x: 10, y: 0 },
@@ -117,16 +119,14 @@ describe("R7 ボンク resolveLanding", () => {
       }),
     );
 
-    expect(clockwise.angularVelocityDegPerSec).toBe(
-      -BONK_SPIN_HEAD_DEG_PER_SEC,
-    );
+    expect(clockwise.angularVelocityDegPerSec).toBe(-BONK_SPIN_DEG_PER_SEC);
     expect(counterClockwise.angularVelocityDegPerSec).toBe(
-      BONK_SPIN_BODY_DEG_PER_SEC,
+      BONK_SPIN_DEG_PER_SEC,
     );
-    expect(stick.angularVelocityDegPerSec).toBe(-BONK_SPIN_STICK_DEG_PER_SEC);
+    expect(stick.angularVelocityDegPerSec).toBe(-BONK_SPIN_DEG_PER_SEC);
   });
 
-  it("R7 ボンク 既存の角速度へ回転衝撃を加算する", () => {
+  it("R7 ボンク ボンクの回転は既存の角速度を置き換える", () => {
     const result = resolveLanding(
       baseInput({
         angularVelocityDegPerSec: 100,
@@ -136,9 +136,27 @@ describe("R7 ボンク resolveLanding", () => {
       }),
     );
 
-    expect(result.angularVelocityDegPerSec).toBe(
-      100 + BONK_SPIN_BODY_DEG_PER_SEC,
+    expect(result.angularVelocityDegPerSec).toBe(BONK_SPIN_DEG_PER_SEC);
+  });
+
+  it("R7 ボンク 接触外積が0なら現在の角速度と逆符号の回転にする", () => {
+    const fromPositive = resolveLanding(
+      baseInput({
+        angularVelocityDegPerSec: 200,
+        contactOffset: ZERO_OFFSET,
+        alignmentAngleDeg: 90,
+      }),
     );
+    const fromNegative = resolveLanding(
+      baseInput({
+        angularVelocityDegPerSec: -200,
+        contactOffset: ZERO_OFFSET,
+        alignmentAngleDeg: 90,
+      }),
+    );
+
+    expect(fromPositive.angularVelocityDegPerSec).toBe(-BONK_SPIN_DEG_PER_SEC);
+    expect(fromNegative.angularVelocityDegPerSec).toBe(BONK_SPIN_DEG_PER_SEC);
   });
 
   it("R7 ボンク 急斜面ではチャージ時に角度許容が10度厳しくなる", () => {

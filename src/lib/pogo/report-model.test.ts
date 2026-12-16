@@ -100,6 +100,7 @@ describe("S1-S4 定理数契約", () => {
       "レポート値",
       "レポート数式",
       "選択値 / chosen",
+      "Lite-C 2026-12-16",
     ]);
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {

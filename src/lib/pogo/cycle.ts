@@ -110,12 +110,8 @@ export function stepPogo(
   tune: PogoTunables,
 ): void {
   state.simTimeMs += FIXED_STEP_MS;
-  if (state.springLockRemainingMs > 0) {
-    state.springLockRemainingMs = Math.max(
-      0,
-      state.springLockRemainingMs - FIXED_STEP_MS,
-    );
-  }
+  state.stunnedTimerMs = Math.max(0, state.stunnedTimerMs - FIXED_STEP_MS);
+  state.jumpTimerMs = Math.max(0, state.jumpTimerMs - FIXED_STEP_MS);
   if (input.jump && !state.prevHeld) {
     state.pressStartedAtMs = state.simTimeMs;
     state.releasedAtMs = null;
@@ -161,7 +157,7 @@ export function stepPogo(
   let launched = false;
   if (state.phase === "charging") {
     updatePivot(rig, state, accelDegPerSec2);
-    if (state.launchOnRelease && !input.jump) {
+    if (state.launchOnRelease && !input.jump && state.jumpTimerMs <= 0) {
       launch(rig, state, input, tune);
       launched = true;
     } else {
@@ -179,7 +175,7 @@ export function stepPogo(
         SPRING_CHARGE_DAMPING,
       );
       state.contactRemainingMs -= FIXED_STEP_MS;
-      if (state.contactRemainingMs <= 0) {
+      if (state.contactRemainingMs <= 0 && state.jumpTimerMs <= 0) {
         launch(rig, state, input, tune);
         launched = true;
       }
@@ -236,7 +232,8 @@ export function resetPogo(
   state.boostState = createBoostState();
   state.previousLaunchBoosted = false;
   state.ouchFlashRemainingMs = 0;
-  state.springLockRemainingMs = 0;
+  state.stunnedTimerMs = 0;
+  state.jumpTimerMs = 0;
   state.reachedGoal = false;
   state.appliedAngularDegPerSec = 0;
   state.groundNormal = null;

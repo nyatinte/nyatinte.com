@@ -224,8 +224,31 @@ async function runKeyboardBoost(
   }
 }
 
-async function recoverFromBonk(bonkInput: PogoInputState): Promise<void> {
-  const sim = await createPogoSimulation(config());
+async function recoverFromBonk(direction: "left" | "right"): Promise<void> {
+  const bonkInput = direction === "right" ? HOLD_RIGHT : HOLD_LEFT;
+  const wallX = direction === "right" ? 208 : 192;
+  const bonkConfig: PogoSimulationConfig = {
+    goalZone: GOAL_ZONE,
+    spawn: { x: 200, y: 200 },
+    stageBounds: STAGE_BOUNDS,
+    terrain: [
+      {
+        closed: false,
+        points: [
+          { x: 0, y: 380 },
+          { x: 800, y: 380 },
+        ],
+      },
+      {
+        closed: false,
+        points: [
+          { x: wallX, y: 100 },
+          { x: wallX, y: 180 },
+        ],
+      },
+    ],
+  };
+  const sim = await createPogoSimulation(bonkConfig);
   try {
     let bonked = false;
     let flatAtMs = Number.NaN;
@@ -318,8 +341,8 @@ describe("R2 キーボードブースト", () => {
 
 describe("R7 ボンク 平地からの復帰", () => {
   it("R7 ボンク 倒れた後も回転キーを保持して1秒以内に起き上がり直後に再ホップする", async () => {
-    await recoverFromBonk(HOLD_RIGHT);
-    await recoverFromBonk(HOLD_LEFT);
+    await recoverFromBonk("right");
+    await recoverFromBonk("left");
   });
 });
 

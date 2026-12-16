@@ -171,7 +171,7 @@ describe("S4 ブースト離陸カウント", () => {
         }
         if (sawReady && snapshot.ouch) {
           sawOuchAfterReady = true;
-          expect(snapshot.boostReady).toBe(false);
+          expect(snapshot.boostReady).toBe(true);
         }
         expect(snapshot.boostLaunchCount).toBe(0);
       }
