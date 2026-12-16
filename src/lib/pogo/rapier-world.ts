@@ -5,7 +5,6 @@ import type {
   RigidBody,
   World,
 } from "@dimforge/rapier2d";
-import { buildPolylineGeometry, toRapierPolyline } from "./polyline";
 import {
   AIR_DRAG_X_PER_SEC,
   AIR_DRAG_Y_PER_SEC,
@@ -20,7 +19,6 @@ import {
   SPRING_LAUNCH_STIFFNESS,
   SPRING_MOTOR_MAX_FORCE,
   STICK_MASS_KG,
-  TERRAIN_MIN_EDGE_PX,
   TIP_FRICTION,
   TIP_RADIUS,
   TORSO_MASS_KG,
@@ -30,23 +28,21 @@ import {
   metersToPx,
   pxToMeters,
   rapierAngleToStage,
-  rapierPointToStage,
   stageAngleToRapier,
   stagePointToRapier,
   type Point2D,
   type Pose,
 } from "./coords";
+import {
+  createContactSampler,
+  createTerrainColliders,
+  type TorsoWorldContact,
+  type WorldContact,
+} from "./rapier-contacts";
 import type { RapierApi } from "./rapier-load";
-import type { PogoSimulationConfig, TerrainPolyline } from "./simulate-types";
+import type { PogoSimulationConfig } from "./simulate-types";
 
-export type WorldContact = {
-  readonly normal: Point2D;
-  readonly offset: Point2D;
-};
-
-export type TorsoWorldContact = WorldContact & {
-  readonly part: "head" | "body";
-};
+export type { TorsoWorldContact, WorldContact } from "./rapier-contacts";
 
 export type PogoWorld = {
   readonly world: World;
@@ -76,32 +72,6 @@ export type PogoWorld = {
   terrainPolylines(): Array<Array<Point2D>>;
   destroy(): void;
 };
-
-function createTerrainColliders(
-  api: RapierApi,
-  world: World,
-  terrain: ReadonlyArray<TerrainPolyline>,
-  body: RigidBody,
-): Set<number> {
-  const handles = new Set<number>();
-  for (const polyline of terrain) {
-    const geometry = buildPolylineGeometry(
-      polyline.points,
-      polyline.closed,
-      TERRAIN_MIN_EDGE_PX,
-    );
-    if (!geometry) {
-      continue;
-    }
-    const converted = toRapierPolyline(geometry, stagePointToRapier);
-    const collider = world.createCollider(
-      api.ColliderDesc.polyline(converted.vertices, converted.indices),
-      body,
-    );
-    handles.add(collider.handle);
-  }
-  return handles;
-}
 
 function poseOf(body: RigidBody): Pose {
   const translation = body.translation();
@@ -200,88 +170,13 @@ export function createPogoWorld(
     return Math.hypot(torso.x - tip.x, torso.y - tip.y);
   }
 
-  function findTerrainSamples(
-    collider: Collider,
-  ): Array<{ readonly normal: Point2D; readonly point: Point2D }> {
-    const contacts: Array<Collider> = [];
-    world.contactPairsWith(collider, (other) => {
-      if (terrainHandles.has(other.handle)) {
-        contacts.push(other);
-      }
-    });
-    const samples: Array<{
-      readonly normal: Point2D;
-      readonly point: Point2D;
-    }> = [];
-    for (const other of contacts) {
-      world.contactPair(collider, other, (manifold, _flipped) => {
-        const contactCount = manifold.numSolverContacts();
-        if (contactCount === 0) {
-          return;
-        }
-        let sumX = 0;
-        let sumY = 0;
-        let validCount = 0;
-        for (let i = 0; i < contactCount; i += 1) {
-          const point = manifold.solverContactPoint(i);
-          if (!point) {
-            continue;
-          }
-          sumX += point.x;
-          sumY += point.y;
-          validCount += 1;
-        }
-        if (validCount === 0) {
-          return;
-        }
-        const vector = manifold.normal();
-        samples.push({
-          normal: { x: vector.x, y: -vector.y },
-          point: rapierPointToStage({
-            x: sumX / validCount,
-            y: sumY / validCount,
-          }),
-        });
-      });
-    }
-    return samples;
-  }
-
-  function contactFromSample(sample: {
-    readonly normal: Point2D;
-    readonly point: Point2D;
-  }): WorldContact {
-    const center = torsoBody.translation();
-    return {
-      normal: sample.normal,
-      offset: {
-        x: sample.point.x - metersToPx(center.x),
-        y: sample.point.y + metersToPx(center.y),
-      },
-    };
-  }
-
-  function findTipContact(): WorldContact | null {
-    const sample = findTerrainSamples(tipCollider)[0];
-    return sample ? contactFromSample(sample) : null;
-  }
-
-  function findTorsoContact(): TorsoWorldContact | null {
-    const sample = findTerrainSamples(torsoCollider)[0];
-    if (!sample) {
-      return null;
-    }
-    const center = torsoBody.translation();
-    const rotation = torsoBody.rotation();
-    const point = stagePointToRapier(sample.point);
-    const offsetX = point.x - center.x;
-    const offsetY = point.y - center.y;
-    const along = offsetX * -Math.sin(rotation) + offsetY * Math.cos(rotation);
-    return {
-      ...contactFromSample(sample),
-      part: along > 0 ? "head" : "body",
-    };
-  }
+  const contactSampler = createContactSampler({
+    terrainHandles,
+    tipCollider,
+    torsoBody,
+    torsoCollider,
+    world,
+  });
 
   function removePivot(): void {
     if (!pivot) {
@@ -340,10 +235,7 @@ export function createPogoWorld(
       removePivot();
       world.free();
     },
-    contactNormals: () => [
-      ...findTerrainSamples(tipCollider).map((sample) => sample.normal),
-      ...findTerrainSamples(torsoCollider).map((sample) => sample.normal),
-    ],
+    contactNormals: contactSampler.contactNormals,
     hasPivot: () => pivot !== null,
     jointLengthM,
     removePivot,
@@ -395,11 +287,11 @@ export function createPogoWorld(
       return config.terrain.map((polyline) => [...polyline.points]);
     },
     tipCollider,
-    tipContact: findTipContact,
+    tipContact: contactSampler.tipContact,
     tipPose: () => poseOf(stickBody),
     torsoBody,
     torsoCollider,
-    torsoContact: findTorsoContact,
+    torsoContact: contactSampler.torsoContact,
     torsoPose: () => poseOf(torsoBody),
     world,
   };

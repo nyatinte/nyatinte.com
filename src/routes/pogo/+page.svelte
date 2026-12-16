@@ -40,6 +40,7 @@
   import PogoTuneGate from "./pogo-tune-gate.svelte";
   import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage-layout";
   import "./pogo.css";
+  import "./pogo-character.css";
   let { data }: PageProps = $props();
   const debugEnabled = $derived(page.url.searchParams.get("debug") === "1");
   const tuneEnabled = $derived(
