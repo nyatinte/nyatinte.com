@@ -215,17 +215,32 @@ export function createPogoWorld(
     }> = [];
     for (const other of contacts) {
       world.contactPair(collider, other, (manifold, _flipped) => {
-        if (manifold.numSolverContacts() === 0) {
+        const contactCount = manifold.numSolverContacts();
+        if (contactCount === 0) {
           return;
         }
-        const point = manifold.solverContactPoint(0);
-        if (!point) {
+        let sumX = 0;
+        let sumY = 0;
+        let validCount = 0;
+        for (let i = 0; i < contactCount; i += 1) {
+          const point = manifold.solverContactPoint(i);
+          if (!point) {
+            continue;
+          }
+          sumX += point.x;
+          sumY += point.y;
+          validCount += 1;
+        }
+        if (validCount === 0) {
           return;
         }
         const vector = manifold.normal();
         samples.push({
           normal: { x: vector.x, y: -vector.y },
-          point: rapierPointToStage(point),
+          point: rapierPointToStage({
+            x: sumX / validCount,
+            y: sumY / validCount,
+          }),
         });
       });
     }

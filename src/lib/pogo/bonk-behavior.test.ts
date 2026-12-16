@@ -12,7 +12,7 @@ import {
   REPORT_PX_PER_M,
 } from "./constants";
 import { stepPogo } from "./cycle";
-import type { Point2D } from "./coords";
+import { degToRad, type Point2D } from "./coords";
 import { loadRapier } from "./rapier-load";
 import { createPogoWorld, type PogoWorld } from "./rapier-world";
 import { createSimulationState, type SimulationState } from "./simulate-state";
@@ -176,7 +176,7 @@ describe("S2 ボンクの状態ゼロ化", () => {
 
 describe("S2 ボンクの部位別回転衝撃", () => {
   it("S2 頭部ヒットは接触点と法線の外積符号で540deg/sを加える", async () => {
-    const config = wallConfig(208, 500);
+    const config = wallConfig(208, 500, [100, 145]);
     const result = await stepWallBonk(config, { x: 300, y: 0 });
     try {
       const contact = result.rig.torsoContact();
@@ -187,6 +187,18 @@ describe("S2 ボンクの部位別回転衝撃", () => {
       expect(result.state.appliedAngularDegPerSec).toBe(
         Math.sign(cross) * BONK_SPIN_HEAD_DEG_PER_SEC,
       );
+    } finally {
+      result.rig.destroy();
+    }
+  });
+
+  it("S2 垂直壁面への直立平行ヒットでは複数接触点を平均し接触オフセットを胴体中央付近にする", async () => {
+    const config = wallConfig(208, 500, [100, 180]);
+    const result = await stepWallBonk(config, { x: 300, y: 0 });
+    try {
+      const contact = result.rig.torsoContact();
+      expect(contact).not.toBeNull();
+      expect(Math.abs(contact!.offset.y)).toBeLessThan(1);
     } finally {
       result.rig.destroy();
     }
@@ -324,6 +336,7 @@ describe("S2 炭鉱の通路での反発", () => {
     const api = await loadRapier();
     const rig = createPogoWorld(api, config);
     const state = createSimulationState();
+    rig.setChargingAngle(degToRad(15));
     rig.setKinematics({ x: 8, y: 0 }, 0);
     try {
       let firstBonkVelocityBefore: Point2D | null = null;
