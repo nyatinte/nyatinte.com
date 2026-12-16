@@ -2,7 +2,6 @@ import { handleContactBoost } from "./boost";
 import {
   BODY_TO_TIP_PX,
   BONK_JUMP_LOCK_MS,
-  BONK_STUNNED_MS,
   OUCH_FLASH_MS,
   SPRING_CHARGE_DAMPING,
   SPRING_CHARGE_STIFFNESS,
@@ -47,7 +46,6 @@ function applyLandingResolution(
   state.chargeMs = 0;
   state.compressionPx = 0;
   state.groundNormal = null;
-  state.stunnedTimerMs = BONK_STUNNED_MS;
   state.jumpTimerMs = BONK_JUMP_LOCK_MS;
   state.ouchFlashRemainingMs = OUCH_FLASH_MS;
 }
@@ -156,7 +154,7 @@ export function resolveContacts(
   const torsoTouching = torsoContact !== null;
   let failedThisStep = false;
 
-  if (state.stunnedTimerMs <= 0 && torsoTouching && !state.torsoWasTouching) {
+  if (torsoTouching && !state.torsoWasTouching) {
     applyLandingResolution(
       rig,
       state,
@@ -177,8 +175,7 @@ export function resolveContacts(
     !state.tipWasGrounded &&
     state.phase !== "charging" &&
     !failedThisStep &&
-    !torsoTouching &&
-    state.stunnedTimerMs <= 0
+    !torsoTouching
   ) {
     startCharge(
       rig,
@@ -197,6 +194,5 @@ export function resolveContacts(
     state.groundNormal = null;
   }
   state.tipWasGrounded =
-    state.phase === "charging" ||
-    (tipContact !== null && !torsoTouching && state.stunnedTimerMs <= 0);
+    state.phase === "charging" || (tipContact !== null && !torsoTouching);
 }

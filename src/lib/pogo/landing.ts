@@ -1,10 +1,10 @@
 import {
+  BONK_BOUNCE_RESTITUTION,
+  BONK_MIN_NORMAL_SPEED,
   BONK_SPIN_DEG_PER_SEC,
-  BONK_VX_KEEP,
-  BONK_VX_MAX_M_PER_SEC,
   PIXELS_PER_METER,
 } from "./constants";
-import { clamp, type Point2D } from "./coords";
+import type { Point2D } from "./coords";
 
 export type ContactPart = "head" | "body" | "stick";
 export type LandingOutcome = "clean" | "ouch";
@@ -28,12 +28,20 @@ export type LandingResolution = {
   readonly velocity: Point2D;
 };
 
-function bonkVelocity(velocity: Point2D): Point2D {
-  const maxX = BONK_VX_MAX_M_PER_SEC * PIXELS_PER_METER;
-  return {
-    x: clamp(velocity.x * BONK_VX_KEEP, -maxX, maxX),
-    y: 0,
-  };
+function bonkVelocity(velocity: Point2D, normal: Point2D): Point2D {
+  const normalSpeed = velocity.x * normal.x + velocity.y * normal.y;
+  const incoming = Math.min(0, normalSpeed);
+  const bounce = 1 + BONK_BOUNCE_RESTITUTION;
+  let x = velocity.x - bounce * incoming * normal.x;
+  let y = velocity.y - bounce * incoming * normal.y;
+  const outNormal = x * normal.x + y * normal.y;
+  const minNormal = BONK_MIN_NORMAL_SPEED * PIXELS_PER_METER;
+  if (outNormal < minNormal) {
+    const lift = minNormal - outNormal;
+    x += lift * normal.x;
+    y += lift * normal.y;
+  }
+  return { x, y };
 }
 
 function bonkSpinDegPerSec(input: LandingInput): number {
@@ -64,6 +72,6 @@ export function resolveLanding(input: LandingInput): LandingResolution {
     angularVelocityDegPerSec: bonkSpinDegPerSec(input),
     outcome,
     startBounceCycle: false,
-    velocity: bonkVelocity(input.velocity),
+    velocity: bonkVelocity(input.velocity, input.normal),
   };
 }

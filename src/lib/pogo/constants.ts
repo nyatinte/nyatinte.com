@@ -62,12 +62,9 @@ export const ROTATION_ACCEL_DEG_PER_SEC2 =
 export const ROTATION_RELEASE_DECEL_DEG_PER_SEC2 = 2000;
 
 export const PLANTED_LEAN_MAX_DEG = 75;
-export const BONK_VX_KEEP = 0.5;
-export const BONK_VX_MAX_REPORT_M_PER_SEC = 9.0;
-export const BONK_VX_MAX_M_PER_SEC =
-  (BONK_VX_MAX_REPORT_M_PER_SEC * REPORT_PX_PER_M) / PIXELS_PER_METER;
-export const BONK_SPIN_DEG_PER_SEC = 640;
-export const BONK_STUNNED_MS = (4 / 16) * 1000;
+export const BONK_BOUNCE_RESTITUTION = 0.85;
+export const BONK_MIN_NORMAL_SPEED = Math.sqrt(2 * GRAVITY_M_PER_SEC2 * 0.4);
+export const BONK_SPIN_DEG_PER_SEC = 320;
 export const BONK_JUMP_LOCK_MS = (8 / 16) * 1000;
 
 export const TORSO_GROUND_CLEARANCE_PX = 7;

@@ -121,7 +121,6 @@ export function stepPogo(
   tune: PogoTunables,
 ): void {
   state.simTimeMs += FIXED_STEP_MS;
-  state.stunnedTimerMs = Math.max(0, state.stunnedTimerMs - FIXED_STEP_MS);
   state.jumpTimerMs = Math.max(0, state.jumpTimerMs - FIXED_STEP_MS);
   if (input.jump && !state.prevHeld) {
     state.pressStartedAtMs = state.simTimeMs;
@@ -277,7 +276,6 @@ export function resetPogo(
   state.boostState = createBoostState();
   state.previousLaunchBoosted = false;
   state.ouchFlashRemainingMs = 0;
-  state.stunnedTimerMs = 0;
   state.jumpTimerMs = 0;
   state.reachedGoal = false;
   state.appliedAngularDegPerSec = 0;

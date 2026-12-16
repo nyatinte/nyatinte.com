@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  BONK_BOUNCE_RESTITUTION,
+  BONK_MIN_NORMAL_SPEED,
   BONK_SPIN_DEG_PER_SEC,
-  BONK_VX_KEEP,
-  BONK_VX_MAX_M_PER_SEC,
+  GRAVITY_M_PER_SEC2,
   PIXELS_PER_METER,
-  REPORT_PX_PER_M,
 } from "./constants";
 import { classifyLanding, resolveLanding, type LandingInput } from "./landing";
 
 const FLOOR_NORMAL = { x: 0, y: -1 };
-const BONK_VX_MAX_PX_PER_SEC = 9 * REPORT_PX_PER_M;
 const ZERO_OFFSET = { x: 0, y: 0 };
 
 function baseInput(overrides: Partial<LandingInput> = {}): LandingInput {
@@ -48,42 +47,52 @@ describe("R7 ボンク resolveLanding", () => {
     expect(result.angularVelocityDegPerSec).toBe(240);
   });
 
-  it("R7 ボンク ボンクはvxを半分にしvyを0にする", () => {
+  it("R7 ボンク ボンクは法線成分を反発係数0.85で反射し接線成分を保つ", () => {
     const result = resolveLanding(
       baseInput({
         contactPart: "head",
-        velocity: { x: 100, y: -200 },
+        velocity: { x: 100, y: 400 },
       }),
     );
 
     expect(result.outcome).toBe("ouch");
-    expect(result.velocity.x).toBeCloseTo(100 * BONK_VX_KEEP, 9);
-    expect(result.velocity.y).toBe(0);
+    expect(result.velocity.x).toBeCloseTo(100, 9);
+    expect(result.velocity.y).toBeCloseTo(-400 * BONK_BOUNCE_RESTITUTION, 9);
+    expect(BONK_BOUNCE_RESTITUTION).toBe(0.85);
   });
 
-  it("R7 ボンク ボンクのvxは上下限でクランプする", () => {
-    const fast = resolveLanding(
+  it("R7 ボンク 壁面では法線方向へ高速でもクランプせず反射する", () => {
+    const result = resolveLanding(
       baseInput({
         contactPart: "body",
-        velocity: { x: BONK_VX_MAX_PX_PER_SEC * 4, y: 200 },
-      }),
-    );
-    const fastNegative = resolveLanding(
-      baseInput({
-        contactPart: "body",
-        velocity: { x: -BONK_VX_MAX_PX_PER_SEC * 4, y: -200 },
+        normal: { x: -1, y: 0 },
+        velocity: { x: 2000, y: 50 },
       }),
     );
 
-    expect(fast.velocity.x).toBeCloseTo(BONK_VX_MAX_PX_PER_SEC, 9);
-    expect(fastNegative.velocity.x).toBeCloseTo(-BONK_VX_MAX_PX_PER_SEC, 9);
-    expect(BONK_VX_MAX_M_PER_SEC).toBeCloseTo(
-      (9 * REPORT_PX_PER_M) / PIXELS_PER_METER,
+    expect(result.velocity.x).toBeCloseTo(-2000 * BONK_BOUNCE_RESTITUTION, 9);
+    expect(result.velocity.y).toBeCloseTo(50, 9);
+  });
+
+  it("R7 ボンク 反射後の法線方向速度はsqrt(2*g*0.4)以上にする", () => {
+    const result = resolveLanding(
+      baseInput({
+        contactPart: "body",
+        velocity: { x: 100, y: 10 },
+      }),
+    );
+    const expectedMinPx =
+      Math.sqrt(2 * GRAVITY_M_PER_SEC2 * 0.4) * PIXELS_PER_METER;
+
+    expect(result.velocity.x).toBeCloseTo(100, 9);
+    expect(result.velocity.y).toBeCloseTo(-expectedMinPx, 9);
+    expect(BONK_MIN_NORMAL_SPEED * PIXELS_PER_METER).toBeCloseTo(
+      expectedMinPx,
       9,
     );
   });
 
-  it("R7 ボンク ボンクの回転は接触外積の符号で640deg/sにする", () => {
+  it("R7 ボンク ボンクの回転は接触外積の符号で320deg/sにする", () => {
     const clockwise = resolveLanding(
       baseInput({
         contactOffset: { x: 10, y: 0 },
@@ -101,6 +110,7 @@ describe("R7 ボンク resolveLanding", () => {
     expect(counterClockwise.angularVelocityDegPerSec).toBe(
       BONK_SPIN_DEG_PER_SEC,
     );
+    expect(BONK_SPIN_DEG_PER_SEC).toBe(320);
   });
 
   it("R7 ボンク ボンクの回転は既存の角速度を置き換える", () => {
