@@ -37,8 +37,6 @@ type GpuPrimitive = {
 };
 
 type GpuNode = {
-  readonly name: string;
-  readonly offset: readonly [number, number, number];
   readonly primitives: ReadonlyArray<GpuPrimitive>;
   readonly role: GlbPartRole;
 };
@@ -113,8 +111,6 @@ function uploadModelNodes(
       });
     }
     nodes.push({
-      name: node.name,
-      offset: node.offset,
       primitives,
       role: node.role,
     });

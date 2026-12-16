@@ -37,7 +37,6 @@ function defaultMaterials(
         baseColor: [0.8, 0.8, 0.8, 1],
         metallicFactor: 0,
         name: "Default",
-        roughnessFactor: 0.8,
       },
     ];
   }
@@ -52,7 +51,6 @@ function defaultMaterials(
       ],
       metallicFactor: material.pbrMetallicRoughness?.metallicFactor ?? 0,
       name: material.name ?? `Material_${index}`,
-      roughnessFactor: material.pbrMetallicRoughness?.roughnessFactor ?? 0.8,
     };
   });
 }
@@ -71,8 +69,8 @@ function resolveRole(name: string, inherited: GlbPartRole): GlbPartRole {
 }
 
 function computeModelBounds(meshNodes: ReadonlyArray<GlbMeshNode>) {
-  const boundsMin = [Infinity, Infinity, Infinity];
-  const boundsMax = [-Infinity, -Infinity, -Infinity];
+  let minY = Infinity;
+  let maxY = -Infinity;
   const tipMin = [Infinity, Infinity, Infinity];
   const tipMax = [-Infinity, -Infinity, -Infinity];
   let springMinY = Infinity;
@@ -85,12 +83,8 @@ function computeModelBounds(meshNodes: ReadonlyArray<GlbMeshNode>) {
         const x = pos[i] + node.offset[0];
         const y = pos[i + 1] + node.offset[1];
         const z = pos[i + 2] + node.offset[2];
-        boundsMin[0] = Math.min(boundsMin[0], x);
-        boundsMin[1] = Math.min(boundsMin[1], y);
-        boundsMin[2] = Math.min(boundsMin[2], z);
-        boundsMax[0] = Math.max(boundsMax[0], x);
-        boundsMax[1] = Math.max(boundsMax[1], y);
-        boundsMax[2] = Math.max(boundsMax[2], z);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
         if (node.role === "tip") {
           tipMin[0] = Math.min(tipMin[0], x);
           tipMin[1] = Math.min(tipMin[1], y);
@@ -111,17 +105,13 @@ function computeModelBounds(meshNodes: ReadonlyArray<GlbMeshNode>) {
     : [0, 0, 0];
 
   return {
-    boundsMax: [boundsMax[0], boundsMax[1], boundsMax[2]] as const,
-    boundsMin: [boundsMin[0], boundsMin[1], boundsMin[2]] as const,
     springMinY: Number.isFinite(springMinY) ? springMinY : 0,
     springSpanY:
       Number.isFinite(springMinY) && Number.isFinite(springMaxY)
         ? Math.max(1e-4, springMaxY - springMinY)
         : 1,
     tipAnchor,
-    ySpan: Number.isFinite(boundsMin[1])
-      ? Math.max(1e-4, boundsMax[1] - boundsMin[1])
-      : 1,
+    ySpan: Number.isFinite(minY) ? Math.max(1e-4, maxY - minY) : 1,
   };
 }
 
@@ -173,7 +163,6 @@ export function parseGlb(buffer: ArrayBuffer | Uint8Array): ParsedGlbModel {
   const materials = defaultMaterials(json.materials);
 
   const meshNodes: Array<GlbMeshNode> = [];
-  let upperRigBaseY = 0;
 
   function visitNode(
     nodeIndex: number,
@@ -191,9 +180,6 @@ export function parseGlb(buffer: ArrayBuffer | Uint8Array): ParsedGlbModel {
       parentOffset[1] + (t[1] ?? 0),
       parentOffset[2] + (t[2] ?? 0),
     ];
-    if (name === "UpperRig") {
-      upperRigBaseY = t[1] ?? 0;
-    }
     const role = resolveRole(name, inheritedRole);
     if (node.mesh !== undefined) {
       const mesh = meshes[node.mesh];
@@ -252,6 +238,5 @@ export function parseGlb(buffer: ArrayBuffer | Uint8Array): ParsedGlbModel {
     ...computeModelBounds(meshNodes),
     materials,
     nodes: meshNodes,
-    upperRigBaseY,
   };
 }

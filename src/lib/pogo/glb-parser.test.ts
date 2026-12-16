@@ -20,7 +20,6 @@ describe("GLB パーサー", () => {
     );
     const upperNodes = model.nodes.filter((node) => node.role === "upper");
     expect(upperNodes.length).toBe(7);
-    expect(model.upperRigBaseY).toBeCloseTo(0.34, 4);
     expect(model.ySpan).toBeGreaterThan(1.5);
     expect(model.ySpan).toBeLessThan(1.7);
     expect(model.tipAnchor[1]).toBeCloseTo(0, 4);

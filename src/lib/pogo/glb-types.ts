@@ -4,7 +4,6 @@ export type GlbMaterial = {
   readonly baseColor: readonly [number, number, number, number];
   readonly metallicFactor: number;
   readonly name: string;
-  readonly roughnessFactor: number;
 };
 
 export type GlbPrimitive = {
@@ -24,14 +23,11 @@ export type GlbMeshNode = {
 };
 
 export type ParsedGlbModel = {
-  readonly boundsMax: Vec3;
-  readonly boundsMin: Vec3;
   readonly materials: ReadonlyArray<GlbMaterial>;
   readonly nodes: ReadonlyArray<GlbMeshNode>;
   readonly springMinY: number;
   readonly springSpanY: number;
   readonly tipAnchor: Vec3;
-  readonly upperRigBaseY: number;
   readonly ySpan: number;
 };
 
@@ -75,7 +71,6 @@ export type GltfMaterial = {
   readonly pbrMetallicRoughness?: {
     readonly baseColorFactor?: ReadonlyArray<number>;
     readonly metallicFactor?: number;
-    readonly roughnessFactor?: number;
   };
 };
 
