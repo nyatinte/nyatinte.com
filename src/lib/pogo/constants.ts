@@ -24,7 +24,7 @@ export const GRAVITY_M_PER_SEC2 = GRAVITY_PX_PER_SEC2 / PIXELS_PER_METER;
 export const LAUNCH_STICK_WEIGHT = 0.8125;
 export const LAUNCH_NORMAL_WEIGHT = 0.1875;
 
-export const AIR_DRAG_X_PER_SEC = 1.0;
+export const AIR_DRAG_X_PER_SEC = 0.4;
 export const AIR_DRAG_Y_PER_SEC = 0.2;
 
 export const BOOST_ROTATION_DEGREES = 285;
@@ -66,7 +66,9 @@ export const CHARGED_STEEP_SLOPE_DEG = 35;
 export const CHARGED_STEEP_ALIGN_PENALTY_DEG = 10;
 export const BONK_VX_KEEP = 0.5;
 export const BONK_VY_KEEP = 0;
-export const BONK_VX_MAX_M_PER_SEC = (90 / (6.125 * 16)) * GRAVITY_M_PER_SEC2;
+export const BONK_VX_MAX_REPORT_M_PER_SEC = 9.0;
+export const BONK_VX_MAX_M_PER_SEC =
+  (BONK_VX_MAX_REPORT_M_PER_SEC * REPORT_PX_PER_M) / PIXELS_PER_METER;
 export const BONK_SPIN_DEG_PER_SEC = 640;
 export const BONK_STUNNED_MS = (4 / 16) * 1000;
 export const BONK_JUMP_LOCK_MS = (8 / 16) * 1000;

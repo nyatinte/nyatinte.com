@@ -194,6 +194,7 @@ export function stepPogo(
   if (state.phase === "charging") {
     rig.setChargingAngle(
       preStepAngleRad + degToRad(nextDegPerSec * FIXED_STEP_SEC),
+      preStepAngleRad,
     );
   }
   state.physicsStepCount += 1;

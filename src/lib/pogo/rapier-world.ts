@@ -59,7 +59,7 @@ export type PogoWorld = {
   setMotor(targetLengthM: number, stiffness: number, damping: number): void;
   setKinematics(velocity: Point2D, angularDegPerSec: number): void;
   setAngularVelocity(angularDegPerSec: number): void;
-  setChargingAngle(angleRad: number): void;
+  setChargingAngle(angleRad: number, revertAngleRad: number): void;
   jointLengthM(): number;
   torsoPose(): Pose;
   tipPose(): Pose;
@@ -245,19 +245,42 @@ export function createPogoWorld(
       torsoBody.setAngvel(angvel, true);
       stickBody.setAngvel(angvel, true);
     },
-    setChargingAngle(angleRad: number): void {
-      const tip = stickBody.translation();
-      const lengthM = jointLengthM();
-      const rapierAngle = stageAngleToRapier(angleRad);
-      torsoBody.setTranslation(
-        {
-          x: tip.x - Math.sin(rapierAngle) * lengthM,
-          y: tip.y + Math.cos(rapierAngle) * lengthM,
-        },
-        true,
-      );
-      torsoBody.setRotation(rapierAngle, true);
-      stickBody.setRotation(rapierAngle, true);
+    setChargingAngle(angleRad: number, revertAngleRad: number): void {
+      const poseAt = (targetAngleRad: number) => {
+        const tip = stickBody.translation();
+        const lengthM = jointLengthM();
+        const rapierAngle = stageAngleToRapier(targetAngleRad);
+        return {
+          position: {
+            x: tip.x - Math.sin(rapierAngle) * lengthM,
+            y: tip.y + Math.cos(rapierAngle) * lengthM,
+          },
+          rapierAngle,
+        };
+      };
+      const proposed = poseAt(angleRad);
+      const prediction =
+        world.integrationParameters.normalizedPredictionDistance *
+        world.integrationParameters.lengthUnit;
+      let collides = false;
+      for (const handle of terrainHandles) {
+        const terrain = world.getCollider(handle);
+        if (
+          terrain.contactShape(
+            torsoCollider.shape,
+            proposed.position,
+            proposed.rapierAngle,
+            prediction,
+          )
+        ) {
+          collides = true;
+          break;
+        }
+      }
+      const applied = collides ? poseAt(revertAngleRad) : proposed;
+      torsoBody.setTranslation(applied.position, true);
+      torsoBody.setRotation(applied.rapierAngle, true);
+      stickBody.setRotation(applied.rapierAngle, true);
     },
     setJointLength(lengthM: number): void {
       const tip = stickBody.translation();

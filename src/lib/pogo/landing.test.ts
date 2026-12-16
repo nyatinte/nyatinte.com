@@ -6,13 +6,14 @@ import {
   CHARGED_STEEP_ALIGN_PENALTY_DEG,
   CHARGED_STEEP_SLOPE_DEG,
   PIXELS_PER_METER,
+  REPORT_PX_PER_M,
   TIP_ALIGN_MAX_ANGLE_DEG,
 } from "./constants";
 import { classifyLanding, resolveLanding, type LandingInput } from "./landing";
 import { mergeTune } from "./tune";
 
 const FLOOR_NORMAL = { x: 0, y: -1 };
-const BONK_VX_MAX_PX_PER_SEC = BONK_VX_MAX_M_PER_SEC * PIXELS_PER_METER;
+const BONK_VX_MAX_PX_PER_SEC = 9 * REPORT_PX_PER_M;
 const ZERO_OFFSET = { x: 0, y: 0 };
 
 function baseInput(overrides: Partial<LandingInput> = {}): LandingInput {
@@ -94,6 +95,10 @@ describe("R7 ボンク resolveLanding", () => {
 
     expect(fast.velocity.x).toBeCloseTo(BONK_VX_MAX_PX_PER_SEC, 9);
     expect(fastNegative.velocity.x).toBeCloseTo(-BONK_VX_MAX_PX_PER_SEC, 9);
+    expect(BONK_VX_MAX_M_PER_SEC).toBeCloseTo(
+      (9 * REPORT_PX_PER_M) / PIXELS_PER_METER,
+      9,
+    );
   });
 
   it("R7 ボンク ボンクの回転は接触外積の符号で640deg/sにする", () => {
