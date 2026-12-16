@@ -3,6 +3,7 @@
   import "@fontsource/noto-sans-jp/400.css";
   import "@fontsource/noto-sans-jp/700.css";
   import "./tokens.css";
+  import "./viewer.css";
   import "./layouts.css";
   import { onMount, type Component } from "svelte";
   import { replaceState } from "$app/navigation";

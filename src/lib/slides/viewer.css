@@ -1,0 +1,81 @@
+html:has(.slide-viewer),
+body:has(.slide-viewer) {
+  margin: 0;
+  overflow: hidden;
+  background: var(--slide-bg);
+}
+
+.slide-viewer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--slide-bg);
+}
+
+.slide-viewer:fullscreen {
+  background: var(--slide-bg);
+}
+
+.slide-fullscreen-button {
+  position: absolute;
+  top: var(--slide-fullscreen-inset);
+  right: var(--slide-fullscreen-inset);
+  padding: var(--slide-fullscreen-button-padding-block)
+    var(--slide-fullscreen-button-padding-inline);
+  font-family: var(--slide-font);
+  font-size: var(--slide-fullscreen-button-font-size);
+  font-weight: var(--slide-fullscreen-button-weight);
+  line-height: var(--slide-meta-line-height);
+  color: var(--slide-callout-text);
+  cursor: pointer;
+  background: var(--slide-callout-bg);
+  border: var(--slide-code-border-width) solid var(--slide-code-border);
+  border-radius: var(--slide-fullscreen-button-radius);
+}
+
+.slide-stage {
+  position: relative;
+  flex: none;
+  width: var(--slide-width);
+  height: var(--slide-height);
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+@media print {
+  @page slide {
+    size: 1920px 1080px;
+    margin: 0;
+  }
+
+  html:has(.slide-viewer),
+  body:has(.slide-viewer) {
+    margin: 0;
+    overflow: visible;
+    background: var(--slide-bg);
+  }
+
+  .slide-viewer {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background: transparent;
+    page: slide;
+  }
+
+  .slide-stage {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    transform: none !important;
+  }
+
+  .slide-fullscreen-button {
+    display: none !important;
+  }
+}

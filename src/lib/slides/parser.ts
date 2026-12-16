@@ -16,7 +16,7 @@ export interface SlideBlock {
 }
 
 const layoutLinePattern = /^layout:\s*(\S+)\s*$/u;
-const fenceStartPattern = /^ {0,3}(`{3,}|~{3,})/u;
+const fenceStartPattern = /^ {0,3}(?:(`{3,})[^`]*|(~{3,}).*)$/u;
 const fenceEndPattern = /^ {0,3}(`+|~+)[ \t]*$/u;
 
 interface OpenFence {
@@ -67,7 +67,8 @@ export function splitSlides(body: string): Array<SlideBlock> {
       }
       continue;
     }
-    const opening = line.match(fenceStartPattern)?.[1];
+    const fenceMatch = line.match(fenceStartPattern);
+    const opening = fenceMatch?.[1] ?? fenceMatch?.[2];
     if (opening) {
       openFence = { char: opening[0] ?? "", length: opening.length };
       current?.push(line);

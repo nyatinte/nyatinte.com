@@ -59,6 +59,14 @@ test("知らないレイアウト名はエラーになる", () => {
   );
 });
 
+test("バッククォートを含む行はコードフェンスを開始しない", () => {
+  const slides = splitSlides("```inline```\n\n---\n\n# next");
+
+  expect(slides).toHaveLength(2);
+  expect(slides[0]?.markdown).toBe("```inline```");
+  expect(slides[1]?.markdown).toBe("# next");
+});
+
 test("先頭の空行のあとに書いた layout 行も読み取る", () => {
   const slides = splitSlides("\n\nlayout: center\n# heading");
 

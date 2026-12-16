@@ -5,4 +5,6 @@
   let { data }: PageProps = $props();
 </script>
 
-<SlideViewer component={data.component} title={data.title} />
+{#key data.id}
+  <SlideViewer component={data.component} title={data.title} />
+{/key}

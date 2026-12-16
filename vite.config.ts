@@ -50,11 +50,12 @@ function svelteMarkdown(): PreprocessorGroup {
     async markup(options) {
       const filename = options.filename ?? "";
       const normalized = filename.split(pathSeparatorPattern).join("/");
-      const source = slideSourcePattern.test(normalized)
-        ? transformSlideMarkdown(options.content)
-        : filename.endsWith(".md") || filename.endsWith(".svx")
-          ? transformArticleDirectives(options.content, filename)
-          : options.content;
+      const source =
+        slideSourcePattern.test(normalized) && normalized.endsWith(".md")
+          ? transformSlideMarkdown(options.content)
+          : filename.endsWith(".md") || filename.endsWith(".svx")
+            ? transformArticleDirectives(options.content, filename)
+            : options.content;
       const result = await processor.markup({
         content: source,
         filename: options.filename,
