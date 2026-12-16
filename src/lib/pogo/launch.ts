@@ -1,4 +1,5 @@
 import {
+  AIR_DRAG_Y_PER_SEC,
   BOOST_BP_BONUS,
   BOOST_POWER_COEFFICIENT,
   BOOST_POWER_EXPONENT,
@@ -25,7 +26,28 @@ export type LaunchInput = {
 };
 
 export function apexSpeedPxPerSec(apexPx: number): number {
-  return Math.sqrt(2 * GRAVITY_PX_PER_SEC2 * Math.max(0, apexPx));
+  const target = Math.max(0, apexPx);
+  if (target === 0) {
+    return 0;
+  }
+  const k = AIR_DRAG_Y_PER_SEC;
+  const g = GRAVITY_PX_PER_SEC2;
+  const heightAt = (speed: number): number =>
+    speed / k - (g / (k * k)) * Math.log(1 + (k * speed) / g);
+  let low = 0;
+  let high = Math.sqrt(2 * g * target);
+  while (heightAt(high) < target) {
+    high *= 2;
+  }
+  for (let index = 0; index < 60; index += 1) {
+    const mid = (low + high) / 2;
+    if (heightAt(mid) < target) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return (low + high) / 2;
 }
 
 export function computeLaunchDirection(

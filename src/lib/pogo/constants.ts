@@ -24,6 +24,9 @@ export const GRAVITY_M_PER_SEC2 = GRAVITY_PX_PER_SEC2 / PIXELS_PER_METER;
 export const LAUNCH_STICK_WEIGHT = 0.8125;
 export const LAUNCH_NORMAL_WEIGHT = 0.1875;
 
+export const AIR_DRAG_X_PER_SEC = 1.0;
+export const AIR_DRAG_Y_PER_SEC = 0.2;
+
 export const BOOST_ROTATION_DEGREES = 285;
 
 export const BOOST_POWER_EXPONENT = 0.925;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  AIR_DRAG_Y_PER_SEC,
   BP_APEX_TABLE_M,
   BOOST_BP_BONUS,
   BOOST_POWER_MAX,
@@ -7,11 +8,13 @@ import {
   CONSECUTIVE_BOOST_BP_BONUS,
   LAUNCH_NORMAL_WEIGHT,
   LAUNCH_STICK_WEIGHT,
+  GRAVITY_PX_PER_SEC2,
   REPORT_GRAVITY_M_PER_SEC2,
   REPORT_PX_PER_M,
 } from "./constants";
 import {
   apexHeightMFromBp,
+  apexSpeedPxPerSec,
   computeBoostPower,
   computeLaunchBp,
   computeLaunchDirection,
@@ -82,6 +85,20 @@ describe("R1 射出角", () => {
     const direction = computeLaunchDirection(STICK_AXIS, UP);
     expect(direction.x).toBeCloseTo(0, 9);
     expect(direction.y).toBeCloseTo(1, 9);
+  });
+});
+
+describe("S1 空気抵抗 頂点速度", () => {
+  it("S1 空気抵抗 頂点速度が垂直線形抵抗込みの到達高式を満たす", () => {
+    const k = AIR_DRAG_Y_PER_SEC;
+    const g = GRAVITY_PX_PER_SEC2;
+    for (const [, heightM] of BP_APEX_TABLE_M) {
+      const apexPx = heightM * REPORT_PX_PER_M;
+      const speed = apexSpeedPxPerSec(apexPx);
+      const solvedPx =
+        speed / k - (g / (k * k)) * Math.log(1 + (k * speed) / g);
+      expect(solvedPx).toBeCloseTo(apexPx, 6);
+    }
   });
 });
 

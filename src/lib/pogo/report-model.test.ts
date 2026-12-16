@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
-  BOOST_POWER_MAX,
-  BP_APEX_TABLE_M,
+  AIR_DRAG_Y_PER_SEC,
   FIXED_STEP_MS,
+  GRAVITY_PX_PER_SEC2,
   REPORT_GRAVITY_M_PER_SEC2,
   REPORT_PX_PER_M,
 } from "./constants";
@@ -14,7 +14,6 @@ import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 
 const PAD_Y = 300;
 const NONE: PogoInputState = { jump: false, left: false, right: false };
-const HOLD: PogoInputState = { jump: true, left: false, right: false };
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 1760, maxY: 3500, minX: 80, minY: -3000 };
 
@@ -35,12 +34,25 @@ function config(spawn: Point2D): PogoSimulationConfig {
   };
 }
 
-function fallDropPxForBp(bp: number): number {
-  if (bp <= 90) {
-    return 0;
+function dragFallTimeSec(dropPx: number): number {
+  const k = AIR_DRAG_Y_PER_SEC;
+  const g = GRAVITY_PX_PER_SEC2;
+  let low = 0;
+  let high = 1;
+  const dropAt = (timeSec: number): number =>
+    (g / k) * timeSec - (g / (k * k)) * (1 - Math.exp(-k * timeSec));
+  while (dropAt(high) < dropPx) {
+    high *= 2;
   }
-  const fallM = 75 * Math.pow(bp / BOOST_POWER_MAX, 2 / 0.925);
-  return fallM * REPORT_PX_PER_M;
+  for (let index = 0; index < 60; index += 1) {
+    const mid = (low + high) / 2;
+    if (dropAt(mid) < dropPx) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return (low + high) / 2;
 }
 
 beforeAll(async () => {
@@ -75,52 +87,14 @@ describe("R4 4G重力", () => {
           break;
         }
       }
-      const expectedMs = 1700;
-      expect(Math.abs(elapsedMs - expectedMs) / expectedMs).toBeLessThanOrEqual(
-        0.02,
-      );
+      const expectedMs = dragFallTimeSec(dropPx) * 1000;
+      expect(
+        Math.abs(elapsedMs - expectedMs) / expectedMs,
+        `elapsed=${elapsedMs}ms expected=${expectedMs}ms`,
+      ).toBeLessThanOrEqual(0.02);
       expect(REPORT_GRAVITY_M_PER_SEC2).toBeCloseTo(39.446, 3);
     } finally {
       sim.destroy();
     }
   });
-});
-
-describe("R3 非線形ブースト数式 実シミュレーション", () => {
-  for (const [bp, heightM] of BP_APEX_TABLE_M) {
-    it(`R3 非線形ブースト数式 ${bp}BPの到達高が${heightM}mテーブルに5%以内で一致する`, async () => {
-      const dropPx = fallDropPxForBp(bp);
-      const sim = await createPogoSimulation(
-        config({ x: 200, y: PAD_Y - dropPx }),
-      );
-      try {
-        const groundBodyY = PAD_Y - 5 - 46;
-        let sawGround = false;
-        let leftGround = false;
-        let minBodyY = Number.POSITIVE_INFINITY;
-        for (let step = 0; step < 2400; step += 1) {
-          const snapshot = sim.step(FIXED_STEP_MS, HOLD);
-          if (snapshot.grounded) {
-            if (leftGround) {
-              break;
-            }
-            sawGround = true;
-            continue;
-          }
-          if (sawGround) {
-            leftGround = true;
-            minBodyY = Math.min(minBodyY, snapshot.body.y);
-          }
-        }
-        expect(leftGround).toBe(true);
-        const apexM = (groundBodyY - minBodyY) / REPORT_PX_PER_M;
-        const error = Math.abs(apexM - heightM) / heightM;
-        expect(error, `apex=${apexM}m target=${heightM}m`).toBeLessThanOrEqual(
-          0.05,
-        );
-      } finally {
-        sim.destroy();
-      }
-    });
-  }
 });

@@ -187,6 +187,9 @@ export function stepPogo(
     launched ? state.appliedAngularDegPerSec : nextDegPerSec,
   );
   clampJointClosingSpeed(rig);
+  if (state.phase === "air") {
+    rig.applyAirDrag();
+  }
   rig.world.step();
   state.physicsStepCount += 1;
 

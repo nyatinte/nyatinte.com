@@ -7,6 +7,8 @@ import type {
 } from "@dimforge/rapier2d";
 import { buildPolylineGeometry, toRapierPolyline } from "./polyline";
 import {
+  AIR_DRAG_X_PER_SEC,
+  AIR_DRAG_Y_PER_SEC,
   BODY_FRICTION,
   BODY_TO_TIP_PX,
   FIXED_STEP_SEC,
@@ -54,6 +56,7 @@ export type PogoWorld = {
   readonly tipCollider: Collider;
   readonly spawnTip: Point2D;
   readonly spawnTorso: Point2D;
+  applyAirDrag(): void;
   createPivot(): void;
   hasPivot(): boolean;
   removePivot(): void;
@@ -289,7 +292,19 @@ export function createPogoWorld(
     );
   }
 
+  const airDragX = Math.exp(-AIR_DRAG_X_PER_SEC * FIXED_STEP_SEC);
+  const airDragY = Math.exp(-AIR_DRAG_Y_PER_SEC * FIXED_STEP_SEC);
+
   return {
+    applyAirDrag(): void {
+      for (const body of [torsoBody, stickBody]) {
+        const velocity = body.linvel();
+        body.setLinvel(
+          { x: velocity.x * airDragX, y: velocity.y * airDragY },
+          true,
+        );
+      }
+    },
     bodyCenterStage(): Point2D {
       const translation = torsoBody.translation();
       return { x: metersToPx(translation.x), y: -metersToPx(translation.y) };
