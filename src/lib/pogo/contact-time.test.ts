@@ -57,12 +57,36 @@ function firstContactMs(
   return Number.NaN;
 }
 
+function firstCycleMs(sim: PogoSimulation, input: PogoInputState): number {
+  let prevGrounded = sim.step(0, input).grounded;
+  let started = false;
+  let tookOff = false;
+  let elapsedMs = 0;
+  for (let step = 0; step < 2000; step += 1) {
+    const snapshot = sim.step(FIXED_STEP_MS, input);
+    if (!started && snapshot.grounded) {
+      started = true;
+      elapsedMs = FIXED_STEP_MS;
+    } else if (started) {
+      elapsedMs += FIXED_STEP_MS;
+    }
+    if (started && !snapshot.grounded) {
+      tookOff = true;
+    }
+    if (tookOff && !prevGrounded && snapshot.grounded) {
+      return elapsedMs - FIXED_STEP_MS;
+    }
+    prevGrounded = snapshot.grounded;
+  }
+  return Number.NaN;
+}
+
 beforeAll(async () => {
   await loadRapier();
 });
 
 describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
-  it("R5 接地圧縮フェーズ 無保持の平地は300ms", async () => {
+  it("R5 接地圧縮フェーズ 無保持の平地は100ms", async () => {
     const sim = await createPogoSimulation(config());
     try {
       const contactMs = firstContactMs(sim, NONE);
@@ -74,7 +98,7 @@ describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
     }
   });
 
-  it("R5 接地圧縮フェーズ 保持した平地も300msから延長しない", async () => {
+  it("R5 接地圧縮フェーズ 保持した平地も100msから延長しない", async () => {
     const sim = await createPogoSimulation(config());
     try {
       const contactMs = firstContactMs(sim, HOLD);
@@ -115,7 +139,7 @@ describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
     }
   });
 
-  it("R5 接地圧縮フェーズ 深い落下ほど長く上限600msに収まる", async () => {
+  it("R5 接地圧縮フェーズ 深い落下ほど長く上限250msに収まる", async () => {
     const shallow = await createPogoSimulation(
       config({ x: SPAWN.x, y: PAD_Y - 300 }),
     );
@@ -128,10 +152,26 @@ describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
       expect(deepMs).toBeGreaterThan(shallowMs);
       expect(shallowMs).toBeGreaterThanOrEqual(GROUND_CONTACT_BASE_MS);
       expect(deepMs).toBeLessThanOrEqual(GROUND_CONTACT_MAX_MS + FIXED_STEP_MS);
-      expect(GROUND_CONTACT_MAX_MS).toBe(600);
+      expect(GROUND_CONTACT_MAX_MS).toBe(250);
     } finally {
       shallow.destroy();
       deep.destroy();
+    }
+  });
+
+  it("平地のバウンス1周期が従来の約半分になる", async () => {
+    const uncharged = await createPogoSimulation(config());
+    const charged = await createPogoSimulation(config());
+    try {
+      const unchargedMs = firstCycleMs(uncharged, NONE);
+      const chargedMs = firstCycleMs(charged, HOLD);
+      expect(unchargedMs).toBeGreaterThanOrEqual(480);
+      expect(unchargedMs).toBeLessThanOrEqual(650);
+      expect(chargedMs).toBeGreaterThanOrEqual(600);
+      expect(chargedMs).toBeLessThanOrEqual(800);
+    } finally {
+      uncharged.destroy();
+      charged.destroy();
     }
   });
 });

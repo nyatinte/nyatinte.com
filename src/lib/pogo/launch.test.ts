@@ -1,27 +1,47 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   AIR_DRAG_Y_PER_SEC,
-  BP_APEX_TABLE_M,
-  BOOST_BP_BONUS,
-  BOOST_POWER_MAX,
-  BOOST_POWER_NORMAL_FLOOR,
-  CONSECUTIVE_BOOST_BP_BONUS,
+  BOOST_MIN_APEX_M,
+  CHARGED_APEX_M,
+  GRAVITY_PX_PER_SEC2,
   LAUNCH_NORMAL_WEIGHT,
   LAUNCH_STICK_WEIGHT,
-  GRAVITY_PX_PER_SEC2,
-  REPORT_GRAVITY_M_PER_SEC2,
+  NORMAL_REBOUND_HEIGHT_RATIO,
   REPORT_PX_PER_M,
+  UNCHARGED_APEX_PX,
 } from "./constants";
 import {
-  apexHeightMFromBp,
   apexSpeedPxPerSec,
-  computeBoostPower,
-  computeLaunchBp,
   computeLaunchDirection,
+  computeLaunchSpeedPxPerSec,
+  fallHeightPxFromSpeed,
 } from "./launch";
 
-const fallSpeedPxPerSec = (meters: number): number =>
-  Math.sqrt(2 * REPORT_GRAVITY_M_PER_SEC2 * meters) * REPORT_PX_PER_M;
+function fallSpeedAtHeightPx(heightPx: number): number {
+  const g = GRAVITY_PX_PER_SEC2;
+  let low = 0;
+  let high = Math.sqrt(2 * g * heightPx);
+  while (fallHeightPxFromSpeed(high) < heightPx) {
+    high *= 2;
+  }
+  for (let index = 0; index < 60; index += 1) {
+    const mid = (low + high) / 2;
+    if (fallHeightPxFromSpeed(mid) < heightPx) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return (low + high) / 2;
+}
+
+function apexFromSpeedPx(speedPxPerSec: number): number {
+  const k = AIR_DRAG_Y_PER_SEC;
+  const g = GRAVITY_PX_PER_SEC2;
+  return (
+    speedPxPerSec / k - (g / (k * k)) * Math.log(1 + (k * speedPxPerSec) / g)
+  );
+}
 
 describe("R1 射出角", () => {
   const UP = { x: 0, y: 1 };
@@ -88,94 +108,75 @@ describe("R1 射出角", () => {
   });
 });
 
-describe("S1 空気抵抗 頂点速度", () => {
+describe("S1 空気抵抗 頂点速度と落下高さ", () => {
   it("S1 空気抵抗 頂点速度が垂直線形抵抗込みの到達高式を満たす", () => {
-    const k = AIR_DRAG_Y_PER_SEC;
-    const g = GRAVITY_PX_PER_SEC2;
-    for (const [, heightM] of BP_APEX_TABLE_M) {
+    for (const heightM of [5, 7, 10, 25, 40]) {
       const apexPx = heightM * REPORT_PX_PER_M;
       const speed = apexSpeedPxPerSec(apexPx);
-      const solvedPx =
-        speed / k - (g / (k * k)) * Math.log(1 + (k * speed) / g);
-      expect(solvedPx).toBeCloseTo(apexPx, 6);
+      expect(apexFromSpeedPx(speed)).toBeCloseTo(apexPx, 6);
+    }
+  });
+
+  it("fallHeightPxFromSpeed が空気抵抗込み落下の高さを復元する", () => {
+    expect(fallHeightPxFromSpeed(0)).toBe(0);
+    for (const heightM of [5, 10, 25]) {
+      const targetPx = heightM * REPORT_PX_PER_M;
+      const impactSpeed = fallSpeedAtHeightPx(targetPx);
+      expect(fallHeightPxFromSpeed(impactSpeed)).toBeCloseTo(targetPx, 4);
     }
   });
 });
 
-describe("R3 非線形ブースト数式", () => {
-  it("R3 非線形ブースト数式 ドラッグ込み75m落下の合成速度でBP276になる", () => {
-    const dragFallSpeedPxPerSec = 67.26501638239081 * REPORT_PX_PER_M;
-    expect(computeBoostPower(dragFallSpeedPxPerSec)).toBeCloseTo(276, 1);
-  });
-
-  it("R3 非線形ブースト数式 5m落下は約90BPになる", () => {
-    const bp = computeBoostPower(fallSpeedPxPerSec(5));
-    expect(Math.abs(bp - 90)).toBeLessThanOrEqual(6);
-  });
-
-  it("R3 非線形ブースト数式 水平速度を加えた2D合成速度でBPが上がる", () => {
-    const verticalPxPerSec = fallSpeedPxPerSec(5);
-    const vertical = computeBoostPower(verticalPxPerSec);
-    const diagonal = computeBoostPower(
-      Math.hypot(verticalPxPerSec, verticalPxPerSec),
+describe("S4 収束ブースト発射速度", () => {
+  it("無チャージは UNCHARGED_APEX_PX、通常チャージ床は 5m、ブースト床は 7m になる", () => {
+    const uncharged = computeLaunchSpeedPxPerSec({
+      boosted: false,
+      chargeLevel: 0,
+      impactSpeedPxPerSec: 0,
+    });
+    const charged = computeLaunchSpeedPxPerSec({
+      boosted: false,
+      chargeLevel: 1,
+      impactSpeedPxPerSec: 0,
+    });
+    const boosted = computeLaunchSpeedPxPerSec({
+      boosted: true,
+      chargeLevel: 1,
+      impactSpeedPxPerSec: 0,
+    });
+    expect(apexFromSpeedPx(uncharged)).toBeCloseTo(UNCHARGED_APEX_PX, 5);
+    expect(apexFromSpeedPx(charged)).toBeCloseTo(
+      CHARGED_APEX_M * REPORT_PX_PER_M,
+      5,
     );
-    expect(diagonal).toBeGreaterThan(vertical);
-  });
-
-  it("R3 非線形ブースト数式 通常90BPと単発120BPと連続135BPの床を持つ", () => {
-    const input = { consecutiveBoost: false, impactSpeedPxPerSec: 0 };
-    expect(computeLaunchBp({ ...input, boosted: false })).toBe(
-      BOOST_POWER_NORMAL_FLOOR,
+    expect(apexFromSpeedPx(boosted)).toBeCloseTo(
+      BOOST_MIN_APEX_M * REPORT_PX_PER_M,
+      5,
     );
-    expect(computeLaunchBp({ ...input, boosted: true })).toBe(
-      BOOST_POWER_NORMAL_FLOOR + BOOST_BP_BONUS,
+  });
+
+  it("高さ H からの落下後ブーストはチェイン加算せず約 H に戻る", () => {
+    const dropPx = 25 * REPORT_PX_PER_M;
+    const impactSpeed = fallSpeedAtHeightPx(dropPx);
+    const boostedSpeed = computeLaunchSpeedPxPerSec({
+      boosted: true,
+      chargeLevel: 1,
+      impactSpeedPxPerSec: impactSpeed,
+    });
+    expect(apexFromSpeedPx(boostedSpeed)).toBeCloseTo(dropPx, 3);
+  });
+
+  it("通常チャージは落下高さの NORMAL_REBOUND_HEIGHT_RATIO 倍まで減衰する", () => {
+    const dropPx = 25 * REPORT_PX_PER_M;
+    const impactSpeed = fallSpeedAtHeightPx(dropPx);
+    const normalSpeed = computeLaunchSpeedPxPerSec({
+      boosted: false,
+      chargeLevel: 1,
+      impactSpeedPxPerSec: impactSpeed,
+    });
+    expect(apexFromSpeedPx(normalSpeed)).toBeCloseTo(
+      dropPx * NORMAL_REBOUND_HEIGHT_RATIO,
+      3,
     );
-    expect(
-      computeLaunchBp({ ...input, boosted: true, consecutiveBoost: true }),
-    ).toBe(BOOST_POWER_NORMAL_FLOOR + CONSECUTIVE_BOOST_BP_BONUS);
-  });
-
-  it("R3 非線形ブースト数式 落下BPにブーストボーナスを加算し300で上限にする", () => {
-    const impactSpeedPxPerSec = 40 * REPORT_PX_PER_M;
-    const fallBp = computeBoostPower(impactSpeedPxPerSec);
-    expect(fallBp).toBeGreaterThan(BOOST_POWER_NORMAL_FLOOR);
-    expect(fallBp).toBeLessThan(BOOST_POWER_MAX - CONSECUTIVE_BOOST_BP_BONUS);
-    expect(
-      computeLaunchBp({
-        boosted: false,
-        consecutiveBoost: false,
-        impactSpeedPxPerSec,
-      }),
-    ).toBeCloseTo(fallBp, 9);
-    expect(
-      computeLaunchBp({
-        boosted: true,
-        consecutiveBoost: false,
-        impactSpeedPxPerSec,
-      }),
-    ).toBeCloseTo(fallBp + BOOST_BP_BONUS, 9);
-    expect(
-      computeLaunchBp({
-        boosted: true,
-        consecutiveBoost: true,
-        impactSpeedPxPerSec,
-      }),
-    ).toBeCloseTo(fallBp + CONSECUTIVE_BOOST_BP_BONUS, 9);
-    const deepImpactSpeedPxPerSec = 67.26501638239081 * REPORT_PX_PER_M;
-    expect(
-      computeLaunchBp({
-        boosted: true,
-        consecutiveBoost: true,
-        impactSpeedPxPerSec: deepImpactSpeedPxPerSec,
-      }),
-    ).toBe(BOOST_POWER_MAX);
-  });
-
-  it("R3 非線形ブースト数式 到達高テーブルの6点をそのまま返し間を線形補間する", () => {
-    for (const [bp, heightM] of BP_APEX_TABLE_M) {
-      expect(apexHeightMFromBp(bp)).toBeCloseTo(heightM, 9);
-    }
-    expect(apexHeightMFromBp(105)).toBeCloseTo(6, 9);
-    expect(apexHeightMFromBp(300)).toBeCloseTo(57, 9);
   });
 });

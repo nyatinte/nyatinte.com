@@ -1,8 +1,5 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import {
-  FIXED_STEP_MS,
-  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-} from "./constants";
+import { FIXED_STEP_MS, REPORT_PX_PER_M } from "./constants";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
 import type {
@@ -49,17 +46,9 @@ function updateAngleDeg(
   return (tracker.unwrappedRad * 180) / Math.PI;
 }
 
-function steerInput(
-  angleDeg: number,
-  targetDeg: number,
-  omegaDegPerSec: number,
-): PogoInputState {
-  const projected =
-    angleDeg +
-    (omegaDegPerSec * Math.abs(omegaDegPerSec)) /
-      (2 * ROTATION_RELEASE_DECEL_DEG_PER_SEC2);
-  const error = projected - targetDeg;
-  if (Math.abs(error) <= 2 && Math.abs(omegaDegPerSec) <= 60) {
+function steerInput(angleDeg: number, targetDeg: number): PogoInputState {
+  const error = angleDeg - targetDeg;
+  if (Math.abs(error) <= 2.5) {
     return HOLD;
   }
   return error > 0
@@ -103,7 +92,7 @@ describe("S4 ブースト離陸カウント", () => {
   });
 
   it("285度回転チャージ中の待機では増えずブースト離陸時だけ1増え2回目で2になる", async () => {
-    await withSim(flatConfig(), (sim) => {
+    await withSim(flatConfig(PAD_Y - 85 * REPORT_PX_PER_M), (sim) => {
       const first = sim.step(0, HOLD);
       const tracker = createAngleTracker(first.body.angleRad);
       let prevGrounded = first.grounded;
@@ -111,23 +100,18 @@ describe("S4 ブースト離陸カウント", () => {
       let prevCount = first.boostLaunchCount;
       let sawReadyWhileCharging = false;
       let flightIndex = 0;
-      let omegaEstDegPerSec = 0;
-      let prevAngleDeg = (first.body.angleRad * 180) / Math.PI;
       let lastSnapshot: PogoSnapshot = first;
 
-      for (let step = 0; step < 2400; step += 1) {
+      for (let step = 0; step < 3600; step += 1) {
         let input = HOLD;
-        if (!prevGrounded && flightIndex > 0) {
+        if (!prevGrounded) {
           input = steerInput(
             (tracker.unwrappedRad * 180) / Math.PI,
-            360 * flightIndex,
-            omegaEstDegPerSec,
+            360 * (flightIndex + 1),
           );
         }
         const snapshot = sim.step(FIXED_STEP_MS, input);
-        const angleDeg = updateAngleDeg(tracker, snapshot.body.angleRad);
-        omegaEstDegPerSec = (angleDeg - prevAngleDeg) / (FIXED_STEP_MS / 1000);
-        prevAngleDeg = angleDeg;
+        updateAngleDeg(tracker, snapshot.body.angleRad);
 
         if (snapshot.grounded && snapshot.boostReady) {
           sawReadyWhileCharging = true;
@@ -157,9 +141,10 @@ describe("S4 ブースト離陸カウント", () => {
   });
 
   it("285度発動後にボンクしても boostLaunchCount は増えない", async () => {
-    await withSim(flatConfig(PAD_Y - 500), (sim) => {
+    await withSim(flatConfig(PAD_Y - 130 * REPORT_PX_PER_M), (sim) => {
       let sawReady = false;
       let sawOuchAfterReady = false;
+      let stepsAfterOuch = 0;
       for (let step = 0; step < 300; step += 1) {
         const snapshot = sim.step(FIXED_STEP_MS, {
           jump: true,
@@ -174,6 +159,12 @@ describe("S4 ブースト離陸カウント", () => {
           expect(snapshot.boostReady).toBe(true);
         }
         expect(snapshot.boostLaunchCount).toBe(0);
+        if (sawOuchAfterReady) {
+          stepsAfterOuch += 1;
+          if (stepsAfterOuch >= 10) {
+            break;
+          }
+        }
       }
       expect(sawReady).toBe(true);
       expect(sawOuchAfterReady).toBe(true);

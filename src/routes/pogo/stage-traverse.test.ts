@@ -1,12 +1,11 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
+  CHARGED_APEX_PX,
   FIXED_STEP_MS,
-  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
   TIP_RADIUS,
   UNCHARGED_APEX_PX,
 } from "../../lib/pogo/constants";
-import { apexPxFromBp } from "../../lib/pogo/launch";
 import type { Point2D } from "../../lib/pogo/coords";
 import { loadRapier } from "../../lib/pogo/rapier-load";
 import { createPogoSimulation } from "../../lib/pogo/simulate";
@@ -21,8 +20,6 @@ import {
   STAGE_BOUNDS,
   STAGE_TERRAIN,
 } from "./stage-layout";
-
-const CHARGED_APEX_PX = apexPxFromBp(90);
 
 const STAGE_CLIMBS = [
   {
@@ -214,28 +211,19 @@ function config(spawn: Point2D) {
 
 function createClimbInput(aimDeg: number) {
   const targetRad = (aimDeg * Math.PI) / 180;
-  const releaseDecelRadPerSec2 =
-    (ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * Math.PI) / 180;
-  let prevAngleRad = 0;
-  let wasGrounded = true;
+  const deadbandRad = (1.5 * Math.PI) / 180;
   return (snapshot: PogoSnapshot): PogoInputState => {
     if (!snapshot.grounded) {
-      wasGrounded = false;
       return { jump: true, left: false, right: false };
     }
-    if (!wasGrounded) {
-      prevAngleRad = snapshot.body.angleRad;
-      wasGrounded = true;
+    const diff = targetRad - snapshot.body.angleRad;
+    if (Math.abs(diff) <= deadbandRad) {
+      return { jump: true, left: false, right: false };
     }
-    const angleRad = snapshot.body.angleRad;
-    const angularRadPerSec = (angleRad - prevAngleRad) / (FIXED_STEP_MS / 1000);
-    prevAngleRad = angleRad;
-    const leadSec = (2 * Math.abs(angularRadPerSec)) / releaseDecelRadPerSec2;
-    const projectedRad = angleRad + angularRadPerSec * leadSec;
     return {
       jump: true,
-      left: projectedRad > targetRad,
-      right: projectedRad < targetRad,
+      left: diff < 0,
+      right: diff > 0,
     };
   };
 }

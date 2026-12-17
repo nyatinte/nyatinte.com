@@ -7,6 +7,7 @@ import {
 } from "./constants";
 import { parseGlb } from "./glb-parser";
 import {
+  buildNodeMatrices,
   computeModelScale,
   computeTipAnchorModel,
   projectModelPointToStage,
@@ -142,7 +143,7 @@ describe("3D モデル座標変換と PogoTip 整列", () => {
     expect(shiftY).toBeGreaterThan(0);
   });
 
-  it("横向きヨーでくちばし (+Z) が右向き (+X) に投影される", () => {
+  it("正面ヨーでカメラ側を向きくちばし (+Z) が手前かつ中央に投影される", () => {
     const headNode = model.nodes.find((node) => node.name === "HeadGroup")!;
     const beakZ = 0.277;
     const pose = {
@@ -169,7 +170,20 @@ describe("3D モデル座標変換と PogoTip 整列", () => {
       pose,
       canvasHalfPx,
     );
-    expect(beakX).toBeGreaterThan(pose.tipX);
-    expect(tailX).toBeLessThan(pose.tipX);
+    expect(beakX).toBeCloseTo(pose.tipX, 4);
+    expect(tailX).toBeCloseTo(pose.tipX, 4);
+
+    const { mvp, normalMat } = buildNodeMatrices(
+      model,
+      headNode,
+      pose,
+      canvasHalfPx,
+    );
+    const clipZ = (z: number) =>
+      mvp[2] * 0 + mvp[6] * 0.8 + mvp[10] * z + mvp[14];
+    expect(clipZ(beakZ)).toBeLessThan(clipZ(-0.3));
+    expect(normalMat[6]).toBeCloseTo(0, 6);
+    expect(normalMat[7]).toBeCloseTo(0, 6);
+    expect(normalMat[8]).toBeCloseTo(1, 6);
   });
 });

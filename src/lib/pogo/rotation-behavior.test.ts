@@ -1,15 +1,14 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
-  BOOST_POWER_NORMAL_FLOOR,
+  BOOST_MIN_APEX_PX,
   FIXED_STEP_MS,
-  FIXED_STEP_SEC,
-  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
   PLANTED_LEAN_MAX_DEG,
+  REPORT_PX_PER_M,
+  ROTATION_MAX_DEG_PER_SEC,
   TIP_RADIUS,
 } from "./constants";
 import { stepPogo } from "./cycle";
-import { apexPxFromBp } from "./launch";
 import { loadRapier } from "./rapier-load";
 import { createPogoWorld } from "./rapier-world";
 import { createPogoSimulation } from "./simulate";
@@ -20,9 +19,18 @@ import { defaultTunables } from "./tune";
 const PAD_Y = 300;
 const PAD_BODY_Y = PAD_Y - TIP_RADIUS - BODY_TO_TIP_PX;
 const SPAWN = { x: 200, y: PAD_Y };
-const KEYBOARD_SPAWN = { x: 0, y: PAD_Y };
+const DROP_SPAWN = { x: 0, y: PAD_Y - 85 * REPORT_PX_PER_M };
 const NONE: PogoInputState = { jump: false, left: false, right: false };
-const HOLD: PogoInputState = { jump: true, left: false, right: false };
+const HOLD_RIGHT: PogoInputState = {
+  jump: true,
+  left: false,
+  right: true,
+};
+const HOLD_LEFT: PogoInputState = {
+  jump: true,
+  left: true,
+  right: false,
+};
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 1760, maxY: 1980, minX: 80, minY: -4000 };
 const KEYBOARD_STAGE_BOUNDS = {
@@ -31,9 +39,6 @@ const KEYBOARD_STAGE_BOUNDS = {
   minX: -4000,
   minY: -4000,
 };
-const ROTATION_LEAD_MS = 120;
-const ROTATION_HOLD_AFTER_TAKEOFF_MS = 460;
-const MIN_ROTATION_MARGIN = 0.15;
 
 function config(): PogoSimulationConfig {
   return {
@@ -55,7 +60,7 @@ function config(): PogoSimulationConfig {
 function keyboardConfig(): PogoSimulationConfig {
   return {
     goalZone: GOAL_ZONE,
-    spawn: KEYBOARD_SPAWN,
+    spawn: DROP_SPAWN,
     stageBounds: KEYBOARD_STAGE_BOUNDS,
     terrain: [
       {
@@ -86,136 +91,86 @@ function keyboardInput(
   };
 }
 
-async function measureContactTakeoffStep(): Promise<number> {
-  const sim = await createPogoSimulation(keyboardConfig());
-  try {
-    let phase: "start" | "air" | "landed" = "start";
-    for (let step = 0; step < 400; step += 1) {
-      const snapshot = sim.step(FIXED_STEP_MS, HOLD);
-      if (!snapshot.grounded) {
-        if (phase === "landed") {
-          return step;
-        }
-        phase = "air";
-      } else if (phase === "air") {
-        phase = "landed";
-      }
-    }
-    throw new Error("contact takeoff not found");
-  } finally {
-    sim.destroy();
-  }
-}
-
 type KeyboardBoostResult = {
   readonly apexPx: number;
   readonly boostedLaunch: boolean;
   readonly boostReadyAfterLaunch: boolean;
-  readonly contactOuch: boolean;
   readonly landingAlignDeg: number;
-  readonly landingMs: number;
   readonly landingReady: boolean;
-  readonly landingStep: number;
   readonly ouchBeforeLaunch: boolean;
   readonly readyMs: number;
-  readonly releaseStep: number;
-  readonly rotationStartMs: number;
+  readonly landingMs: number;
 };
 
 async function runKeyboardBoost(
   direction: "left" | "right",
 ): Promise<KeyboardBoostResult> {
-  const takeoffStep = await measureContactTakeoffStep();
-  const rotationStartStep =
-    takeoffStep - Math.round(ROTATION_LEAD_MS / FIXED_STEP_MS);
-  const releaseStep =
-    takeoffStep + Math.round(ROTATION_HOLD_AFTER_TAKEOFF_MS / FIXED_STEP_MS);
   const sim = await createPogoSimulation(keyboardConfig());
+  const spinSteps = Math.round(
+    (360 / ROTATION_MAX_DEG_PER_SEC) * (1000 / FIXED_STEP_MS),
+  );
   try {
-    let prevGrounded = true;
-    let landings = 0;
-    let tookOff = false;
-    let contactOuch = false;
-    let ouchBeforeLaunch = false;
-    let readyMs = Number.NaN;
-    let prevReady = false;
+    let prevGrounded = false;
+    let landed = false;
+    let boostedLaunch = false;
+    let boostReadyAfterLaunch = false;
     let readyBeforeLaunch = false;
-    let landingStep = -1;
+    let readyMs = Number.NaN;
     let landingMs = Number.NaN;
     let landingAlignDeg = Number.NaN;
     let landingReady = false;
-    let launchMs = Number.NaN;
-    let boostedLaunch = false;
-    let boostReadyAfterLaunch = false;
+    let ouchBeforeLaunch = false;
     let minY = Number.POSITIVE_INFINITY;
-    for (let step = 0; step < 700; step += 1) {
+    for (let step = 0; step < 800; step += 1) {
       const elapsedMs = (step + 1) * FIXED_STEP_MS;
-      const rotating = step >= rotationStartStep && step <= releaseStep;
+      const rotating = !landed && step < spinSteps;
       const snapshot = sim.step(
         FIXED_STEP_MS,
         keyboardInput(direction, rotating),
       );
-      if (snapshot.ouch) {
-        if (!tookOff) {
-          contactOuch = true;
-        }
-        if (!boostedLaunch) {
-          ouchBeforeLaunch = true;
-        }
-      }
-      if (snapshot.boostReady && !prevReady && Number.isNaN(readyMs)) {
-        readyMs = elapsedMs;
+      if (snapshot.ouch && !boostedLaunch) {
+        ouchBeforeLaunch = true;
       }
       if (snapshot.boostReady) {
+        if (Number.isNaN(readyMs)) {
+          readyMs = elapsedMs;
+        }
         readyBeforeLaunch = true;
       }
-      prevReady = snapshot.boostReady;
       if (snapshot.grounded && !prevGrounded) {
-        landings += 1;
-        if (tookOff && landingStep < 0) {
-          landingStep = step;
+        if (!landed) {
+          landed = true;
           landingMs = elapsedMs;
           landingAlignDeg = signedAngleDeg(snapshot.body.angleRad);
           landingReady = snapshot.boostReady;
         } else if (boostedLaunch) {
           break;
         }
-      } else if (!snapshot.grounded && prevGrounded) {
-        if (!tookOff) {
-          if (landings === 1) {
-            tookOff = true;
-          }
-        } else if (landingStep >= 0 && !boostedLaunch) {
-          boostedLaunch =
-            readyBeforeLaunch &&
-            !snapshot.boostReady &&
-            !snapshot.ouch &&
-            step - landingStep >= 24;
-          boostReadyAfterLaunch = snapshot.boostReady;
-          launchMs = elapsedMs;
-          minY = snapshot.body.y;
-        }
+      } else if (
+        !snapshot.grounded &&
+        prevGrounded &&
+        landed &&
+        !boostedLaunch
+      ) {
+        boostedLaunch =
+          readyBeforeLaunch && !snapshot.boostReady && !snapshot.ouch;
+        boostReadyAfterLaunch = snapshot.boostReady;
+        minY = snapshot.body.y;
       }
       if (boostedLaunch) {
         minY = Math.min(minY, snapshot.body.y);
       }
       prevGrounded = snapshot.grounded;
     }
-    expect(Number.isFinite(landingMs), direction).toBe(true);
-    expect(Number.isFinite(launchMs), direction).toBe(true);
     return {
       apexPx: PAD_BODY_Y - minY,
       boostedLaunch,
       boostReadyAfterLaunch,
-      contactOuch,
       landingAlignDeg,
       landingMs,
       landingReady,
-      landingStep,
       ouchBeforeLaunch,
       readyMs,
-      releaseStep,
-      rotationStartMs: (rotationStartStep + 1) * FIXED_STEP_MS,
     };
   } finally {
     sim.destroy();
@@ -230,60 +185,43 @@ describe("R2 キーボードブースト", () => {
   it("R2 キーボードでブーストできる", async () => {
     for (const direction of ["right", "left"] as const) {
       const result = await runKeyboardBoost(direction);
-      expect(result.contactOuch, direction).toBe(false);
       expect(result.ouchBeforeLaunch, direction).toBe(false);
-      expect(result.releaseStep, direction).toBeLessThan(result.landingStep);
       expect(result.landingReady, direction).toBe(true);
       expect(Math.abs(result.landingAlignDeg), direction).toBeLessThanOrEqual(
         PLANTED_LEAN_MAX_DEG,
       );
       expect(result.boostedLaunch, direction).toBe(true);
       expect(result.boostReadyAfterLaunch, direction).toBe(false);
-      const rotationElapsedMs = result.readyMs - result.rotationStartMs;
-      const rotationBudgetMs = result.landingMs - result.rotationStartMs;
-      expect(rotationElapsedMs, direction).toBeLessThanOrEqual(
-        rotationBudgetMs * (1 - MIN_ROTATION_MARGIN),
-      );
-      expect(result.apexPx, direction).toBeGreaterThan(
-        apexPxFromBp(BOOST_POWER_NORMAL_FLOOR),
-      );
+      expect(result.readyMs, direction).toBeLessThan(result.landingMs);
+      expect(result.apexPx, direction).toBeGreaterThan(BOOST_MIN_APEX_PX);
     }
   });
 });
 
-describe("S3 回転 非スティックロック遷移", () => {
-  it("S3 回転 空中では角速度をゼロにせず解放慣性ぶんだけ減速する", async () => {
+describe("S3 ゼロ慣性回転 実シミュレーション", () => {
+  it("S3 回転 押下で即座に最大速度になり離鍵で即座に0・逆入力で即座に反転する", async () => {
     const airConfig: PogoSimulationConfig = {
       goalZone: GOAL_ZONE,
-      spawn: { x: 200, y: -200 },
+      spawn: { x: 200, y: -2000 },
       stageBounds: STAGE_BOUNDS,
-      terrain: [
-        {
-          closed: false,
-          points: [
-            { x: 0, y: PAD_Y },
-            { x: 800, y: PAD_Y },
-          ],
-        },
-      ],
+      terrain: [],
     };
     const api = await loadRapier();
     const rig = createPogoWorld(api, airConfig);
     const state = createSimulationState();
-    state.appliedAngularDegPerSec = 300;
-    rig.setAngularVelocity(300);
     try {
+      stepPogo(rig, airConfig, state, HOLD_RIGHT, defaultTunables());
+      expect(state.appliedAngularDegPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
+      stepPogo(rig, airConfig, state, HOLD_LEFT, defaultTunables());
+      expect(state.appliedAngularDegPerSec).toBe(-ROTATION_MAX_DEG_PER_SEC);
       stepPogo(rig, airConfig, state, NONE, defaultTunables());
-      expect(state.appliedAngularDegPerSec).toBeCloseTo(
-        300 - ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * FIXED_STEP_SEC,
-        6,
-      );
+      expect(state.appliedAngularDegPerSec).toBe(0);
     } finally {
       rig.destroy();
     }
   });
 
-  it("S3 回転 胴体接地後の先端着地でも角速度をゼロにしない", async () => {
+  it("S3 回転 胴体接地後の先端着地でも入力なしなら角速度0にする", async () => {
     const floorConfig = config();
     const api = await loadRapier();
     const rig = createPogoWorld(api, floorConfig);
@@ -294,11 +232,7 @@ describe("S3 回転 非スティックロック遷移", () => {
     try {
       stepPogo(rig, floorConfig, state, NONE, defaultTunables());
       expect(state.phase).toBe("charging");
-      expect(state.appliedAngularDegPerSec).toBeCloseTo(
-        300 - ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * FIXED_STEP_SEC,
-        2,
-      );
-      expect(state.appliedAngularDegPerSec).toBeGreaterThan(0);
+      expect(state.appliedAngularDegPerSec).toBe(0);
     } finally {
       rig.destroy();
     }

@@ -15,6 +15,8 @@ export function classifyLanding(contactPart: ContactPart): LandingOutcome {
 
 export type LandingInput = {
   readonly angularVelocityDegPerSec: number;
+  readonly bonkBounceRestitution?: number;
+  readonly bonkSpinDegPerSec?: number;
   readonly contactOffset: Point2D;
   readonly contactPart: ContactPart;
   readonly normal: Point2D;
@@ -28,10 +30,14 @@ export type LandingResolution = {
   readonly velocity: Point2D;
 };
 
-function bonkVelocity(velocity: Point2D, normal: Point2D): Point2D {
+function bonkVelocity(
+  velocity: Point2D,
+  normal: Point2D,
+  restitution = BONK_BOUNCE_RESTITUTION,
+): Point2D {
   const normalSpeed = velocity.x * normal.x + velocity.y * normal.y;
   const incoming = Math.min(0, normalSpeed);
-  const bounce = 1 + BONK_BOUNCE_RESTITUTION;
+  const bounce = 1 + restitution;
   let x = velocity.x - bounce * incoming * normal.x;
   let y = velocity.y - bounce * incoming * normal.y;
   const outNormal = x * normal.x + y * normal.y;
@@ -53,7 +59,7 @@ function bonkSpinDegPerSec(input: LandingInput): number {
     torqueSign !== 0
       ? torqueSign
       : -Math.sign(input.angularVelocityDegPerSec) || 1;
-  return spinSign * BONK_SPIN_DEG_PER_SEC;
+  return spinSign * (input.bonkSpinDegPerSec ?? BONK_SPIN_DEG_PER_SEC);
 }
 
 export function resolveLanding(input: LandingInput): LandingResolution {
@@ -72,6 +78,10 @@ export function resolveLanding(input: LandingInput): LandingResolution {
     angularVelocityDegPerSec: bonkSpinDegPerSec(input),
     outcome,
     startBounceCycle: false,
-    velocity: bonkVelocity(input.velocity, input.normal),
+    velocity: bonkVelocity(
+      input.velocity,
+      input.normal,
+      input.bonkBounceRestitution,
+    ),
   };
 }

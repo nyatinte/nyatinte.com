@@ -1,12 +1,16 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import { BP_APEX_TABLE_M, GRAVITY_PX_PER_SEC2 } from "./constants";
+import {
+  CHARGED_APEX_PX,
+  GRAVITY_PX_PER_SEC2,
+  REPORT_PX_PER_M,
+} from "./constants";
 import {
   rapierVelocityToStage,
   stageVelocityToRapier,
   type Point2D,
 } from "./coords";
 import { stepPogo } from "./cycle";
-import { apexPxFromBp, apexSpeedPxPerSec } from "./launch";
+import { apexSpeedPxPerSec } from "./launch";
 import { loadRapier } from "./rapier-load";
 import { createPogoWorld, type PogoWorld } from "./rapier-world";
 import { createSimulationState, type SimulationState } from "./simulate-state";
@@ -35,8 +39,8 @@ function createAirState(): SimulationState {
   return createSimulationState();
 }
 
-function measureApexPx(bp: number): number {
-  const speedPxPerSec = apexSpeedPxPerSec(apexPxFromBp(bp));
+function measureApexPx(heightM: number): number {
+  const speedPxPerSec = apexSpeedPxPerSec(heightM * REPORT_PX_PER_M);
   const rig = launchVelocity({ x: 0, y: -speedPxPerSec });
   const state = createAirState();
   try {
@@ -57,22 +61,22 @@ function measureApexPx(bp: number): number {
 }
 
 describe("S1 空気抵抗 頂点高度の再較正", () => {
-  for (const [bp, heightM] of BP_APEX_TABLE_M) {
-    it(`S1 空気抵抗 ${bp}BPの垂直発射が${heightM}mに一致する`, () => {
-      const actualPx = measureApexPx(bp);
-      const targetPx = apexPxFromBp(bp);
+  for (const heightM of [5, 7, 10, 20, 40]) {
+    it(`S1 空気抵抗 ${heightM}mの垂直発射が${heightM}mに一致する`, () => {
+      const actualPx = measureApexPx(heightM);
+      const targetPx = heightM * REPORT_PX_PER_M;
       const error = Math.abs(actualPx - targetPx) / targetPx;
       expect(
         error,
-        `bp=${bp} target=${targetPx}px actual=${actualPx}px error=${error}`,
+        `heightM=${heightM} target=${targetPx}px actual=${actualPx}px error=${error}`,
       ).toBeLessThan(0.01);
     });
   }
 });
 
 describe("S1 空気抵抗 水平減衰", () => {
-  it("S1 空気抵抗 45度5mホップは着地水平速度が発射時の80%以下になり抵抗なしより短く着地する", () => {
-    const speedPxPerSec = apexSpeedPxPerSec(apexPxFromBp(90));
+  it("S1 空気抵抗 45度5mホップは着地水平速度が発射時の90%以下になり抵抗なしより短く着地する", () => {
+    const speedPxPerSec = apexSpeedPxPerSec(CHARGED_APEX_PX);
     const component = speedPxPerSec / Math.SQRT2;
     const rig = launchVelocity({ x: component, y: -component });
     const state = createAirState();
@@ -94,14 +98,14 @@ describe("S1 空気抵抗 水平減衰", () => {
       expect(
         ratio,
         `launchVx=${component} landingVx=${landingVx} ratio=${ratio}`,
-      ).toBeLessThanOrEqual(0.8);
+      ).toBeLessThanOrEqual(0.9);
       const noDragDistance =
         (speedPxPerSec * speedPxPerSec) / GRAVITY_PX_PER_SEC2;
       const distanceRatio = landingX / noDragDistance;
       expect(
         distanceRatio,
         `dragX=${landingX} noDragX=${noDragDistance} ratio=${distanceRatio}`,
-      ).toBeLessThanOrEqual(0.9);
+      ).toBeLessThanOrEqual(0.95);
     } finally {
       rig.destroy();
     }

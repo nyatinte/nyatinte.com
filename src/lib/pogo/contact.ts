@@ -40,6 +40,7 @@ function applyLandingResolution(
     resolution.angularVelocityDegPerSec,
   );
   state.appliedAngularDegPerSec = resolution.angularVelocityDegPerSec;
+  state.bonkSpinning = true;
   state.impactSpeedPxPerSec = 0;
   rig.removePivot();
   state.phase = "air";
@@ -53,6 +54,7 @@ function applyLandingResolution(
 export function triggerPlantedLeanBonk(
   rig: PogoWorld,
   state: SimulationState,
+  tune: PogoTunables,
 ): void {
   if (!state.groundNormal) {
     return;
@@ -75,6 +77,8 @@ export function triggerPlantedLeanBonk(
     state,
     resolveLanding({
       angularVelocityDegPerSec: state.appliedAngularDegPerSec,
+      bonkBounceRestitution: tune.bonkBounceRestitution,
+      bonkSpinDegPerSec: tune.bonkSpinDegPerSec,
       contactOffset,
       contactPart: "body",
       normal: normalStage,
@@ -112,15 +116,13 @@ function startCharge(
     tune,
   );
   state.boostState = handleContactBoost(state.boostState, input.jump);
-  if (!input.jump) {
-    state.previousLaunchBoosted = false;
-  }
   state.compressionPx = computeCompressionPx(
     computeChargeLevel(state.chargeMs, tune),
     state.boostState.ready && input.jump,
     tune,
   );
   state.ouchFlashRemainingMs = 0;
+  state.bonkSpinning = false;
   state.phase = "charging";
   state.groundNormal = normalRapier;
   const alignDeg = alignmentDegrees(rig.torsoBody.rotation(), normalRapier);
@@ -135,6 +137,9 @@ function startCharge(
     SPRING_CHARGE_DAMPING,
   );
   rig.createPivot();
+  if (rig.jointLengthM() < pxToMeters(minLengthPx)) {
+    rig.setJointLength(pxToMeters(minLengthPx));
+  }
   if (isInsideBox(rig.bodyCenterStage(), config.goalZone)) {
     state.reachedGoal = true;
   }
@@ -160,6 +165,8 @@ export function resolveContacts(
       state,
       resolveLanding({
         angularVelocityDegPerSec: state.appliedAngularDegPerSec,
+        bonkBounceRestitution: tune.bonkBounceRestitution,
+        bonkSpinDegPerSec: tune.bonkSpinDegPerSec,
         contactOffset: torsoContact.offset,
         contactPart: torsoContact.part,
         normal: torsoContact.normal,

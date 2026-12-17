@@ -4,6 +4,7 @@ import {
   AIR_DRAG_Y_PER_SEC,
   FIXED_STEP_MS,
   GRAVITY_PX_PER_SEC2,
+  JUMP_RHYTHM_GRAVITY_SCALE,
   REPORT_GRAVITY_M_PER_SEC2,
   REPORT_PX_PER_M,
 } from "./constants";
@@ -118,7 +119,7 @@ describe("S1-S4 定理数契約", () => {
 });
 
 describe("R4 4G重力", () => {
-  it("R4 4G重力 57m落下の時間が1.7秒になる", async () => {
+  it("R4 4G重力 57m落下の時間がスケール重力での垂直抵抗式と一致する", async () => {
     const dropPx = 57 * REPORT_PX_PER_M;
     const sim = await createPogoSimulation(
       config({ x: 200, y: PAD_Y - dropPx }),
@@ -138,6 +139,7 @@ describe("R4 4G重力", () => {
         `elapsed=${elapsedMs}ms expected=${expectedMs}ms`,
       ).toBeLessThanOrEqual(0.02);
       expect(REPORT_GRAVITY_M_PER_SEC2).toBeCloseTo(39.446, 3);
+      expect(JUMP_RHYTHM_GRAVITY_SCALE).toBe(3);
     } finally {
       sim.destroy();
     }

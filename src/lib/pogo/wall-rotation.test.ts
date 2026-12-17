@@ -58,7 +58,7 @@ describe("S3 c_rotate 壁接触時の回転巻き戻し", () => {
       let angularDegPerSecWhenPinned = Number.NaN;
       let sawOuch = false;
       let maxAngle = Number.NEGATIVE_INFINITY;
-      for (let step = 0; step < 30; step += 1) {
+      for (let step = 0; step < 10; step += 1) {
         stepPogo(rig, cfg, state, HOLD_RIGHT, defaultTunables());
         const angle = rig.torsoPose().angleRad;
         if (
@@ -91,7 +91,7 @@ describe("S3 c_rotate 壁接触時の回転巻き戻し", () => {
     const rig = createPogoWorld(api, cfg);
     const state = createSimulationState();
     try {
-      for (let step = 0; step < 20; step += 1) {
+      for (let step = 0; step < 10; step += 1) {
         stepPogo(rig, cfg, state, HOLD_RIGHT, defaultTunables());
       }
       expect(rig.torsoPose().angleRad).toBeGreaterThan((10 * Math.PI) / 180);

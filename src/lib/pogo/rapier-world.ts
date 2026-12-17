@@ -12,6 +12,7 @@ import {
   BODY_TO_TIP_PX,
   FIXED_STEP_SEC,
   GRAVITY_M_PER_SEC2,
+  PHYSICS_SUBSTEPS,
   PLAYER_HEIGHT,
   PLAYER_WIDTH,
   SAFE_MIN_JOINT_LENGTH_PX,
@@ -87,7 +88,7 @@ export function createPogoWorld(
   config: PogoSimulationConfig,
 ): PogoWorld {
   const world = new api.World({ x: 0, y: -GRAVITY_M_PER_SEC2 });
-  world.timestep = FIXED_STEP_SEC;
+  world.timestep = FIXED_STEP_SEC / PHYSICS_SUBSTEPS;
 
   const terrainBody = world.createRigidBody(api.RigidBodyDesc.fixed());
   const terrainHandles = createTerrainColliders(
@@ -111,7 +112,8 @@ export function createPogoWorld(
     api.RigidBodyDesc.dynamic()
       .setTranslation(spawnTorso.x, spawnTorso.y)
       .setLinearDamping(0)
-      .setAngularDamping(0),
+      .setAngularDamping(0)
+      .setCcdEnabled(true),
   );
   const torsoCollider = world.createCollider(
     api.ColliderDesc.cuboid(

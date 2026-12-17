@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
+  BOOST_MIN_APEX_M,
+  CHARGED_APEX_M,
+  NORMAL_REBOUND_HEIGHT_RATIO,
   REPORT_PX_PER_M,
-  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
   TIP_RADIUS,
 } from "./constants";
 import { stepPogo } from "./cycle";
@@ -26,6 +28,11 @@ type DropResult = {
 type ReverseResult = DropResult & {
   readonly boostReadyAfterLaunch: boolean;
   readonly reversed: boolean;
+};
+type RepeatedBoostResult = {
+  readonly apexes: Array<number>;
+  readonly boostLaunchCount: number;
+  readonly sawOuch: boolean;
 };
 const HOLD: PogoInput = { jump: true, left: false, right: false };
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
@@ -98,25 +105,9 @@ function updateAngleDeg(scenario: Rig, tracker: AngleTracker): number {
   return (tracker.unwrappedRad * 180) / Math.PI;
 }
 
-function projectedStopAngleDeg(
-  angleDeg: number,
-  omegaDegPerSec: number,
-): number {
-  return (
-    angleDeg +
-    (omegaDegPerSec * Math.abs(omegaDegPerSec)) /
-      (2 * ROTATION_RELEASE_DECEL_DEG_PER_SEC2)
-  );
-}
-
-function steerAngleInput(
-  angleDeg: number,
-  targetDeg: number,
-  omegaDegPerSec: number,
-): PogoInput {
-  const projected = projectedStopAngleDeg(angleDeg, omegaDegPerSec);
-  const error = projected - targetDeg;
-  if (Math.abs(error) <= 2 && Math.abs(omegaDegPerSec) <= 60) {
+function steerAngleInput(angleDeg: number, targetDeg: number): PogoInput {
+  const error = angleDeg - targetDeg;
+  if (Math.abs(error) <= 2.5) {
     return HOLD;
   }
   return error > 0
@@ -124,46 +115,62 @@ function steerAngleInput(
     : { jump: true, left: false, right: true };
 }
 
-function runFlatProgressionBoost(hops: number): Array<number> {
-  const scenario = createRig(0);
+function runRepeatedBoostsInPlace(
+  dropM: number,
+  count: number,
+): RepeatedBoostResult {
+  const scenario = createRig(dropM);
   try {
     const tracker = createAngleTracker(scenario);
     const apexes: Array<number> = [];
-    let flightIndex = 0;
-    let minY = Number.POSITIVE_INFINITY;
     let prevPhase = scenario.state.phase;
-    for (let stepIndex = 0; stepIndex < 6000; stepIndex += 1) {
+    let boostIndex = 0;
+    let launched = false;
+    let sawOuch = false;
+    let minY = Number.POSITIVE_INFINITY;
+    for (let stepIndex = 0; stepIndex < 16_000; stepIndex += 1) {
       let input = HOLD;
-      if (scenario.state.phase === "air" && flightIndex > 0) {
+      if (scenario.state.phase === "air") {
         input = steerAngleInput(
           (tracker.unwrappedRad * 180) / Math.PI,
-          360 * flightIndex,
-          scenario.state.appliedAngularDegPerSec,
+          360 * (boostIndex + 1),
         );
       }
       step(scenario, input);
       updateAngleDeg(scenario, tracker);
+      if (scenario.state.ouchFlashRemainingMs > 0) {
+        sawOuch = true;
+      }
       if (prevPhase === "charging" && scenario.state.phase === "air") {
-        flightIndex += 1;
+        boostIndex += 1;
+        launched = true;
         minY = Number.POSITIVE_INFINITY;
       }
-      if (scenario.state.phase === "air" && flightIndex > 0) {
+      if (launched && scenario.state.phase === "air") {
         minY = Math.min(minY, scenario.rig.torsoPose().y);
       }
       if (
+        launched &&
         prevPhase === "air" &&
-        scenario.state.phase === "charging" &&
-        flightIndex > 0 &&
-        Number.isFinite(minY)
+        scenario.state.phase === "charging"
       ) {
         apexes.push((BODY_Y - minY) / REPORT_PX_PER_M);
-        if (apexes.length >= hops) {
-          return apexes;
+        launched = false;
+        if (apexes.length >= count) {
+          return {
+            apexes,
+            boostLaunchCount: scenario.state.boostLaunchCount,
+            sawOuch,
+          };
         }
       }
       prevPhase = scenario.state.phase;
     }
-    return apexes;
+    return {
+      apexes,
+      boostLaunchCount: scenario.state.boostLaunchCount,
+      sawOuch,
+    };
   } finally {
     scenario.rig.destroy();
   }
@@ -242,8 +249,8 @@ function dropApexM(dropM: number, input: typeof HOLD): number {
   }
 }
 
-function runBoostedDropApexM(): DropResult {
-  const scenario = createRig(75);
+function runBoostedDropApexM(dropM: number): DropResult {
+  const scenario = createRig(dropM);
   try {
     const tracker = createAngleTracker(scenario);
     let boostReadyAtLanding = false;
@@ -254,11 +261,7 @@ function runBoostedDropApexM(): DropResult {
     for (let stepIndex = 0; stepIndex < 8000; stepIndex += 1) {
       let input = HOLD;
       if (!launched) {
-        input = steerAngleInput(
-          (tracker.unwrappedRad * 180) / Math.PI,
-          360,
-          scenario.state.appliedAngularDegPerSec,
-        );
+        input = steerAngleInput((tracker.unwrappedRad * 180) / Math.PI, 360);
       }
       step(scenario, input);
       updateAngleDeg(scenario, tracker);
@@ -299,10 +302,11 @@ function runBoostedDropApexM(): DropResult {
   }
 }
 
-function runReverseKeepApexM(): ReverseResult {
-  const scenario = createRig(75);
+function runReverseKeepApexM(dropM: number): ReverseResult {
+  const scenario = createRig(dropM);
   try {
     const tracker = createAngleTracker(scenario);
+    let reachedOverturn = false;
     let reversed = false;
     let boostReadyAtLanding = false;
     let boostReadyAfterLaunch = true;
@@ -312,18 +316,18 @@ function runReverseKeepApexM(): ReverseResult {
     let minY = Number.POSITIVE_INFINITY;
     for (let stepIndex = 0; stepIndex < 8000; stepIndex += 1) {
       let input = HOLD;
-      if (!launched && !scenario.state.boostState.ready) {
+      const angleDeg = (tracker.unwrappedRad * 180) / Math.PI;
+      if (!launched && !reachedOverturn) {
         input = { jump: true, left: false, right: true };
+        if (scenario.state.boostState.ready && angleDeg >= 390) {
+          reachedOverturn = true;
+        }
       } else if (!launched) {
-        const omega = scenario.state.appliedAngularDegPerSec;
-        if (omega < 0) {
+        const nextInput = steerAngleInput(angleDeg, 360);
+        if (nextInput.left) {
           reversed = true;
         }
-        input = steerAngleInput(
-          (tracker.unwrappedRad * 180) / Math.PI,
-          0,
-          omega,
-        );
+        input = nextInput;
       }
       step(scenario, input);
       updateAngleDeg(scenario, tracker);
@@ -372,18 +376,24 @@ function runReverseKeepApexM(): ReverseResult {
   }
 }
 
-describe("S4 ブースト分離と落下較正", () => {
-  it("S4 ブースト分離 平地の無ブースト5m単発ブースト7m連続ブースト10mになる", () => {
-    const steady = runFlatSteadyHops(1);
-    const flights = runFlatProgressionBoost(3);
-    expect(steady[0]).toBeGreaterThan(5 - 0.4);
-    expect(steady[0]).toBeLessThan(5 + 0.4);
-    expect(flights[0]).toBeGreaterThan(5 - 0.4);
-    expect(flights[0]).toBeLessThan(5 + 0.4);
-    expect(flights[1]).toBeGreaterThan(7 - 0.5);
-    expect(flights[1]).toBeLessThan(7 + 0.5);
-    expect(flights[2]).toBeGreaterThan(10 - 0.8);
-    expect(flights[2]).toBeLessThan(10 + 0.8);
+describe("S4 ブースト分離と収束", () => {
+  it("S4 ブースト収束 同じ場所での5回連続ブーストが上限なく伸びず一定高さへ収束する", () => {
+    const dropM = 85;
+    const result = runRepeatedBoostsInPlace(dropM, 5);
+    expect(result.sawOuch).toBe(false);
+    expect(result.boostLaunchCount).toBe(5);
+    expect(result.apexes).toHaveLength(5);
+    for (const apexM of result.apexes) {
+      expect(apexM, `apexes=${result.apexes.join(",")}`).toBeGreaterThanOrEqual(
+        Math.max(BOOST_MIN_APEX_M, dropM * 0.85),
+      );
+      expect(apexM, `apexes=${result.apexes.join(",")}`).toBeLessThanOrEqual(
+        dropM * 1.05,
+      );
+    }
+    const tail = result.apexes.slice(-3);
+    expect(Math.max(...tail) - Math.min(...tail)).toBeLessThan(2.0);
+    expect(result.apexes[4]).toBeLessThanOrEqual(result.apexes[0] + 0.5);
   });
 
   it("S4 ブースト分離 平地の無ブースト5連続ホップが5mで安定する", () => {
@@ -391,29 +401,31 @@ describe("S4 ブースト分離と落下較正", () => {
     expect(apexes).toHaveLength(5);
     for (const apexM of apexes) {
       expect(
-        Math.abs(apexM - 5),
+        Math.abs(apexM - CHARGED_APEX_M),
         `apexes=${apexes.join(",")}`,
       ).toBeLessThanOrEqual(0.4);
     }
     expect(Math.max(...apexes) - Math.min(...apexes)).toBeLessThanOrEqual(0.4);
   });
 
-  it("S4 ブースト分離 75m落下は無ブースト49mブースト300BP上限57mへ反発する", () => {
-    const unboosted = dropApexM(75, HOLD);
-    const boosted = runBoostedDropApexM();
-    expect(unboosted).toBeGreaterThan(49 - 2);
-    expect(unboosted).toBeLessThan(49 + 2);
+  it("S4 ブースト分離 85m落下は無ブーストで減衰しブーストで約85mへ戻る", () => {
+    const dropM = 85;
+    const unboosted = dropApexM(dropM, HOLD);
+    const boosted = runBoostedDropApexM(dropM);
+    expect(unboosted).toBeGreaterThan(dropM * NORMAL_REBOUND_HEIGHT_RATIO - 3);
+    expect(unboosted).toBeLessThan(dropM * NORMAL_REBOUND_HEIGHT_RATIO + 3);
     expect(boosted.boostReadyAtLanding).toBe(true);
-    expect(boosted.apexM).toBeGreaterThan(57 - 2);
-    expect(boosted.apexM).toBeLessThan(57 + 2);
+    expect(boosted.apexM).toBeGreaterThan(dropM * 0.92);
+    expect(boosted.apexM).toBeLessThan(dropM * 1.05);
   });
 
   it("S4 ブースト分離 285度後に逆回転しても着地でブーストを維持する", () => {
-    const result = runReverseKeepApexM();
+    const dropM = 120;
+    const result = runReverseKeepApexM(dropM);
     expect(result.reversed).toBe(true);
     expect(result.boostReadyAtLanding).toBe(true);
     expect(result.boostReadyAfterLaunch).toBe(false);
-    expect(result.apexM).toBeGreaterThan(57 - 2);
-    expect(result.apexM).toBeLessThan(57 + 2);
+    expect(result.apexM).toBeGreaterThan(dropM * 0.92);
+    expect(result.apexM).toBeLessThan(dropM * 1.05);
   });
 });

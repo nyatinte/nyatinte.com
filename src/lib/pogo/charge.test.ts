@@ -18,16 +18,16 @@ import {
 import { mergeTune } from "./tune";
 
 describe("R5 接地圧縮フェーズ", () => {
-  it("R5 接地圧縮フェーズ 平地は基準300ms", () => {
+  it("R5 接地圧縮フェーズ 平地は基準100ms", () => {
     expect(computeContactDurationMs(0)).toBe(GROUND_CONTACT_BASE_MS);
   });
 
-  it("R5 接地圧縮フェーズ 深い落下ほど長く上限600msで切る", () => {
+  it("R5 接地圧縮フェーズ 深い落下ほど長く上限250msで切る", () => {
     expect(computeContactDurationMs(800)).toBeGreaterThan(
       computeContactDurationMs(200),
     );
     expect(computeContactDurationMs(100_000)).toBe(GROUND_CONTACT_MAX_MS);
-    expect(GROUND_CONTACT_MAX_MS).toBe(600);
+    expect(GROUND_CONTACT_MAX_MS).toBe(250);
   });
 });
 

@@ -1,181 +1,19 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  FIXED_STEP_HZ,
-  FIXED_STEP_SEC,
-  ROTATION_ACCEL_DEG_PER_SEC2,
-  ROTATION_MAX_DEG_PER_SEC,
-  ROTATION_RAMP_SEC,
-  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-} from "./constants";
+import { ROTATION_MAX_DEG_PER_SEC } from "./constants";
 import { lerpAngleShortArc, lerpPose } from "./coords";
-import {
-  applyStickLock,
-  stepAngularVelocity,
-  type RotationModel,
-} from "./rotation";
-
-const MODEL: RotationModel = {
-  accelDegPerSec2: ROTATION_ACCEL_DEG_PER_SEC2,
-  maxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
-  releaseDecelDegPerSec2: ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-};
+import { applyStickLock, stepAngularVelocity } from "./rotation";
 
 const DEG_TO_RAD = Math.PI / 180;
 
-describe("R6 回転慣性 stepAngularVelocity", () => {
-  it("R6 回転慣性 0.18秒の立ち上がりで最大角速度に達しそこで止まる", () => {
-    let degPerSec = 0;
-    const dtSec = 0.01;
-    const rampSteps = Math.ceil(ROTATION_RAMP_SEC / dtSec);
-    for (let i = 0; i < rampSteps; i += 1) {
-      degPerSec = stepAngularVelocity(degPerSec, 1, dtSec, MODEL);
-    }
-    expect(degPerSec).toBeCloseTo(ROTATION_MAX_DEG_PER_SEC, 6);
-
-    for (let i = 0; i < 10; i += 1) {
-      degPerSec = stepAngularVelocity(degPerSec, 1, dtSec, MODEL);
-    }
-    expect(degPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
-  });
-
-  it("R6 回転慣性 離鍵後は0.30秒で減速して静止し行き過ぎない", () => {
-    let degPerSec = ROTATION_MAX_DEG_PER_SEC;
-    const dtSec = 0.01;
-    const releaseSteps = Math.ceil(
-      ROTATION_MAX_DEG_PER_SEC / (ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * dtSec),
-    );
-    for (let i = 0; i < releaseSteps; i += 1) {
-      degPerSec = stepAngularVelocity(degPerSec, 0, dtSec, MODEL);
-    }
-    expect(degPerSec).toBeCloseTo(0, 6);
-
-    degPerSec = stepAngularVelocity(0, 0, 0.1, MODEL);
-    expect(degPerSec).toBe(0);
-  });
-
-  it("R6 回転慣性 逆入力はまず解除減速で0まで下がりその後加速して反転する", () => {
-    const dtSec = 0.01;
-    let degPerSec = ROTATION_MAX_DEG_PER_SEC;
-    degPerSec = stepAngularVelocity(degPerSec, -1, dtSec, MODEL);
-    expect(degPerSec).toBeCloseTo(
-      ROTATION_MAX_DEG_PER_SEC - ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * dtSec,
-      6,
-    );
-
-    const brakeSteps = Math.ceil(
-      ROTATION_MAX_DEG_PER_SEC / (ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * dtSec),
-    );
-    for (let i = 1; i < brakeSteps; i += 1) {
-      degPerSec = stepAngularVelocity(degPerSec, -1, dtSec, MODEL);
-    }
-    expect(degPerSec).toBeCloseTo(0, 6);
-
-    const windupSteps = Math.ceil(
-      ROTATION_MAX_DEG_PER_SEC / (ROTATION_ACCEL_DEG_PER_SEC2 * dtSec),
-    );
-    for (let i = 0; i < windupSteps; i += 1) {
-      degPerSec = stepAngularVelocity(degPerSec, -1, dtSec, MODEL);
-    }
-    expect(degPerSec).toBeCloseTo(-ROTATION_MAX_DEG_PER_SEC, 6);
-  });
-
-  it("R6 回転慣性 アナログ入力に比例した目標速度になる", () => {
-    let degPerSec = 0;
-    const dtSec = 0.01;
-    const steps = Math.ceil(ROTATION_RAMP_SEC / dtSec) + 10;
-    for (let i = 0; i < steps; i += 1) {
-      degPerSec = stepAngularVelocity(degPerSec, 0.5, dtSec, MODEL);
-    }
-    expect(degPerSec).toBeCloseTo(ROTATION_MAX_DEG_PER_SEC / 2, 6);
-  });
-
-  it("R6 回転慣性 最大超過の回転は目標へ戻る", () => {
-    const fast = ROTATION_MAX_DEG_PER_SEC * 2;
-    const eased = stepAngularVelocity(fast, 0, 0.01, MODEL);
-    expect(eased).toBeGreaterThan(ROTATION_MAX_DEG_PER_SEC);
-    expect(eased).toBe(fast - ROTATION_RELEASE_DECEL_DEG_PER_SEC2 * 0.01);
-
-    const towardMax = stepAngularVelocity(fast, 1, 0.01, MODEL);
-    expect(towardMax).toBeLessThan(fast);
-    expect(towardMax).toBeGreaterThan(ROTATION_MAX_DEG_PER_SEC);
-  });
-});
-
-describe("R6 回転慣性 定数", () => {
-  it("R6 回転慣性 立ち上がり0.18秒と慣性減速2000度毎秒二乗と最大600度毎秒を持つ", () => {
-    expect(ROTATION_RAMP_SEC).toBe(0.18);
-    expect(ROTATION_MAX_DEG_PER_SEC).toBe(600);
-    expect(ROTATION_ACCEL_DEG_PER_SEC2).toBeCloseTo(
-      ROTATION_MAX_DEG_PER_SEC / 0.18,
-      9,
-    );
-    expect(ROTATION_RELEASE_DECEL_DEG_PER_SEC2).toBe(2000);
-  });
-});
-
-describe("S3 回転 120Hzステップ", () => {
-  it("S3 回転 静止から0.18秒以内に600deg/sへ到達する", () => {
-    let degPerSec = 0;
-    let steps = 0;
-    const limit = Math.ceil(ROTATION_RAMP_SEC * FIXED_STEP_HZ) + 1;
-    while (degPerSec < ROTATION_MAX_DEG_PER_SEC && steps < limit) {
-      degPerSec = stepAngularVelocity(degPerSec, 1, FIXED_STEP_SEC, MODEL);
-      steps += 1;
-    }
-    expect(degPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
-    expect(
-      Math.abs(steps / FIXED_STEP_HZ - ROTATION_RAMP_SEC),
-    ).toBeLessThanOrEqual(FIXED_STEP_SEC + 1e-9);
-  });
-
-  it("S3 回転 離鍵後も回転し0.30秒以内に0へ収まり約90度惰走する", () => {
-    let degPerSec = ROTATION_MAX_DEG_PER_SEC;
-    let coastDeg = 0;
-    let steps = 0;
-    while (degPerSec > 0 && steps < 100) {
-      degPerSec = stepAngularVelocity(degPerSec, 0, FIXED_STEP_SEC, MODEL);
-      coastDeg += degPerSec * FIXED_STEP_SEC;
-      steps += 1;
-    }
-    expect(degPerSec).toBe(0);
-    expect(coastDeg).toBeGreaterThan(90 * 0.85);
-    expect(coastDeg).toBeLessThan(90 * 1.15);
-    expect(steps / FIXED_STEP_HZ).toBeLessThanOrEqual(
-      ROTATION_MAX_DEG_PER_SEC / ROTATION_RELEASE_DECEL_DEG_PER_SEC2 +
-        FIXED_STEP_SEC +
-        1e-9,
-    );
-  });
-
-  it("S3 回転 逆入力で0.30秒で0を通過し0.48秒以内に-600へ反転する", () => {
-    let degPerSec = ROTATION_MAX_DEG_PER_SEC;
-    let steps = 0;
-    let zeroCrossStep: number | null = null;
-    let previous = degPerSec;
-    while (degPerSec > -ROTATION_MAX_DEG_PER_SEC && steps < 200) {
-      degPerSec = stepAngularVelocity(degPerSec, -1, FIXED_STEP_SEC, MODEL);
-      expect(degPerSec).toBeLessThanOrEqual(previous);
-      previous = degPerSec;
-      steps += 1;
-      if (zeroCrossStep === null && degPerSec <= 0) {
-        zeroCrossStep = steps;
-      }
-    }
-    expect(degPerSec).toBe(-ROTATION_MAX_DEG_PER_SEC);
-    expect(zeroCrossStep).not.toBeNull();
-    expect(
-      Math.abs(
-        zeroCrossStep! / FIXED_STEP_HZ -
-          ROTATION_MAX_DEG_PER_SEC / ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-      ),
-    ).toBeLessThanOrEqual(FIXED_STEP_SEC + 1e-9);
-    expect(
-      Math.abs(
-        steps / FIXED_STEP_HZ -
-          (ROTATION_MAX_DEG_PER_SEC / ROTATION_RELEASE_DECEL_DEG_PER_SEC2 +
-            ROTATION_RAMP_SEC),
-      ),
-    ).toBeLessThanOrEqual(FIXED_STEP_SEC + 1e-9);
+describe("S3 ゼロ慣性回転 stepAngularVelocity", () => {
+  it("押下で即座に最大角速度300deg/sになり離鍵で即座に0になる", () => {
+    expect(ROTATION_MAX_DEG_PER_SEC).toBe(300);
+    expect(stepAngularVelocity(1)).toBe(300);
+    expect(stepAngularVelocity(-1)).toBe(-300);
+    expect(stepAngularVelocity(0)).toBe(0);
+    expect(stepAngularVelocity(0.5)).toBe(150);
+    expect(stepAngularVelocity(2)).toBe(300);
+    expect(stepAngularVelocity(-2)).toBe(-300);
   });
 });
 

@@ -14,7 +14,6 @@ export type SimulationState = {
   launchOnRelease: boolean;
   boostState: BoostState;
   boostLaunchCount: number;
-  previousLaunchBoosted: boolean;
   ouchFlashRemainingMs: number;
   jumpTimerMs: number;
   reachedGoal: boolean;
@@ -22,6 +21,7 @@ export type SimulationState = {
   resetCount: number;
   physicsStepCount: number;
   appliedAngularDegPerSec: number;
+  bonkSpinning: boolean;
   groundNormal: Point2D | null;
   prevHeld: boolean;
   pressStartedAtMs: number | null;
@@ -33,6 +33,7 @@ export type SimulationState = {
 export function createSimulationState(): SimulationState {
   return {
     appliedAngularDegPerSec: 0,
+    bonkSpinning: false,
     boostLaunchCount: 0,
     boostState: createBoostState(),
     chargeMs: 0,
@@ -44,7 +45,6 @@ export function createSimulationState(): SimulationState {
     ouchFlashRemainingMs: 0,
     jumpTimerMs: 0,
     phase: "air",
-    previousLaunchBoosted: false,
     physicsStepCount: 0,
     pressStartedAtMs: null,
     prevHeld: false,

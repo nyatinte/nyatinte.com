@@ -9,11 +9,11 @@ import {
   safeMinJointLengthPx,
 } from "./charge";
 import {
-  BOUNCE_ANGULAR_KEEP,
   BODY_TO_TIP_PX,
   FIXED_STEP_MS,
   FIXED_STEP_SEC,
-  PLANTED_LEAN_MAX_DEG,
+  GRAVITY_M_PER_SEC2,
+  PHYSICS_SUBSTEPS,
   SAFE_MIN_JOINT_LENGTH_PX,
   SPRING_CHARGE_DAMPING,
   SPRING_CHARGE_STIFFNESS,
@@ -38,6 +38,7 @@ import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 
 const REST_LENGTH_M = pxToMeters(BODY_TO_TIP_PX);
 const SAFE_MIN_JOINT_LENGTH_M = pxToMeters(SAFE_MIN_JOINT_LENGTH_PX);
+const SUBSTEP_SEC = FIXED_STEP_SEC / PHYSICS_SUBSTEPS;
 
 function clampJointClosingSpeed(rig: PogoWorld): void {
   const rot = rig.torsoBody.rotation();
@@ -47,7 +48,10 @@ function clampJointClosingSpeed(rig: PogoWorld): void {
   const relAxisVel =
     (torsoVel.x - stickVel.x) * axis.x + (torsoVel.y - stickVel.y) * axis.y;
   const clearanceM = Math.max(0, rig.jointLengthM() - SAFE_MIN_JOINT_LENGTH_M);
-  const minAxisVel = -clearanceM / FIXED_STEP_SEC;
+  const minAxisVel = Math.min(
+    0,
+    -clearanceM / SUBSTEP_SEC + GRAVITY_M_PER_SEC2 * SUBSTEP_SEC,
+  );
   if (relAxisVel >= minAxisVel) {
     return;
   }
@@ -76,14 +80,13 @@ function launch(
   if (launchBoost.boosted) {
     state.boostLaunchCount += 1;
   }
-  const consecutiveBoost = launchBoost.boosted && state.previousLaunchBoosted;
   const speedPxPerSec = computeLaunchSpeedPxPerSec({
+    boostMinApexM: tune.boostMinApexM,
     boosted: launchBoost.boosted,
     chargeLevel: computeChargeLevel(state.chargeMs, tune),
-    consecutiveBoost,
     impactSpeedPxPerSec: state.impactSpeedPxPerSec,
+    normalReboundHeightRatio: tune.normalReboundHeightRatio,
   });
-  state.previousLaunchBoosted = launchBoost.boosted;
   const rot = rig.torsoBody.rotation();
   const axis = { x: -Math.sin(rot), y: Math.cos(rot) };
   const launchDirection = computeLaunchDirection(
@@ -96,7 +99,6 @@ function launch(
   const directionSpeed =
     velocity.x * launchDirection.x + velocity.y * launchDirection.y;
   const launchSpeedM = pxToMeters(speedPxPerSec);
-  state.appliedAngularDegPerSec *= BOUNCE_ANGULAR_KEEP;
   rig.setJointLength(REST_LENGTH_M);
   rig.setMotor(REST_LENGTH_M, SPRING_LAUNCH_STIFFNESS, SPRING_LAUNCH_DAMPING);
   rig.setKinematics(
@@ -137,37 +139,31 @@ export function stepPogo(
     .filter(
       (normal) => normal.y > 0 || Math.abs(normal.x) > Math.abs(normal.y),
     );
+  const inputDir = rotationInput(input);
   const locked = applyStickLock(
     state.appliedAngularDegPerSec,
-    rotationInput(input),
+    inputDir,
     rapierVelocityToStage(torsoVelocity),
     wallNormals,
   );
-  state.appliedAngularDegPerSec = locked.angularDegPerSec;
-  const previousDegPerSec = state.appliedAngularDegPerSec;
-  const nextDegPerSec = stepAngularVelocity(
-    previousDegPerSec,
-    locked.inputDir,
-    FIXED_STEP_SEC,
-    {
-      accelDegPerSec2: tune.rotationMaxDegPerSec / tune.rotationRampSec,
-      maxDegPerSec: tune.rotationMaxDegPerSec,
-      releaseDecelDegPerSec2: tune.rotationReleaseDecelDegPerSec2,
-    },
-  );
+  if (inputDir !== 0 || locked.angularDegPerSec === 0) {
+    state.bonkSpinning = false;
+  }
+  const nextDegPerSec =
+    state.bonkSpinning && locked.inputDir === 0
+      ? locked.angularDegPerSec
+      : stepAngularVelocity(locked.inputDir, tune.rotationMaxDegPerSec);
   state.appliedAngularDegPerSec = nextDegPerSec;
-  if (rotationInput(input) !== 0) {
+  if (inputDir !== 0) {
     state.boostState = accumulateAirborneRotation(
       state.boostState,
       nextDegPerSec * FIXED_STEP_SEC,
     );
   }
 
-  let launched = false;
   if (state.phase === "charging") {
     if (state.launchOnRelease && !input.jump && state.jumpTimerMs <= 0) {
       launch(rig, state, input, tune);
-      launched = true;
     } else {
       if (input.jump) {
         state.chargeMs += FIXED_STEP_MS;
@@ -193,20 +189,21 @@ export function stepPogo(
       state.contactRemainingMs -= FIXED_STEP_MS;
       if (state.contactRemainingMs <= 0 && state.jumpTimerMs <= 0) {
         launch(rig, state, input, tune);
-        launched = true;
       }
     }
   }
 
   rig.setAngularVelocity(
-    launched ? state.appliedAngularDegPerSec : nextDegPerSec,
+    state.phase === "charging" ? 0 : state.appliedAngularDegPerSec,
   );
-  clampJointClosingSpeed(rig);
   if (state.phase === "air") {
     rig.applyAirDrag();
   }
   const preStepAngleRad = rig.torsoPose().angleRad;
-  rig.world.step();
+  for (let sub = 0; sub < PHYSICS_SUBSTEPS; sub += 1) {
+    clampJointClosingSpeed(rig);
+    rig.world.step();
+  }
   let leanBonked = false;
   if (state.phase === "charging") {
     const proposedAngleRad =
@@ -225,11 +222,11 @@ export function stepPogo(
       : 0;
     if (
       state.groundNormal &&
-      proposedAlignDeg > PLANTED_LEAN_MAX_DEG &&
+      proposedAlignDeg > tune.plantedLeanMaxDeg &&
       proposedAlignDeg > prevAlignDeg + 1e-6
     ) {
       rig.setChargingAngle(proposedAngleRad, preStepAngleRad);
-      triggerPlantedLeanBonk(rig, state);
+      triggerPlantedLeanBonk(rig, state, tune);
       leanBonked = true;
     } else {
       const reverted = rig.setChargingAngle(proposedAngleRad, preStepAngleRad);
@@ -274,11 +271,11 @@ export function resetPogo(
   state.impactSpeedPxPerSec = 0;
   state.launchOnRelease = false;
   state.boostState = createBoostState();
-  state.previousLaunchBoosted = false;
   state.ouchFlashRemainingMs = 0;
   state.jumpTimerMs = 0;
   state.reachedGoal = false;
   state.appliedAngularDegPerSec = 0;
+  state.bonkSpinning = false;
   state.groundNormal = null;
   state.tipWasGrounded = false;
   state.torsoWasTouching = false;

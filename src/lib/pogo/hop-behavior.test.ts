@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
+  CHARGED_APEX_PX,
   FIXED_STEP_MS,
   PLAYER_HEIGHT,
   PLAYER_WIDTH,
   TIP_RADIUS,
   UNCHARGED_APEX_PX,
 } from "./constants";
-import { apexPxFromBp } from "./launch";
 import type { Point2D } from "./coords";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
@@ -17,7 +17,6 @@ import type {
   PogoSimulationConfig,
 } from "./simulate-types";
 
-const CHARGED_APEX_PX = apexPxFromBp(90);
 const PAD_Y = 300;
 const START_PAD_Y = 860;
 const SPAWN = { x: 200, y: PAD_Y };

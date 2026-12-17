@@ -17,24 +17,14 @@ registerHooks({
 
 const constants = await import("../src/lib/pogo/constants");
 const { stepPogo } = await import("../src/lib/pogo/cycle");
-const { computeBoostPower, computeLaunchBp } =
-  await import("../src/lib/pogo/launch");
 const { loadRapier } = await import("../src/lib/pogo/rapier-load");
 const { createPogoWorld } = await import("../src/lib/pogo/rapier-world");
 const { createSimulationState } =
   await import("../src/lib/pogo/simulate-state");
 const { defaultTunables } = await import("../src/lib/pogo/tune");
 
-const {
-  BODY_TO_TIP_PX,
-  BOOST_POWER_COEFFICIENT,
-  BOOST_POWER_EXPONENT,
-  BP_SPEED_UNITS_PER_M_PER_SEC,
-  FIXED_STEP_MS,
-  REPORT_PX_PER_M,
-  ROTATION_RELEASE_DECEL_DEG_PER_SEC2,
-  TIP_RADIUS,
-} = constants;
+const { BODY_TO_TIP_PX, FIXED_STEP_MS, REPORT_PX_PER_M, TIP_RADIUS } =
+  constants;
 
 type PogoInput = {
   readonly jump: boolean;
@@ -65,12 +55,11 @@ type SimulationConfig = {
 
 const PAD_Y = 300;
 const BODY_Y = PAD_Y - TIP_RADIUS - BODY_TO_TIP_PX;
+const NONE: PogoInput = { jump: false, left: false, right: false };
 const HOLD: PogoInput = { jump: true, left: false, right: false };
-const HOLD_RIGHT: PogoInput = { jump: true, left: false, right: true };
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 4000, maxY: 3500, minX: -4000, minY: -4000 };
 const RUNS = 3;
-const EGG_TILT_STEPS = 6;
 
 const api = await loadRapier();
 
@@ -147,6 +136,36 @@ function runFlatSteadyHops(count: number): Array<number> {
   }
 }
 
+function measureCycleMs(input: PogoInput): number {
+  const scenario = createRig(0);
+  try {
+    let prevGrounded = false;
+    let started = false;
+    let tookOff = false;
+    let elapsedMs = 0;
+    for (let stepIndex = 0; stepIndex < 2000; stepIndex += 1) {
+      step(scenario, input);
+      const grounded = scenario.state.phase !== "air";
+      if (!started && grounded) {
+        started = true;
+        elapsedMs = FIXED_STEP_MS;
+      } else if (started) {
+        elapsedMs += FIXED_STEP_MS;
+      }
+      if (started && !grounded) {
+        tookOff = true;
+      }
+      if (tookOff && !prevGrounded && grounded) {
+        return elapsedMs - FIXED_STEP_MS;
+      }
+      prevGrounded = grounded;
+    }
+    return Number.NaN;
+  } finally {
+    scenario.rig.destroy();
+  }
+}
+
 type AngleTracker = { prevWrappedRad: number; unwrappedRad: number };
 
 function createAngleTracker(scenario: Rig): AngleTracker {
@@ -163,17 +182,9 @@ function updateAngleDeg(scenario: Rig, tracker: AngleTracker): number {
   return (tracker.unwrappedRad * 180) / Math.PI;
 }
 
-function steerAngleInput(
-  angleDeg: number,
-  targetDeg: number,
-  omegaDegPerSec: number,
-): PogoInput {
-  const projected =
-    angleDeg +
-    (omegaDegPerSec * Math.abs(omegaDegPerSec)) /
-      (2 * ROTATION_RELEASE_DECEL_DEG_PER_SEC2);
-  const error = projected - targetDeg;
-  if (Math.abs(error) <= 2 && Math.abs(omegaDegPerSec) <= 60) {
+function steerAngleInput(angleDeg: number, targetDeg: number): PogoInput {
+  const error = angleDeg - targetDeg;
+  if (Math.abs(error) <= 2.5) {
     return HOLD;
   }
   return error > 0
@@ -181,40 +192,41 @@ function steerAngleInput(
     : { jump: true, left: false, right: true };
 }
 
-function runFlatProgressionBoost(hops: number): Array<number> {
-  const scenario = createRig(0);
+function runRepeatedBoosts(dropM: number, count: number): Array<number> {
+  const scenario = createRig(dropM);
   try {
     const tracker = createAngleTracker(scenario);
     const apexes: Array<number> = [];
-    let flightIndex = 0;
+    let boostIndex = 0;
+    let launched = false;
     let minY = Number.POSITIVE_INFINITY;
     let prevPhase = scenario.state.phase;
-    for (let stepIndex = 0; stepIndex < 6000; stepIndex += 1) {
+    for (let stepIndex = 0; stepIndex < 16_000; stepIndex += 1) {
       let input = HOLD;
-      if (scenario.state.phase === "air" && flightIndex > 0) {
+      if (scenario.state.phase === "air") {
         input = steerAngleInput(
           (tracker.unwrappedRad * 180) / Math.PI,
-          360 * flightIndex,
-          scenario.state.appliedAngularDegPerSec,
+          360 * (boostIndex + 1),
         );
       }
       step(scenario, input);
       updateAngleDeg(scenario, tracker);
       if (prevPhase === "charging" && scenario.state.phase === "air") {
-        flightIndex += 1;
+        boostIndex += 1;
+        launched = true;
         minY = Number.POSITIVE_INFINITY;
       }
-      if (scenario.state.phase === "air" && flightIndex > 0) {
+      if (launched && scenario.state.phase === "air") {
         minY = Math.min(minY, scenario.rig.torsoPose().y);
       }
       if (
+        launched &&
         prevPhase === "air" &&
-        scenario.state.phase === "charging" &&
-        flightIndex > 0 &&
-        Number.isFinite(minY)
+        scenario.state.phase === "charging"
       ) {
         apexes.push((BODY_Y - minY) / REPORT_PX_PER_M);
-        if (apexes.length >= hops) {
+        launched = false;
+        if (apexes.length >= count) {
           return apexes;
         }
       }
@@ -264,169 +276,6 @@ function dropApexM(dropM: number): number {
   }
 }
 
-function runBoostedDropApexM(): number {
-  const scenario = createRig(75);
-  try {
-    const tracker = createAngleTracker(scenario);
-    let prevPhase = scenario.state.phase;
-    let sawLanding = false;
-    let launched = false;
-    let minY = Number.POSITIVE_INFINITY;
-    for (let stepIndex = 0; stepIndex < 8000; stepIndex += 1) {
-      let input = HOLD;
-      if (!launched) {
-        input = steerAngleInput(
-          (tracker.unwrappedRad * 180) / Math.PI,
-          360,
-          scenario.state.appliedAngularDegPerSec,
-        );
-      }
-      step(scenario, input);
-      updateAngleDeg(scenario, tracker);
-      if (
-        !sawLanding &&
-        prevPhase === "air" &&
-        scenario.state.phase === "charging"
-      ) {
-        sawLanding = true;
-      }
-      if (
-        sawLanding &&
-        prevPhase === "charging" &&
-        scenario.state.phase === "air"
-      ) {
-        launched = true;
-        minY = Number.POSITIVE_INFINITY;
-      }
-      if (launched && scenario.state.phase === "air") {
-        minY = Math.min(minY, scenario.rig.torsoPose().y);
-      }
-      if (
-        launched &&
-        prevPhase === "air" &&
-        scenario.state.phase === "charging"
-      ) {
-        return (BODY_Y - minY) / REPORT_PX_PER_M;
-      }
-      prevPhase = scenario.state.phase;
-    }
-    return Number.NaN;
-  } finally {
-    scenario.rig.destroy();
-  }
-}
-
-function findFirstLandingStep(): number {
-  const scenario = createRig(0);
-  try {
-    let prevPhase = scenario.state.phase;
-    let tookOff = false;
-    for (let stepIndex = 0; stepIndex < 2000; stepIndex += 1) {
-      step(scenario, HOLD);
-      if (prevPhase === "charging" && scenario.state.phase === "air") {
-        tookOff = true;
-      }
-      if (
-        tookOff &&
-        prevPhase === "air" &&
-        scenario.state.phase === "charging"
-      ) {
-        return stepIndex;
-      }
-      prevPhase = scenario.state.phase;
-    }
-    return Number.NaN;
-  } finally {
-    scenario.rig.destroy();
-  }
-}
-
-type EggJumpResult = {
-  readonly apexM: number;
-  readonly bpFall: number;
-  readonly bpTotal: number;
-  readonly horizontalSpeedMps: number;
-  readonly impactSpeedMps: number;
-  readonly landingAngleDeg: number;
-  readonly ouch: boolean;
-};
-
-function measureEggJump(tiltSteps: number): EggJumpResult {
-  const landingStep = findFirstLandingStep();
-  const scenario = createRig(0);
-  try {
-    let prevPhase = scenario.state.phase;
-    let tookOff = false;
-    let landed = false;
-    let reboundLaunched = false;
-    let minY = Number.POSITIVE_INFINITY;
-    let impactSpeedPxPerSec = 0;
-    let horizontalSpeedMps = 0;
-    let landingAngleDeg = Number.NaN;
-    let ouch = false;
-    let apexM = Number.NaN;
-    for (let stepIndex = 0; stepIndex < 3000; stepIndex += 1) {
-      const tilting =
-        stepIndex > landingStep - tiltSteps && stepIndex <= landingStep;
-      const input = tilting ? HOLD_RIGHT : HOLD;
-      step(scenario, input);
-      if (scenario.state.ouchFlashRemainingMs > 0) {
-        ouch = true;
-      }
-      if (prevPhase === "charging" && scenario.state.phase === "air") {
-        tookOff = true;
-      }
-      if (
-        tookOff &&
-        !landed &&
-        prevPhase === "air" &&
-        scenario.state.phase === "charging"
-      ) {
-        landed = true;
-        impactSpeedPxPerSec = scenario.state.impactSpeedPxPerSec;
-        landingAngleDeg = (scenario.rig.torsoPose().angleRad * 180) / Math.PI;
-        const velocity = scenario.rig.torsoBody.linvel();
-        horizontalSpeedMps = velocity.x;
-      }
-      if (
-        landed &&
-        prevPhase === "charging" &&
-        scenario.state.phase === "air"
-      ) {
-        reboundLaunched = true;
-        minY = Number.POSITIVE_INFINITY;
-      }
-      if (reboundLaunched && scenario.state.phase === "air") {
-        minY = Math.min(minY, scenario.rig.torsoPose().y);
-      }
-      if (
-        reboundLaunched &&
-        prevPhase === "air" &&
-        scenario.state.phase === "charging"
-      ) {
-        apexM = (BODY_Y - minY) / REPORT_PX_PER_M;
-        break;
-      }
-      prevPhase = scenario.state.phase;
-    }
-    return {
-      apexM,
-      bpFall: computeBoostPower(impactSpeedPxPerSec),
-      bpTotal: computeLaunchBp({
-        boosted: false,
-        consecutiveBoost: false,
-        impactSpeedPxPerSec,
-      }),
-      horizontalSpeedMps: Math.abs(horizontalSpeedMps),
-      impactSpeedMps: impactSpeedPxPerSec / REPORT_PX_PER_M,
-      landingAngleDeg,
-      ouch,
-    };
-  } finally {
-    scenario.rig.destroy();
-  }
-}
-
 type NumericSummary = {
   readonly mean: number;
   readonly spread: number;
@@ -443,37 +292,21 @@ function summarize(values: Array<number>): NumericSummary {
 
 const heightRuns = Array.from({ length: RUNS }, () => {
   const steady = runFlatSteadyHops(5);
-  const progression = runFlatProgressionBoost(3);
+  const repeatedBoosts85 = runRepeatedBoosts(85, 5);
   return {
-    chainedBoostM: progression[2],
-    fall75M: dropApexM(75),
+    chargedCycleMs: measureCycleMs(HOLD),
+    fall85M: dropApexM(85),
     flat5M: steady,
     flatM: steady[0],
-    singleBoostM: progression[1],
-    boosted75M: runBoostedDropApexM(),
+    repeatedBoosts85,
+    unchargedCycleMs: measureCycleMs(NONE),
   };
 });
-const eggRuns = Array.from({ length: RUNS }, () =>
-  measureEggJump(EGG_TILT_STEPS),
-);
-const requiredImpactSpeedFor150Bp =
-  Math.pow(150 / BOOST_POWER_COEFFICIENT, 1 / BOOST_POWER_EXPONENT) /
-  BP_SPEED_UNITS_PER_M_PER_SEC;
 
 const output = {
-  eggJump: {
-    requiredImpactSpeedFor150Bp,
-    runs: eggRuns,
-    setup: `flat held hop, sideways tilt for last ${EGG_TILT_STEPS} steps before first landing`,
-    summary: {
-      apexM: summarize(eggRuns.map((run) => run.apexM)),
-      bpFall: summarize(eggRuns.map((run) => run.bpFall)),
-      bpTotal: summarize(eggRuns.map((run) => run.bpTotal)),
-      horizontalSpeedMps: summarize(
-        eggRuns.map((run) => run.horizontalSpeedMps),
-      ),
-      impactSpeedMps: summarize(eggRuns.map((run) => run.impactSpeedMps)),
-    },
+  cyclesMs: {
+    charged: summarize(heightRuns.map((run) => run.chargedCycleMs)),
+    uncharged: summarize(heightRuns.map((run) => run.unchargedCycleMs)),
   },
   flat5: {
     runs: heightRuns.map((run) => run.flat5M),
@@ -486,11 +319,9 @@ const output = {
     ),
   },
   heights: {
-    boosted75: summarize(heightRuns.map((run) => run.boosted75M)),
-    chainedBoost: summarize(heightRuns.map((run) => run.chainedBoostM)),
-    fall75: summarize(heightRuns.map((run) => run.fall75M)),
+    fall85: summarize(heightRuns.map((run) => run.fall85M)),
     flat: summarize(heightRuns.map((run) => run.flatM)),
-    singleBoost: summarize(heightRuns.map((run) => run.singleBoostM)),
+    repeatedBoosts85: heightRuns[0].repeatedBoosts85,
   },
   runs: RUNS,
   stepMs: FIXED_STEP_MS,

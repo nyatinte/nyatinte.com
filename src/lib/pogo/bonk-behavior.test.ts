@@ -68,7 +68,6 @@ async function stepWallBonk(
   const rig = createPogoWorld(api, config);
   const state = createSimulationState();
   state.boostState = { accumulatedDeg: 300, ready: true };
-  state.previousLaunchBoosted = true;
   state.impactSpeedPxPerSec = 500;
   rig.setKinematics(
     rapierVelocityFromStage(incomingStageVelocity.x, incomingStageVelocity.y),
@@ -131,13 +130,13 @@ describe("S2 ボンクの反射", () => {
     const config = wallConfig(208);
     const rig = createPogoWorld(api, config);
     const state = createSimulationState();
-    rig.torsoBody.setLinvel(rapierVelocityFromStage(400, 200), true);
+    rig.torsoBody.setLinvel(rapierVelocityFromStage(700, 200), true);
     rig.stickBody.setLinvel(rapierVelocityFromStage(-100, -100), true);
     try {
       stepPogo(rig, config, state, NONE, defaultTunables());
       const velocityAfter = rapierVelocityToStage(rig.stickBody.linvel());
       expect(state.ouchFlashRemainingMs).toBeGreaterThan(0);
-      expect(velocityAfter.x).toBeCloseTo(-340, 4);
+      expect(velocityAfter.x).toBeCloseTo(-595, 4);
       expect(velocityAfter.y).toBeCloseTo(200, 4);
     } finally {
       rig.destroy();
@@ -154,7 +153,6 @@ describe("S2 ボンクの反射", () => {
         accumulatedDeg: 300,
         ready: true,
       });
-      expect(result.state.previousLaunchBoosted).toBe(true);
       expect(result.state.impactSpeedPxPerSec).toBe(0);
     } finally {
       result.rig.destroy();
@@ -175,7 +173,7 @@ describe("S2 ボンクの反射", () => {
 });
 
 describe("S2 ボンクの回転", () => {
-  it("S2 頭部ヒットは接触点と法線の外積符号で320deg/sにする", async () => {
+  it("S2 頭部ヒットは接触点と法線の外積符号で240deg/sにする", async () => {
     const result = await stepWallBonk(wallConfig(208, [100, 145]), {
       x: 300,
       y: 0,

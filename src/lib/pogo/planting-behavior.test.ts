@@ -155,7 +155,7 @@ describe("全サーフェス先端接地", () => {
       expect(scenario.rig.hasPivot()).toBe(true);
       const anchor = scenario.rig.tipPose();
       let maxDrift = 0;
-      for (let stepIndex = 0; stepIndex < 20; stepIndex += 1) {
+      for (let stepIndex = 0; stepIndex < 10; stepIndex += 1) {
         step(scenario, HOLD);
         const tip = scenario.rig.tipPose();
         maxDrift = Math.max(

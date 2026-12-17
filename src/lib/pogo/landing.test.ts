@@ -51,13 +51,13 @@ describe("R7 ボンク resolveLanding", () => {
     const result = resolveLanding(
       baseInput({
         contactPart: "head",
-        velocity: { x: 100, y: 400 },
+        velocity: { x: 100, y: 700 },
       }),
     );
 
     expect(result.outcome).toBe("ouch");
     expect(result.velocity.x).toBeCloseTo(100, 9);
-    expect(result.velocity.y).toBeCloseTo(-400 * BONK_BOUNCE_RESTITUTION, 9);
+    expect(result.velocity.y).toBeCloseTo(-700 * BONK_BOUNCE_RESTITUTION, 9);
     expect(BONK_BOUNCE_RESTITUTION).toBe(0.85);
   });
 
@@ -92,7 +92,7 @@ describe("R7 ボンク resolveLanding", () => {
     );
   });
 
-  it("R7 ボンク ボンクの回転は接触外積の符号で320deg/sにする", () => {
+  it("R7 ボンク ボンクの回転は接触外積の符号で240deg/sにする", () => {
     const clockwise = resolveLanding(
       baseInput({
         contactOffset: { x: 10, y: 0 },
@@ -110,7 +110,7 @@ describe("R7 ボンク resolveLanding", () => {
     expect(counterClockwise.angularVelocityDegPerSec).toBe(
       BONK_SPIN_DEG_PER_SEC,
     );
-    expect(BONK_SPIN_DEG_PER_SEC).toBe(320);
+    expect(BONK_SPIN_DEG_PER_SEC).toBe(240);
   });
 
   it("R7 ボンク ボンクの回転は既存の角速度を置き換える", () => {

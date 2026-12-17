@@ -1,10 +1,9 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
-  BOOST_POWER_MAX,
+  BOOST_MIN_APEX_PX,
   FIXED_STEP_MS,
   TIP_RADIUS,
 } from "../../lib/pogo/constants";
-import { apexPxFromBp } from "../../lib/pogo/launch";
 import { loadRapier } from "../../lib/pogo/rapier-load";
 import { createPogoSimulation } from "../../lib/pogo/simulate";
 import type { PogoInputState } from "../../lib/pogo/simulate-types";
@@ -42,9 +41,7 @@ beforeAll(async () => {
 
 describe("stage left wall", () => {
   it("R3 非線形ブースト数式 keeps the wall above the charged hop and inside the stage", () => {
-    expect(START_PAD_Y - WALL_TOP_Y).toBeGreaterThan(
-      apexPxFromBp(BOOST_POWER_MAX),
-    );
+    expect(START_PAD_Y - WALL_TOP_Y).toBeGreaterThan(BOOST_MIN_APEX_PX);
     expect(LEFT_WALL_OUTER_X).toBeLessThan(LEFT_WALL_INNER_X);
     expect(RIGHT_WALL_INNER_X).toBeLessThan(RIGHT_WALL_OUTER_X);
     expect(LEFT_WALL_INNER_X).toBeLessThan(SPAWN.x);
