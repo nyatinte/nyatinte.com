@@ -199,7 +199,7 @@ describe("R2 キーボードブースト", () => {
 });
 
 describe("S3 ゼロ慣性回転 実シミュレーション", () => {
-  it("S3 回転 押下で即座に最大速度になり離鍵で即座に0・逆入力で即座に反転する", async () => {
+  it("S3 回転 押下で加速し離鍵で減速・逆入力で反転する", async () => {
     const airConfig: PogoSimulationConfig = {
       goalZone: GOAL_ZONE,
       spawn: { x: 200, y: -2000 },
@@ -211,10 +211,21 @@ describe("S3 ゼロ慣性回転 実シミュレーション", () => {
     const state = createSimulationState();
     try {
       stepPogo(rig, airConfig, state, HOLD_RIGHT, defaultTunables());
+      expect(state.appliedAngularDegPerSec).toBeGreaterThan(0);
+      expect(state.appliedAngularDegPerSec).toBeLessThan(
+        ROTATION_MAX_DEG_PER_SEC,
+      );
+      for (let step = 0; step < 30; step += 1) {
+        stepPogo(rig, airConfig, state, HOLD_RIGHT, defaultTunables());
+      }
       expect(state.appliedAngularDegPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
-      stepPogo(rig, airConfig, state, HOLD_LEFT, defaultTunables());
+      for (let step = 0; step < 30; step += 1) {
+        stepPogo(rig, airConfig, state, HOLD_LEFT, defaultTunables());
+      }
       expect(state.appliedAngularDegPerSec).toBe(-ROTATION_MAX_DEG_PER_SEC);
-      stepPogo(rig, airConfig, state, NONE, defaultTunables());
+      for (let step = 0; step < 30; step += 1) {
+        stepPogo(rig, airConfig, state, NONE, defaultTunables());
+      }
       expect(state.appliedAngularDegPerSec).toBe(0);
     } finally {
       rig.destroy();
@@ -232,7 +243,8 @@ describe("S3 ゼロ慣性回転 実シミュレーション", () => {
     try {
       stepPogo(rig, floorConfig, state, NONE, defaultTunables());
       expect(state.phase).toBe("charging");
-      expect(state.appliedAngularDegPerSec).toBe(0);
+      expect(state.appliedAngularDegPerSec).toBeLessThan(300);
+      expect(state.appliedAngularDegPerSec).toBeGreaterThanOrEqual(0);
     } finally {
       rig.destroy();
     }

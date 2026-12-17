@@ -35,7 +35,11 @@ import { resolveContacts, triggerPlantedLeanBonk } from "./contact";
 import { computeLaunchDirection, computeLaunchSpeedPxPerSec } from "./launch";
 import type { PogoWorld } from "./rapier-world";
 import { shouldCountFall, type RespawnReason } from "./respawn";
-import { applyStickLock, stepAngularVelocity } from "./rotation";
+import {
+  alignGroundedAngle,
+  applyStickLock,
+  stepAngularVelocity,
+} from "./rotation";
 import type { PogoTunables } from "./tune";
 import type { SimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
@@ -167,7 +171,14 @@ export function stepPogo(
   const nextDegPerSec =
     state.bonkSpinning && locked.inputDir === 0
       ? locked.angularDegPerSec
-      : stepAngularVelocity(locked.inputDir, tune.rotationMaxDegPerSec);
+      : inputDir !== 0 && locked.inputDir === 0
+        ? 0
+        : stepAngularVelocity(
+            state.appliedAngularDegPerSec,
+            locked.inputDir,
+            FIXED_STEP_SEC,
+            tune.rotationMaxDegPerSec,
+          );
   state.appliedAngularDegPerSec = nextDegPerSec;
   if (inputDir !== 0) {
     state.boostState = accumulateAirborneRotation(
@@ -228,8 +239,15 @@ export function stepPogo(
   }
   let leanBonked = false;
   if (state.phase === "charging") {
-    const proposedAngleRad =
+    let proposedAngleRad =
       preStepAngleRad + degToRad(nextDegPerSec * FIXED_STEP_SEC);
+    if (state.groundNormal && Math.abs(state.groundNormal.x) > 0.02) {
+      proposedAngleRad = alignGroundedAngle(
+        proposedAngleRad,
+        state.groundNormal,
+        FIXED_STEP_SEC,
+      );
+    }
     const prevAlignDeg = state.groundNormal
       ? alignmentDegrees(
           stageAngleToRapier(preStepAngleRad),
