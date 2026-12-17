@@ -362,9 +362,9 @@ layout: pogo
 <div class="pg pg-tech pg-p19">
   <h2 class="pg-h44">見えている輪郭に、判定がついた</h2>
   <div class="pg-contour-shot">
-    <img src="/slides/pogostuck/site_pogo_stage.png" alt="公開中の /pogo のプレイ画面" />
+    <img src="/slides/pogostuck/site_contour.png" alt="nyatinte.com 上で contour ポゴが動いている画面" />
   </div>
-  <p class="pg-metrics">実測: 91 contours ｜ 1,568 segments ｜ scan 209 ms ｜ 60 fps ｜ CCD ON</p>
+  <p class="pg-metrics">実測: 4 contours ｜ 149 segments ｜ scan 327 ms ｜ CCD ON</p>
 </div>
 
 ---
