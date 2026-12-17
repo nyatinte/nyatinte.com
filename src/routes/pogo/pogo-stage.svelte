@@ -6,7 +6,7 @@
     SPAWN,
     START_PAD_Y,
     STAGE_HEIGHT,
-    STAGE_TERRAIN,
+    STAGE_TERRAINS,
     STAGE_WIDTH,
   } from "./stage-layout";
 
@@ -16,7 +16,10 @@
     debugPolygons?: ReadonlyArray<ReadonlyArray<Point2D>>;
   } = $props();
 
-  const terrainPath = `M ${STAGE_TERRAIN.points.map((point) => `${point.x} ${point.y}`).join(" L ")} Z`;
+  const terrainPaths = STAGE_TERRAINS.map(
+    (polyline) =>
+      `M ${polyline.points.map((point) => `${point.x} ${point.y}`).join(" L ")}${polyline.closed ? " Z" : ""}`,
+  );
 </script>
 
 <svg
@@ -26,7 +29,9 @@
   viewBox="0 0 {STAGE_WIDTH} {STAGE_HEIGHT}"
   width={STAGE_WIDTH}
 >
-  <path class="pogo-terrain" d={terrainPath} data-terrain />
+  {#each terrainPaths as d, index (index)}
+    <path class="pogo-terrain" {d} data-terrain />
+  {/each}
 
   {#each debugPolygons as polygon, index (index)}
     <polygon
@@ -44,7 +49,7 @@
     y2={START_PAD_Y}
   />
   <text class="pogo-label" x={SPAWN.x - 65} y={START_PAD_Y - 18}>START</text>
-  <text class="pogo-label" x="2000" y="2118">285° BOOST →</text>
+  <text class="pogo-label" x="560" y="2340">285° BOOST →</text>
 
   <rect
     class="pogo-goal-zone"

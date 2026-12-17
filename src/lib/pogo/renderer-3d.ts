@@ -19,6 +19,9 @@ import {
 
 export type { Canvas3DTarget, GlLike } from "./webgl-program";
 
+const SPARK_GLOW_COLOR: readonly [number, number, number] = [1, 0.78, 0.14];
+const SPARK_GLOW_SCALE = 1.65;
+
 export type PogoRenderer3D = {
   destroy(): void;
   isLost(): boolean;
@@ -226,12 +229,7 @@ export function createPogoRenderer3D(
   const sparkMesh: SparkMesh = maybeSparkMesh;
 
   const sparkNormalMat = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-  const sparkBaseColor = new Float32Array([
-    BOOST_SPARK_COLOR[0],
-    BOOST_SPARK_COLOR[1],
-    BOOST_SPARK_COLOR[2],
-    1,
-  ]);
+  const sparkBaseColor = new Float32Array([1, 1, 1, 1]);
   const sparkMvp = new Float32Array([
     1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -0.5, 1,
   ]);
@@ -327,9 +325,6 @@ export function createPogoRenderer3D(
       if (uMetallic) {
         gl.uniform1f(uMetallic, 0);
       }
-      if (uTint) {
-        gl.uniform3fv(uTint, BOOST_SPARK_COLOR);
-      }
       if (uTintMix) {
         gl.uniform1f(uTintMix, 1);
       }
@@ -337,10 +332,24 @@ export function createPogoRenderer3D(
       for (const spark of sparks) {
         const scaleClip =
           (spark.sizePx * (1 - spark.ageMs / spark.lifetimeMs)) / canvasHalfPx;
-        sparkMvp[0] = scaleClip;
-        sparkMvp[5] = scaleClip;
         sparkMvp[12] = (spark.x - pose.tipX) / canvasHalfPx;
         sparkMvp[13] = -(spark.y - pose.tipY) / canvasHalfPx;
+
+        if (uTint) {
+          gl.uniform3fv(uTint, SPARK_GLOW_COLOR);
+        }
+        sparkMvp[0] = scaleClip * SPARK_GLOW_SCALE;
+        sparkMvp[5] = scaleClip * SPARK_GLOW_SCALE;
+        sparkMvp[14] = -0.45;
+        gl.uniformMatrix4fv(uMvp, false, sparkMvp);
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+
+        if (uTint) {
+          gl.uniform3fv(uTint, BOOST_SPARK_COLOR);
+        }
+        sparkMvp[0] = scaleClip;
+        sparkMvp[5] = scaleClip;
+        sparkMvp[14] = -0.55;
         gl.uniformMatrix4fv(uMvp, false, sparkMvp);
         gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
       }

@@ -13,7 +13,7 @@ import {
   formatCanvas3dTransform,
   type PogoRigElements,
 } from "./pogo-transforms";
-import { GOAL_ZONE, SPAWN, STAGE_BOUNDS, STAGE_TERRAIN } from "./stage-layout";
+import { GOAL_ZONE, SPAWN, STAGE_BOUNDS, STAGE_TERRAINS } from "./stage-layout";
 
 export type PogoSessionCallbacks = {
   getInput(): PogoInputState;
@@ -88,7 +88,7 @@ export function startPogoSession(
         goalZone: GOAL_ZONE,
         spawn: SPAWN,
         stageBounds: STAGE_BOUNDS,
-        terrain: [STAGE_TERRAIN],
+        terrain: STAGE_TERRAINS,
       });
       if (disposed) {
         sim.destroy();

@@ -31,12 +31,12 @@ export const AIR_DRAG_X_PER_SEC = 0.4;
 export const AIR_DRAG_Y_PER_SEC = 0.2;
 
 export const BOOST_ROTATION_DEGREES = 285;
-export const BOOST_BURST_PARTICLE_COUNT = 12;
-export const BOOST_BURST_DURATION_MS = 420;
-export const BOOST_SPARK_COUNT = 8;
-export const BOOST_SPARK_LIFETIME_MS = 260;
+export const BOOST_BURST_PARTICLE_COUNT = 36;
+export const BOOST_BURST_DURATION_MS = 560;
+export const BOOST_SPARK_COUNT = 24;
+export const BOOST_SPARK_LIFETIME_MS = 360;
 export const BOOST_SPARK_COLOR: readonly [number, number, number] = [
-  1, 0.82, 0.1,
+  1, 0.98, 0.72,
 ];
 
 export const CHARGED_APEX_M = 5;

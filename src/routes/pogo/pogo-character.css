@@ -104,8 +104,8 @@
     inline-size: 3px;
     block-size: 3px;
     border-radius: 50%;
-    background: #fde047;
-    box-shadow: 0 0 4px #f59e0b;
+    background: #fef9c3;
+    box-shadow: 0 0 6px 1px #fde047;
     opacity: 0.35;
     transform: translate(-50%, -50%) rotate(calc(var(--spark-index) * 45deg))
       translateY(-21px) scale(0.7);
@@ -117,11 +117,13 @@
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 50%;
-    inline-size: 4px;
-    block-size: 4px;
+    inline-size: 5px;
+    block-size: 5px;
     border-radius: 50%;
-    background: #fef08a;
-    box-shadow: 0 0 6px #f59e0b;
+    background: #fffbeb;
+    box-shadow:
+      0 0 10px 2px #fde047,
+      0 0 18px 4px #f59e0b;
     opacity: 1;
     transform: translate(-50%, -50%)
       rotate(calc(var(--burst-index) * 360deg / var(--burst-count)))

@@ -17,6 +17,7 @@ import {
   SPAWN,
   STAGE_BOUNDS,
   STAGE_TERRAIN,
+  STAGE_TERRAINS,
   STAGE_WIDTH,
   START_PAD_Y,
   WALL_TOP_Y,
@@ -31,7 +32,7 @@ function config() {
     goalZone: GOAL_ZONE,
     spawn: SPAWN,
     stageBounds: STAGE_BOUNDS,
-    terrain: [STAGE_TERRAIN],
+    terrain: STAGE_TERRAINS,
   };
 }
 

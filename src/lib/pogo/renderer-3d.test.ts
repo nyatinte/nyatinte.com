@@ -223,4 +223,56 @@ describe("3D WebGL レンダラーとフォールバック", () => {
 
     renderer!.destroy();
   });
+
+  it("renders two-pass sparks on boost launch and expires them after lifetime", () => {
+    const fake = createFakeGl();
+    const canvas = createCanvasStub(() => fake.gl);
+    const renderer = createPogoRenderer3D(canvas, model);
+    expect(renderer).not.toBeNull();
+
+    const expectedPrimitives = model.nodes.reduce(
+      (sum, node) => sum + node.primitives.length,
+      0,
+    );
+
+    renderer!.renderSnapshot(
+      {
+        body: { angleRad: 0, x: 300, y: 2429 },
+        boostLaunchCount: 1,
+        boostReady: false,
+        boostSpark: { id: 1, x: 300, y: 2475 },
+        fixedStepHz: 120,
+        grounded: false,
+        ouch: false,
+        physicsStepCount: 1,
+        reachedGoal: false,
+        resetCount: 0,
+        respawns: 0,
+        tip: { angleRad: 0, x: 300, y: 2475 },
+      },
+      16,
+    );
+    expect(fake.getDrawCalls()).toBe(expectedPrimitives + 48);
+
+    renderer!.renderSnapshot(
+      {
+        body: { angleRad: 0, x: 300, y: 2429 },
+        boostLaunchCount: 1,
+        boostReady: false,
+        boostSpark: null,
+        fixedStepHz: 120,
+        grounded: false,
+        ouch: false,
+        physicsStepCount: 2,
+        reachedGoal: false,
+        resetCount: 0,
+        respawns: 0,
+        tip: { angleRad: 0, x: 300, y: 2475 },
+      },
+      400,
+    );
+    expect(fake.getDrawCalls()).toBe(expectedPrimitives * 2 + 48);
+
+    renderer!.destroy();
+  });
 });

@@ -11,23 +11,23 @@ export type SparkParticle = {
   readonly y: number;
 };
 
-const SPARK_GRAVITY_PX_PER_SEC2 = 320;
-const SPARK_BASE_SPEED_PX_PER_SEC = 110;
-const SPARK_SPEED_STEP_PX_PER_SEC = 35;
-const SPARK_BASE_SIZE_PX = 3;
-const SPARK_SIZE_STEP_PX = 1.2;
+const SPARK_GRAVITY_PX_PER_SEC2 = 300;
+const SPARK_BASE_SPEED_PX_PER_SEC = 95;
+const SPARK_SPEED_STEP_PX_PER_SEC = 40;
+const SPARK_BASE_SIZE_PX = 3.8;
+const SPARK_SIZE_STEP_PX = 1.4;
 
 export function spawnBoostSparks(origin: Point2D): Array<SparkParticle> {
   const particles: Array<SparkParticle> = [];
   for (let i = 0; i < BOOST_SPARK_COUNT; i += 1) {
     const t = BOOST_SPARK_COUNT > 1 ? i / (BOOST_SPARK_COUNT - 1) : 0.5;
-    const angle = -Math.PI * (0.92 - 0.84 * t);
+    const angle = -Math.PI * (0.94 - 0.88 * t);
     const speed =
-      SPARK_BASE_SPEED_PX_PER_SEC + (i % 3) * SPARK_SPEED_STEP_PX_PER_SEC;
+      SPARK_BASE_SPEED_PX_PER_SEC + (i % 4) * SPARK_SPEED_STEP_PX_PER_SEC;
     particles.push({
       ageMs: 0,
       lifetimeMs: BOOST_SPARK_LIFETIME_MS,
-      sizePx: SPARK_BASE_SIZE_PX + (i % 2) * SPARK_SIZE_STEP_PX,
+      sizePx: SPARK_BASE_SIZE_PX + (i % 3) * SPARK_SIZE_STEP_PX,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       x: origin.x,
