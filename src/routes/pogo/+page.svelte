@@ -192,9 +192,9 @@
 />
 <PageMeta
   canonicalUrl={data.canonicalUrl}
-  description="Pogostuck 風の 285° ブースト・自動バウンド物理 PoC"
+  description="ポゴの時間だ！"
   image={data.image}
-  ogTitle="ポゴ PoC"
+  ogTitle="ポゴ"
   title="ポゴ — nyatinte"
 />
 <main class="pogo-page">
