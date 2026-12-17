@@ -292,12 +292,12 @@ layout: pogo
   <h2 class="pg-punch">ポゴに<span class="pg-red">嘘</span>はない。</h2>
   <div class="pg-evidence-row">
     <figure>
-      <img src="/slides/pogostuck/evidence1.jpg" alt="DOM の余白に判定がある例" />
+      <img src="/slides/pogostuck/evidence1.png" alt="p 要素の矩形が文字の見た目より大きい例" />
       <figcaption>文字がないのに着地する</figcaption>
     </figure>
     <figure>
-      <img src="/slides/pogostuck/evidence2.jpg" alt="見た目と箱が一致しない例" />
-      <figcaption>見た目と箱が違う</figcaption>
+      <img src="/slides/pogostuck/evidence2.png" alt="イラスト要素は地形判定されない例" />
+      <figcaption>こういう要素は地形判定されない</figcaption>
     </figure>
   </div>
 </div>
