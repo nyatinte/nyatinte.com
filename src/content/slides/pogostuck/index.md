@@ -154,14 +154,36 @@ layout: pogo
   <div class="pg-chart">
     <div class="pg-bar-left">
       <p class="pg-bar-label">初回クリア合計</p>
-      <p class="pg-bar-value">約 100<br />時間</p>
-      <p class="pg-bar-break">Map1: 約27h / Map2: 約45h / Map3: 約20h</p>
+      <p class="pg-bar-value">約 100 時間</p>
+      <div class="pg-stack">
+        <div class="pg-stack-seg pg-seg1"><span>Map1</span><strong>約27h</strong></div>
+        <div class="pg-stack-seg pg-seg2"><span>Map2</span><strong>約45h</strong></div>
+        <div class="pg-stack-seg pg-seg3"><span>Map3</span><strong>約20h</strong></div>
+      </div>
     </div>
     <div class="pg-bar-right">
       <p class="pg-bar-now">15 分以下</p>
       <p class="pg-bar-sublabel">今（3ステージ通し）</p>
     </div>
     <div class="pg-badge-gold-big">1/400 に短縮</div>
+  </div>
+</div>
+
+---
+
+layout: pogo
+
+<div class="pg pg-pogo pg-youtube">
+  <div class="pg-youtube-left">
+    <h2>ポゴレジェンド<br />合格 #974</h2>
+    <p class="pg-youtube-note">試験合格の瞬間を YouTube で公開中</p>
+    <p class="pg-youtube-url">https://www.youtube.com/watch?v=mYWFdFBTRBI</p>
+    <div class="pg-youtube-qr">
+      <img src="/slides/pogostuck/legend_qr.png" alt="Pogostuck Legend 試験合格の YouTube 動画 QR コード" />
+    </div>
+  </div>
+  <div class="pg-youtube-right">
+    <img src="/slides/pogostuck/youtube_legend.jpg" alt="Pogostuck Legend 試験 合格 #974 のサムネイル" />
   </div>
 </div>
 
