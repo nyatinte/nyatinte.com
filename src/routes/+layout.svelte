@@ -103,14 +103,12 @@
   {:else}
     <meta content={HOME_THEME_COLOR[theme]} name="theme-color" />
   {/if}
-  {#if page.status < 400}
-    <link
-      href={logRssUrl}
-      rel="alternate"
-      title={logTitle}
-      type="application/rss+xml"
-    />
-  {/if}
+  <link
+    href={logRssUrl}
+    rel="alternate"
+    title={logTitle}
+    type="application/rss+xml"
+  />
 </svelte:head>
 
 {#if isDeckPage}

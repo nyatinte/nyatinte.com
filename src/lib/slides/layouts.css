@@ -76,7 +76,8 @@
 .slide mark {
   padding: 0 0.08em;
   color: inherit;
-  background: linear-gradient(transparent 58%, var(--slide-mark) 58%);
+  background: var(--slide-mark);
+  border-radius: 6px;
 }
 
 .slide :not(pre) > code {
@@ -115,7 +116,25 @@
   text-align: center;
 }
 
+.slide[data-layout="bullets"] > p {
+  position: absolute;
+  right: var(--slide-margin-right);
+  bottom: 150px;
+  left: var(--slide-margin-left);
+  font-size: 38px;
+  line-height: 1.6;
+  color: var(--slide-muted);
+}
+
+.slide[data-layout="bullets"] > p strong {
+  color: var(--slide-accent);
+}
+
 .slide[data-layout="title"] h1 {
+  display: flex;
+  gap: 0.16em;
+  align-items: center;
+  justify-content: center;
   margin-block-end: var(--slide-title-gap);
   font-size: var(--slide-title-size);
   font-weight: var(--slide-title-weight);
@@ -135,6 +154,7 @@
 
 .slide[data-layout="title"] p + p {
   margin-block-start: var(--slide-meta-gap);
+  color: var(--slide-muted);
 }
 
 .slide[data-layout="center"] h1 + p,
@@ -357,6 +377,12 @@
   height: var(--slide-scene-image-height);
   object-fit: contain;
 }
+.slide[data-layout="title"] h1 img {
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  animation: kinako-float 3.4s ease-in-out infinite;
+}
 
 .slide[data-layout="scene"] h1 {
   flex: 1;
@@ -491,9 +517,10 @@
 }
 
 .slide[data-layout="sequence"] .sequence-lifeline {
+  justify-self: center;
+  width: var(--slide-sequence-lifeline-width);
   margin-top: 32px;
-  background: linear-gradient(var(--slide-surface), var(--slide-surface))
-    center / var(--slide-sequence-lifeline-width) 100% no-repeat;
+  background: var(--slide-surface);
 }
 
 .slide[data-layout="sequence"] .sequence-message {
@@ -598,6 +625,12 @@
   color: var(--slide-muted);
 }
 
+@keyframes kinako-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
 @media print {
   .slide {
     position: relative;
@@ -629,5 +662,12 @@
 
   .slide[data-layout="sequence"] .sequence-message {
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide * {
+    animation: none !important;
   }
 }

@@ -1,18 +1,18 @@
 :root {
-  --slide-bg: #252629;
-  --slide-text: #fff;
-  --slide-accent: #a1c8fe;
-  --slide-muted: #a19c95;
-  --slide-surface: #5e5e5e;
-  --slide-ok: oklch(86.89% 0.0631 184.8deg);
-  --slide-ng: #cc7290;
-  --slide-mark: rgb(161 200 254 / 45%);
-  --slide-code-bg: #090b0a;
-  --slide-code-text: #fff;
-  --slide-code-border: #434448;
-  --slide-code-dots: #3a3a3a;
-  --slide-callout-bg: #fff;
-  --slide-callout-text: #000;
+  --slide-bg: #f7efe4;
+  --slide-text: #2b2118;
+  --slide-accent: #c85a00;
+  --slide-muted: #7a6a5a;
+  --slide-surface: #e9dccb;
+  --slide-ok: #2f7a5a;
+  --slide-ng: #b83b3b;
+  --slide-mark: #ffd29a;
+  --slide-code-bg: #fff8ee;
+  --slide-code-text: #2b2118;
+  --slide-code-border: #d9c6b0;
+  --slide-code-dots: #c58a55;
+  --slide-callout-bg: #2b2118;
+  --slide-callout-text: #f7efe4;
   --slide-font: "Noto Sans JP", sans-serif;
   --slide-code-font:
     ui-monospace, "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono",
@@ -26,7 +26,7 @@
   --slide-section-weight: 700;
   --slide-section-line-height: 1.2;
   --slide-heading-size: 83px;
-  --slide-heading-weight: 300;
+  --slide-heading-weight: 400;
   --slide-heading-line-height: 1.2;
   --slide-body-size: 46px;
   --slide-body-weight: 400;
@@ -102,6 +102,42 @@
   --slide-fullscreen-button-radius: 9999px;
   --slide-fullscreen-button-font-size: 14px;
   --slide-fullscreen-button-weight: 700;
+}
+
+html[data-home-theme="dark"] {
+  --slide-bg: #17120f;
+  --slide-text: #f8efe3;
+  --slide-accent: #ff9a3d;
+  --slide-muted: #b3a391;
+  --slide-surface: #2a211b;
+  --slide-ok: #66d19e;
+  --slide-ng: #ff7a7a;
+  --slide-mark: #7a3f12;
+  --slide-code-bg: #0e0b09;
+  --slide-code-text: #f8efe3;
+  --slide-code-border: #3d3027;
+  --slide-code-dots: #c58a55;
+  --slide-callout-bg: #f8efe3;
+  --slide-callout-text: #17120f;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-home-theme]) {
+    --slide-bg: #17120f;
+    --slide-text: #f8efe3;
+    --slide-accent: #ff9a3d;
+    --slide-muted: #b3a391;
+    --slide-surface: #2a211b;
+    --slide-ok: #66d19e;
+    --slide-ng: #ff7a7a;
+    --slide-mark: #7a3f12;
+    --slide-code-bg: #0e0b09;
+    --slide-code-text: #f8efe3;
+    --slide-code-border: #3d3027;
+    --slide-code-dots: #c58a55;
+    --slide-callout-bg: #f8efe3;
+    --slide-callout-text: #17120f;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
