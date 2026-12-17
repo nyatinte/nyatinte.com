@@ -241,6 +241,12 @@
     transition: fill var(--home-theme-duration) var(--home-theme-easing);
   }
 
+  .pogo-label-note {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    opacity: 0.55;
+  }
+
   @media (hover: none) and (pointer: coarse) {
     .pogo-page {
       display: flex;
