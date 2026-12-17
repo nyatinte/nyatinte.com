@@ -1,5 +1,40 @@
 <script lang="ts">
   import "./pogo-sky.css";
+
+  type Pine = {
+    readonly h: number;
+    readonly w: number;
+    readonly x: number;
+    readonly y: number;
+  };
+
+  function pinePath(h: number, w: number): string {
+    const a = w / 2;
+    return `M0 ${-h} L${a * 0.34} ${-h * 0.72} L${a * 0.16} ${-h * 0.72} L${a * 0.48} ${-h * 0.52} L${a * 0.22} ${-h * 0.52} L${a * 0.6} ${-h * 0.28} L${a * 0.14} ${-h * 0.28} L${a * 0.14} 0 L${-a * 0.14} 0 L${-a * 0.14} ${-h * 0.28} L${-a * 0.6} ${-h * 0.28} L${-a * 0.22} ${-h * 0.52} L${-a * 0.48} ${-h * 0.52} L${-a * 0.16} ${-h * 0.72} L${-a * 0.34} ${-h * 0.72} Z`;
+  }
+
+  const midPines: ReadonlyArray<Pine> = [
+    { h: 92, w: 62, x: 70, y: 468 },
+    { h: 64, w: 46, x: 190, y: 452 },
+    { h: 104, w: 68, x: 330, y: 472 },
+    { h: 72, w: 50, x: 470, y: 440 },
+    { h: 110, w: 72, x: 610, y: 466 },
+    { h: 68, w: 46, x: 760, y: 448 },
+    { h: 96, w: 64, x: 900, y: 470 },
+    { h: 120, w: 76, x: 1060, y: 458 },
+    { h: 78, w: 52, x: 1210, y: 438 },
+    { h: 100, w: 66, x: 1360, y: 470 },
+  ];
+
+  const frontPines: ReadonlyArray<Pine> = [
+    { h: 168, w: 106, x: 60, y: 520 },
+    { h: 118, w: 78, x: 210, y: 520 },
+    { h: 146, w: 94, x: 390, y: 520 },
+    { h: 108, w: 72, x: 760, y: 520 },
+    { h: 156, w: 100, x: 1090, y: 520 },
+    { h: 124, w: 82, x: 1280, y: 520 },
+    { h: 182, w: 114, x: 1420, y: 520 },
+  ];
 </script>
 
 <div aria-hidden="true" class="pogo-sky">
@@ -29,15 +64,39 @@
   <svg
     class="pogo-sky-hills"
     preserveAspectRatio="xMidYMax slice"
-    viewBox="0 0 1440 320"
+    viewBox="0 0 1440 520"
   >
     <path
-      class="pogo-sky-hill-back"
-      d="M0 208 L96 176 L168 190 L248 148 L332 166 L404 132 L492 158 L566 108 L648 146 L716 122 L798 156 L872 128 L958 162 L1036 138 L1122 168 L1204 146 L1288 176 L1364 158 L1440 184 V320 H0 Z"
+      class="pogo-sky-mountain-far"
+      d="M0 380 L170 180 L260 250 L420 70 L560 250 L700 140 L840 290 L980 120 L1120 260 L1260 170 L1440 350 V520 H0 Z"
     />
     <path
-      class="pogo-sky-hill-front"
-      d="M0 252 L120 220 L216 238 L304 200 L392 230 L486 206 L574 240 L664 214 L758 246 L852 220 L946 252 L1038 226 L1130 256 L1224 232 L1316 262 L1404 240 L1440 248 V320 H0 Z"
+      class="pogo-sky-mountain-cap"
+      d="M420 70 L374 152 L404 140 L420 160 L444 138 L468 146 Z M980 120 L936 196 L964 184 L982 206 L1006 182 L1030 184 Z M700 140 L662 202 L688 192 L704 210 L726 190 L746 196 Z"
     />
+    <path
+      class="pogo-sky-mountain-mid"
+      d="M0 440 L120 320 L230 382 L360 250 L470 342 L600 190 L720 334 L860 260 L980 356 L1120 282 L1250 372 L1360 312 L1440 392 V520 H0 Z"
+    />
+    <g class="pogo-sky-pines-mid">
+      {#each midPines as pine, index (index)}
+        <path
+          d={pinePath(pine.h, pine.w)}
+          transform="translate({pine.x} {pine.y})"
+        />
+      {/each}
+    </g>
+    <path
+      class="pogo-sky-mountain-front"
+      d="M0 486 L160 424 L300 474 L460 412 L620 486 L780 432 L940 494 L1100 442 L1260 486 L1440 452 V520 H0 Z"
+    />
+    <g class="pogo-sky-pines-front">
+      {#each frontPines as pine, index (index)}
+        <path
+          d={pinePath(pine.h, pine.w)}
+          transform="translate({pine.x} {pine.y})"
+        />
+      {/each}
+    </g>
   </svg>
 </div>

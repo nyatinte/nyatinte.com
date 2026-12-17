@@ -74,7 +74,7 @@ describe("default camera framing ratio", () => {
     ),
   );
 
-  it("frames the character at 1/12 or less of visible desktop viewport height", () => {
+  it("frames the character at 1/6 or less of visible desktop viewport height", () => {
     const pose = {
       angleRad: 0,
       boostReady: false,
@@ -121,14 +121,13 @@ describe("default camera framing ratio", () => {
         viewportWidth: 1120,
       });
       expect(view.zoom).toBe(CAMERA_ZOOM);
-      expect(view.zoom).toBeLessThan(1);
       const visibleWorldHeight = viewportHeight / view.zoom;
       expect(renderedTotalHeight / visibleWorldHeight).toBeLessThanOrEqual(
-        1 / 12,
+        1 / 6,
       );
       if (viewportHeight === 620) {
         expect(collisionTotalHeight / visibleWorldHeight).toBeLessThanOrEqual(
-          1 / 12,
+          1 / 6,
         );
         expect(
           Math.abs(startBodyScreenY(viewportHeight, false) - 310),

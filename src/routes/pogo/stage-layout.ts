@@ -7,27 +7,28 @@ import {
 import { clamp, type Point2D } from "../../lib/pogo/coords";
 import type { TerrainPolyline } from "../../lib/pogo/simulate-types";
 
-export const STAGE_WIDTH = 4400;
+export const STAGE_WIDTH = 7800;
 export const STAGE_HEIGHT = 2800;
 export const START_PAD_Y = 2480;
 export const FLOOR_Y = 2680;
-export const GOAL_SURFACE_Y = 460;
-export const SPAWN = { x: 280, y: START_PAD_Y } as const;
+export const CHECKPOINT_Y = 460;
+export const GOAL_SURFACE_Y = 160;
+export const SPAWN = { x: 460, y: START_PAD_Y } as const;
 export const STAGE_BOUNDS = {
-  maxX: 4320,
+  maxX: 7720,
   maxY: 2680,
   minX: 80,
   minY: 120,
 } as const;
 export const GOAL_ZONE = {
-  maxX: 4280,
+  maxX: 7680,
   maxY: GOAL_SURFACE_Y + 30,
-  minX: 3970,
+  minX: 7500,
   minY: GOAL_SURFACE_Y - 105,
 } as const;
 export const LEFT_WALL_OUTER_X = 0;
 export const LEFT_WALL_INNER_X = 80;
-export const RIGHT_WALL_INNER_X = 4320;
+export const RIGHT_WALL_INNER_X = 7720;
 export const RIGHT_WALL_OUTER_X = STAGE_WIDTH;
 export const WALL_TOP_Y = 0;
 
@@ -213,7 +214,19 @@ const PLAYABLE_SURFACE_CORNERS: ReadonlyArray<Point2D> = [
   { x: 3490, y: 890 },
   { x: 3540, y: 980 },
   { x: 3940, y: 980 },
-  { x: 3940, y: GOAL_SURFACE_Y },
+  { x: 3940, y: CHECKPOINT_Y },
+  { x: 4300, y: CHECKPOINT_Y },
+  { x: 4560, y: 760 },
+  { x: 4720, y: 760 },
+  { x: 4720, y: 860 },
+  { x: 4780, y: 860 },
+  { x: 4780, y: 980 },
+  { x: 5820, y: 980 },
+  { x: 5820, y: 570 },
+  { x: 6620, y: 570 },
+  { x: 6620, y: 480 },
+  { x: 7480, y: 480 },
+  { x: 7480, y: GOAL_SURFACE_Y },
   { x: RIGHT_WALL_INNER_X, y: GOAL_SURFACE_Y },
   { x: RIGHT_WALL_INNER_X, y: WALL_TOP_Y },
 ];
@@ -246,6 +259,13 @@ export const STAGE_PLATFORMS: ReadonlyArray<TerrainPolyline> = [
   roundedPlatform(2730, 2920, 915, 955),
   roundedPlatform(3390, 3580, 690, 746),
   roundedPlatform(3650, 3840, 575, 631),
+  roundedPlatform(4790, 4980, 730, 770),
+  roundedPlatform(5050, 5240, 690, 730),
+  roundedPlatform(5310, 5500, 650, 690),
+  roundedPlatform(5570, 5760, 610, 650),
+  roundedPlatform(6000, 6450, 340, 380, 20),
+  roundedPlatform(6960, 7150, 370, 426),
+  roundedPlatform(7220, 7410, 260, 316),
 ];
 
 export const STAGE_TERRAINS: ReadonlyArray<TerrainPolyline> = [
