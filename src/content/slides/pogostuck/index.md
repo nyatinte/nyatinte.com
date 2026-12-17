@@ -293,11 +293,11 @@ layout: pogo
   <div class="pg-evidence-row">
     <figure>
       <img src="/slides/pogostuck/evidence1.png" alt="p 要素の矩形が文字の見た目より大きい例" />
-      <figcaption>文字がないのに着地する</figcaption>
+      <figcaption>文字がないのに着地するのはおかしい</figcaption>
     </figure>
     <figure>
       <img src="/slides/pogostuck/evidence2.png" alt="イラスト要素は地形判定されない例" />
-      <figcaption>こういう要素は地形判定されない</figcaption>
+      <figcaption>こういう要素は地形判定されてほしい</figcaption>
     </figure>
   </div>
 </div>
@@ -522,17 +522,8 @@ layout: pogo
 layout: pogo
 
 <div class="pg pg-pogo pg-p22">
-  <p class="pg-p22-lead">Web で遊べる。でも、</p>
   <h2 class="pg-p22-big">本家の方が<br /><span class="pg-gold">100倍くらい面白い。</span></h2>
   <p class="pg-p22-compare">物理挙動の再現度、ステージの面白さ ↓↓</p>
-  <hr />
-  <ul class="pg-list32">
-    <li>地形の嘘を消し、<strong>250時間の感覚値とコミュニティ情報で物理を詰めた</strong></li>
-    <li>本家は <strong>Map2・3 の衝突メッシュを手作業で作り直している</strong></li>
-    <li>手触りを詰める部分は、<strong>まだ人間の仕事</strong></li>
-  </ul>
-  <p class="pg-p22-sources">出典: <a href="https://store.steampowered.com/news/app/688130/view/2956038141934677613">Steam News「Map 3 Development Blog」</a> ／ <a href="https://note.com/ringomoti/n/n3dec4135fca5">MomoTi「登山ゲー難易度表」</a> ／ <a href="https://note.com/mukki_puzzle/n/ndca0e05da158">mukki「ポゴ座学」</a></p>
-  <p class="pg-p22-footer">Thanks: Felix Pohl (Superku) ｜ Demo: https://nyatinte.com/pogo ｜ @nyatinte</p>
 </div>
 
 ---
