@@ -92,15 +92,27 @@
     inset-inline: 0;
     display: block;
     inline-size: 100%;
-    block-size: 28%;
+    block-size: 58%;
   }
 
-  .pogo-sky-hill-back {
+  .pogo-sky-mountain-far {
     fill: var(--home-far-ice-light);
+    opacity: 0.72;
   }
 
-  .pogo-sky-hill-front {
+  .pogo-sky-mountain-cap {
+    fill: var(--home-cloud);
+    opacity: 0.6;
+  }
+
+  .pogo-sky-mountain-mid {
     fill: var(--home-far-ice);
+    opacity: 0.68;
+  }
+
+  .pogo-sky-mountain-front {
+    fill: var(--home-sea);
+    opacity: 0.55;
   }
 
   @media (prefers-reduced-motion: reduce) {
