@@ -1,10 +1,15 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
+  AIR_DRAG_Y_PER_SEC,
+  CHARGED_APEX_PX,
   FIXED_STEP_MS,
+  GRAVITY_PX_PER_SEC2,
   GROUND_CONTACT_BASE_MS,
   GROUND_CONTACT_MAX_MS,
+  UNCHARGED_APEX_PX,
 } from "./constants";
 import type { Point2D } from "./coords";
+import { apexSpeedPxPerSec } from "./launch";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
 import type {
@@ -81,12 +86,37 @@ function firstCycleMs(sim: PogoSimulation, input: PogoInputState): number {
   return Number.NaN;
 }
 
+function expectedCycleMs(apexPx: number): number {
+  const v0 = apexSpeedPxPerSec(apexPx);
+  const k = AIR_DRAG_Y_PER_SEC;
+  const g = GRAVITY_PX_PER_SEC2;
+  const ascentSec = Math.log(1 + (k * v0) / g) / k;
+  const heightPx = v0 / k - (g / (k * k)) * Math.log(1 + (k * v0) / g);
+  let low = 0;
+  let high = 2;
+  const dropAt = (timeSec: number): number =>
+    (g / k) * timeSec - (g / (k * k)) * (1 - Math.exp(-k * timeSec));
+  while (dropAt(high) < heightPx) {
+    high *= 2;
+  }
+  for (let index = 0; index < 60; index += 1) {
+    const mid = (low + high) / 2;
+    if (dropAt(mid) < heightPx) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  const descentSec = (low + high) / 2;
+  return (ascentSec + descentSec) * 1000 + GROUND_CONTACT_BASE_MS;
+}
+
 beforeAll(async () => {
   await loadRapier();
 });
 
 describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
-  it("R5 接地圧縮フェーズ 無保持の平地は100ms", async () => {
+  it("R5 接地圧縮フェーズ 無保持の平地は一定の接地時間になる", async () => {
     const sim = await createPogoSimulation(config());
     try {
       const contactMs = firstContactMs(sim, NONE);
@@ -98,7 +128,7 @@ describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
     }
   });
 
-  it("R5 接地圧縮フェーズ 保持した平地も100msから延長しない", async () => {
+  it("R5 接地圧縮フェーズ 保持した平地も接地時間が延長しない", async () => {
     const sim = await createPogoSimulation(config());
     try {
       const contactMs = firstContactMs(sim, HOLD);
@@ -139,7 +169,7 @@ describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
     }
   });
 
-  it("R5 接地圧縮フェーズ 深い落下ほど長く上限250msに収まる", async () => {
+  it("R5 接地圧縮フェーズ 深い落下でも接地時間は一定になる", async () => {
     const shallow = await createPogoSimulation(
       config({ x: SPAWN.x, y: PAD_Y - 300 }),
     );
@@ -149,26 +179,33 @@ describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
     try {
       const shallowMs = firstContactMs(shallow, HOLD);
       const deepMs = firstContactMs(deep, HOLD);
-      expect(deepMs).toBeGreaterThan(shallowMs);
-      expect(shallowMs).toBeGreaterThanOrEqual(GROUND_CONTACT_BASE_MS);
-      expect(deepMs).toBeLessThanOrEqual(GROUND_CONTACT_MAX_MS + FIXED_STEP_MS);
-      expect(GROUND_CONTACT_MAX_MS).toBe(250);
+      expect(Math.abs(shallowMs - GROUND_CONTACT_BASE_MS)).toBeLessThanOrEqual(
+        FIXED_STEP_MS,
+      );
+      expect(Math.abs(deepMs - GROUND_CONTACT_BASE_MS)).toBeLessThanOrEqual(
+        FIXED_STEP_MS,
+      );
+      expect(Math.abs(deepMs - shallowMs)).toBeLessThanOrEqual(FIXED_STEP_MS);
+      expect(GROUND_CONTACT_MAX_MS).toBe(GROUND_CONTACT_BASE_MS);
     } finally {
       shallow.destroy();
       deep.destroy();
     }
   });
 
-  it("平地のバウンス1周期が従来の約半分になる", async () => {
+  it("平地のバウンス1周期が重力と接地時間の理論値に一致する", async () => {
     const uncharged = await createPogoSimulation(config());
     const charged = await createPogoSimulation(config());
     try {
       const unchargedMs = firstCycleMs(uncharged, NONE);
       const chargedMs = firstCycleMs(charged, HOLD);
-      expect(unchargedMs).toBeGreaterThanOrEqual(480);
-      expect(unchargedMs).toBeLessThanOrEqual(650);
-      expect(chargedMs).toBeGreaterThanOrEqual(600);
-      expect(chargedMs).toBeLessThanOrEqual(800);
+      expect(
+        Math.abs(unchargedMs - expectedCycleMs(UNCHARGED_APEX_PX)),
+      ).toBeLessThanOrEqual(4 * FIXED_STEP_MS);
+      expect(
+        Math.abs(chargedMs - expectedCycleMs(CHARGED_APEX_PX)),
+      ).toBeLessThanOrEqual(4 * FIXED_STEP_MS);
+      expect(chargedMs).toBeGreaterThan(unchargedMs);
     } finally {
       uncharged.destroy();
       charged.destroy();

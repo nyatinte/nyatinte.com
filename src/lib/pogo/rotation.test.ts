@@ -6,14 +6,14 @@ import { applyStickLock, stepAngularVelocity } from "./rotation";
 const DEG_TO_RAD = Math.PI / 180;
 
 describe("S3 ゼロ慣性回転 stepAngularVelocity", () => {
-  it("押下で即座に最大角速度300deg/sになり離鍵で即座に0になる", () => {
-    expect(ROTATION_MAX_DEG_PER_SEC).toBe(300);
-    expect(stepAngularVelocity(1)).toBe(300);
-    expect(stepAngularVelocity(-1)).toBe(-300);
+  it("押下で即座に最大角速度になり離鍵で即座に0になる", () => {
+    expect(ROTATION_MAX_DEG_PER_SEC).toBe(600);
+    expect(stepAngularVelocity(1)).toBe(ROTATION_MAX_DEG_PER_SEC);
+    expect(stepAngularVelocity(-1)).toBe(-ROTATION_MAX_DEG_PER_SEC);
     expect(stepAngularVelocity(0)).toBe(0);
-    expect(stepAngularVelocity(0.5)).toBe(150);
-    expect(stepAngularVelocity(2)).toBe(300);
-    expect(stepAngularVelocity(-2)).toBe(-300);
+    expect(stepAngularVelocity(0.5)).toBe(ROTATION_MAX_DEG_PER_SEC * 0.5);
+    expect(stepAngularVelocity(2)).toBe(ROTATION_MAX_DEG_PER_SEC);
+    expect(stepAngularVelocity(-2)).toBe(-ROTATION_MAX_DEG_PER_SEC);
   });
 });
 

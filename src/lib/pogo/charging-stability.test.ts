@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import { FIXED_STEP_MS } from "./constants";
+import { FIXED_STEP_MS, ROTATION_MAX_DEG_PER_SEC } from "./constants";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
@@ -47,8 +47,11 @@ describe("接地チャージ中の角度安定性", () => {
       let chargingStartAngleDeg = Number.NaN;
       let launchAngleDeg = Number.NaN;
       let sawOuch = false;
+      const tiltSteps = Math.round(
+        (20 / ROTATION_MAX_DEG_PER_SEC) * (1000 / FIXED_STEP_MS),
+      );
       for (let step = 0; step < 300; step += 1) {
-        const input = step < 8 ? HOLD_RIGHT : HOLD;
+        const input = step < tiltSteps ? HOLD_RIGHT : HOLD;
         const snapshot = sim.step(FIXED_STEP_MS, input);
         if (snapshot.ouch) {
           sawOuch = true;

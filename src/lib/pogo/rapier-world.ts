@@ -60,6 +60,7 @@ export type PogoWorld = {
   setMotor(targetLengthM: number, stiffness: number, damping: number): void;
   setKinematics(velocity: Point2D, angularDegPerSec: number): void;
   setAngularVelocity(angularDegPerSec: number): void;
+  setAirAngle(angleRad: number): void;
   setChargingAngle(angleRad: number, revertAngleRad: number): boolean;
   jointLengthM(): number;
   torsoPose(): Pose;
@@ -181,6 +182,26 @@ export function createPogoWorld(
     world,
   });
 
+  function torsoCollides(position: Point2D, rapierAngle: number): boolean {
+    const prediction =
+      world.integrationParameters.normalizedPredictionDistance *
+      world.integrationParameters.lengthUnit;
+    for (const handle of terrainHandles) {
+      const terrain = world.getCollider(handle);
+      if (
+        terrain.contactShape(
+          torsoCollider.shape,
+          position,
+          rapierAngle,
+          prediction,
+        )
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function removePivot(): void {
     torsoBody.setGravityScale(1, true);
     stickBody.setGravityScale(1, true);
@@ -236,6 +257,8 @@ export function createPogoWorld(
       stickBody.setGravityScale(0, true);
       torsoBody.setLinvel({ x: 0, y: 0 }, true);
       stickBody.setLinvel({ x: 0, y: 0 }, true);
+      torsoBody.setAngvel(0, true);
+      stickBody.setAngvel(0, true);
       const pivotData = api.JointData.revolute(
         { x: 0, y: 0 },
         { x: pivotAnchor.x, y: pivotAnchor.y },
@@ -256,6 +279,23 @@ export function createPogoWorld(
       torsoBody.setAngvel(angvel, true);
       stickBody.setAngvel(angvel, true);
     },
+    setAirAngle(angleRad: number): void {
+      const rapierAngle = stageAngleToRapier(angleRad);
+      const torsoPos = torsoBody.translation();
+      if (torsoCollides(torsoPos, rapierAngle)) {
+        return;
+      }
+      const lengthM = jointLengthM();
+      torsoBody.setRotation(rapierAngle, true);
+      stickBody.setRotation(rapierAngle, true);
+      stickBody.setTranslation(
+        {
+          x: torsoPos.x + Math.sin(rapierAngle) * lengthM,
+          y: torsoPos.y - Math.cos(rapierAngle) * lengthM,
+        },
+        true,
+      );
+    },
     setChargingAngle(angleRad: number, revertAngleRad: number): boolean {
       const tip = pivotAnchor ?? stickBody.translation();
       const poseAt = (targetAngleRad: number) => {
@@ -270,24 +310,7 @@ export function createPogoWorld(
         };
       };
       const proposed = poseAt(angleRad);
-      const prediction =
-        world.integrationParameters.normalizedPredictionDistance *
-        world.integrationParameters.lengthUnit;
-      let collides = false;
-      for (const handle of terrainHandles) {
-        const terrain = world.getCollider(handle);
-        if (
-          terrain.contactShape(
-            torsoCollider.shape,
-            proposed.position,
-            proposed.rapierAngle,
-            prediction,
-          )
-        ) {
-          collides = true;
-          break;
-        }
-      }
+      const collides = torsoCollides(proposed.position, proposed.rapierAngle);
       const applied = collides ? poseAt(revertAngleRad) : proposed;
       if (pivotAnchor) {
         stickBody.setTranslation(pivotAnchor, true);

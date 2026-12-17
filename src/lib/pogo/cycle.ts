@@ -162,7 +162,7 @@ export function stepPogo(
   }
 
   if (state.phase === "charging") {
-    if (state.launchOnRelease && !input.jump && state.jumpTimerMs <= 0) {
+    if (state.launchOnRelease && !input.jump && state.jumpTimerMs <= 1e-6) {
       launch(rig, state, input, tune);
     } else {
       if (input.jump) {
@@ -187,7 +187,7 @@ export function stepPogo(
         SPRING_CHARGE_DAMPING,
       );
       state.contactRemainingMs -= FIXED_STEP_MS;
-      if (state.contactRemainingMs <= 0 && state.jumpTimerMs <= 0) {
+      if (state.contactRemainingMs <= 1e-6 && state.jumpTimerMs <= 1e-6) {
         launch(rig, state, input, tune);
       }
     }
@@ -203,6 +203,13 @@ export function stepPogo(
   for (let sub = 0; sub < PHYSICS_SUBSTEPS; sub += 1) {
     clampJointClosingSpeed(rig);
     rig.world.step();
+  }
+  if (
+    state.phase === "air" &&
+    rig.torsoContact() === null &&
+    (inputDir === 0 || rig.tipContact() === null)
+  ) {
+    rig.setAirAngle(preStepAngleRad + degToRad(nextDegPerSec * FIXED_STEP_SEC));
   }
   let leanBonked = false;
   if (state.phase === "charging") {
@@ -225,7 +232,7 @@ export function stepPogo(
       proposedAlignDeg > tune.plantedLeanMaxDeg &&
       proposedAlignDeg > prevAlignDeg + 1e-6
     ) {
-      rig.setChargingAngle(proposedAngleRad, preStepAngleRad);
+      rig.setChargingAngle(proposedAngleRad, proposedAngleRad);
       triggerPlantedLeanBonk(rig, state, tune);
       leanBonked = true;
     } else {
