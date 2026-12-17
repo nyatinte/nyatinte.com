@@ -398,7 +398,9 @@ layout: pogo
 layout: pogo
 
 <div class="pg pg-pogo pg-p22">
-  <h2>Web で遊べる。<br />でも、本家には勝てない。</h2>
+  <p class="pg-p22-lead">Web で遊べる。でも、</p>
+  <h2 class="pg-p22-big">本家の方が<br /><span class="pg-gold">100倍くらい面白い。</span></h2>
+  <p class="pg-p22-compare">物理挙動の再現度、ステージの面白さ ↓↓</p>
   <hr />
   <ul class="pg-list32">
     <li>地形の嘘を消し、<strong>250時間の感覚値とコミュニティ情報で物理を詰めた</strong></li>
@@ -417,9 +419,6 @@ layout: pogo
   <div class="pg-cta-left">
     <h2>みんなも<br />ポゴしよう！</h2>
     <p class="pg-cta-link">Pogostuck: Rage With Your Friends<br /><span>store.steampowered.com/app/688130</span></p>
-    <div class="pg-cta-qr">
-      <img src="/slides/pogostuck/steam_qr.png" alt="Pogostuck の Steam ストア QR コード" />
-    </div>
     <p class="pg-cta-gift">ポゴ欲しい人はギフトするので、DM ください（早い者勝ち）</p>
   </div>
   <div class="pg-cta-right">
