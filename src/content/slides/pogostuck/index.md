@@ -123,6 +123,29 @@ layout: pogo
 
 layout: pogo
 
+<div class="pg pg-pogo pg-pop">
+  <h2 class="pg-h48">30万人規模が遊んだゲーム</h2>
+  <div class="pg-pop-grid">
+    <div class="pg-pop-card">
+      <p class="pg-pop-num">30万+</p>
+      <p class="pg-pop-desc">プレイヤー（開発者発表・2024年2月時点）</p>
+    </div>
+    <div class="pg-pop-card">
+      <p class="pg-pop-num">1,018</p>
+      <p class="pg-pop-desc">歴代同時接続ピーク（2022年1月16日）</p>
+    </div>
+    <div class="pg-pop-card">
+      <p class="pg-pop-num">83.3%</p>
+      <p class="pg-pop-desc">Steam レビュー好評（5,421 / 6,511）</p>
+    </div>
+  </div>
+  <p class="pg-pop-note">SteamSpy 推定所有者 20万〜50万人 ｜ 2026-12-17 時点</p>
+</div>
+
+---
+
+layout: pogo
+
 <div class="pg pg-pogo pg-p9">
   <h2 class="pg-p9-title">ポゴレジェンドになりました</h2>
   <div class="pg-p9-row">
@@ -237,12 +260,25 @@ layout: pogo
     <ul class="pg-list34">
       <li><span class="pg-mono pg-cyan">getBoundingClientRect()</span> で可視要素の矩形を回収</li>
       <li>AABB ではなく <strong>OBB</strong>（回転に追従する向き付き矩形）で地形化</li>
-      <li><span class="pg-mono pg-cyan">MutationObserver</span> で DOM 変更を監視し、<span class="pg-mono pg-cyan">requestAnimationFrame</span> で一括再構築</li>
-      <li><span class="pg-mono pg-cyan">ResizeObserver</span> / <span class="pg-mono pg-cyan">IntersectionObserver</span> / scroll の移動量にも追従</li>
+      <li>矩形を <strong>Rapier2D</strong> の静的コライダーに変換</li>
     </ul>
-    <p class="pg-dom-latency">DOM 変更からコライダー更新まで 中央 33 ms（2 frame）</p>
     <p class="pg-dom-source">参考: <a href="https://qiita.com/mohanty_pratyush/items/ffe8a37ed275e8a19ced">AABB vs OBB(SAT Theorem) — Qiita</a></p>
   </div>
+</div>
+
+---
+
+layout: pogo
+
+<div class="pg pg-tech pg-dom-follow">
+  <h2 class="pg-h48">DOMの変化に追いつく</h2>
+  <ul class="pg-list34 pg-dom-follow-list">
+    <li><span class="pg-mono pg-cyan">MutationObserver</span> で要素の追加・削除・style変更を監視</li>
+    <li><span class="pg-mono pg-cyan">ResizeObserver</span> / <span class="pg-mono pg-cyan">IntersectionObserver</span> でリサイズと可視状態を追う</li>
+    <li>scroll は <span class="pg-mono pg-cyan">window.scrollX / scrollY</span> の差分をプレイヤーへ反映</li>
+    <li>再構築は <span class="pg-mono pg-cyan">requestAnimationFrame</span> にまとめて 1 frame 1 rebuild</li>
+  </ul>
+  <p class="pg-dom-latency">DOM変更 → コライダー更新: 中央 33 ms（2 frame）</p>
 </div>
 
 ---
@@ -326,7 +362,7 @@ layout: pogo
 <div class="pg pg-tech pg-p19">
   <h2 class="pg-h44">見えている輪郭に、判定がついた</h2>
   <div class="pg-contour-shot">
-    <img src="/slides/pogostuck/contour_debug.png" alt="コントラストで抽出した輪郭と物理地形のデバッグ画面" />
+    <img src="/slides/pogostuck/site_pogo_stage.png" alt="公開中の /pogo のプレイ画面" />
   </div>
   <p class="pg-metrics">実測: 91 contours ｜ 1,568 segments ｜ scan 209 ms ｜ 60 fps ｜ CCD ON</p>
 </div>
@@ -371,4 +407,22 @@ layout: pogo
   </ul>
   <p class="pg-p22-sources">出典: <a href="https://store.steampowered.com/news/app/688130/view/2956038141934677613">Steam News「Map 3 Development Blog」</a> ／ <a href="https://note.com/ringomoti/n/n3dec4135fca5">MomoTi「登山ゲー難易度表」</a> ／ <a href="https://note.com/mukki_puzzle/n/ndca0e05da158">mukki「ポゴ座学」</a></p>
   <p class="pg-p22-footer">Thanks: Felix Pohl (Superku) ｜ Demo: https://nyatinte.com/pogo ｜ @nyatinte</p>
+</div>
+
+---
+
+layout: pogo
+
+<div class="pg pg-pogo pg-cta">
+  <div class="pg-cta-left">
+    <h2>みんなも<br />ポゴしよう！</h2>
+    <p class="pg-cta-link">Pogostuck: Rage With Your Friends<br /><span>store.steampowered.com/app/688130</span></p>
+    <div class="pg-cta-qr">
+      <img src="/slides/pogostuck/steam_qr.png" alt="Pogostuck の Steam ストア QR コード" />
+    </div>
+    <p class="pg-cta-gift">ポゴ欲しい人はギフトするので、DM ください（早い者勝ち）</p>
+  </div>
+  <div class="pg-cta-right">
+    <img src="/slides/pogostuck/steam_store.png" alt="Steam の Pogostuck ストアページ" />
+  </div>
 </div>
