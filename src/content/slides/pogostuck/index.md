@@ -156,7 +156,7 @@ layout: pogo
     <div class="pg-bar-left">
       <p class="pg-bar-label">初回クリア合計</p>
       <p class="pg-bar-value">約 100<br />時間</p>
-      <p class="pg-bar-break">Map1: 27h / Map2: 45h / Map3: 2◯h</p>
+      <p class="pg-bar-break">Map1: 27h / Map2: 45h / Map3: 20h台</p>
     </div>
     <div class="pg-bar-right">
       <p class="pg-bar-now">15 分以下</p>
@@ -396,13 +396,13 @@ layout: pogo
 <div class="pg pg-tech pg-split">
   <div class="pg-p20-left">
     <h2 class="pg-h56">できたものがこちら</h2>
-    <p class="pg-url">https://nyatinte.com/pogostuck</p>
+    <p class="pg-url">https://nyatinte.com/pogo</p>
     <div class="pg-qr-box">
-      <div class="pg-qr-placeholder">QR<br />（URL確定後に差し替え）</div>
+      <img src="/slides/pogostuck/site_qr.png" alt="https://nyatinte.com/pogo の QR コード" />
     </div>
   </div>
   <div class="pg-p20-right">
-    <img src="/slides/pogostuck/title.jpg" alt="ポゴのタイトル画像" />
+    <img src="/slides/pogostuck/site_pogo.png" alt="公開中の /pogo 画面" />
   </div>
 </div>
 
@@ -427,5 +427,5 @@ layout: pogo
     <li>Map1は3Dから自動生成した衝突メッシュ。Map2・Map3はボンクを減らすために<strong>手作業で衝突メッシュを作り直している</strong></li>
     <li>数式＋地形の手作り調整＋「悲しみタイマー」みたいな愛嬌。AIで何でもすぐ作れる時代でも、<strong>「手触りと面白さを詰める」人間の介入余地はまだまだ残っている</strong></li>
   </ul>
-  <p class="pg-p22-footer">Thanks: Felix Pohl (Superku) ｜ Demo: https://nyatinte.com/pogostuck ｜ @nyatinte</p>
+  <p class="pg-p22-footer">Thanks: Felix Pohl (Superku) ｜ Demo: https://nyatinte.com/pogo ｜ @nyatinte</p>
 </div>
