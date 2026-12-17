@@ -1163,6 +1163,11 @@
   gap: 28px;
 }
 
+.slide[data-layout="pogo"] .pg-p20-sub {
+  font-size: 28px;
+  color: var(--pg-muted);
+}
+
 .slide[data-layout="pogo"] .pg-url {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 36px;

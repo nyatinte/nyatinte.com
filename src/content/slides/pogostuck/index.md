@@ -481,7 +481,8 @@ layout: pogo
 
 <div class="pg pg-tech pg-split">
   <div class="pg-p20-left">
-    <h2 class="pg-h56">できたものがこちら</h2>
+    <h2 class="pg-h56">公開しました</h2>
+    <p class="pg-p20-sub">このあとライブデモやります</p>
     <p class="pg-url">https://nyatinte.com/pogo</p>
     <div class="pg-qr-box">
       <img src="/slides/pogostuck/site_qr.png" alt="https://nyatinte.com/pogo の QR コード" />
