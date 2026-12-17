@@ -1088,6 +1088,41 @@
   color: var(--pg-cyan);
 }
 
+/* Bridge to physics demo */
+.slide[data-layout="pogo"] .pg-bridge {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.slide[data-layout="pogo"] .pg-bridge-lead {
+  font-size: 38px;
+  color: var(--pg-muted);
+}
+
+.slide[data-layout="pogo"] .pg-bridge h2 {
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.slide[data-layout="pogo"] .pg-bridge-tech {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 30px;
+  color: var(--pg-cyan);
+}
+
+.slide[data-layout="pogo"] .pg-bridge-next {
+  margin-top: 16px;
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--pg-gold);
+}
+
 /* Pipeline detail slides */
 .slide[data-layout="pogo"] .pg-detail {
   align-items: center;

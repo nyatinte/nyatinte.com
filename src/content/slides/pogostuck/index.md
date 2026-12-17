@@ -479,6 +479,17 @@ layout: pogo
 
 layout: pogo
 
+<div class="pg pg-pogo pg-bridge">
+  <p class="pg-bridge-lead">地形ができたら、あとは</p>
+  <h2>ポゴの物理を<br />再現するだけ</h2>
+  <p class="pg-bridge-tech">Rapier2D（WASM）＋ 自前の接地・回転・ブースト制御</p>
+  <p class="pg-bridge-next">デモはこちら →</p>
+</div>
+
+---
+
+layout: pogo
+
 <div class="pg pg-tech pg-split">
   <div class="pg-p20-left">
     <h2 class="pg-h56">公開しました</h2>
