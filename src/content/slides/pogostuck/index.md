@@ -375,6 +375,7 @@ layout: pogo
     <p class="pg-detail-no">01</p>
     <h2 class="pg-h48">縮小取得</h2>
     <p class="pg-detail-tech">Canvas 2D</p>
+    <p class="pg-detail-sticker">一言で言うと「まず小さくする」</p>
     <ul class="pg-list34">
       <li>画面をオフスクリーン Canvas に 1 回だけ描画</li>
       <li><span class="pg-mono pg-cyan">drawImage()</span> で縮小し、<span class="pg-mono pg-cyan">getImageData()</span> でピクセルを読む</li>
@@ -395,6 +396,7 @@ layout: pogo
     <p class="pg-detail-no">02</p>
     <h2 class="pg-h48">二値化</h2>
     <p class="pg-detail-tech">輝度 / Sobel</p>
+    <p class="pg-detail-sticker">一言で言うと「明暗だけにする」</p>
     <ul class="pg-list34">
       <li>RGBA から輝度を作る：<span class="pg-mono pg-cyan">0.299R + 0.587G + 0.114B</span></li>
       <li>閾値で「固体」と「空気」を分離</li>
@@ -415,6 +417,7 @@ layout: pogo
     <p class="pg-detail-no">03</p>
     <h2 class="pg-h48">輪郭抽出</h2>
     <p class="pg-detail-tech">Marching Squares</p>
+    <p class="pg-detail-sticker">一言で言うと「境界を線にする」</p>
     <ul class="pg-list34">
       <li>2×2 ピクセルの明暗パターンを 16 ケースに分類</li>
       <li>ケースごとに境界の線分を生成</li>
@@ -435,6 +438,7 @@ layout: pogo
     <p class="pg-detail-no">04</p>
     <h2 class="pg-h48">簡略化 &amp; 法線</h2>
     <p class="pg-detail-tech">Douglas–Peucker</p>
+    <p class="pg-detail-sticker">一言で言うと「線を減らして向きを決める」</p>
     <ul class="pg-list34">
       <li>Douglas–Peucker で近似できるまで頂点を間引く</li>
       <li>接線から法線 <span class="pg-mono pg-cyan">n = (-dy, dx) / |v|</span> を計算</li>
@@ -455,6 +459,7 @@ layout: pogo
     <p class="pg-detail-no">05</p>
     <h2 class="pg-h48">物理登録</h2>
     <p class="pg-detail-tech">Rapier2D WASM</p>
+    <p class="pg-detail-sticker">一言で言うと「線を壁にする」</p>
     <ul class="pg-list34">
       <li>ポリラインを <span class="pg-mono pg-cyan">Polyline</span> の静的コライダーに登録</li>
       <li>プレイ中は WASM 物理だけ回す（画像スキャンなし）</li>
