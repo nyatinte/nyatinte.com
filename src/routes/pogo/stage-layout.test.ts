@@ -5,6 +5,7 @@ import { buildPolylineGeometry } from "../../lib/pogo/polyline";
 import {
   FLOOR_Y,
   GOAL_SURFACE_Y,
+  LOWER_FLOOR_Y,
   SPAWN,
   STAGE_PLATFORMS,
   STAGE_TERRAIN,
@@ -133,6 +134,9 @@ describe("stage layout geometry", () => {
           (curr.y === FLOOR_Y ||
             prev.y === FLOOR_Y ||
             next.y === FLOOR_Y ||
+            curr.y === LOWER_FLOOR_Y ||
+            prev.y === LOWER_FLOOR_Y ||
+            next.y === LOWER_FLOOR_Y ||
             (curr.x === 0 && curr.y === START_PAD_Y))
         ) {
           continue;

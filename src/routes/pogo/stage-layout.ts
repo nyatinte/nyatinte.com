@@ -10,6 +10,7 @@ import type { TerrainPolyline } from "../../lib/pogo/simulate-types";
 export const STAGE_WIDTH = 4400;
 export const STAGE_HEIGHT = 2800;
 export const START_PAD_Y = 2400;
+export const LOWER_FLOOR_Y = 2520;
 export const FLOOR_Y = 2720;
 export const GOAL_SURFACE_Y = 1140;
 export const SPAWN = { x: 260, y: START_PAD_Y } as const;
@@ -217,7 +218,9 @@ export const STAGE_TERRAIN: TerrainPolyline = {
   closed: true,
   points: [
     ...STAGE_SURFACE,
-    { x: surfaceEnd.x, y: FLOOR_Y },
+    { x: surfaceEnd.x, y: LOWER_FLOOR_Y },
+    { x: STAGE_WIDTH, y: LOWER_FLOOR_Y },
+    { x: STAGE_WIDTH, y: FLOOR_Y },
     { x: surfaceStart.x, y: FLOOR_Y },
   ],
 };
@@ -236,6 +239,10 @@ export const STAGE_PLATFORMS: ReadonlyArray<TerrainPolyline> = [
   roundedPlatform(1400, 1540, 1140, 1194),
   roundedPlatform(1140, 1280, 1140, 1194),
   roundedPlatform(700, 1060, GOAL_SURFACE_Y, GOAL_SURFACE_Y + 120, 30),
+  roundedPlatform(2040, 2150, 2410, 2464, 24),
+  roundedPlatform(1905, 2015, 2300, 2354, 24),
+  roundedPlatform(2040, 2150, 2190, 2244, 24),
+  roundedPlatform(1905, 2015, 2080, 2134, 24),
 ];
 
 export const STAGE_TERRAINS: ReadonlyArray<TerrainPolyline> = [
