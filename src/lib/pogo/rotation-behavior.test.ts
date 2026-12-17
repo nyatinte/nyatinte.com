@@ -1,14 +1,13 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
+  AIR_ROTATION_CENTER_FROM_TIP_PX,
   BODY_TO_TIP_PX,
   BOOST_MIN_APEX_PX,
   FIXED_STEP_MS,
   PLANTED_LEAN_MAX_DEG,
   REPORT_PX_PER_M,
   ROTATION_MAX_DEG_PER_SEC,
-  STICK_MASS_KG,
   TIP_RADIUS,
-  TORSO_MASS_KG,
 } from "./constants";
 import { stepPogo } from "./cycle";
 import { loadRapier } from "./rapier-load";
@@ -200,8 +199,8 @@ describe("R2 キーボードブースト", () => {
   });
 });
 
-describe("S3 回転の重心", () => {
-  it("空中回転は頭ではなく全身の重心まわりに回る", async () => {
+describe("S3 回転の中心", () => {
+  it("空中回転は頭ではなく先端から約28px上の重心まわりに回る", async () => {
     const cfg: PogoSimulationConfig = {
       goalZone: GOAL_ZONE,
       spawn: { x: 200, y: -2000 },
@@ -211,22 +210,22 @@ describe("S3 回転の重心", () => {
     const api = await loadRapier();
     const rig = createPogoWorld(api, cfg);
     try {
-      const total = TORSO_MASS_KG + STICK_MASS_KG;
-      const centerOfMass = () => {
+      const pivotPoint = () => {
         const torso = rig.torsoBody.translation();
         const tip = rig.stickBody.translation();
+        const fraction = AIR_ROTATION_CENTER_FROM_TIP_PX / BODY_TO_TIP_PX;
         return {
-          x: (torso.x * TORSO_MASS_KG + tip.x * STICK_MASS_KG) / total,
-          y: (torso.y * TORSO_MASS_KG + tip.y * STICK_MASS_KG) / total,
+          x: tip.x + (torso.x - tip.x) * fraction,
+          y: tip.y + (torso.y - tip.y) * fraction,
         };
       };
       const torsoBefore = rig.torsoBody.translation();
-      const comBefore = centerOfMass();
+      const pivotBefore = pivotPoint();
       rig.setAirAngle(0.5);
-      const comAfter = centerOfMass();
+      const pivotAfter = pivotPoint();
       const torsoAfter = rig.torsoBody.translation();
       expect(
-        Math.hypot(comAfter.x - comBefore.x, comAfter.y - comBefore.y),
+        Math.hypot(pivotAfter.x - pivotBefore.x, pivotAfter.y - pivotBefore.y),
       ).toBeLessThan(1e-5);
       expect(torsoAfter.y).not.toBe(torsoBefore.y);
     } finally {

@@ -7,6 +7,7 @@ import type {
 } from "@dimforge/rapier2d";
 import {
   AIR_DRAG_X_PER_SEC,
+  AIR_ROTATION_CENTER_FROM_TIP_PX,
   AIR_DRAG_Y_PER_SEC,
   BODY_FRICTION,
   BODY_TO_TIP_PX,
@@ -43,9 +44,6 @@ import type { RapierApi } from "./rapier-load";
 import type { PogoSimulationConfig } from "./simulate-types";
 
 export type { TorsoWorldContact, WorldContact } from "./rapier-contacts";
-
-const TOTAL_MASS_KG = TORSO_MASS_KG + STICK_MASS_KG;
-const STICK_MASS_SHARE = STICK_MASS_KG / TOTAL_MASS_KG;
 
 export type PogoWorld = {
   readonly world: World;
@@ -285,18 +283,23 @@ export function createPogoWorld(
       const rapierAngle = stageAngleToRapier(angleRad);
       const torsoPos = torsoBody.translation();
       const tipPos = stickBody.translation();
-      const centerOfMass = {
-        x: torsoPos.x * (1 - STICK_MASS_SHARE) + tipPos.x * STICK_MASS_SHARE,
-        y: torsoPos.y * (1 - STICK_MASS_SHARE) + tipPos.y * STICK_MASS_SHARE,
-      };
       const lengthM = jointLengthM();
+      const pivotDistanceM = Math.min(
+        lengthM,
+        pxToMeters(AIR_ROTATION_CENTER_FROM_TIP_PX),
+      );
+      const pivotFraction = pivotDistanceM / lengthM;
+      const pivot = {
+        x: tipPos.x + (torsoPos.x - tipPos.x) * pivotFraction,
+        y: tipPos.y + (torsoPos.y - tipPos.y) * pivotFraction,
+      };
       const down = {
         x: Math.sin(rapierAngle),
         y: -Math.cos(rapierAngle),
       };
       const nextTorso = {
-        x: centerOfMass.x - down.x * lengthM * STICK_MASS_SHARE,
-        y: centerOfMass.y - down.y * lengthM * STICK_MASS_SHARE,
+        x: pivot.x - down.x * (lengthM - pivotDistanceM),
+        y: pivot.y - down.y * (lengthM - pivotDistanceM),
       };
       if (torsoCollides(nextTorso, rapierAngle)) {
         return;
@@ -306,8 +309,8 @@ export function createPogoWorld(
       stickBody.setRotation(rapierAngle, true);
       stickBody.setTranslation(
         {
-          x: centerOfMass.x + down.x * lengthM * (1 - STICK_MASS_SHARE),
-          y: centerOfMass.y + down.y * lengthM * (1 - STICK_MASS_SHARE),
+          x: pivot.x + down.x * pivotDistanceM,
+          y: pivot.y + down.y * pivotDistanceM,
         },
         true,
       );

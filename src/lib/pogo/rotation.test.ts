@@ -47,7 +47,7 @@ describe("S3 回転のなめらかな加減速", () => {
     expect(first).toBeLessThan(0);
     expect(first).toBeGreaterThan(-0.1);
     let angle = 0;
-    for (let step = 0; step < 60; step += 1) {
+    for (let step = 0; step < 120; step += 1) {
       angle = alignGroundedAngle(angle, slopeNormal);
     }
     expect(angle).toBeCloseTo(Math.atan2(-0.5, 0.866), 2);

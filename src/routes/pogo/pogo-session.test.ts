@@ -7,7 +7,11 @@ import {
   vi,
 } from "vite-plus/test";
 import { createCameraState } from "../../lib/pogo/camera";
-import { CAMERA_ZOOM, TIP_RADIUS } from "../../lib/pogo/constants";
+import {
+  AIR_ROTATION_CENTER_FROM_TIP_PX,
+  CAMERA_ZOOM,
+  TIP_RADIUS,
+} from "../../lib/pogo/constants";
 import type { PogoRenderer3D } from "../../lib/pogo/renderer-3d";
 import type {
   PogoSimulation,
@@ -225,11 +229,18 @@ describe("pogo-session ライフサイクルと3D初期配置", () => {
 
     applyTransforms(rig, camera, new Set(), snapshot, 0);
 
+    const tip = snapshot.tip;
+    const stickLength = Math.hypot(tip.x - bodyPos.x, tip.y - bodyPos.y);
+    const targetDistance = stickLength - AIR_ROTATION_CENTER_FROM_TIP_PX;
+    const targetX =
+      bodyPos.x + ((tip.x - bodyPos.x) / stickLength) * targetDistance;
+    const targetY =
+      bodyPos.y + ((tip.y - bodyPos.y) / stickLength) * targetDistance;
     const expectedOffsetX = Math.round(
-      rig.viewport.clientWidth / 2 - bodyPos.x * CAMERA_ZOOM,
+      rig.viewport.clientWidth / 2 - targetX * CAMERA_ZOOM,
     );
     const expectedOffsetY = Math.round(
-      rig.viewport.clientHeight / 2 - bodyPos.y * CAMERA_ZOOM,
+      rig.viewport.clientHeight / 2 - targetY * CAMERA_ZOOM,
     );
     expect(rig.world.style.transform).toBe(
       `translate3d(${expectedOffsetX}px, ${expectedOffsetY}px, 0) scale(${CAMERA_ZOOM})`,
