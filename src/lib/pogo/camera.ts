@@ -1,4 +1,4 @@
-import { CAMERA_PAN_LIMIT, CAMERA_PAN_SPEED } from "./constants";
+import { CAMERA_PAN_LIMIT, CAMERA_PAN_SPEED, CAMERA_ZOOM } from "./constants";
 import type { Point2D } from "./coords";
 
 export const COARSE_POINTER_BOTTOM_GUTTER_PX = 24;
@@ -69,7 +69,8 @@ export function updateCamera(state: CameraState, frame: CameraFrame) {
   }
 
   return {
-    offsetX: Math.round(viewportWidth / 2 - state.camX),
-    offsetY: Math.round(viewportHeight / 2 - state.camY),
+    offsetX: Math.round(viewportWidth / 2 - state.camX * CAMERA_ZOOM),
+    offsetY: Math.round(viewportHeight / 2 - state.camY * CAMERA_ZOOM),
+    zoom: CAMERA_ZOOM,
   };
 }

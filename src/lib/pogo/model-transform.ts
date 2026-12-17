@@ -2,8 +2,9 @@ import {
   BODY_TO_TIP_PX,
   MAX_COMPRESSION_PX,
   MODEL_MAX_COMPRESSION_OFFSET,
-  MODEL_VISUAL_HEIGHT_PX,
   MODEL_YAW_RAD,
+  PLAYER_HEIGHT,
+  PLAYER_WIDTH,
   TIP_RADIUS,
 } from "./constants";
 import { clamp, type Pose } from "./coords";
@@ -34,7 +35,11 @@ export function computeCompressionRatio(body: Pose, tip: Pose): number {
 }
 
 export function computeModelScale(model: ParsedGlbModel): number {
-  return MODEL_VISUAL_HEIGHT_PX / model.ySpan;
+  return PLAYER_HEIGHT / model.bodySpanY;
+}
+
+export function computeModelScaleXZ(model: ParsedGlbModel): number {
+  return Math.min(computeModelScale(model), PLAYER_WIDTH / model.xSpan);
 }
 
 export function computeTipAnchorModel(model: ParsedGlbModel): Vec3 {
@@ -109,7 +114,8 @@ export function buildNodeMatrices(
   pose: ModelRenderPose,
   canvasHalfPx: number,
 ): NodeMatrices {
-  const scale = computeModelScale(model);
+  const scaleY = computeModelScale(model);
+  const scaleXZ = computeModelScaleXZ(model);
   const anchor = computeTipAnchorModel(model);
   const sy =
     node.role === "spring" ? springScaleY(model, pose.compressionRatio) : 1;
@@ -135,7 +141,7 @@ export function buildNodeMatrices(
 
   const toAnchor = translateMat4(-anchor[0], -anchor[1], -anchor[2]);
   const yaw = rotYMat4(MODEL_YAW_RAD);
-  const toStagePx = scaleMat4(scale, scale, scale);
+  const toStagePx = scaleMat4(scaleXZ, scaleY, scaleXZ);
   const tilt = rotZMat4(-pose.angleRad);
   const ortho = scaleMat4(
     1 / canvasHalfPx,
@@ -149,7 +155,7 @@ export function buildNodeMatrices(
 
   const rotNormal = mulMat4(
     rotZMat4(-pose.angleRad),
-    mulMat4(yaw, scaleMat4(1, 1 / sy, 1)),
+    mulMat4(yaw, scaleMat4(1, scaleXZ / (scaleY * sy), 1)),
   );
   const normalMat = new Float32Array([
     rotNormal[0],

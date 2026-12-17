@@ -69,22 +69,33 @@ function resolveRole(name: string, inherited: GlbPartRole): GlbPartRole {
 }
 
 function computeModelBounds(meshNodes: ReadonlyArray<GlbMeshNode>) {
+  let minX = Infinity;
+  let maxX = -Infinity;
   let minY = Infinity;
   let maxY = -Infinity;
+  let bodyMinY = Infinity;
+  let bodyMaxY = -Infinity;
   const tipMin = [Infinity, Infinity, Infinity];
   const tipMax = [-Infinity, -Infinity, -Infinity];
   let springMinY = Infinity;
   let springMaxY = -Infinity;
 
   for (const node of meshNodes) {
+    const isPenguinBody = node.role === "upper" && node.name !== "PogoShaft";
     for (const prim of node.primitives) {
       const pos = prim.positions;
       for (let i = 0; i < pos.length; i += 3) {
         const x = pos[i] + node.offset[0];
         const y = pos[i + 1] + node.offset[1];
         const z = pos[i + 2] + node.offset[2];
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
         minY = Math.min(minY, y);
         maxY = Math.max(maxY, y);
+        if (isPenguinBody) {
+          bodyMinY = Math.min(bodyMinY, y);
+          bodyMaxY = Math.max(bodyMaxY, y);
+        }
         if (node.role === "tip") {
           tipMin[0] = Math.min(tipMin[0], x);
           tipMin[1] = Math.min(tipMin[1], y);
@@ -103,15 +114,21 @@ function computeModelBounds(meshNodes: ReadonlyArray<GlbMeshNode>) {
   const tipAnchor: Vec3 = Number.isFinite(tipMin[0])
     ? [(tipMin[0] + tipMax[0]) / 2, tipMin[1], (tipMin[2] + tipMax[2]) / 2]
     : [0, 0, 0];
+  const ySpan = Number.isFinite(minY) ? Math.max(1e-4, maxY - minY) : 1;
 
   return {
+    bodySpanY:
+      Number.isFinite(bodyMinY) && Number.isFinite(bodyMaxY)
+        ? Math.max(1e-4, bodyMaxY - bodyMinY)
+        : ySpan,
     springMinY: Number.isFinite(springMinY) ? springMinY : 0,
     springSpanY:
       Number.isFinite(springMinY) && Number.isFinite(springMaxY)
         ? Math.max(1e-4, springMaxY - springMinY)
         : 1,
     tipAnchor,
-    ySpan: Number.isFinite(minY) ? Math.max(1e-4, maxY - minY) : 1,
+    xSpan: Number.isFinite(minX) ? Math.max(1e-4, maxX - minX) : 1,
+    ySpan,
   };
 }
 

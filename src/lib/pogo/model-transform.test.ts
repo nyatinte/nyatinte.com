@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import {
+  BODY_TO_TIP_PX,
   MODEL_CANVAS_SIZE_PX,
   MODEL_MAX_COMPRESSION_OFFSET,
+  PLAYER_HEIGHT,
+  PLAYER_WIDTH,
   TIP_RADIUS,
 } from "./constants";
 import { parseGlb } from "./glb-parser";
@@ -185,5 +188,70 @@ describe("3D モデル座標変換と PogoTip 整列", () => {
     expect(normalMat[6]).toBeCloseTo(0, 6);
     expect(normalMat[7]).toBeCloseTo(0, 6);
     expect(normalMat[8]).toBeCloseTo(1, 6);
+  });
+
+  it("描画モデルのペンギン本体が衝突ボックスに一致し、スティック突き出し比率を保つ", () => {
+    const pose = {
+      angleRad: 0,
+      boostReady: false,
+      compressionRatio: 0,
+      ouch: false,
+      tipX: 300,
+      tipY: 2000,
+    };
+
+    let bodyMinX = Infinity;
+    let bodyMaxX = -Infinity;
+    let bodyMinY = Infinity;
+    let bodyMaxY = -Infinity;
+    let totalMinX = Infinity;
+    let totalMaxX = -Infinity;
+    let totalMinY = Infinity;
+    let totalMaxY = -Infinity;
+
+    for (const node of model.nodes) {
+      const isPenguinBody = node.role === "upper" && node.name !== "PogoShaft";
+      for (const prim of node.primitives) {
+        const pos = prim.positions;
+        for (let i = 0; i < pos.length; i += 3) {
+          const [sx, sy] = projectModelPointToStage(
+            model,
+            [pos[i], pos[i + 1], pos[i + 2]],
+            node.role,
+            node.offset,
+            pose,
+            canvasHalfPx,
+          );
+          totalMinX = Math.min(totalMinX, sx);
+          totalMaxX = Math.max(totalMaxX, sx);
+          totalMinY = Math.min(totalMinY, sy);
+          totalMaxY = Math.max(totalMaxY, sy);
+          if (isPenguinBody) {
+            bodyMinX = Math.min(bodyMinX, sx);
+            bodyMaxX = Math.max(bodyMaxX, sx);
+            bodyMinY = Math.min(bodyMinY, sy);
+            bodyMaxY = Math.max(bodyMaxY, sy);
+          }
+        }
+      }
+    }
+
+    const bodyWidth = bodyMaxX - bodyMinX;
+    const bodyHeight = bodyMaxY - bodyMinY;
+    const totalWidth = totalMaxX - totalMinX;
+    const totalHeight = totalMaxY - totalMinY;
+    const stickProtrusion = totalMaxY - bodyMaxY;
+
+    expect(bodyWidth).toBeCloseTo(PLAYER_WIDTH, 1);
+    expect(totalWidth).toBeLessThanOrEqual(PLAYER_WIDTH + 0.01);
+    expect(bodyHeight).toBeCloseTo(PLAYER_HEIGHT, 1);
+    expect(totalHeight).toBeLessThanOrEqual(
+      BODY_TO_TIP_PX + PLAYER_HEIGHT / 2 + TIP_RADIUS + 0.01,
+    );
+    expect(stickProtrusion).toBeGreaterThan(0);
+    expect(stickProtrusion / totalHeight).toBeGreaterThanOrEqual(0.2);
+    expect(stickProtrusion / totalHeight).toBeLessThanOrEqual(0.35);
+    expect(bodyHeight / totalHeight).toBeGreaterThanOrEqual(0.65);
+    expect(bodyHeight / totalHeight).toBeLessThanOrEqual(0.8);
   });
 });

@@ -23,11 +23,13 @@ export type GlbMeshNode = {
 };
 
 export type ParsedGlbModel = {
+  readonly bodySpanY: number;
   readonly materials: ReadonlyArray<GlbMaterial>;
   readonly nodes: ReadonlyArray<GlbMeshNode>;
   readonly springMinY: number;
   readonly springSpanY: number;
   readonly tipAnchor: Vec3;
+  readonly xSpan: number;
   readonly ySpan: number;
 };
 

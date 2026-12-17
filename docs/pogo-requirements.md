@@ -25,84 +25,84 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 
 出典区分は `レポート数式`（原レポートの数式から算出）、`レポート値`（原レポートに明記された値）、`pack計測・低信頼`（pack の単一コミュニティ測定など低信頼の計測由来）、`選択値 / chosen`（本仕様・実装が選択した値）、`Lite-C 2026-12-16`（Lite-C 逆解析値、1 tick = 1/16 s）を表す。仕様節は S1 接地・ジャンプ、S2 ボンク、S3 回転、S4 ブーストへの対応を示す。
 
-| 定数名                                      | 値                                           | 仕様節 | 出典区分          | 備考                                                                              |
-| ------------------------------------------- | -------------------------------------------- | ------ | ----------------- | --------------------------------------------------------------------------------- |
-| `FIXED_STEP_HZ`                             | `120`                                        | S1–S4  | 選択値 / chosen   | 物理の固定ステップ周波数                                                          |
-| `FIXED_STEP_MS`                             | `1000 / 120 ≈ 8.333`                         | S1–S4  | 選択値 / chosen   | `1000 / FIXED_STEP_HZ`                                                            |
-| `FIXED_STEP_SEC`                            | `1 / 120 ≈ 0.008333`                         | S1–S4  | 選択値 / chosen   | `1 / FIXED_STEP_HZ`                                                               |
-| `PHYSICS_SUBSTEPS`                          | `2`                                          | S1–S4  | 選択値 / chosen   | 120Hz ステップあたりの Rapier サブステップ数                                      |
-| `MAX_FRAME_DT_MS`                           | `50`                                         | S1–S4  | 選択値 / chosen   | 1 描画フレームで取り込む最大経過時間                                              |
-| `MAX_PHYSICS_STEPS_PER_FRAME`               | `8`                                          | S1–S4  | 選択値 / chosen   | 1 描画フレームの物理ステップ上限                                                  |
-| `PIXELS_PER_METER`                          | `100`                                        | S1–S4  | 選択値 / chosen   | ステージ px と Rapier メートルの比                                                |
-| `PLAYER_WIDTH`                              | `18`                                         | S1–S4  | 選択値 / chosen   | 胴体コライダの幅 px                                                               |
-| `PLAYER_HEIGHT`                             | `44`                                         | S1–S4  | 選択値 / chosen   | 胴体の高さ px                                                                     |
-| `BODY_TO_TIP_PX`                            | `46`                                         | S1–S4  | 選択値 / chosen   | 自然長での胴体中心と先端中心の距離 px                                             |
-| `TIP_RADIUS`                                | `5`                                          | S1–S4  | 選択値 / chosen   | 先端コライダの半径 px                                                             |
-| `TORSO_MASS_KG`                             | `1`                                          | S1–S4  | 選択値 / chosen   | 胴体の質量 kg                                                                     |
-| `STICK_MASS_KG`                             | `0.15`                                       | S1–S4  | 選択値 / chosen   | スティックの質量 kg                                                               |
-| `BODY_FRICTION`                             | `0.45`                                       | S1–S4  | 選択値 / chosen   | 胴体の摩擦                                                                        |
-| `TIP_FRICTION`                              | `0.05`                                       | S1–S4  | 選択値 / chosen   | 先端の摩擦                                                                        |
-| `REPORT_BODY_HEIGHT_M`                      | `1.5`                                        | S1, S4 | レポート値        | キャラクターの身長は約 1.5m                                                       |
-| `REPORT_PX_PER_M`                           | `44 / 1.5 ≈ 29.333`                          | S1, S4 | 選択値 / chosen   | `PLAYER_HEIGHT` 44px を 1.5m へ対応させた換算                                     |
-| `REPORT_GRAVITY_M_PER_SEC2`                 | `2 × 57 / 1.7² ≈ 39.446`                     | S1, S4 | レポート数式      | 57m 落下に約 1.7 秒から求める基本重力 m/s²                                        |
-| `JUMP_RHYTHM_GRAVITY_SCALE`                 | `0.75`                                       | S1     | 選択値 / chosen   | テンポ調整の重力倍率                                                              |
-| `GRAVITY_PX_PER_SEC2`                       | `≈ 867.820`                                  | S1, S4 | レポート数式      | `REPORT_GRAVITY_M_PER_SEC2 * REPORT_PX_PER_M * JUMP_RHYTHM_GRAVITY_SCALE`         |
-| `GRAVITY_M_PER_SEC2`                        | `≈ 8.678`                                    | S1, S4 | レポート数式      | Rapier 用 m/s²（`GRAVITY_PX_PER_SEC2 / PIXELS_PER_METER`）                        |
-| `LAUNCH_STICK_WEIGHT`                       | `0.8125`                                     | S1     | レポート数式      | `v_out = 0.8125 d + 0.1875 n` の機体軸重み                                        |
-| `LAUNCH_NORMAL_WEIGHT`                      | `0.1875`                                     | S1     | レポート数式      | `v_out = 0.8125 d + 0.1875 n` の接触面法線重み                                    |
-| `AIR_DRAG_X_PER_SEC`                        | `0.4`                                        | S1, S4 | Lite-C 2026-12-16 | 空中の X 方向線形抵抗係数                                                         |
-| `AIR_DRAG_Y_PER_SEC`                        | `0.2`                                        | S1, S4 | 選択値 / chosen   | 空中の Y 方向線形抵抗係数                                                         |
-| `BOOST_ROTATION_DEGREES`                    | `285`                                        | S4     | レポート値        | ブースト発動の回転閾値 285°                                                       |
-| `BOOST_BURST_PARTICLE_COUNT`                | `12`                                         | S4     | 選択値 / chosen   | ブースト離陸時のバースト火花パーティクル数                                        |
-| `BOOST_BURST_DURATION_MS`                   | `420`                                        | S4     | 選択値 / chosen   | ブースト離陸時のバースト火花表示時間 ms                                           |
-| `BOOST_SPARK_COUNT`                         | `8`                                          | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花パーティクル数                                     |
-| `BOOST_SPARK_LIFETIME_MS`                   | `260`                                        | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花寿命 ms                                            |
-| `BOOST_SPARK_COLOR`                         | `[1, 0.82, 0.1]`                             | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花色（線形 RGB）                                     |
-| `CHARGED_APEX_M`                            | `5`                                          | S1, S4 | レポート値        | 平地フルチャージの基本到達高 m                                                    |
-| `CHARGED_APEX_PX`                           | `≈ 146.667`                                  | S1, S4 | 選択値 / chosen   | `CHARGED_APEX_M * REPORT_PX_PER_M`                                                |
-| `BOOST_MIN_APEX_M`                          | `6`                                          | S4     | レポート値        | 単発ブーストの最小到達高 m                                                        |
-| `BOOST_MIN_APEX_PX`                         | `176`                                        | S4     | 選択値 / chosen   | `BOOST_MIN_APEX_M * REPORT_PX_PER_M`                                              |
-| `NORMAL_REBOUND_HEIGHT_RATIO`               | `0.5`                                        | S1, S4 | 選択値 / chosen   | 通常チャージ時の落下高さに対する反発比                                            |
-| `BOOST_REBOUND_HEIGHT_RATIO`                | `0.8`                                        | S4     | 選択値 / chosen   | ブースト時の落下高さに対する反発比（再ブーストが最小到達高へ収束）                |
-| `UNCHARGED_APEX_BODY_HEIGHTS`               | `2`                                          | S4     | 選択値 / chosen   | 無チャージ到達高の体高比                                                          |
-| `UNCHARGED_APEX_PX`                         | `88`                                         | S4     | 選択値 / chosen   | `PLAYER_HEIGHT * UNCHARGED_APEX_BODY_HEIGHTS`                                     |
-| `GROUND_CONTACT_BASE_MS`                    | `200`                                        | S1     | 選択値 / chosen   | 平地の基本接地時間 ms                                                             |
-| `GROUND_CONTACT_MAX_MS`                     | `200`                                        | S1     | 選択値 / chosen   | 接地時間の上限 ms                                                                 |
-| `GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC` | `0`                                          | S1     | 選択値 / chosen   | 落下速度 100px/s あたりの接地時間延長 ms                                          |
-| `ROTATION_MAX_DEG_PER_SEC`                  | `500`                                        | S3     | 選択値 / chosen   | ゼロ慣性の回転角速度 deg/s                                                        |
-| `PLANTED_LEAN_MAX_DEG`                      | `88`                                         | S1, S2 | 選択値 / chosen   | 接地中に許容する面法線からの傾き上限                                              |
-| `BONK_BOUNCE_RESTITUTION`                   | `0.5`                                        | S2     | 選択値 / chosen   | ボンク時の法線方向反発係数                                                        |
-| `BONK_MIN_NORMAL_SPEED`                     | `sqrt(2 × GRAVITY_M_PER_SEC2 × 0.4) ≈ 2.635` | S2     | 選択値 / chosen   | ボンク反射後に確保する法線方向の最小速度 m/s                                      |
-| `BONK_SPIN_DEG_PER_SEC`                     | `240`                                        | S2     | 選択値 / chosen   | ボンク時の回転角速度 deg/s                                                        |
-| `BONK_JUMP_LOCK_MS`                         | `(8 / 16) × 1000 = 500`                      | S2     | Lite-C 2026-12-16 | ボンク後にスプリング発射を止める時間                                              |
-| `TORSO_GROUND_CLEARANCE_PX`                 | `7`                                          | S1     | 選択値 / chosen   | 胴体と地面の幾何余白 px                                                           |
-| `SAFE_MIN_JOINT_LENGTH_PX`                  | `24`                                         | S1     | 選択値 / chosen   | `PLAYER_HEIGHT / 2 - TIP_RADIUS + TORSO_GROUND_CLEARANCE_PX`                      |
-| `MAX_COMPRESSION_PX`                        | `22`                                         | S1     | 選択値 / chosen   | `BODY_TO_TIP_PX - SAFE_MIN_JOINT_LENGTH_PX`                                       |
-| `SPRING_CHARGE_STIFFNESS`                   | `320`                                        | S1     | 選択値 / chosen   | 接地圧縮フェーズのばね剛性                                                        |
-| `SPRING_CHARGE_DAMPING`                     | `36`                                         | S1     | 選択値 / chosen   | 接地圧縮フェーズの減衰                                                            |
-| `SPRING_LAUNCH_STIFFNESS`                   | `60`                                         | S1     | 選択値 / chosen   | 離陸時のばね剛性                                                                  |
-| `SPRING_LAUNCH_DAMPING`                     | `6`                                          | S1     | 選択値 / chosen   | 離陸時の減衰                                                                      |
-| `SPRING_MOTOR_MAX_FORCE`                    | `20000`                                      | S1     | 選択値 / chosen   | ジョイントモーターの最大力                                                        |
-| `UNCHARGED_COMPRESSION_PX`                  | `14`                                         | S1     | 選択値 / chosen   | 無チャージ時の圧縮 px                                                             |
-| `CHARGED_COMPRESSION_PX`                    | `18`                                         | S1     | 選択値 / chosen   | チャージ時の圧縮 px                                                               |
-| `BOOST_COMPRESSION_PX`                      | `22`                                         | S1, S4 | 選択値 / chosen   | ブースト時の圧縮 px                                                               |
-| `JUMP_PRE_LANDING_BUFFER_MS`                | `120`                                        | S1     | 選択値 / chosen   | 着地前のジャンプ入力猶予 ms                                                       |
-| `CHARGE_FULL_MS`                            | `52.5`                                       | S1     | 選択値 / chosen   | フルチャージ時間 ms                                                               |
-| `OUCH_FLASH_MS`                             | `260`                                        | S2     | 選択値 / chosen   | ボンク表示の点滅時間 ms                                                           |
-| `TERRAIN_MIN_EDGE_PX`                       | `2`                                          | S1–S4  | 選択値 / chosen   | 地形ポリラインの最小辺長 px                                                       |
-| `KILL_PLANE_MARGIN`                         | `80`                                         | S1–S4  | 選択値 / chosen   | ステージ境界外でリスポーンする余白 px                                             |
-| `CAMERA_PAN_SPEED`                          | `420`                                        | S1–S4  | 選択値 / chosen   | 手動カメラパン速度                                                                |
-| `CAMERA_PAN_LIMIT`                          | `320`                                        | S1–S4  | 選択値 / chosen   | 手動カメラパン上限                                                                |
-| `W_S_CAMERA_PAN`                            | `true`                                       | S1–S4  | 選択値 / chosen   | W/S でカメラパンを有効化                                                          |
-| `GRID_CELL_PX`                              | `40`                                         | S1–S4  | 選択値 / chosen   | メモリグリッドのセル px                                                           |
-| `GRID_MIN_X`                                | `-4000`                                      | S1–S4  | 選択値 / chosen   | メモリグリッド最小 X                                                              |
-| `GRID_MAX_X`                                | `6000`                                       | S1–S4  | 選択値 / chosen   | メモリグリッド最大 X                                                              |
-| `GRID_MIN_Y`                                | `-4000`                                      | S1–S4  | 選択値 / chosen   | メモリグリッド最小 Y                                                              |
-| `GRID_MAX_Y`                                | `4000`                                       | S1–S4  | 選択値 / chosen   | メモリグリッド最大 Y                                                              |
-| `MODEL_VISUAL_HEIGHT_PX`                    | `73`                                         | S1–S4  | 選択値 / chosen   | 3D モデルの視覚的基準高さ px（`BODY_TO_TIP_PX + PLAYER_HEIGHT / 2 + TIP_RADIUS`） |
-| `MODEL_CANVAS_SIZE_PX`                      | `180`                                        | S1–S4  | 選択値 / chosen   | 3D キャラクター描画用キャンバスの辺長 px                                          |
-| `MODEL_YAW_RAD`                             | `0`                                          | S1–S4  | 選択値 / chosen   | カメラ正面表示の Y 軸回転角 rad（`+Z` 正面をカメラ向きへ揃える）                  |
-| `MODEL_MAX_COMPRESSION_OFFSET`              | `0.18`                                       | S1     | 選択値 / chosen   | 接地圧縮時の `UpperRig` 最大沈み込み量（モデル単位）                              |
+| 定数名                                      | 値                                           | 仕様節 | 出典区分          | 備考                                                                      |
+| ------------------------------------------- | -------------------------------------------- | ------ | ----------------- | ------------------------------------------------------------------------- |
+| `FIXED_STEP_HZ`                             | `120`                                        | S1–S4  | 選択値 / chosen   | 物理の固定ステップ周波数                                                  |
+| `FIXED_STEP_MS`                             | `1000 / 120 ≈ 8.333`                         | S1–S4  | 選択値 / chosen   | `1000 / FIXED_STEP_HZ`                                                    |
+| `FIXED_STEP_SEC`                            | `1 / 120 ≈ 0.008333`                         | S1–S4  | 選択値 / chosen   | `1 / FIXED_STEP_HZ`                                                       |
+| `PHYSICS_SUBSTEPS`                          | `2`                                          | S1–S4  | 選択値 / chosen   | 120Hz ステップあたりの Rapier サブステップ数                              |
+| `MAX_FRAME_DT_MS`                           | `50`                                         | S1–S4  | 選択値 / chosen   | 1 描画フレームで取り込む最大経過時間                                      |
+| `MAX_PHYSICS_STEPS_PER_FRAME`               | `8`                                          | S1–S4  | 選択値 / chosen   | 1 描画フレームの物理ステップ上限                                          |
+| `PIXELS_PER_METER`                          | `100`                                        | S1–S4  | 選択値 / chosen   | ステージ px と Rapier メートルの比                                        |
+| `PLAYER_WIDTH`                              | `18`                                         | S1–S4  | 選択値 / chosen   | 胴体コライダの幅 px                                                       |
+| `PLAYER_HEIGHT`                             | `44`                                         | S1–S4  | 選択値 / chosen   | 胴体の高さ px                                                             |
+| `BODY_TO_TIP_PX`                            | `46`                                         | S1–S4  | 選択値 / chosen   | 自然長での胴体中心と先端中心の距離 px                                     |
+| `TIP_RADIUS`                                | `5`                                          | S1–S4  | 選択値 / chosen   | 先端コライダの半径 px                                                     |
+| `TORSO_MASS_KG`                             | `1`                                          | S1–S4  | 選択値 / chosen   | 胴体の質量 kg                                                             |
+| `STICK_MASS_KG`                             | `0.15`                                       | S1–S4  | 選択値 / chosen   | スティックの質量 kg                                                       |
+| `BODY_FRICTION`                             | `0.45`                                       | S1–S4  | 選択値 / chosen   | 胴体の摩擦                                                                |
+| `TIP_FRICTION`                              | `0.05`                                       | S1–S4  | 選択値 / chosen   | 先端の摩擦                                                                |
+| `REPORT_BODY_HEIGHT_M`                      | `1.5`                                        | S1, S4 | レポート値        | キャラクターの身長は約 1.5m                                               |
+| `REPORT_PX_PER_M`                           | `44 / 1.5 ≈ 29.333`                          | S1, S4 | 選択値 / chosen   | `PLAYER_HEIGHT` 44px を 1.5m へ対応させた換算                             |
+| `REPORT_GRAVITY_M_PER_SEC2`                 | `2 × 57 / 1.7² ≈ 39.446`                     | S1, S4 | レポート数式      | 57m 落下に約 1.7 秒から求める基本重力 m/s²                                |
+| `JUMP_RHYTHM_GRAVITY_SCALE`                 | `0.75`                                       | S1     | 選択値 / chosen   | テンポ調整の重力倍率                                                      |
+| `GRAVITY_PX_PER_SEC2`                       | `≈ 867.820`                                  | S1, S4 | レポート数式      | `REPORT_GRAVITY_M_PER_SEC2 * REPORT_PX_PER_M * JUMP_RHYTHM_GRAVITY_SCALE` |
+| `GRAVITY_M_PER_SEC2`                        | `≈ 8.678`                                    | S1, S4 | レポート数式      | Rapier 用 m/s²（`GRAVITY_PX_PER_SEC2 / PIXELS_PER_METER`）                |
+| `LAUNCH_STICK_WEIGHT`                       | `0.8125`                                     | S1     | レポート数式      | `v_out = 0.8125 d + 0.1875 n` の機体軸重み                                |
+| `LAUNCH_NORMAL_WEIGHT`                      | `0.1875`                                     | S1     | レポート数式      | `v_out = 0.8125 d + 0.1875 n` の接触面法線重み                            |
+| `AIR_DRAG_X_PER_SEC`                        | `0.4`                                        | S1, S4 | Lite-C 2026-12-16 | 空中の X 方向線形抵抗係数                                                 |
+| `AIR_DRAG_Y_PER_SEC`                        | `0.2`                                        | S1, S4 | 選択値 / chosen   | 空中の Y 方向線形抵抗係数                                                 |
+| `BOOST_ROTATION_DEGREES`                    | `285`                                        | S4     | レポート値        | ブースト発動の回転閾値 285°                                               |
+| `BOOST_BURST_PARTICLE_COUNT`                | `12`                                         | S4     | 選択値 / chosen   | ブースト離陸時のバースト火花パーティクル数                                |
+| `BOOST_BURST_DURATION_MS`                   | `420`                                        | S4     | 選択値 / chosen   | ブースト離陸時のバースト火花表示時間 ms                                   |
+| `BOOST_SPARK_COUNT`                         | `8`                                          | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花パーティクル数                             |
+| `BOOST_SPARK_LIFETIME_MS`                   | `260`                                        | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花寿命 ms                                    |
+| `BOOST_SPARK_COLOR`                         | `[1, 0.82, 0.1]`                             | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花色（線形 RGB）                             |
+| `CHARGED_APEX_M`                            | `5`                                          | S1, S4 | レポート値        | 平地フルチャージの基本到達高 m                                            |
+| `CHARGED_APEX_PX`                           | `≈ 146.667`                                  | S1, S4 | 選択値 / chosen   | `CHARGED_APEX_M * REPORT_PX_PER_M`                                        |
+| `BOOST_MIN_APEX_M`                          | `6`                                          | S4     | レポート値        | 単発ブーストの最小到達高 m                                                |
+| `BOOST_MIN_APEX_PX`                         | `176`                                        | S4     | 選択値 / chosen   | `BOOST_MIN_APEX_M * REPORT_PX_PER_M`                                      |
+| `NORMAL_REBOUND_HEIGHT_RATIO`               | `0.5`                                        | S1, S4 | 選択値 / chosen   | 通常チャージ時の落下高さに対する反発比                                    |
+| `BOOST_REBOUND_HEIGHT_RATIO`                | `0.8`                                        | S4     | 選択値 / chosen   | ブースト時の落下高さに対する反発比（再ブーストが最小到達高へ収束）        |
+| `UNCHARGED_APEX_BODY_HEIGHTS`               | `2`                                          | S4     | 選択値 / chosen   | 無チャージ到達高の体高比                                                  |
+| `UNCHARGED_APEX_PX`                         | `88`                                         | S4     | 選択値 / chosen   | `PLAYER_HEIGHT * UNCHARGED_APEX_BODY_HEIGHTS`                             |
+| `GROUND_CONTACT_BASE_MS`                    | `200`                                        | S1     | 選択値 / chosen   | 平地の基本接地時間 ms                                                     |
+| `GROUND_CONTACT_MAX_MS`                     | `200`                                        | S1     | 選択値 / chosen   | 接地時間の上限 ms                                                         |
+| `GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC` | `0`                                          | S1     | 選択値 / chosen   | 落下速度 100px/s あたりの接地時間延長 ms                                  |
+| `ROTATION_MAX_DEG_PER_SEC`                  | `500`                                        | S3     | 選択値 / chosen   | ゼロ慣性の回転角速度 deg/s                                                |
+| `PLANTED_LEAN_MAX_DEG`                      | `88`                                         | S1, S2 | 選択値 / chosen   | 接地中に許容する面法線からの傾き上限                                      |
+| `BONK_BOUNCE_RESTITUTION`                   | `0.5`                                        | S2     | 選択値 / chosen   | ボンク時の法線方向反発係数                                                |
+| `BONK_MIN_NORMAL_SPEED`                     | `sqrt(2 × GRAVITY_M_PER_SEC2 × 0.4) ≈ 2.635` | S2     | 選択値 / chosen   | ボンク反射後に確保する法線方向の最小速度 m/s                              |
+| `BONK_SPIN_DEG_PER_SEC`                     | `240`                                        | S2     | 選択値 / chosen   | ボンク時の回転角速度 deg/s                                                |
+| `BONK_JUMP_LOCK_MS`                         | `(8 / 16) × 1000 = 500`                      | S2     | Lite-C 2026-12-16 | ボンク後にスプリング発射を止める時間                                      |
+| `TORSO_GROUND_CLEARANCE_PX`                 | `7`                                          | S1     | 選択値 / chosen   | 胴体と地面の幾何余白 px                                                   |
+| `SAFE_MIN_JOINT_LENGTH_PX`                  | `24`                                         | S1     | 選択値 / chosen   | `PLAYER_HEIGHT / 2 - TIP_RADIUS + TORSO_GROUND_CLEARANCE_PX`              |
+| `MAX_COMPRESSION_PX`                        | `22`                                         | S1     | 選択値 / chosen   | `BODY_TO_TIP_PX - SAFE_MIN_JOINT_LENGTH_PX`                               |
+| `SPRING_CHARGE_STIFFNESS`                   | `320`                                        | S1     | 選択値 / chosen   | 接地圧縮フェーズのばね剛性                                                |
+| `SPRING_CHARGE_DAMPING`                     | `36`                                         | S1     | 選択値 / chosen   | 接地圧縮フェーズの減衰                                                    |
+| `SPRING_LAUNCH_STIFFNESS`                   | `60`                                         | S1     | 選択値 / chosen   | 離陸時のばね剛性                                                          |
+| `SPRING_LAUNCH_DAMPING`                     | `6`                                          | S1     | 選択値 / chosen   | 離陸時の減衰                                                              |
+| `SPRING_MOTOR_MAX_FORCE`                    | `20000`                                      | S1     | 選択値 / chosen   | ジョイントモーターの最大力                                                |
+| `UNCHARGED_COMPRESSION_PX`                  | `14`                                         | S1     | 選択値 / chosen   | 無チャージ時の圧縮 px                                                     |
+| `CHARGED_COMPRESSION_PX`                    | `18`                                         | S1     | 選択値 / chosen   | チャージ時の圧縮 px                                                       |
+| `BOOST_COMPRESSION_PX`                      | `22`                                         | S1, S4 | 選択値 / chosen   | ブースト時の圧縮 px                                                       |
+| `JUMP_PRE_LANDING_BUFFER_MS`                | `120`                                        | S1     | 選択値 / chosen   | 着地前のジャンプ入力猶予 ms                                               |
+| `CHARGE_FULL_MS`                            | `52.5`                                       | S1     | 選択値 / chosen   | フルチャージ時間 ms                                                       |
+| `OUCH_FLASH_MS`                             | `260`                                        | S2     | 選択値 / chosen   | ボンク表示の点滅時間 ms                                                   |
+| `TERRAIN_MIN_EDGE_PX`                       | `2`                                          | S1–S4  | 選択値 / chosen   | 地形ポリラインの最小辺長 px                                               |
+| `KILL_PLANE_MARGIN`                         | `80`                                         | S1–S4  | 選択値 / chosen   | ステージ境界外でリスポーンする余白 px                                     |
+| `CAMERA_PAN_SPEED`                          | `420`                                        | S1–S4  | 選択値 / chosen   | 手動カメラパン速度                                                        |
+| `CAMERA_PAN_LIMIT`                          | `320`                                        | S1–S4  | 選択値 / chosen   | 手動カメラパン上限                                                        |
+| `CAMERA_ZOOM`                               | `0.6`                                        | S1–S4  | 選択値 / chosen   | デフォルトカメラの表示倍率（ステージ px に対する描画倍率）                |
+| `W_S_CAMERA_PAN`                            | `true`                                       | S1–S4  | 選択値 / chosen   | W/S でカメラパンを有効化                                                  |
+| `GRID_CELL_PX`                              | `40`                                         | S1–S4  | 選択値 / chosen   | メモリグリッドのセル px                                                   |
+| `GRID_MIN_X`                                | `-4000`                                      | S1–S4  | 選択値 / chosen   | メモリグリッド最小 X                                                      |
+| `GRID_MAX_X`                                | `6000`                                       | S1–S4  | 選択値 / chosen   | メモリグリッド最大 X                                                      |
+| `GRID_MIN_Y`                                | `-4000`                                      | S1–S4  | 選択値 / chosen   | メモリグリッド最小 Y                                                      |
+| `GRID_MAX_Y`                                | `4000`                                       | S1–S4  | 選択値 / chosen   | メモリグリッド最大 Y                                                      |
+| `MODEL_CANVAS_SIZE_PX`                      | `180`                                        | S1–S4  | 選択値 / chosen   | 3D キャラクター描画用キャンバスの辺長 px                                  |
+| `MODEL_YAW_RAD`                             | `0`                                          | S1–S4  | 選択値 / chosen   | カメラ正面表示の Y 軸回転角 rad（`+Z` 正面をカメラ向きへ揃える）          |
+| `MODEL_MAX_COMPRESSION_OFFSET`              | `0.18`                                       | S1     | 選択値 / chosen   | 接地圧縮時の `UpperRig` 最大沈み込み量（モデル単位）                      |
 
 ## 実装メモ
 

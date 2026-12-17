@@ -1,4 +1,9 @@
-import { TERRAIN_MIN_EDGE_PX } from "../../lib/pogo/constants";
+import {
+  PLAYER_HEIGHT,
+  PLAYER_WIDTH,
+  TERRAIN_MIN_EDGE_PX,
+  TIP_RADIUS,
+} from "../../lib/pogo/constants";
 import { clamp, type Point2D } from "../../lib/pogo/coords";
 import type { TerrainPolyline } from "../../lib/pogo/simulate-types";
 
@@ -26,10 +31,10 @@ export const RIGHT_WALL_INNER_X = 4320;
 export const RIGHT_WALL_OUTER_X = STAGE_WIDTH;
 export const WALL_TOP_Y = 0;
 
-export const BODY_WIDTH = 18;
-export const BODY_HEIGHT = 44;
+export const BODY_WIDTH = PLAYER_WIDTH;
+export const BODY_HEIGHT = PLAYER_HEIGHT;
 export const STICK_WIDTH = 6;
-export const TIP_SIZE = 10;
+export const TIP_SIZE = TIP_RADIUS * 2;
 
 function dedupeAdjacent(
   points: ReadonlyArray<Point2D>,

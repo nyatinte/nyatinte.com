@@ -84,6 +84,7 @@ export const TERRAIN_MIN_EDGE_PX = 2;
 export const KILL_PLANE_MARGIN = 80;
 export const CAMERA_PAN_SPEED = 420;
 export const CAMERA_PAN_LIMIT = 320;
+export const CAMERA_ZOOM = 0.6;
 export const W_S_CAMERA_PAN = true;
 
 export const GRID_CELL_PX = 40;
@@ -92,8 +93,6 @@ export const GRID_MAX_X = 6000;
 export const GRID_MIN_Y = -4000;
 export const GRID_MAX_Y = 4000;
 
-export const MODEL_VISUAL_HEIGHT_PX =
-  BODY_TO_TIP_PX + PLAYER_HEIGHT / 2 + TIP_RADIUS;
 export const MODEL_CANVAS_SIZE_PX = 180;
 export const MODEL_YAW_RAD = 0;
 export const MODEL_MAX_COMPRESSION_OFFSET = 0.18;

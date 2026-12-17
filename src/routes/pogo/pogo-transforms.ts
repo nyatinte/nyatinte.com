@@ -72,5 +72,5 @@ export function applyTransforms(
     viewportHeight: rig.viewport.clientHeight,
     viewportWidth: rig.viewport.clientWidth,
   });
-  rig.world.style.transform = `translate3d(${view.offsetX}px, ${view.offsetY}px, 0)`;
+  rig.world.style.transform = `translate3d(${view.offsetX}px, ${view.offsetY}px, 0) scale(${view.zoom})`;
 }

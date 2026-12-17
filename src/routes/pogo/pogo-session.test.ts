@@ -6,7 +6,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { TIP_RADIUS } from "../../lib/pogo/constants";
+import { createCameraState } from "../../lib/pogo/camera";
+import { CAMERA_ZOOM, TIP_RADIUS } from "../../lib/pogo/constants";
 import type { PogoRenderer3D } from "../../lib/pogo/renderer-3d";
 import type {
   PogoSimulation,
@@ -26,6 +27,7 @@ vi.mock("../../lib/pogo/renderer-3d", () => ({
 
 import { startPogoSession, type PogoSessionCallbacks } from "./pogo-session";
 import {
+  applyTransforms,
   formatCanvas3dTransform,
   type PogoRigElements,
 } from "./pogo-transforms";
@@ -104,6 +106,7 @@ describe("pogo-session ライフサイクルと3D初期配置", () => {
   afterEach(() => {
     globalThis.requestAnimationFrame = originalRaf;
     globalThis.cancelAnimationFrame = originalCaf;
+    vi.unstubAllGlobals();
   });
 
   it("dispose 後に物理読み込みが失敗しても onLoadFailed を呼ばない", async () => {
@@ -195,5 +198,40 @@ describe("pogo-session ライフサイクルと3D初期配置", () => {
     });
     await flushMicrotasks();
     dispose();
+  });
+
+  it("applies default camera zoom and zoomed centering transform to world element", () => {
+    vi.stubGlobal("window", {
+      matchMedia: () => ({ matches: false }),
+    });
+    const rig = createRigStub();
+    const bodyPos = { angleRad: 0, x: SPAWN.x, y: SPAWN.y - 51 };
+    const camera = createCameraState(bodyPos);
+    const snapshot: PogoSnapshot = {
+      body: bodyPos,
+      boostLaunchCount: 0,
+      boostReady: false,
+      boostSpark: null,
+      fixedStepHz: 120,
+      grounded: true,
+      ouch: false,
+      physicsStepCount: 0,
+      reachedGoal: false,
+      resetCount: 0,
+      respawns: 0,
+      tip: { angleRad: 0, x: SPAWN.x, y: SPAWN.y - TIP_RADIUS },
+    };
+
+    applyTransforms(rig, camera, new Set(), snapshot, 0);
+
+    const expectedOffsetX = Math.round(
+      rig.viewport.clientWidth / 2 - bodyPos.x * CAMERA_ZOOM,
+    );
+    const expectedOffsetY = Math.round(
+      rig.viewport.clientHeight / 2 - bodyPos.y * CAMERA_ZOOM,
+    );
+    expect(rig.world.style.transform).toBe(
+      `translate3d(${expectedOffsetX}px, ${expectedOffsetY}px, 0) scale(${CAMERA_ZOOM})`,
+    );
   });
 });
