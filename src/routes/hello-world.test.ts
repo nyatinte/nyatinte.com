@@ -778,3 +778,42 @@ test("GET /slides とサンプルデッキが 200、存在しないデッキが 
   const missing = await fetch(new URL("/slides/nope", targetUrl));
   expect(missing.status).toBe(404);
 });
+
+test("スライド一覧と各デッキに OGP サムネイルを出す", async () => {
+  const paths = [
+    "/slides",
+    "/slides/llm-type-safe-tips",
+    "/slides/ai-shopping-kentei",
+    "/slides/pogostuck",
+  ];
+  for (const path of paths) {
+    const body = await fetch(new URL(path, targetUrl)).then((response) =>
+      response.text(),
+    );
+    expect(body, path).toContain('property="og:title"');
+    expect(body, path).toContain('property="og:description"');
+    expect(body, path).toContain('property="og:image"');
+    expect(body, path).toContain('name="twitter:card"');
+    expect(body, path).toContain('content="summary_large_image"');
+    expect(body, path).toContain('name="twitter:image"');
+  }
+
+  for (const deck of [
+    "llm-type-safe-tips",
+    "ai-shopping-kentei",
+    "pogostuck",
+  ]) {
+    const body = await fetch(new URL(`/slides/${deck}`, targetUrl)).then(
+      (response) => response.text(),
+    );
+    const imageUrl = new URL(body.match(ogImagePattern)?.[1] ?? "");
+    expect(imageUrl.pathname, deck).toBe(`/slides/${deck}/og.png`);
+    const response = await fetch(new URL(imageUrl.pathname, targetUrl));
+    const image = new DataView(await response.arrayBuffer());
+    expect(response.status, deck).toBe(200);
+    expect(response.headers.get("content-type"), deck).toContain("image/png");
+    expect(image.getUint32(0), deck).toBe(0x89_50_4e_47);
+    expect(image.getUint32(16), deck).toBe(1200);
+    expect(image.getUint32(20), deck).toBe(630);
+  }
+});

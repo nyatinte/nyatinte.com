@@ -13,9 +13,8 @@
 
   let {
     component: Deck,
-    title,
     deckId = "",
-  }: { component: Component; title: string; deckId?: string } = $props();
+  }: { component: Component; deckId?: string } = $props();
 
   let viewport: HTMLDivElement | undefined = $state();
   let stage: HTMLDivElement | undefined = $state();
@@ -328,10 +327,6 @@
     void goto(url, { replace: true, shallow: true, state: page.state });
   });
 </script>
-
-<svelte:head>
-  <title>{title} | nyatinte.com</title>
-</svelte:head>
 
 <svelte:window
   onclick={onWindowClick}
