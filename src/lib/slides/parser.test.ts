@@ -54,6 +54,8 @@ test.each([
   "scene",
   "refs",
   "flow",
+  "number",
+  "sequence",
 ])("layout: %s を読み取って本文から取り除く", (layout) => {
   const slides = splitSlides(`layout: ${layout}\n\n# heading`);
 
@@ -146,4 +148,21 @@ test("知らないアイコン名はエラーになる", () => {
   expect(() => decorateSlideMarkdown(":i-not-an-icon:")).toThrow(
     "Unknown slide icon: not-an-icon",
   );
+});
+
+test("sequence ブロックはシーケンス図の HTML になり、ラベルの記法も描画できる", () => {
+  const html = transformSlideMarkdown(
+    [
+      "layout: sequence",
+      "",
+      "# 流れ",
+      "",
+      "```sequence",
+      "きなこ -> Link: :i-lock: 作成",
+      "```",
+    ].join("\n"),
+  );
+  expect(html).toContain('<div class="sequence" style="--sequence-lanes: 2">');
+  expect(renderSlideDecorations(html)).toContain('data-icon="lock"');
+  expect(html).not.toContain("```");
 });

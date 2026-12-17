@@ -1,5 +1,6 @@
 import { splitFrontmatter } from "../log/frontmatter";
 import { assertSlideIcon, renderSlideIcon } from "./icons";
+import { parseSequence, renderSequence } from "./sequence";
 
 export const SLIDE_LAYOUTS = [
   "title",
@@ -11,6 +12,7 @@ export const SLIDE_LAYOUTS = [
   "refs",
   "flow",
   "number",
+  "sequence",
 ] as const;
 
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];
@@ -30,6 +32,8 @@ const iconEnd = "\uE001";
 const highlightStart = "\uE002";
 const highlightEnd = "\uE003";
 const iconMarkerPattern = /\uE000([a-z0-9-]+)\uE001/gu;
+const sequenceFenceStart = /^```sequence\s*$/u;
+const sequenceFenceEnd = /^```\s*$/u;
 const inlineCodePattern = /(`+)[^`]*?\1/gu;
 
 interface OpenFence {
@@ -154,6 +158,35 @@ export function decorateSlideMarkdown(markdown: string) {
     .join("\n");
 }
 
+export function renderSequenceBlocks(markdown: string) {
+  const output: Array<string> = [];
+  let body: Array<string> | null = null;
+  for (const line of markdown.split("\n")) {
+    if (body) {
+      if (sequenceFenceEnd.test(line)) {
+        output.push(
+          "",
+          renderSequence(parseSequence(body.join("\n")), decorateText),
+          "",
+        );
+        body = null;
+      } else {
+        body.push(line);
+      }
+      continue;
+    }
+    if (sequenceFenceStart.test(line)) {
+      body = [];
+      continue;
+    }
+    output.push(line);
+  }
+  if (body) {
+    throw new Error("Unclosed sequence block");
+  }
+  return output.join("\n");
+}
+
 export function transformSlideMarkdown(source: string) {
   const split = splitFrontmatter(source);
   const body = split ? split.body : source;
@@ -161,7 +194,7 @@ export function transformSlideMarkdown(source: string) {
   const sections = slides
     .map(
       ({ layout, markdown }, index) =>
-        `<section class="slide" data-layout="${layout}" data-page="${index + 1}" data-total="${slides.length}">\n\n${decorateSlideMarkdown(markdown)}\n\n</section>`,
+        `<section class="slide" data-layout="${layout}" data-page="${index + 1}" data-total="${slides.length}">\n\n${renderSequenceBlocks(decorateSlideMarkdown(markdown))}\n\n</section>`,
     )
     .join("\n\n");
   return split

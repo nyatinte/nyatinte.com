@@ -6,16 +6,12 @@
   import "./viewer.css";
   import "./layouts.css";
   import { flushSync, onMount, type Component } from "svelte";
-  import { replaceState } from "$app/navigation";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import type { SlideTheme } from "./decks";
   import { moveSlidePosition, type SlideDirection } from "./navigation";
 
-  let {
-    component: Deck,
-    theme,
-    title,
-  }: { component: Component; theme: SlideTheme; title: string } = $props();
+  let { component: Deck, title }: { component: Component; title: string } =
+    $props();
 
   let viewport: HTMLDivElement | undefined = $state();
   let stage: HTMLDivElement | undefined = $state();
@@ -43,10 +39,37 @@
   }
 
   function countSteps(slide: HTMLElement) {
+    if (slide.dataset.layout === "sequence") {
+      return slide.querySelectorAll(".sequence-message").length;
+    }
     if (slide.dataset.layout !== "flow") {
       return 0;
     }
     return Math.max(slide.querySelectorAll(":scope > ul > li").length - 1, 0);
+  }
+
+  function updateSequence(slide: HTMLElement, activeStep: number | null) {
+    const container = slide.querySelector<HTMLElement>(".sequence");
+    if (container) {
+      if (activeStep === null) {
+        delete container.dataset.step;
+      } else {
+        container.dataset.step = String(activeStep);
+      }
+    }
+    const messages = slide.querySelectorAll<HTMLElement>(".sequence-message");
+    for (const [index, message] of messages.entries()) {
+      if (activeStep === null) {
+        delete message.dataset.state;
+        continue;
+      }
+      message.dataset.state =
+        index < activeStep - 1
+          ? "done"
+          : index === activeStep - 1
+            ? "current"
+            : "todo";
+    }
   }
 
   function prefersReducedMotion() {
@@ -151,6 +174,40 @@
     }
   }
 
+  function isNode(target: EventTarget | null): target is Node {
+    return target !== null && "nodeType" in target;
+  }
+
+  function isElement(target: EventTarget | null): target is Element {
+    return isNode(target) && target.nodeType === Node.ELEMENT_NODE;
+  }
+
+  function onWindowClick(event: MouseEvent) {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+    if (
+      !viewport ||
+      !isNode(event.target) ||
+      !viewport.contains(event.target)
+    ) {
+      return;
+    }
+    if (isElement(event.target) && event.target.closest("a, button")) {
+      return;
+    }
+    if (window.getSelection()?.toString()) {
+      return;
+    }
+    go(1);
+  }
+
   onMount(() => {
     updateScale();
   });
@@ -178,6 +235,9 @@
       if (slide.dataset.layout === "flow") {
         updateFlow(slide, active ? currentStep : null);
       }
+      if (slide.dataset.layout === "sequence") {
+        updateSequence(slide, active ? currentStep : null);
+      }
     }
   });
 
@@ -191,7 +251,7 @@
       return;
     }
     url.searchParams.set("page", value);
-    void replaceState(url, page.state);
+    void goto(url, { replace: true, shallow: true, state: page.state });
   });
 </script>
 
@@ -199,10 +259,14 @@
   <title>{title} | nyatinte.com</title>
 </svelte:head>
 
-<svelte:window onkeydown={onKeydown} onresize={updateScale} />
+<svelte:window
+  onclick={onWindowClick}
+  onkeydown={onKeydown}
+  onresize={updateScale}
+/>
 <svelte:document onfullscreenchange={onFullscreenChange} />
 
-<div class="slide-viewer" bind:this={viewport} data-theme={theme}>
+<div class="slide-viewer" bind:this={viewport}>
   <div
     class="slide-stage"
     bind:this={stage}

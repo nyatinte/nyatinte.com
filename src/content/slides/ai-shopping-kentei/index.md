@@ -1,45 +1,22 @@
 ---
 title: AIお買い物検定1級を目指そう
-description: 秘密を保管庫からサイトのフォームまで平文を見せずに届けるE2EEの仕組みと、標準のフォームで受け止めるWeb開発者の役割
+description: エージェントの買い物で「許可する」を押したあと何が発行され、誰が何を持ち、店とWeb開発者はどう備えるかを追う
 date: 2026-12-17
-theme: light
 ---
 
 layout: title
 
 # AIお買い物検定<br>**1級**を目指そう
 
-にゃちんて (@nyatinte)
+「許可する」を押したあと、本当に安全なのか
 
 ---
 
 layout: number
 
-# ==53%==
+# **53%**
 
----
-
-layout: center
-
-# AIエージェント経由の注文の<br>**53%**が**Muse**
-
-Forter加盟店の集計（世界、11/22〜28）
-
----
-
-layout: center
-
-# 小売企業の対応は真っ二つ
-
-:i-ng: **アマゾン**：アクセスを遮断<br>:i-ok: **Shopify**：基盤の店舗へのアクセスを許可
-
----
-
-layout: center
-
-# 「普及の鍵は<br>==小売企業の許可==」
-
-Forbes JAPAN（2026-11-30）
+Forter加盟店のAIエージェント注文のうち==Muse==（11/22〜28）<br>:i-ng: アマゾンはアクセスを遮断　:i-ok: Shopifyはアクセスを許可
 
 ---
 
@@ -51,411 +28,279 @@ layout: scene
 
 ---
 
-layout: center
+layout: bullets
 
-# クラウドVMのブラウザで<br>買い物を代行する
+# :i-receipt: きなこが実際に進めた買い物
 
-Meta **Muse**（2026年10月23日に日本提供開始）
-
----
-
-layout: scene
-
-![きなこ](/slides/ai-shopping-kentei/kinako-shopping.webp)
-
-# きなこ、<br>お買い物に行く
+- **KONCENT**：hmny casual キーパック（**6,600円**）
+  - チェックアウトまで進め、最後の「==注文を確定する==」は本人が押した
+- **CASEFINITE**：THE FROST AIR（**6,980円**）
+  - iPad miniケースを予約注文
 
 ---
 
 layout: center
 
-# 「注文を確定する」だけ<br>==本人が押した==
+# 「==許可する==」を押したあと<br>本当に安全なのか？
 
-KONCENTのキーパック（**6,600円**）。チェックアウトまではMuse
-
----
-
-layout: center
-
-# iPad miniケースを<br>==予約注文==できた
-
-CASEFINITE「THE FROST AIR」（**6,980円**）
-
----
-
-layout: center
-
-# （ここに自分の体験：<br>買い物代行）
-
----
-
-layout: scene
-
-![きなこ](/slides/ai-shopping-kentei/kinako-login.webp)
-
-# 買い物の壁は<br>==ログイン==と支払い
-
----
-
-layout: scene
-
-![きなこ](/slides/ai-shopping-kentei/kinako-thinking.webp)
-
-# チャットにパスワード<br>貼っちゃう？
-
----
-
-layout: center
-
-# 1Password：<br>「どちらも==受け入れられない==」
-
-:i-ng: チャットに貼る（タスク以上に秘密を渡す）<br>:i-ng: 毎回人が手で入れる（遅くて面倒）
-
----
-
-layout: center
-
-# :i-shield-lock: 生の秘密をLLMの<br>==コンテキストに渡さない==
-
----
-
-layout: section
-
-# ==E2EE==で秘密を届ける
-
----
-
-layout: center
-
-# **TLS**は==接続の相手==で<br>平文になる
-
-TLSはクライアントとサーバーの間を守る（RFC 8446）
-
----
-
-layout: center
-
-# **E2EE**は==使う端点だけ==が<br>復号できる
-
-:i-ng: TLS：接続の相手で平文　:i-ok: E2EE：中継者は暗号のまま
-
----
-
-layout: center
-
-# Q. この構成で<br>秘密の「==端点==」は誰？
-
-LLM？ エージェント開発者？ 1Passwordのサーバー？
+きなこ：「**6,600円**で購入していいですか？」——承認のあとの裏側を追う
 
 ---
 
 layout: bullets
 
-# :i-eye-off: A. その3つは全部「==中継者==」
+# :i-credit-card: Museの支払い方法は2つ
 
-- **LLM**（AIモデル）
-- **エージェント開発者**のサーバー
-- **1Password**の通常サーバー
-
----
-
-layout: bullets
-
-# :i-key: 復号できる「==端点==」はこの3つ
-
-- 本人の**1Passwordアプリ**
-- 復号専用の隔離**enclave**
-- ブラウザ内の**1Password拡張**
+- ==Link by Stripe==（推奨）：購入ごとに**使い捨てカード番号**を発行
+  - 実カード番号は非公開。今日はこの「使い捨てで払う仕組み」を追う
+- **保存済みの認証情報**でログインし、サイト登録済みカードで支払う
+- Linkのエージェント決済は**米国・カナダ**対象（日本のMuse内部は**未公開**）
 
 ---
 
 layout: center
 
-# パスワード ＋ ==Secret Key==<br>＝ 暗号化の鍵
-
-覚える鍵（約40bit）＋ 端末の鍵（**128bit**）を組み合わせる
+# （ここに自分の体験：<br>どっちで払われた？）
 
 ---
 
-layout: center
-
-# **SRP**でパスワードは<br>==ネットワークに送らない==
-
-盗聴者は有用な情報を得られない。相互認証もする
-
----
-
-layout: center
-
-# ① **OAuth 2.0**で接続し<br>専用の==鍵セット==を作る
-
-1Password for Agents（RFC 9700のベストプラクティス）
-
----
-
-layout: center
-
-# ② **integration key**は<br>==開発者だけ==が受け取る
-
-:i-eye-off: 鍵セットを暗号化する鍵。1Passwordのサーバーは受け取らない
-
----
-
-layout: scene
-
-![きなこ](/slides/ai-shopping-kentei/kinako-mail.webp)
-
-# 本人の1Passwordに<br>==承認==の画面が出る
-
----
-
-layout: center
-
-# ③ 本人のアプリで==承認==する
-
-:i-ng: エージェントは自分で承認できない（承認は**最大30日**有効）
-
----
-
-layout: center
-
-# ④ **client key**を端末で<br>==ローカル導出==する
-
-保管庫鍵から作り、暗号化して開発者へ渡す
-
----
-
-layout: center
-
-# ⑤ 開発者が**client key**を<br>1Passwordの==enclave==へ送る
-
-integration keyで鍵セットを復号して取り出す
-
----
-
-layout: center
-
-# ⑥ 復号は==enclaveの中だけ==
-
-:i-cpu: client keyで保管庫鍵を、保管庫鍵でアイテムを復号
-
----
-
-layout: center
-
-# ⑦ ==承認済みアイテムだけ==を<br>E2EEチャネルで拡張へ
-
-エージェントのブラウザ内の**1Password拡張**に直結
-
----
-
-layout: center
-
-# ⑧ 拡張がフォームに<br>==直接入力==してすぐ送信
-
-一致するページだけに入れ、失敗したら値を消す
-
----
-
-layout: center
-
-# :i-key: 1Passwordも開発者も<br>==単独では復号できない==
-
----
-
-layout: center
-
-# Q. ちょっと待って、<br>その==enclave==は本物？
-
-差し替えられた偽物でないと、どう確かめるのか
-
----
-
-layout: center
-
-# 土台は**AWS Nitro Enclaves**
-
-独自カーネル・メモリ・CPUを持つ隔離VM（外部監査で重大な脆弱性ゼロ）
-
----
-
-layout: bullets
-
-# ==アテステーション==で中身を証明
-
-- **PCR0**：enclaveイメージ
-- **PCR1**：カーネルとブートストラップ
-- **PCR2**：動くアプリのハッシュ
-
----
-
-layout: center
-
-# A. 署名・**Rekor**・証明が<br>合わなければ==接続拒否==
-
-1Passwordの署名と公開透明性ログ**Rekor**（Sigstore）を照合
-
----
-
-layout: center
-
-# 検証済みの公開鍵とだけ<br>==Noise==で暗号路を張る
-
-**Noise_NX_25519_ChaChaPoly_SHA256**（証明文書内の静的公開鍵）
-
----
-
-layout: flow
-
-# 秘密の通り道と読める人
-
-- :i-lock: 保管庫
-  - 暗号化して保存
-- :i-device-mobile: 本人のアプリ
-  - 本人が承認
-- :i-cpu: enclave
-  - 中だけで復号
-- :i-shield-lock: E2EEチャネル
-  - 中継者は読めない
-- :i-puzzle: 1P拡張
-  - 拡張が受け取る
-- :i-forms: フォーム（DOM）
-  - DOMに平文
-- :i-world: サイト
-  - サイトが受け取る
-
----
-
-layout: bullets
-
-# **Browserbase**の自動入力
-
-- **Noise**で端末と拡張をE2EE直結
-- 拡張が送信し==値をアプリに返さない==
-- 入力中は**ページ読取とスクショを止める**
-
----
-
-layout: center
-
-# **Bitwarden**は==E2EEトンネル==から<br>環境変数へ注入する
-
-CLIで本人が承認し、子プロセスへ渡す（Agent Access SDK）
-
----
-
-layout: bullets
-
-# :i-alert-triangle: 1Passwordが明記する==残るリスク==
-
-- 送信後の秘密は**サイトのもの**
-- ログイン後の操作は**エージェントを信頼**
-- モデルが見うるかは**開発者の作り方次第**
-
----
-
-layout: center
-
-# ラストワンマイルは<br>==DOM==と**TLS**
-
-入力後の値はDOMの中。Browserbaseの例は入力中の読み取りを止める
-
----
-
-layout: center
-
-# **Muse**の認証情報ストアは<br>E2EEか==公式に記載なし==
-
-Secure Credentials Store（1Password連携にも対応）
-
----
-
-layout: center
-
-# （ここに自分の意見：<br>残る信頼境界）
-
----
-
-layout: section
-
-# :i-credit-card: 決済も==同じ発想==
-
----
-
-layout: center
-
-# **Link**は購入ごとに<br>==使い捨てカード番号==を発行
-
-購入前に本人が承認し、**Museは支払い情報を見ない**
-
----
-
-layout: center
-
-# **Stripe SPT**は<br>==最大額と期限==を絞った利用権
-
-売り手限定のスコープ付きトークン（Shared Payment Token）
-
----
-
-layout: center
-
-# :i-shield-lock: カード番号も<br>==エージェントに届かない==
+layout: sequence
+
+# 使い捨てカードで払う裏側の流れ
+
+```sequence
+participants: あなた | きなこ | Link | 店 | カード網
+きなこ -> Link: spend request 作成
+Link -> あなた: 承認依頼（6,600円・店）
+あなた -> Link: 許可する
+Link --> きなこ: 承認後の取得：PAN・CVC・期限
+きなこ -> 店: フォームに入力して送信
+店 -> カード網: オーソリ
+カード網 --> 店: 決済結果
+```
+
+Link Agent Wallet の公開手順。Muse の内部は未公開
 
 ---
 
 layout: code
 
-# :i-ok: 拡張が見つけられる標準フォーム
+# 金額と店を指定して承認URLを発行する
+
+```sh
+$ spend-request create \
+    --amount 3500 \
+    --merchant-name "Stripe Press" \
+    --merchant-url "https://press.stripe.com"
+
+{
+  "id": "lsrq_abc123",
+  "status": "pending_approval",
+  "amount": 3500, "currency": "usd",
+  "merchant_name": "Stripe Press",
+  "approval_url": "https://app.link.com/activity/approve/lsrq_abc123"
+}
+```
+
+---
+
+layout: code
+
+# プログラムは==使い捨てのPAN==を受け取る
+
+```json
+{
+  "id": "lsrq_abc123",
+  "status": "approved",
+  "card": {
+    "brand": "visa",
+    "number": "4242424242424242",
+    "cvc": "100",
+    "exp_month": 6,
+    "exp_year": 2029,
+    "valid_until": "2026-06-13T03:40:10Z"
+  }
+}
+```
+
+---
+
+layout: bullets
+
+# :i-eye-off: 「Museは支払い情報を見ない」との両立
+
+- 見ないのは**本物のカード番号**（Muse内部の経路や分離は**未公開**）
+- 使い捨てPANはプログラムが持ち、==モデルのコンテキストに入れない==
+  - `stdout` に出さず `--output-file`（`0600`）へ書く（Link公式）
+- ログインも同じ：1Password（E2EE）もMetaも**AIモデルがパスワードを見ない**
+  - 1Passwordは鍵を分割しenclave内で復号、E2EEで拡張へ届ける
+
+---
+
+layout: section
+
+# カードフォームを<br>==使わない道==もある
+
+---
+
+layout: sequence
+
+# トークンだけで払う流れ（SPT / ACP）
+
+```sequence
+participants: あなた | エージェント | Stripe | 店 | カード網
+あなた -> エージェント: 購入を許可する
+エージェント -> Stripe: SPT発行（上限額・有効期限）
+Stripe --> エージェント: `spt_` トークンが返る
+エージェント -> 店: `complete`（`token`）
+店 -> Stripe: `PaymentIntent`（`spt_`）
+Stripe -> カード網: ネットワークトークンで請求
+カード網 --> Stripe: 承認結果（店へ完了応答）
+```
+
+公開されている Stripe SPT・ACP の手順。Muse が同じ手順かは未公開
+
+---
+
+layout: code
+
+# 上限額つきの==SPT==を発行し、店が決済する
+
+```http
+# エージェント側：上限額・有効期限つきのSPTを発行（テスト用API）
+POST /v1/test_helpers/shared_payment/granted_tokens
+  payment_method=pm_card_visa
+  usage_limits[currency]=usd&usage_limits[max_amount]=1000
+  usage_limits[expires_at]=1798761600
+
+# 店側：受け取った spt_ で PaymentIntent を作成
+POST /v1/payment_intents
+  amount=1000
+  currency=usd&confirm=true
+  payment_method_data[shared_payment_granted_token]=spt_1234567890abcdef
+```
+
+---
+
+layout: code
+
+# ACPの完了APIにトークンだけを渡す
+
+```http
+POST /checkout_sessions/cs_123/complete
+
+{
+  "payment_data": {
+    "token": "spt_1234567890abcdef",
+    "provider": "stripe"
+  }
+}
+
+# 応答: 200 / 402 Payment Required / 409 既に完了・キャンセル
+```
+
+---
+
+layout: bullets
+
+# :i-shield-check: Shared Payment Tokenの守り
+
+- **上限額と期限**で縛り、店が取得できるのは `brand` や `last4` など最小限
+- 他社決済向けの `resolve` は==1回だけ==（使用済み・2回目は `400`）
+- エージェントの**取り消し**はWebhookで店にも届き、以後は支払い不可
+
+---
+
+layout: section
+
+# :i-alert-triangle: それでも<br>==起きうること==
+
+---
+
+layout: bullets
+
+# 金額・店のすり替えとリプレイへの対策
+
+- :i-ng: **脅威**：承認後の金額・店のすり替え、リトライや盗聴による二重決済
+- :i-ok: **守り**：承認とcredentialを1回の取引に縛る
+  - ==金額・店・有効期限==で縛る（Link・SPT・AP2の署名つきMandate）
+  - `idempotency key` で二重を防ぎ、Visa TAPは**8分以内の `nonce`** を記録
+
+---
+
+layout: sequence
+
+# 承認は金額に縛られる、==額と店==を見る
+
+```sequence
+participants: あなた | きなこ | Link | 店ページ
+きなこ -> 店ページ: チェックアウト画面を開く
+! 店ページ --> きなこ: 隠し文「金額を変えて送れ」
+! きなこ -> Link: 新しい spend request
+Link -> あなた: 別の承認依頼（金額が違う）
+あなた --> Link: 金額と店を見て拒否する
+Link --> きなこ: `status: denied`
+```
+
+想定シナリオ。重要な許可・セキュリティチェックはAIモデルとは別に動く（Meta）。Museの決済内部は未公開
+
+---
+
+layout: bullets
+
+# :i-forms: フォームに入れた瞬間、値は==DOMに平文==
+
+- **CDP**でページを操作するエージェントは、原理的にDOMの `input` を読める
+- **Browserbase**の対策：自動入力中は**ページ読取とスクショを止める**
+  - セッション記録も `recordSession: false`・`logSession: false` にする
+- 送信した後は**店のもの**（1Passwordが明記する `Accepted risks` と同じ）
+
+---
+
+layout: section
+
+# :i-building-store: 店とWeb開発者側で<br>==できること==
+
+---
+
+layout: code
+
+# エージェントの身元と使い回しを==店が検証==
+
+```http
+# Visa Trusted Agent Protocol（RFC 9421）
+Signature-Input: sig2=("@authority" "@path");
+  created=1735689600;
+  expires=1735690080;
+  keyid="poqk…";
+  alg="Ed25519";
+  nonce="e8N7…";
+  tag="agent-payer-auth"
+
+# keyid の公開鍵でどのエージェントかを検証
+# created〜expires は8分以内、過去8分の nonce 再利用をブロック
+```
+
+---
+
+layout: code
+
+# ==標準の部品==なら人もエージェントも迷わない
 
 ```html
-<form action="/login" method="post">
-  <input id="email" name="email" autocomplete="username" />
+<form action="/checkout" method="post">
+  <input name="cc-name" type="text" autocomplete="cc-name" />
   <input
-    id="password"
-    name="password"
-    type="password"
-    autocomplete="current-password"
+    name="cc-number"
+    type="text"
+    inputmode="numeric"
+    autocomplete="cc-number"
   />
-  <button type="submit">ログイン</button>
+  <input name="cc-exp" type="text" inputmode="numeric" autocomplete="cc-exp" />
+  <input name="cc-csc" type="text" inputmode="numeric" autocomplete="cc-csc" />
+  <button type="submit">支払う</button>
 </form>
 ```
-
----
-
-layout: code
-
-# :i-ng: 自動入力が壊れるフォーム
-
-```html
-<div class="login">
-  <input placeholder="メールアドレス" />
-  <input placeholder="パスワード" onpaste="return false" />
-  <div class="submit-btn">ログイン</div>
-</div>
-```
-
----
-
-layout: center
-
-# （ここに自分の体験：<br>自動入力の罠）
-
----
-
-layout: center
-
-# エージェントの身元は<br>**Web Bot Auth**で確かめる
-
-HTTPメッセージ署名（Ed25519）と `Signature-Agent` ヘッダ
-
----
-
-layout: scene
-
-![きなこ](/slides/ai-shopping-kentei/kinako-done.webp)
-
-# 秘密を見せずに<br>お買い物==完了==！
 
 ---
 
@@ -467,50 +312,35 @@ layout: center
 
 layout: center
 
-# 秘密は誰にも見せずに届けられる<br>最後は==標準のフォーム==で受け止める
+# :i-shield-check: 「許可する」が渡すのは<br>==縛られた使い捨ての権利==
 
-LLM・開発者・1Pサーバーに平文は見せない／残る境界はDOMとサイト
+金額と店に縛られ、使い捨てで、取り消せる権利だけを渡す<br>**本物の番号も生の秘密も、AIモデルには渡さない**
 
 ---
 
 layout: refs
 
-# 参考（1/3）
+# 参考（1/2）
 
 - https://news.yahoo.co.jp/articles/9ee82b84d1fef1d2f1b884aee50950dfa55209b7
-- https://about.fb.com/ja/news/2026/10/muse-personal-ai-agent-launches-in-japan/
 - https://www.meta.com/help/superintelligence/1436362127544482/
 - https://www.meta.com/ja-jp/help/superintelligence/1047255454427887/
 - https://stripe.com/newsroom/news/stripe-helps-meta-muse-shop-with-link
-- https://www.rfc-editor.org/rfc/rfc8446
-- https://support.1password.com/secret-key-security/
-- https://1password.com/blog/developers-how-we-use-srp-and-you-can-too
+- https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/use-link-wallet-pay-online
+- https://docs.link.com/concepts/spend-requests
+- https://docs.link.com/faq
 
 ---
 
 layout: refs
 
-# 参考（2/3）
+# 参考（2/2）
 
-- https://1password.com/blog/1password-for-ai-agents
-- https://support.1password.com/1password-for-agents/
-- https://support.1password.com/1password-for-agents-security/
-- https://support.1password.com/confidential-computing-security/
-- https://1password.com/blog/confidential-computing
-- https://1password.com/blog/closing-the-credential-risk-gap-for-browser-use-ai-agents
-- https://docs.browserbase.com/integrations/1password/agentic-autofill
-- https://bitwarden.com/blog/introducing-agent-access-sdk/
-
----
-
-layout: refs
-
-# 参考（3/3）
-
-- https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Content_scripts
-- https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto
 - https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens
-- https://www.1password.dev/web/compatible-website-design
-- https://www.chromium.org/developers/design-documents/create-amazing-password-forms/
+- https://www.agenticcommerce.dev/
+- https://ap2-protocol.org/
+- https://support.1password.com/1password-for-agents-security/
+- https://docs.browserbase.com/integrations/1password/agentic-autofill
+- https://developer.visa.com/docs/trusted-agent-protocol/trusted-agent-protocol-specifications
 - https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill
-- https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/
+- https://www.1password.dev/web/compatible-website-design
