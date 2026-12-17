@@ -14,6 +14,7 @@ import type {
   PogoSnapshot,
 } from "../../lib/pogo/simulate-types";
 import {
+  CHECKPOINT_Y,
   GOAL_SURFACE_Y,
   GOAL_ZONE,
   SPAWN,
@@ -116,11 +117,83 @@ const STAGE_CLIMBS = [
   {
     aimDeg: 32,
     from: { x: 3800, y: 575 },
-    name: "final-goal",
-    padMax: 4310,
+    name: "checkpoint",
+    padMax: 4290,
     padMin: 3950,
     rise: 115,
-    to: { x: 4040, y: GOAL_SURFACE_Y },
+    to: { x: 4040, y: CHECKPOINT_Y },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 4650, y: 760 },
+    name: "pillar-1",
+    padMax: 4980,
+    padMin: 4790,
+    rise: 30,
+    to: { x: 4885, y: 730 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 4920, y: 730 },
+    name: "pillar-2",
+    padMax: 5240,
+    padMin: 5050,
+    rise: 40,
+    to: { x: 5145, y: 690 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 5180, y: 690 },
+    name: "pillar-3",
+    padMax: 5500,
+    padMin: 5310,
+    rise: 40,
+    to: { x: 5405, y: 650 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 5440, y: 650 },
+    name: "pillar-4",
+    padMax: 5760,
+    padMin: 5570,
+    rise: 40,
+    to: { x: 5665, y: 610 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 5700, y: 610 },
+    name: "pillar-exit",
+    padMax: 6000,
+    padMin: 5830,
+    rise: 40,
+    to: { x: 5915, y: 570 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 6820, y: 480 },
+    name: "sky-3",
+    padMax: 7150,
+    padMin: 6960,
+    rise: 110,
+    to: { x: 7055, y: 370 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 7090, y: 370 },
+    name: "sky-4",
+    padMax: 7410,
+    padMin: 7220,
+    rise: 110,
+    to: { x: 7315, y: 260 },
+  },
+  {
+    aimDeg: 30,
+    from: { x: 7350, y: 260 },
+    name: "final-goal",
+    padMax: 7710,
+    padMin: 7490,
+    rise: 100,
+    to: { x: 7600, y: GOAL_SURFACE_Y },
   },
 ] as const;
 
@@ -247,6 +320,51 @@ describe("stage climbs", () => {
       }
     });
   }
+
+  it("crosses the low-ceiling tunnel with tap hops, then climbs out charged", async () => {
+    const start = { x: 5920, y: 570 };
+    const sim = await createPogoSimulation(config(start));
+    try {
+      let snapshot = initialSnapshot(start);
+      let underCeiling = false;
+      let exited = false;
+      for (let step = 0; step < MAX_CLIMB_STEPS * 2 && !exited; step += 1) {
+        const charge = snapshot.tip.x > 6470;
+        underCeiling ||= snapshot.tip.x > 6100 && snapshot.tip.x < 6400;
+        const input = snapshot.grounded
+          ? steerToward(snapshot.body.angleRad, charge ? 28 : 16)
+          : { jump: charge, left: false, right: false };
+        snapshot = sim.step(FIXED_STEP_MS, { ...input, jump: charge });
+        exited =
+          snapshot.grounded &&
+          snapshot.tip.y <= 484 &&
+          snapshot.tip.x >= 6640 &&
+          snapshot.tip.x <= 6950;
+      }
+      expect(underCeiling).toBe(true);
+      expect(exited).toBe(true);
+    } finally {
+      sim.destroy();
+    }
+  });
+
+  it("climbs out of the pillar pit back onto the ledge", async () => {
+    const start = { x: 4810, y: 980 };
+    const sim = await createPogoSimulation(config(start));
+    try {
+      let snapshot = initialSnapshot(start);
+      const input = createClimbInput(-28);
+      let backOnLedge = false;
+      for (let step = 0; step < MAX_CLIMB_STEPS && !backOnLedge; step += 1) {
+        snapshot = sim.step(FIXED_STEP_MS, input(snapshot));
+        backOnLedge =
+          snapshot.grounded && snapshot.tip.y <= 764 && snapshot.tip.x <= 4720;
+      }
+      expect(backOnLedge).toBe(true);
+    } finally {
+      sim.destroy();
+    }
+  });
 
   it("climbs the vertical wall-jump chimney using both walls", async () => {
     const start = { x: 1465, y: 2330 };
