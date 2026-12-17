@@ -115,6 +115,16 @@
     opacity: 0.55;
   }
 
+  .pogo-sky-pines-mid {
+    fill: var(--home-far-ice);
+    opacity: 0.72;
+  }
+
+  .pogo-sky-pines-front {
+    fill: color-mix(in oklab, var(--home-sea) 72%, var(--home-far-ice));
+    opacity: 0.68;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .pogo-sky-cloud {
       animation: none;

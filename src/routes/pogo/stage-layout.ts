@@ -13,7 +13,7 @@ export const START_PAD_Y = 2480;
 export const FLOOR_Y = 2680;
 export const CHECKPOINT_Y = 460;
 export const GOAL_SURFACE_Y = 160;
-export const SPAWN = { x: 280, y: START_PAD_Y } as const;
+export const SPAWN = { x: 460, y: START_PAD_Y } as const;
 export const STAGE_BOUNDS = {
   maxX: 7720,
   maxY: 2680,
