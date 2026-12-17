@@ -175,6 +175,7 @@ describe("pogo-session ライフサイクルと3D初期配置", () => {
       body: { angleRad: 0, x: SPAWN.x, y: SPAWN.y - 51 },
       boostLaunchCount: 0,
       boostReady: false,
+      boostSpark: null,
       fixedStepHz: 120,
       grounded: false,
       ouch: false,

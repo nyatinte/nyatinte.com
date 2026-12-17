@@ -19,6 +19,7 @@ import {
   SPRING_CHARGE_STIFFNESS,
   SPRING_LAUNCH_DAMPING,
   SPRING_LAUNCH_STIFFNESS,
+  TIP_RADIUS,
 } from "./constants";
 import {
   alignmentDegrees,
@@ -79,6 +80,12 @@ function launch(
   state.boostState = launchBoost.nextState;
   if (launchBoost.boosted) {
     state.boostLaunchCount += 1;
+    const tip = rig.tipPose();
+    state.boostSpark = {
+      id: state.boostLaunchCount,
+      x: tip.x - Math.sin(tip.angleRad) * TIP_RADIUS,
+      y: tip.y + Math.cos(tip.angleRad) * TIP_RADIUS,
+    };
   }
   const speedPxPerSec = computeLaunchSpeedPxPerSec({
     boostMinApexM: tune.boostMinApexM,
@@ -278,6 +285,7 @@ export function resetPogo(
   state.impactSpeedPxPerSec = 0;
   state.launchOnRelease = false;
   state.boostState = createBoostState();
+  state.boostSpark = null;
   state.ouchFlashRemainingMs = 0;
   state.jumpTimerMs = 0;
   state.reachedGoal = false;

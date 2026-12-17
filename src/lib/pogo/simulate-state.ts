@@ -1,6 +1,7 @@
 import type { BoostState } from "./boost";
 import { createBoostState } from "./boost";
 import type { Point2D } from "./coords";
+import type { BoostSparkEvent } from "./simulate-types";
 
 export type Phase = "air" | "charging";
 
@@ -14,6 +15,7 @@ export type SimulationState = {
   launchOnRelease: boolean;
   boostState: BoostState;
   boostLaunchCount: number;
+  boostSpark: BoostSparkEvent | null;
   ouchFlashRemainingMs: number;
   jumpTimerMs: number;
   reachedGoal: boolean;
@@ -35,6 +37,7 @@ export function createSimulationState(): SimulationState {
     appliedAngularDegPerSec: 0,
     bonkSpinning: false,
     boostLaunchCount: 0,
+    boostSpark: null,
     boostState: createBoostState(),
     chargeMs: 0,
     compressionPx: 0,

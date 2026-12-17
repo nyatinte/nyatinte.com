@@ -55,6 +55,9 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 | `BOOST_ROTATION_DEGREES`                    | `285`                                        | S4     | レポート値        | ブースト発動の回転閾値 285°                                                       |
 | `BOOST_BURST_PARTICLE_COUNT`                | `12`                                         | S4     | 選択値 / chosen   | ブースト離陸時のバースト火花パーティクル数                                        |
 | `BOOST_BURST_DURATION_MS`                   | `420`                                        | S4     | 選択値 / chosen   | ブースト離陸時のバースト火花表示時間 ms                                           |
+| `BOOST_SPARK_COUNT`                         | `8`                                          | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花パーティクル数                                     |
+| `BOOST_SPARK_LIFETIME_MS`                   | `260`                                        | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花寿命 ms                                            |
+| `BOOST_SPARK_COLOR`                         | `[1, 0.82, 0.1]`                             | S4     | 選択値 / chosen   | 3D 描画のブースト離陸時先端火花色（線形 RGB）                                     |
 | `CHARGED_APEX_M`                            | `5`                                          | S1, S4 | レポート値        | 平地フルチャージの基本到達高 m                                                    |
 | `CHARGED_APEX_PX`                           | `≈ 146.667`                                  | S1, S4 | 選択値 / chosen   | `CHARGED_APEX_M * REPORT_PX_PER_M`                                                |
 | `BOOST_MIN_APEX_M`                          | `7`                                          | S4     | レポート値        | 単発ブーストの最小到達高 m                                                        |

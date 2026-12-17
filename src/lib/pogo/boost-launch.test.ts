@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import { FIXED_STEP_MS, REPORT_PX_PER_M } from "./constants";
+import { FIXED_STEP_MS, REPORT_PX_PER_M, TIP_RADIUS } from "./constants";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
 import type {
@@ -85,6 +85,7 @@ describe("S4 ブースト離陸カウント", () => {
           launches += 1;
         }
         expect(snapshot.boostLaunchCount).toBe(0);
+        expect(snapshot.boostSpark).toBeNull();
         prevGrounded = snapshot.grounded;
       }
       expect(launches).toBeGreaterThanOrEqual(2);
@@ -98,7 +99,9 @@ describe("S4 ブースト離陸カウント", () => {
       let prevGrounded = first.grounded;
       let prevReady = first.boostReady;
       let prevCount = first.boostLaunchCount;
+      let prevTip = first.tip;
       let sawReadyWhileCharging = false;
+      const sparkIds: Array<number> = [];
       let flightIndex = 0;
       let lastSnapshot: PogoSnapshot = first;
 
@@ -116,19 +119,40 @@ describe("S4 ブースト離陸カウント", () => {
         if (snapshot.grounded && snapshot.boostReady) {
           sawReadyWhileCharging = true;
           expect(snapshot.boostLaunchCount).toBe(prevCount);
+          expect(snapshot.boostSpark).toBeNull();
         }
         if (prevGrounded && !snapshot.grounded) {
           flightIndex += 1;
           if (prevReady) {
             expect(snapshot.boostLaunchCount).toBe(prevCount + 1);
             expect(snapshot.boostReady).toBe(false);
+            expect(snapshot.boostSpark).not.toBeNull();
+            expect(snapshot.boostSpark?.id).toBe(snapshot.boostLaunchCount);
+            const expectedX =
+              prevTip.x - Math.sin(prevTip.angleRad) * TIP_RADIUS;
+            const expectedY =
+              prevTip.y + Math.cos(prevTip.angleRad) * TIP_RADIUS;
+            expect(
+              Math.hypot(
+                snapshot.boostSpark!.x - expectedX,
+                snapshot.boostSpark!.y - expectedY,
+              ),
+            ).toBeLessThanOrEqual(1);
+            expect(
+              Math.abs(snapshot.boostSpark!.y - PAD_Y),
+            ).toBeLessThanOrEqual(2);
+            sparkIds.push(snapshot.boostSpark!.id);
           } else {
             expect(snapshot.boostLaunchCount).toBe(prevCount);
+            expect(snapshot.boostSpark).toBeNull();
           }
+        } else {
+          expect(snapshot.boostSpark).toBeNull();
         }
         prevGrounded = snapshot.grounded;
         prevReady = snapshot.boostReady;
         prevCount = snapshot.boostLaunchCount;
+        prevTip = snapshot.tip;
         lastSnapshot = snapshot;
         if (snapshot.boostLaunchCount >= 2) {
           break;
@@ -137,6 +161,7 @@ describe("S4 ブースト離陸カウント", () => {
 
       expect(sawReadyWhileCharging).toBe(true);
       expect(lastSnapshot.boostLaunchCount).toBe(2);
+      expect(sparkIds).toEqual([1, 2]);
     });
   });
 
@@ -159,6 +184,7 @@ describe("S4 ブースト離陸カウント", () => {
           expect(snapshot.boostReady).toBe(true);
         }
         expect(snapshot.boostLaunchCount).toBe(0);
+        expect(snapshot.boostSpark).toBeNull();
         if (sawOuchAfterReady) {
           stepsAfterOuch += 1;
           if (stepsAfterOuch >= 10) {

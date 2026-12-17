@@ -8,10 +8,17 @@ export type PogoInputState = {
   readonly right: boolean;
 };
 
+export type BoostSparkEvent = {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+};
+
 export type PogoSnapshot = {
   readonly body: Pose;
   readonly boostLaunchCount: number;
   readonly boostReady: boolean;
+  readonly boostSpark: BoostSparkEvent | null;
   readonly fixedStepHz: number;
   readonly grounded: boolean;
   readonly ouch: boolean;

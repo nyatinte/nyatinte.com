@@ -85,6 +85,7 @@ export async function createPogoSimulation(
     spawn: config.spawn,
     step(dtMs: number, nextInput: PogoInputState): PogoSnapshot {
       currentInput = nextInput;
+      state.boostSpark = null;
       accumulatorMs += Math.min(Math.max(dtMs, 0), MAX_FRAME_DT_MS);
 
       let steps = 0;
@@ -103,6 +104,7 @@ export async function createPogoSimulation(
         body: lerpPose(prevBodyPose, currBodyPose, alpha),
         boostLaunchCount: state.boostLaunchCount,
         boostReady: state.boostState.ready,
+        boostSpark: state.boostSpark,
         fixedStepHz: FIXED_STEP_HZ,
         grounded: state.phase !== "air",
         ouch: state.ouchFlashRemainingMs > 0,

@@ -1,4 +1,9 @@
-import { MODEL_CANVAS_SIZE_PX } from "./constants";
+import {
+  spawnBoostSparks,
+  stepBoostSparks,
+  type SparkParticle,
+} from "./boost-sparks";
+import { BOOST_SPARK_COLOR, MODEL_CANVAS_SIZE_PX } from "./constants";
 import { parseGlb, type GlbPartRole, type ParsedGlbModel } from "./glb-parser";
 import {
   buildNodeMatrices,
@@ -18,7 +23,7 @@ export type PogoRenderer3D = {
   destroy(): void;
   isLost(): boolean;
   render(pose: ModelRenderPose): void;
-  renderSnapshot(snapshot: PogoSnapshot): void;
+  renderSnapshot(snapshot: PogoSnapshot, dtMs?: number): void;
 };
 
 export type Renderer3DOptions = {
@@ -54,6 +59,53 @@ function tintForNode(role: GlbPartRole, pose: ModelRenderPose): NodeTint {
     return { color: [0.99, 0.82, 0.12], mix: 0.7 };
   }
   return { color: [0, 0, 0], mix: 0 };
+}
+
+type SparkMesh = {
+  readonly indexBuffer: WebGLBuffer;
+  readonly normalBuffer: WebGLBuffer;
+  readonly positionBuffer: WebGLBuffer;
+};
+
+function uploadSparkMesh(gl: GlLike): SparkMesh | null {
+  const positionBuffer = gl.createBuffer();
+  const normalBuffer = gl.createBuffer();
+  const indexBuffer = gl.createBuffer();
+  if (!positionBuffer || !normalBuffer || !indexBuffer) {
+    if (positionBuffer) {
+      gl.deleteBuffer(positionBuffer);
+    }
+    if (normalBuffer) {
+      gl.deleteBuffer(normalBuffer);
+    }
+    if (indexBuffer) {
+      gl.deleteBuffer(indexBuffer);
+    }
+    return null;
+  }
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([0, 1, 0, 1, 0, 0, 0, -1, 0, -1, 0, 0]),
+    gl.STATIC_DRAW,
+  );
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+    gl.STATIC_DRAW,
+  );
+
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+  gl.bufferData(
+    gl.ELEMENT_ARRAY_BUFFER,
+    new Uint16Array([0, 1, 2, 0, 2, 3]),
+    gl.STATIC_DRAW,
+  );
+
+  return { indexBuffer, normalBuffer, positionBuffer };
 }
 
 function uploadModelNodes(
@@ -163,6 +215,30 @@ export function createPogoRenderer3D(
     return null;
   }
 
+  const maybeSparkMesh = uploadSparkMesh(gl);
+  if (!maybeSparkMesh) {
+    for (const buf of uploaded.buffers) {
+      gl.deleteBuffer(buf);
+    }
+    gl.deleteProgram(program);
+    return null;
+  }
+  const sparkMesh: SparkMesh = maybeSparkMesh;
+
+  const sparkNormalMat = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  const sparkBaseColor = new Float32Array([
+    BOOST_SPARK_COLOR[0],
+    BOOST_SPARK_COLOR[1],
+    BOOST_SPARK_COLOR[2],
+    1,
+  ]);
+  const sparkMvp = new Float32Array([
+    1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -0.5, 1,
+  ]);
+
+  let sparks: Array<SparkParticle> = [];
+  let lastBoostSparkId = 0;
+  let lastResetCount: number | null = null;
   let lost = false;
   let destroyed = false;
 
@@ -237,6 +313,38 @@ export function createPogoRenderer3D(
         gl.drawElements(gl.TRIANGLES, prim.indexCount, prim.indexType, 0);
       }
     }
+
+    if (sparks.length > 0) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, sparkMesh.positionBuffer);
+      gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, sparkMesh.normalBuffer);
+      gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sparkMesh.indexBuffer);
+      gl.uniformMatrix3fv(uNormalMatrix, false, sparkNormalMat);
+      gl.uniform4fv(uBaseColor, sparkBaseColor);
+      if (uMetallic) {
+        gl.uniform1f(uMetallic, 0);
+      }
+      if (uTint) {
+        gl.uniform3fv(uTint, BOOST_SPARK_COLOR);
+      }
+      if (uTintMix) {
+        gl.uniform1f(uTintMix, 1);
+      }
+
+      for (const spark of sparks) {
+        const scaleClip =
+          (spark.sizePx * (1 - spark.ageMs / spark.lifetimeMs)) / canvasHalfPx;
+        sparkMvp[0] = scaleClip;
+        sparkMvp[5] = scaleClip;
+        sparkMvp[12] = (spark.x - pose.tipX) / canvasHalfPx;
+        sparkMvp[13] = -(spark.y - pose.tipY) / canvasHalfPx;
+        gl.uniformMatrix4fv(uMvp, false, sparkMvp);
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      }
+    }
   }
 
   return {
@@ -249,11 +357,25 @@ export function createPogoRenderer3D(
       for (const buf of uploaded.buffers) {
         gl.deleteBuffer(buf);
       }
+      gl.deleteBuffer(sparkMesh.positionBuffer);
+      gl.deleteBuffer(sparkMesh.normalBuffer);
+      gl.deleteBuffer(sparkMesh.indexBuffer);
       gl.deleteProgram(program);
     },
     isLost: () => lost,
     render,
-    renderSnapshot(snapshot: PogoSnapshot): void {
+    renderSnapshot(snapshot: PogoSnapshot, dtMs = 0): void {
+      if (lastResetCount !== null && snapshot.resetCount !== lastResetCount) {
+        sparks = [];
+      }
+      lastResetCount = snapshot.resetCount;
+      if (dtMs > 0 && sparks.length > 0) {
+        sparks = stepBoostSparks(sparks, dtMs);
+      }
+      if (snapshot.boostSpark && snapshot.boostSpark.id !== lastBoostSparkId) {
+        lastBoostSparkId = snapshot.boostSpark.id;
+        sparks = [...sparks, ...spawnBoostSparks(snapshot.boostSpark)];
+      }
       render({
         angleRad: snapshot.body.angleRad,
         boostReady: snapshot.boostReady,

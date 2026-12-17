@@ -117,7 +117,7 @@ export function startPogoSession(
           clampedDtMs / 1000,
         );
         if (renderer3d && !renderer3d.isLost()) {
-          renderer3d.renderSnapshot(snapshot);
+          renderer3d.renderSnapshot(snapshot, clampedDtMs);
         }
         rafId = requestAnimationFrame(tick);
       };

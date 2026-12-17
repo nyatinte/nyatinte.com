@@ -244,6 +244,7 @@ async function reachUpperPad(climb: Climb): Promise<PogoSnapshot | null> {
       body: { angleRad: 0, x: climb.from.x, y: climb.from.y },
       boostLaunchCount: 0,
       boostReady: false,
+      boostSpark: null,
       fixedStepHz: 120,
       grounded: true,
       ouch: false,
