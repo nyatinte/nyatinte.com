@@ -367,6 +367,106 @@ layout: pogo
 
 layout: pogo
 
+<div class="pg pg-tech pg-split pg-detail">
+  <div class="pg-detail-visual">
+    <img src="/slides/pogostuck/step1.png" alt="縮小取得のイメージ" />
+  </div>
+  <div class="pg-detail-copy">
+    <p class="pg-detail-no">01</p>
+    <h2 class="pg-h48">縮小取得</h2>
+    <p class="pg-detail-tech">Canvas 2D</p>
+    <ul class="pg-list34">
+      <li>画面をオフスクリーン Canvas に 1 回だけ描画</li>
+      <li><span class="pg-mono pg-cyan">drawImage()</span> で縮小し、<span class="pg-mono pg-cyan">getImageData()</span> でピクセルを読む</li>
+      <li>解像度を落として探索コストを下げる（約 640×360）</li>
+    </ul>
+  </div>
+</div>
+
+---
+
+layout: pogo
+
+<div class="pg pg-tech pg-split pg-detail">
+  <div class="pg-detail-visual">
+    <img src="/slides/pogostuck/step2.png" alt="二値化のイメージ" />
+  </div>
+  <div class="pg-detail-copy">
+    <p class="pg-detail-no">02</p>
+    <h2 class="pg-h48">二値化</h2>
+    <p class="pg-detail-tech">輝度 / Sobel</p>
+    <ul class="pg-list34">
+      <li>RGBA から輝度を作る：<span class="pg-mono pg-cyan">0.299R + 0.587G + 0.114B</span></li>
+      <li>閾値で「固体」と「空気」を分離</li>
+      <li>Sobel で境界のコントラスト勾配を見る</li>
+    </ul>
+  </div>
+</div>
+
+---
+
+layout: pogo
+
+<div class="pg pg-tech pg-split pg-detail">
+  <div class="pg-detail-visual">
+    <img src="/slides/pogostuck/step3.png" alt="輪郭抽出のイメージ" />
+  </div>
+  <div class="pg-detail-copy">
+    <p class="pg-detail-no">03</p>
+    <h2 class="pg-h48">輪郭抽出</h2>
+    <p class="pg-detail-tech">Marching Squares</p>
+    <ul class="pg-list34">
+      <li>2×2 ピクセルの明暗パターンを 16 ケースに分類</li>
+      <li>ケースごとに境界の線分を生成</li>
+      <li>線分をつないでポリライン化する</li>
+    </ul>
+  </div>
+</div>
+
+---
+
+layout: pogo
+
+<div class="pg pg-tech pg-split pg-detail">
+  <div class="pg-detail-visual">
+    <img src="/slides/pogostuck/step4.png" alt="簡略化と法線のイメージ" />
+  </div>
+  <div class="pg-detail-copy">
+    <p class="pg-detail-no">04</p>
+    <h2 class="pg-h48">簡略化 &amp; 法線</h2>
+    <p class="pg-detail-tech">Douglas–Peucker</p>
+    <ul class="pg-list34">
+      <li>Douglas–Peucker で近似できるまで頂点を間引く</li>
+      <li>接線から法線 <span class="pg-mono pg-cyan">n = (-dy, dx) / |v|</span> を計算</li>
+      <li>法線を空気側へ統一してコライダーに渡す</li>
+    </ul>
+  </div>
+</div>
+
+---
+
+layout: pogo
+
+<div class="pg pg-tech pg-split pg-detail">
+  <div class="pg-detail-visual">
+    <img src="/slides/pogostuck/step5.png" alt="物理登録のイメージ" />
+  </div>
+  <div class="pg-detail-copy">
+    <p class="pg-detail-no">05</p>
+    <h2 class="pg-h48">物理登録</h2>
+    <p class="pg-detail-tech">Rapier2D WASM</p>
+    <ul class="pg-list34">
+      <li>ポリラインを <span class="pg-mono pg-cyan">Polyline</span> の静的コライダーに登録</li>
+      <li>プレイ中は WASM 物理だけ回す（画像スキャンなし）</li>
+      <li><span class="pg-mono pg-cyan">CCD</span> で高速落下時のすり抜けを防止</li>
+    </ul>
+  </div>
+</div>
+
+---
+
+layout: pogo
+
 <div class="pg pg-tech pg-p19">
   <h2 class="pg-h44">見えている輪郭に、判定がついた</h2>
   <div class="pg-contour-shot">

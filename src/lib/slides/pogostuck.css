@@ -1087,6 +1087,44 @@
   color: var(--pg-cyan);
 }
 
+/* Pipeline detail slides */
+.slide[data-layout="pogo"] .pg-detail {
+  align-items: center;
+}
+
+.slide[data-layout="pogo"] .pg-detail-visual {
+  flex: 0 0 48%;
+}
+
+.slide[data-layout="pogo"] .pg-detail-visual img {
+  width: 100%;
+  height: 620px;
+  object-fit: cover;
+  background: #090b0a;
+  border: 2px solid #434448;
+  border-radius: 12px;
+}
+
+.slide[data-layout="pogo"] .pg-detail-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.slide[data-layout="pogo"] .pg-detail-no {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 30px;
+  color: var(--pg-cyan);
+}
+
+.slide[data-layout="pogo"] .pg-detail-tech {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 25px;
+  color: var(--pg-gold);
+}
+
 /* P19 */
 .slide[data-layout="pogo"] .pg-p19 .pg-h44 {
   margin-bottom: 28px;
