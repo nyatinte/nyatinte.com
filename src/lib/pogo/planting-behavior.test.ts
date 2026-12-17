@@ -33,7 +33,7 @@ const STAGE_BOUNDS = { maxX: 4000, maxY: 3500, minX: -4000, minY: -4000 };
 
 let api: RapierApi;
 
-function flatConfig(): PogoSimulationConfig {
+function flatConfig(maxX = 20_000): PogoSimulationConfig {
   return {
     goalZone: GOAL_ZONE,
     spawn: { x: 200, y: PAD_Y },
@@ -43,7 +43,7 @@ function flatConfig(): PogoSimulationConfig {
         closed: false,
         points: [
           { x: -20_000, y: PAD_Y },
-          { x: 20_000, y: PAD_Y },
+          { x: maxX, y: PAD_Y },
         ],
       },
     ],
@@ -118,9 +118,10 @@ function step(scenario: PlantedScenario, input: PogoInputState): void {
 function lockOnFloor(
   stageAngleDeg: number,
   input: PogoInputState = HOLD,
+  config: PogoSimulationConfig = flatConfig(),
 ): PlantedScenario {
   const scenario = createRig(
-    flatConfig(),
+    config,
     { x: 200, y: PAD_Y - TIP_RADIUS + 0.05 },
     degToRad(stageAngleDeg),
   );
@@ -240,7 +241,11 @@ describe("全サーフェス先端接地", () => {
   });
 
   it("傾き上限を超えた姿勢から法線へ戻る方向へ傾けてもボンクしない", () => {
-    const scenario = lockOnFloor(PLANTED_LEAN_MAX_DEG + 1, HOLD);
+    const scenario = lockOnFloor(
+      PLANTED_LEAN_MAX_DEG + 1,
+      HOLD,
+      flatConfig(200 + TIP_RADIUS),
+    );
     try {
       const firstAlignmentDeg = Math.abs(
         radToDeg(scenario.rig.torsoPose().angleRad),

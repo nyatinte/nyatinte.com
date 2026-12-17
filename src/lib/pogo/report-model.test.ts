@@ -139,7 +139,7 @@ describe("R4 4G重力", () => {
         `elapsed=${elapsedMs}ms expected=${expectedMs}ms`,
       ).toBeLessThanOrEqual(0.02);
       expect(REPORT_GRAVITY_M_PER_SEC2).toBeCloseTo(39.446, 3);
-      expect(JUMP_RHYTHM_GRAVITY_SCALE).toBe(1.5);
+      expect(JUMP_RHYTHM_GRAVITY_SCALE).toBe(0.75);
     } finally {
       sim.destroy();
     }

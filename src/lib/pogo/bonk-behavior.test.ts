@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
+  BONK_BOUNCE_RESTITUTION,
   BONK_JUMP_LOCK_MS,
   BONK_MIN_NORMAL_SPEED,
   BONK_SPIN_DEG_PER_SEC,
@@ -103,7 +104,10 @@ describe("S2 ボンクの反射", () => {
     });
     try {
       expect(result.state.ouchFlashRemainingMs).toBeGreaterThan(0);
-      expect(result.velocityAfter.x).toBeCloseTo(-850, 2);
+      expect(result.velocityAfter.x).toBeCloseTo(
+        -1000 * BONK_BOUNCE_RESTITUTION,
+        2,
+      );
       expect(result.velocityAfter.y).toBeCloseTo(0, 1);
     } finally {
       result.rig.destroy();
@@ -116,7 +120,10 @@ describe("S2 ボンクの反射", () => {
       y: 100,
     });
     try {
-      expect(result.velocityAfter.x).toBeCloseTo(-85_000, 1);
+      expect(result.velocityAfter.x).toBeCloseTo(
+        -100_000 * BONK_BOUNCE_RESTITUTION,
+        1,
+      );
       expect(result.velocityAfter.y).toBeCloseTo(0, 1);
     } finally {
       result.rig.destroy();
@@ -146,7 +153,7 @@ describe("S2 ボンクの反射", () => {
       stepPogo(rig, config, state, NONE, defaultTunables());
       const velocityAfter = rapierVelocityToStage(rig.stickBody.linvel());
       expect(state.ouchFlashRemainingMs).toBeGreaterThan(0);
-      expect(velocityAfter.x).toBeCloseTo(-595, 2);
+      expect(velocityAfter.x).toBeCloseTo(-700 * BONK_BOUNCE_RESTITUTION, 2);
       expect(velocityAfter.y).toBeCloseTo(0, 2);
     } finally {
       rig.destroy();

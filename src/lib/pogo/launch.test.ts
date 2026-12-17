@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   AIR_DRAG_Y_PER_SEC,
   BOOST_MIN_APEX_M,
+  BOOST_REBOUND_HEIGHT_RATIO,
   CHARGED_APEX_M,
   GRAVITY_PX_PER_SEC2,
   LAUNCH_NORMAL_WEIGHT,
@@ -128,7 +129,7 @@ describe("S1 空気抵抗 頂点速度と落下高さ", () => {
 });
 
 describe("S4 収束ブースト発射速度", () => {
-  it("無チャージは UNCHARGED_APEX_PX、通常チャージ床は 5m、ブースト床は 7m になる", () => {
+  it("無チャージは UNCHARGED_APEX_PX、通常チャージ床は 5m、ブースト床は 6m になる", () => {
     const uncharged = computeLaunchSpeedPxPerSec({
       boosted: false,
       chargeLevel: 0,
@@ -155,7 +156,7 @@ describe("S4 収束ブースト発射速度", () => {
     );
   });
 
-  it("高さ H からの落下後ブーストはチェイン加算せず約 H に戻る", () => {
+  it("高さ H からの落下後ブーストはチェイン加算せず BOOST_REBOUND_HEIGHT_RATIO 倍に戻る", () => {
     const dropPx = 25 * REPORT_PX_PER_M;
     const impactSpeed = fallSpeedAtHeightPx(dropPx);
     const boostedSpeed = computeLaunchSpeedPxPerSec({
@@ -163,7 +164,10 @@ describe("S4 収束ブースト発射速度", () => {
       chargeLevel: 1,
       impactSpeedPxPerSec: impactSpeed,
     });
-    expect(apexFromSpeedPx(boostedSpeed)).toBeCloseTo(dropPx, 3);
+    expect(apexFromSpeedPx(boostedSpeed)).toBeCloseTo(
+      dropPx * BOOST_REBOUND_HEIGHT_RATIO,
+      3,
+    );
   });
 
   it("通常チャージは落下高さの NORMAL_REBOUND_HEIGHT_RATIO 倍まで減衰する", () => {

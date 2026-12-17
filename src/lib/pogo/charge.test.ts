@@ -18,8 +18,8 @@ import {
 import { mergeTune } from "./tune";
 
 describe("R5 接地圧縮フェーズ", () => {
-  it("R5 接地圧縮フェーズ 平地は基準150ms", () => {
-    expect(GROUND_CONTACT_BASE_MS).toBe(150);
+  it("R5 接地圧縮フェーズ 平地は基準200ms", () => {
+    expect(GROUND_CONTACT_BASE_MS).toBe(200);
     expect(computeContactDurationMs(0)).toBe(GROUND_CONTACT_BASE_MS);
   });
 
@@ -85,6 +85,9 @@ describe("R5 接地圧縮フェーズ computeContactChargeMs", () => {
 
 describe("R5 接地圧縮フェーズ charge level", () => {
   it("R5 接地圧縮フェーズ fills over CHARGE_FULL_MS and clamps", () => {
+    expect(CHARGE_FULL_MS).toBe(52.5);
+    expect(computeChargeLevel(30)).toBeLessThan(1);
+    expect(computeChargeLevel(CHARGE_FULL_MS)).toBe(1);
     expect(computeChargeLevel(0)).toBe(0);
     expect(computeChargeLevel(CHARGE_FULL_MS / 2)).toBeCloseTo(0.5, 9);
     expect(computeChargeLevel(CHARGE_FULL_MS * 2)).toBe(1);

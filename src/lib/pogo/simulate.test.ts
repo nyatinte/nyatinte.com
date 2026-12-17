@@ -114,6 +114,47 @@ async function withSim(
   }
 }
 
+async function releaseHopApexPx(holdTicks: number): Promise<number> {
+  const sim = await createPogoSimulation(config());
+  try {
+    let landed = false;
+    let releaseRemaining = 0;
+    let groundY = 0;
+    let minY = Number.POSITIVE_INFINITY;
+    let airborne = false;
+    for (let step = 0; step < 2400; step += 1) {
+      let input = INPUT_NONE;
+      if (landed && releaseRemaining > 0) {
+        input = INPUT_HOLD;
+        releaseRemaining -= 1;
+      }
+      const snapshot = sim.step(FIXED_STEP_MS, input);
+      if (!landed) {
+        if (snapshot.grounded) {
+          landed = true;
+          groundY = snapshot.body.y;
+          releaseRemaining = holdTicks;
+        }
+        continue;
+      }
+      if (!airborne) {
+        if (!snapshot.grounded) {
+          airborne = true;
+          minY = snapshot.body.y;
+        }
+        continue;
+      }
+      minY = Math.min(minY, snapshot.body.y);
+      if (snapshot.grounded) {
+        return groundY - minY;
+      }
+    }
+    return Number.NaN;
+  } finally {
+    sim.destroy();
+  }
+}
+
 beforeAll(async () => {
   await loadRapier();
 });
@@ -292,5 +333,15 @@ describe("Rapier pogo cycle", () => {
       expect(snapshot.fixedStepHz).toBe(FIXED_STEP_HZ);
       expect(sim.getTerrainPolylines()).toHaveLength(1);
     });
+  });
+});
+
+describe("R5 接地チャージのリリース", () => {
+  it("R5 接地チャージ 4tick保持は部分的、7tick保持はフルチャージの到達高になる", async () => {
+    const partial = await releaseHopApexPx(4);
+    const full = await releaseHopApexPx(7);
+    expect(partial).toBeLessThan(CHARGED_APEX_PX * 0.9);
+    expect(full).toBeCloseTo(CHARGED_APEX_PX, -1);
+    expect(full).toBeGreaterThan(partial);
   });
 });

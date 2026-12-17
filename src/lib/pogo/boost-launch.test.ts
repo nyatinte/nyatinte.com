@@ -170,7 +170,7 @@ describe("S4 ブースト離陸カウント", () => {
       let sawReady = false;
       let sawOuchAfterReady = false;
       let stepsAfterOuch = 0;
-      for (let step = 0; step < 300; step += 1) {
+      for (let step = 0; step < 1200; step += 1) {
         const snapshot = sim.step(FIXED_STEP_MS, {
           jump: true,
           left: false,

@@ -4,6 +4,7 @@ import {
   BONK_MIN_NORMAL_SPEED,
   BONK_SPIN_DEG_PER_SEC,
   PIXELS_PER_METER,
+  REPORT_PX_PER_M,
   TIP_RADIUS,
 } from "./constants";
 import { stepPogo } from "./cycle";
@@ -189,6 +190,42 @@ describe("S2 床ボンクの反射バウンス", () => {
       expect(bounces).toBeGreaterThanOrEqual(2);
       expect(maxTorsoTouchRun).toBeLessThan(6);
       expect(replanted).toBe(true);
+    } finally {
+      rig.destroy();
+    }
+  });
+});
+
+describe("S2 倒立落下のボンクバウンス", () => {
+  it("S2 進行方向180度の高所落下はボンク後に小さく跳ね上がる", () => {
+    const config = flatConfig();
+    const rig = createPogoWorld(api, config);
+    const state = createSimulationState();
+    const dropPx = 25 * REPORT_PX_PER_M;
+    const floorBodyY = FLOOR_Y - TIP_RADIUS - BODY_TO_TIP_PX;
+    placeTilted(
+      rig,
+      { x: 200, y: FLOOR_Y - dropPx - BODY_TO_TIP_PX },
+      degToRad(180),
+    );
+    try {
+      let bonked = false;
+      for (let step = 0; step < 1200; step += 1) {
+        stepPogo(rig, config, state, NONE, defaultTunables());
+        if (state.ouchFlashRemainingMs > 0) {
+          bonked = true;
+          break;
+        }
+      }
+      expect(bonked).toBe(true);
+      let minBodyY = rig.torsoPose().y;
+      for (let step = 0; step < 600; step += 1) {
+        stepPogo(rig, config, state, NONE, defaultTunables());
+        minBodyY = Math.min(minBodyY, rig.torsoPose().y);
+      }
+      const reboundHeightPx = floorBodyY - minBodyY;
+      expect(reboundHeightPx).toBeGreaterThan(0);
+      expect(reboundHeightPx).toBeLessThan(dropPx * 0.4);
     } finally {
       rig.destroy();
     }

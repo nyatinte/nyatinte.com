@@ -19,11 +19,14 @@ import {
   SPRING_CHARGE_STIFFNESS,
   SPRING_LAUNCH_DAMPING,
   SPRING_LAUNCH_STIFFNESS,
+  STICK_MASS_KG,
   TIP_RADIUS,
+  TORSO_MASS_KG,
 } from "./constants";
 import {
   alignmentDegrees,
   degToRad,
+  metersToPx,
   pxToMeters,
   rapierVelocityToStage,
   stageAngleToRapier,
@@ -40,6 +43,7 @@ import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 const REST_LENGTH_M = pxToMeters(BODY_TO_TIP_PX);
 const SAFE_MIN_JOINT_LENGTH_M = pxToMeters(SAFE_MIN_JOINT_LENGTH_PX);
 const SUBSTEP_SEC = FIXED_STEP_SEC / PHYSICS_SUBSTEPS;
+const TORSO_MASS_RATIO = TORSO_MASS_KG / (TORSO_MASS_KG + STICK_MASS_KG);
 
 function clampJointClosingSpeed(rig: PogoWorld): void {
   const rot = rig.torsoBody.rotation();
@@ -87,10 +91,15 @@ function launch(
       y: tip.y + Math.cos(tip.angleRad) * TIP_RADIUS,
     };
   }
+  const currentCompressionPx = Math.max(
+    0,
+    BODY_TO_TIP_PX - metersToPx(rig.jointLengthM()),
+  );
   const speedPxPerSec = computeLaunchSpeedPxPerSec({
     boostMinApexM: tune.boostMinApexM,
     boosted: launchBoost.boosted,
     chargeLevel: computeChargeLevel(state.chargeMs, tune),
+    compressionDeficitPx: currentCompressionPx * TORSO_MASS_RATIO,
     impactSpeedPxPerSec: state.impactSpeedPxPerSec,
     normalReboundHeightRatio: tune.normalReboundHeightRatio,
   });
@@ -106,7 +115,6 @@ function launch(
   const directionSpeed =
     velocity.x * launchDirection.x + velocity.y * launchDirection.y;
   const launchSpeedM = pxToMeters(speedPxPerSec);
-  rig.setJointLength(REST_LENGTH_M);
   rig.setMotor(REST_LENGTH_M, SPRING_LAUNCH_STIFFNESS, SPRING_LAUNCH_DAMPING);
   rig.setKinematics(
     {

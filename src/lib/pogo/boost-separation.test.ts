@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
   BOOST_MIN_APEX_M,
+  BOOST_REBOUND_HEIGHT_RATIO,
   CHARGED_APEX_M,
   NORMAL_REBOUND_HEIGHT_RATIO,
   REPORT_PX_PER_M,
@@ -383,17 +384,37 @@ describe("S4 ブースト分離と収束", () => {
     expect(result.sawOuch).toBe(false);
     expect(result.boostLaunchCount).toBe(5);
     expect(result.apexes).toHaveLength(5);
-    for (const apexM of result.apexes) {
-      expect(apexM, `apexes=${result.apexes.join(",")}`).toBeGreaterThanOrEqual(
-        Math.max(BOOST_MIN_APEX_M, dropM * 0.85),
+    for (let index = 0; index < result.apexes.length; index += 1) {
+      const apexM = result.apexes[index];
+      const expected = dropM * BOOST_REBOUND_HEIGHT_RATIO ** (index + 1);
+      const label = `apexes=${result.apexes.join(",")}`;
+      expect(apexM, label).toBeGreaterThanOrEqual(
+        Math.max(BOOST_MIN_APEX_M, expected * 0.85),
       );
-      expect(apexM, `apexes=${result.apexes.join(",")}`).toBeLessThanOrEqual(
-        dropM * 1.05,
-      );
+      expect(apexM, label).toBeLessThanOrEqual(expected * 1.15);
+      if (index > 0) {
+        expect(apexM, label).toBeLessThanOrEqual(
+          result.apexes[index - 1] + 0.5,
+        );
+      }
     }
+    expect(result.apexes[4]).toBeLessThan(result.apexes[0]);
+  });
+
+  it("S4 ブースト収束 最小到達高付近からの連続ブーストがBOOST_MIN_APEX_Mへ収束する", () => {
+    const result = runRepeatedBoostsInPlace(BOOST_MIN_APEX_M, 5);
+    expect(result.sawOuch).toBe(false);
+    expect(result.boostLaunchCount).toBe(5);
+    expect(result.apexes).toHaveLength(5);
     const tail = result.apexes.slice(-3);
-    expect(Math.max(...tail) - Math.min(...tail)).toBeLessThan(2.0);
-    expect(result.apexes[4]).toBeLessThanOrEqual(result.apexes[0] + 0.5);
+    for (const apexM of tail) {
+      expect(
+        Math.abs(apexM - BOOST_MIN_APEX_M),
+        `apexes=${result.apexes.join(",")}`,
+      ).toBeLessThan(0.5);
+    }
+    expect(Math.max(...tail) - Math.min(...tail)).toBeLessThan(0.5);
+    expect(result.apexes[4]).toBeLessThan(result.apexes[0]);
   });
 
   it("S4 ブースト分離 平地の無ブースト5連続ホップが5mで安定する", () => {
@@ -415,8 +436,12 @@ describe("S4 ブースト分離と収束", () => {
     expect(unboosted).toBeGreaterThan(dropM * NORMAL_REBOUND_HEIGHT_RATIO - 3);
     expect(unboosted).toBeLessThan(dropM * NORMAL_REBOUND_HEIGHT_RATIO + 3);
     expect(boosted.boostReadyAtLanding).toBe(true);
-    expect(boosted.apexM).toBeGreaterThan(dropM * 0.92);
-    expect(boosted.apexM).toBeLessThan(dropM * 1.05);
+    expect(boosted.apexM).toBeGreaterThan(
+      dropM * BOOST_REBOUND_HEIGHT_RATIO * 0.92,
+    );
+    expect(boosted.apexM).toBeLessThan(
+      dropM * BOOST_REBOUND_HEIGHT_RATIO * 1.05,
+    );
   });
 
   it("S4 ブースト分離 285度後に逆回転しても着地でブーストを維持する", () => {
@@ -425,7 +450,11 @@ describe("S4 ブースト分離と収束", () => {
     expect(result.reversed).toBe(true);
     expect(result.boostReadyAtLanding).toBe(true);
     expect(result.boostReadyAfterLaunch).toBe(false);
-    expect(result.apexM).toBeGreaterThan(dropM * 0.92);
-    expect(result.apexM).toBeLessThan(dropM * 1.05);
+    expect(result.apexM).toBeGreaterThan(
+      dropM * BOOST_REBOUND_HEIGHT_RATIO * 0.92,
+    );
+    expect(result.apexM).toBeLessThan(
+      dropM * BOOST_REBOUND_HEIGHT_RATIO * 1.05,
+    );
   });
 });

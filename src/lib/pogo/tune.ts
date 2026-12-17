@@ -54,7 +54,7 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     label: "チャージ完了時間",
     max: 200,
     min: 10,
-    step: 1,
+    step: 0.5,
     unit: "ms",
   },
   {

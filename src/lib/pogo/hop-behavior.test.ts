@@ -1,10 +1,14 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
+  AIR_DRAG_Y_PER_SEC,
   BODY_TO_TIP_PX,
   CHARGED_APEX_PX,
   FIXED_STEP_MS,
+  GRAVITY_PX_PER_SEC2,
   PLAYER_HEIGHT,
   PLAYER_WIDTH,
+  REPORT_GRAVITY_M_PER_SEC2,
+  REPORT_PX_PER_M,
   TIP_RADIUS,
   UNCHARGED_APEX_PX,
 } from "./constants";
@@ -306,5 +310,110 @@ describe("manual respawn", () => {
       40,
       START_BODY_Y,
     );
+  });
+});
+
+function analyticAirtimeMs(
+  apexPx: number,
+  gravityPx: number,
+  drag: number,
+): number {
+  const heightAt = (speed: number): number =>
+    speed / drag -
+    (gravityPx / (drag * drag)) * Math.log(1 + (drag * speed) / gravityPx);
+  let low = 0;
+  let high = Math.sqrt(2 * gravityPx * apexPx);
+  while (heightAt(high) < apexPx) {
+    high *= 2;
+  }
+  for (let index = 0; index < 60; index += 1) {
+    const mid = (low + high) / 2;
+    if (heightAt(mid) < apexPx) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  const launchSpeed = (low + high) / 2;
+  const tUp = Math.log(1 + (drag * launchSpeed) / gravityPx) / drag;
+  const dropAt = (timeSec: number): number =>
+    (gravityPx / drag) * timeSec -
+    (gravityPx / (drag * drag)) * (1 - Math.exp(-drag * timeSec));
+  low = 0;
+  high = 1;
+  while (dropAt(high) < apexPx) {
+    high *= 2;
+  }
+  for (let index = 0; index < 60; index += 1) {
+    const mid = (low + high) / 2;
+    if (dropAt(mid) < apexPx) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  const tDown = (low + high) / 2;
+  return (tUp + tDown) * 1000;
+}
+
+describe("R4 スケール重力 空中時間と発射遷移", () => {
+  it("R4 スケール重力 フルチャージホップの空中時間が旧重力の解析値の1.25倍以上で発射遷移が滑らか", async () => {
+    const sim = await createPogoSimulation(config(flatPad()));
+    try {
+      const prevGravityPx = REPORT_GRAVITY_M_PER_SEC2 * REPORT_PX_PER_M * 1.5;
+      expect(GRAVITY_PX_PER_SEC2).toBeLessThan(prevGravityPx);
+      let prev = sim.step(0, HOLD);
+      let prevGrounded = prev.grounded;
+      let launchStep = -1;
+      let launchCount = 0;
+      let minY = Number.POSITIVE_INFINITY;
+      let lastAirtimeMs = 0;
+      let lastApexPx = 0;
+      let checkNext = false;
+      let done = false;
+      for (let step = 0; step < 6000 && !done; step += 1) {
+        const snapshot = sim.step(FIXED_STEP_MS, HOLD);
+        const displacement = Math.hypot(
+          snapshot.body.x - prev.body.x,
+          snapshot.body.y - prev.body.y,
+        );
+        if (prevGrounded && !snapshot.grounded) {
+          launchCount += 1;
+          launchStep = step;
+          minY = Number.POSITIVE_INFINITY;
+          checkNext = true;
+          expect(displacement).toBeLessThan(10);
+        } else if (checkNext) {
+          expect(displacement).toBeLessThan(10);
+          checkNext = false;
+        }
+        if (!snapshot.grounded && launchStep >= 0) {
+          minY = Math.min(minY, snapshot.body.y);
+        }
+        if (!prevGrounded && snapshot.grounded && launchStep >= 0) {
+          if (launchCount === 2) {
+            lastAirtimeMs = (step - launchStep) * FIXED_STEP_MS;
+            lastApexPx = PAD_BODY_Y - minY;
+            done = true;
+          }
+          launchStep = -1;
+        }
+        prev = snapshot;
+        prevGrounded = snapshot.grounded;
+      }
+      expect(launchCount).toBe(2);
+      expect(lastAirtimeMs).toBeGreaterThan(0);
+      const prevAirtimeMs = analyticAirtimeMs(
+        lastApexPx,
+        prevGravityPx,
+        AIR_DRAG_Y_PER_SEC,
+      );
+      expect(
+        lastAirtimeMs,
+        `apex=${lastApexPx} airtime=${lastAirtimeMs} prev=${prevAirtimeMs}`,
+      ).toBeGreaterThanOrEqual(prevAirtimeMs * 1.25);
+    } finally {
+      sim.destroy();
+    }
   });
 });

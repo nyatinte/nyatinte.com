@@ -16,6 +16,7 @@ export type LaunchInput = {
   readonly boostMinApexM?: number;
   readonly boosted: boolean;
   readonly chargeLevel: number;
+  readonly compressionDeficitPx?: number;
   readonly impactSpeedPxPerSec: number;
   readonly normalReboundHeightRatio?: number;
 };
@@ -73,21 +74,23 @@ export function computeLaunchDirection(
 
 export function computeLaunchSpeedPxPerSec(input: LaunchInput): number {
   const impactHeightPx = fallHeightPxFromSpeed(input.impactSpeedPxPerSec);
+  const deficitPx = Math.max(0, input.compressionDeficitPx ?? 0);
   if (input.boosted) {
     const minBoostPx =
       (input.boostMinApexM ?? BOOST_MIN_APEX_M) * REPORT_PX_PER_M;
     return apexSpeedPxPerSec(
-      Math.max(minBoostPx, impactHeightPx * BOOST_REBOUND_HEIGHT_RATIO),
+      Math.max(minBoostPx, impactHeightPx * BOOST_REBOUND_HEIGHT_RATIO) +
+        deficitPx,
     );
   }
   const chargeLevel = clamp(input.chargeLevel, 0, 1);
   if (chargeLevel === 0) {
-    return apexSpeedPxPerSec(UNCHARGED_APEX_PX);
+    return apexSpeedPxPerSec(UNCHARGED_APEX_PX + deficitPx);
   }
   const reboundRatio =
     input.normalReboundHeightRatio ?? NORMAL_REBOUND_HEIGHT_RATIO;
   const normalApexPx = Math.max(CHARGED_APEX_PX, impactHeightPx * reboundRatio);
   const apexPx =
     UNCHARGED_APEX_PX + (normalApexPx - UNCHARGED_APEX_PX) * chargeLevel;
-  return apexSpeedPxPerSec(apexPx);
+  return apexSpeedPxPerSec(apexPx + deficitPx);
 }
