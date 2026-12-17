@@ -9,27 +9,22 @@ import type { TerrainPolyline } from "../../lib/pogo/simulate-types";
 
 export const STAGE_WIDTH = 4400;
 export const STAGE_HEIGHT = 2800;
-export const START_PAD_Y = 2480;
-export const FLOOR_Y = 2680;
-export const GOAL_SURFACE_Y = 460;
-export const SPAWN = { x: 280, y: START_PAD_Y } as const;
+export const START_PAD_Y = 2400;
+export const FLOOR_Y = 2720;
+export const GOAL_SURFACE_Y = 1140;
+export const SPAWN = { x: 260, y: START_PAD_Y } as const;
 export const STAGE_BOUNDS = {
   maxX: 4320,
-  maxY: 2680,
-  minX: 80,
-  minY: 120,
+  maxY: 2520,
+  minX: 0,
+  minY: 80,
 } as const;
 export const GOAL_ZONE = {
-  maxX: 4280,
+  maxX: 1020,
   maxY: GOAL_SURFACE_Y + 30,
-  minX: 3970,
+  minX: 820,
   minY: GOAL_SURFACE_Y - 105,
 } as const;
-export const LEFT_WALL_OUTER_X = 0;
-export const LEFT_WALL_INNER_X = 80;
-export const RIGHT_WALL_INNER_X = 4320;
-export const RIGHT_WALL_OUTER_X = STAGE_WIDTH;
-export const WALL_TOP_Y = 0;
 
 export const BODY_WIDTH = PLAYER_WIDTH;
 export const BODY_HEIGHT = PLAYER_HEIGHT;
@@ -191,38 +186,29 @@ function roundedPlatform(
   };
 }
 
-const PLAYABLE_SURFACE_CORNERS: ReadonlyArray<Point2D> = [
-  { x: LEFT_WALL_INNER_X, y: WALL_TOP_Y },
-  { x: LEFT_WALL_INNER_X, y: START_PAD_Y },
-  { x: 560, y: START_PAD_Y },
-  { x: 740, y: 2405 },
-  { x: 960, y: 2405 },
-  { x: 1140, y: 2330 },
-  { x: 1550, y: 2330 },
-  { x: 1550, y: 1780 },
-  { x: 1920, y: 1780 },
-  { x: 1970, y: 1885 },
-  { x: 2090, y: 1885 },
-  { x: 2140, y: 1990 },
-  { x: 2540, y: 1990 },
-  { x: 2540, y: 1240 },
-  { x: 3040, y: 1240 },
-  { x: 3040, y: 800 },
-  { x: 3320, y: 800 },
-  { x: 3370, y: 890 },
-  { x: 3490, y: 890 },
-  { x: 3540, y: 980 },
-  { x: 3940, y: 980 },
-  { x: 3940, y: GOAL_SURFACE_Y },
-  { x: RIGHT_WALL_INNER_X, y: GOAL_SURFACE_Y },
-  { x: RIGHT_WALL_INNER_X, y: WALL_TOP_Y },
+const CURVE_POINTS: Array<Point2D> = [];
+appendArc(CURVE_POINTS, 1540, 2107, 150, -Math.PI / 2, -0.25, 10);
+
+const SURFACE_CORNERS: ReadonlyArray<Point2D> = [
+  { x: 0, y: START_PAD_Y },
+  { x: 520, y: START_PAD_Y },
+  { x: 820, y: 2227 },
+  { x: 960, y: 2227 },
+  { x: 960, y: 2137 },
+  { x: 1160, y: 2137 },
+  { x: 1160, y: 2047 },
+  { x: 1360, y: 2047 },
+  { x: 1360, y: 1957 },
+  { x: 1540, y: 1957 },
+  ...CURVE_POINTS.slice(1),
+  { x: 1760, y: 2085 },
+  { x: 1900, y: 2085 },
 ];
 
-export const STAGE_SURFACE: Array<Point2D> = [
-  { x: LEFT_WALL_OUTER_X, y: WALL_TOP_Y },
-  ...filletOpenPolyline(PLAYABLE_SURFACE_CORNERS, 32),
-  { x: RIGHT_WALL_OUTER_X, y: WALL_TOP_Y },
-];
+export const STAGE_SURFACE: Array<Point2D> = filletOpenPolyline(
+  SURFACE_CORNERS,
+  18,
+);
 
 const surfaceEnd = STAGE_SURFACE.at(-1)!;
 const surfaceStart = STAGE_SURFACE[0];
@@ -237,15 +223,19 @@ export const STAGE_TERRAIN: TerrainPolyline = {
 };
 
 export const STAGE_PLATFORMS: ReadonlyArray<TerrainPolyline> = [
-  roundedPlatform(1300, 1380, 1690, 2190, 40),
-  roundedPlatform(1980, 2180, 1675, 1731),
-  roundedPlatform(2240, 2440, 1565, 1621),
-  roundedPlatform(1980, 2180, 1455, 1511),
-  roundedPlatform(2240, 2450, 1345, 1401),
-  roundedPlatform(2730, 2920, 1080, 1120),
-  roundedPlatform(2730, 2920, 915, 955),
-  roundedPlatform(3390, 3580, 690, 746),
-  roundedPlatform(3650, 3840, 575, 631),
+  roundedPlatform(2030, 2210, 2010, 2064),
+  roundedPlatform(2290, 2470, 1910, 1964),
+  roundedPlatform(2550, 2730, 1810, 1864),
+  roundedPlatform(2820, 3000, 1700, 1754),
+  roundedPlatform(3030, 3210, 1590, 1644),
+  roundedPlatform(3240, 3390, 1480, 1534, 24),
+  roundedPlatform(3410, 3590, 1370, 1424),
+  roundedPlatform(2200, 3350, 1260, 1330, 20),
+  roundedPlatform(1900, 2100, 1200, 1254),
+  roundedPlatform(1660, 1800, 1140, 1194),
+  roundedPlatform(1400, 1540, 1140, 1194),
+  roundedPlatform(1140, 1280, 1140, 1194),
+  roundedPlatform(700, 1060, GOAL_SURFACE_Y, GOAL_SURFACE_Y + 120, 30),
 ];
 
 export const STAGE_TERRAINS: ReadonlyArray<TerrainPolyline> = [

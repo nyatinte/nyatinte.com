@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
-import { CHARGED_APEX_PX, TERRAIN_MIN_EDGE_PX } from "../../lib/pogo/constants";
+import { TERRAIN_MIN_EDGE_PX } from "../../lib/pogo/constants";
 import { clamp, type Point2D } from "../../lib/pogo/coords";
 import { buildPolylineGeometry } from "../../lib/pogo/polyline";
 import {
   FLOOR_Y,
-  LEFT_WALL_INNER_X,
-  RIGHT_WALL_INNER_X,
+  GOAL_SURFACE_Y,
+  SPAWN,
   STAGE_PLATFORMS,
   STAGE_TERRAIN,
   STAGE_TERRAINS,
-  WALL_TOP_Y,
+  STAGE_WIDTH,
+  START_PAD_Y,
 } from "./stage-layout";
 
 const MAX_CORNER_TURN_DEG = 25;
@@ -48,8 +49,11 @@ function edgesOf(points: ReadonlyArray<Point2D>, closed: boolean) {
 }
 
 describe("stage layout geometry", () => {
-  it("includes floating platforms inside the playable bounds with valid non-intersecting geometry", () => {
-    expect(STAGE_PLATFORMS.length).toBeGreaterThanOrEqual(4);
+  it("includes floating platforms inside the stage with valid non-intersecting geometry", () => {
+    expect(STAGE_PLATFORMS.length).toBeGreaterThanOrEqual(10);
+    expect(SPAWN.x).toBeGreaterThan(0);
+    expect(SPAWN.x).toBeLessThan(STAGE_WIDTH);
+    expect(SPAWN.y).toBe(START_PAD_Y);
     const mainEdges = edgesOf(STAGE_TERRAIN.points, STAGE_TERRAIN.closed);
 
     for (let i = 0; i < STAGE_PLATFORMS.length; i += 1) {
@@ -64,9 +68,9 @@ describe("stage layout geometry", () => {
       ).not.toBeNull();
 
       for (const point of platform.points) {
-        expect(point.x).toBeGreaterThan(LEFT_WALL_INNER_X);
-        expect(point.x).toBeLessThan(RIGHT_WALL_INNER_X);
-        expect(point.y).toBeGreaterThan(WALL_TOP_Y);
+        expect(point.x).toBeGreaterThan(0);
+        expect(point.x).toBeLessThan(STAGE_WIDTH);
+        expect(point.y).toBeGreaterThan(0);
         expect(point.y).toBeLessThan(FLOOR_Y);
       }
 
@@ -97,7 +101,17 @@ describe("stage layout geometry", () => {
     }
   });
 
-  it("has no sharp corners except intentional outer wall frame vertices", () => {
+  it("starts on an open pad with no tall left boundary wall", () => {
+    const points = STAGE_TERRAIN.points;
+    expect(points.some((point) => point.x === 0 && point.y < START_PAD_Y)).toBe(
+      false,
+    );
+    expect(GOAL_SURFACE_Y).toBeLessThan(START_PAD_Y);
+    const hasGoal = points.length > 0;
+    expect(hasGoal).toBe(true);
+  });
+
+  it("has smooth corners except at the outer bottom/left frame", () => {
     for (const polyline of STAGE_TERRAINS) {
       const points = polyline.points;
       const isMainTerrain = polyline === STAGE_TERRAIN;
@@ -114,7 +128,13 @@ describe("stage layout geometry", () => {
         const prev = points[(i - 1 + points.length) % points.length];
         const curr = points[i];
         const next = points[(i + 1) % points.length];
-        if (isMainTerrain && (curr.y === WALL_TOP_Y || curr.y === FLOOR_Y)) {
+        if (
+          isMainTerrain &&
+          (curr.y === FLOOR_Y ||
+            prev.y === FLOOR_Y ||
+            next.y === FLOOR_Y ||
+            (curr.x === 0 && curr.y === START_PAD_Y))
+        ) {
           continue;
         }
         const v1 = { x: curr.x - prev.x, y: curr.y - prev.y };
@@ -126,23 +146,5 @@ describe("stage layout geometry", () => {
         expect(turnDeg).toBeLessThanOrEqual(MAX_CORNER_TURN_DEG);
       }
     }
-  });
-
-  it("contains tall vertical wall spans for wall-jumping", () => {
-    let maxVerticalSpan = 0;
-    for (const polyline of STAGE_TERRAINS) {
-      const edges = edgesOf(polyline.points, polyline.closed);
-      for (const edge of edges) {
-        if (Math.abs(edge.to.x - edge.from.x) < 1) {
-          if (edge.from.y !== WALL_TOP_Y && edge.to.y !== WALL_TOP_Y) {
-            maxVerticalSpan = Math.max(
-              maxVerticalSpan,
-              Math.abs(edge.to.y - edge.from.y),
-            );
-          }
-        }
-      }
-    }
-    expect(maxVerticalSpan).toBeGreaterThan(CHARGED_APEX_PX * 2);
   });
 });

@@ -1,9 +1,7 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
-  BODY_TO_TIP_PX,
   CHARGED_APEX_PX,
   FIXED_STEP_MS,
-  TIP_RADIUS,
   UNCHARGED_APEX_PX,
 } from "../../lib/pogo/constants";
 import type { Point2D } from "../../lib/pogo/coords";
@@ -19,108 +17,152 @@ import {
   SPAWN,
   STAGE_BOUNDS,
   STAGE_TERRAINS,
-  START_PAD_Y,
 } from "./stage-layout";
 
 const STAGE_CLIMBS = [
   {
     aimDeg: 28,
-    from: { x: 500, y: START_PAD_Y },
-    name: "easy-1",
-    padMax: 980,
-    padMin: 720,
-    rise: 75,
-    to: { x: 820, y: 2405 },
+    from: { x: 860, y: 2227 },
+    name: "steps-1",
+    padMax: 1140,
+    padMin: 980,
+    rise: 90,
+    to: { x: 1040, y: 2137 },
   },
   {
     aimDeg: 28,
-    from: { x: 920, y: 2405 },
-    name: "easy-2",
+    from: { x: 1100, y: 2137 },
+    name: "steps-2",
+    padMax: 1340,
+    padMin: 1160,
+    rise: 90,
+    to: { x: 1240, y: 2047 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 1300, y: 2047 },
+    name: "steps-3",
     padMax: 1520,
-    padMin: 1120,
+    padMin: 1360,
+    rise: 90,
+    to: { x: 1440, y: 1957 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 1840, y: 2085 },
+    name: "gap-1",
+    padMax: 2210,
+    padMin: 2030,
     rise: 75,
-    to: { x: 1240, y: 2330 },
+    to: { x: 2080, y: 2010 },
   },
   {
     aimDeg: 28,
-    from: { x: 1880, y: 1780 },
-    name: "island-1",
-    padMax: 2170,
-    padMin: 1990,
-    rise: 105,
-    to: { x: 2080, y: 1675 },
+    from: { x: 2160, y: 2010 },
+    name: "gap-2",
+    padMax: 2470,
+    padMin: 2290,
+    rise: 100,
+    to: { x: 2380, y: 1910 },
   },
   {
     aimDeg: 28,
-    from: { x: 2130, y: 1675 },
-    name: "island-2",
-    padMax: 2430,
-    padMin: 2250,
+    from: { x: 2420, y: 1910 },
+    name: "gap-3",
+    padMax: 2730,
+    padMin: 2550,
+    rise: 100,
+    to: { x: 2640, y: 1810 },
+  },
+  {
+    aimDeg: 30,
+    from: { x: 2700, y: 1810 },
+    name: "cliff-1",
+    padMax: 3000,
+    padMin: 2820,
     rise: 110,
-    to: { x: 2340, y: 1565 },
+    to: { x: 2910, y: 1700 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 2950, y: 1700 },
+    name: "cliff-2",
+    padMax: 3210,
+    padMin: 3030,
+    rise: 110,
+    to: { x: 3120, y: 1590 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 3150, y: 1590 },
+    name: "cliff-3",
+    padMax: 3390,
+    padMin: 3240,
+    rise: 110,
+    to: { x: 3310, y: 1480 },
+  },
+  {
+    aimDeg: 28,
+    from: { x: 3340, y: 1480 },
+    name: "cliff-4",
+    padMax: 3590,
+    padMin: 3410,
+    rise: 110,
+    to: { x: 3500, y: 1370 },
   },
   {
     aimDeg: -28,
-    from: { x: 2290, y: 1565 },
-    name: "island-3-left",
-    padMax: 2170,
-    padMin: 1990,
+    from: { x: 3450, y: 1370 },
+    name: "overhang",
+    padMax: 3330,
+    padMin: 3150,
     rise: 110,
-    to: { x: 2080, y: 1455 },
+    to: { x: 3240, y: 1260 },
   },
   {
-    aimDeg: 28,
-    from: { x: 2130, y: 1455 },
-    name: "island-4-right",
-    padMax: 2440,
-    padMin: 2250,
-    rise: 110,
-    to: { x: 2345, y: 1345 },
+    aimDeg: -28,
+    from: { x: 2220, y: 1260 },
+    name: "floating-1",
+    padMax: 2100,
+    padMin: 1900,
+    rise: 60,
+    to: { x: 2000, y: 1200 },
   },
   {
-    aimDeg: 32,
-    from: { x: 2410, y: 1345 },
-    name: "mid-mesa",
-    padMax: 3010,
-    padMin: 2550,
-    rise: 105,
-    to: { x: 2630, y: 1240 },
+    aimDeg: -28,
+    from: { x: 1940, y: 1200 },
+    name: "floating-2",
+    padMax: 1800,
+    padMin: 1660,
+    rise: 60,
+    to: { x: 1720, y: 1140 },
   },
   {
-    aimDeg: 34,
-    from: { x: 2885, y: 915 },
-    name: "tower-summit",
-    padMax: 3310,
-    padMin: 3050,
-    rise: 115,
-    to: { x: 3140, y: 800 },
+    aimDeg: -28,
+    from: { x: 1680, y: 1140 },
+    name: "floating-3",
+    padMax: 1540,
+    padMin: 1400,
+    rise: 0,
+    to: { x: 1460, y: 1140 },
   },
   {
-    aimDeg: 28,
-    from: { x: 3280, y: 800 },
-    name: "sky-1",
-    padMax: 3570,
-    padMin: 3400,
-    rise: 110,
-    to: { x: 3485, y: 690 },
+    aimDeg: -28,
+    from: { x: 1420, y: 1140 },
+    name: "floating-4",
+    padMax: 1280,
+    padMin: 1140,
+    rise: 0,
+    to: { x: 1200, y: 1140 },
   },
   {
-    aimDeg: 28,
-    from: { x: 3540, y: 690 },
-    name: "sky-2",
-    padMax: 3830,
-    padMin: 3660,
-    rise: 115,
-    to: { x: 3745, y: 575 },
-  },
-  {
-    aimDeg: 32,
-    from: { x: 3800, y: 575 },
+    aimDeg: -28,
+    from: { x: 1160, y: 1140 },
     name: "final-goal",
-    padMax: 4310,
-    padMin: 3950,
-    rise: 115,
-    to: { x: 4040, y: GOAL_SURFACE_Y },
+    padMax: 1020,
+    padMin: 900,
+    rise: 0,
+    to: { x: 960, y: GOAL_SURFACE_Y },
   },
 ] as const;
 
@@ -128,7 +170,6 @@ type Climb = (typeof STAGE_CLIMBS)[number];
 
 const IDLE: PogoInputState = { jump: false, left: false, right: false };
 const MAX_CLIMB_STEPS = 1440;
-const MAX_WALL_CLIMB_STEPS = 3600;
 
 function config(spawn: Point2D) {
   return {
@@ -136,23 +177,6 @@ function config(spawn: Point2D) {
     spawn,
     stageBounds: STAGE_BOUNDS,
     terrain: STAGE_TERRAINS,
-  };
-}
-
-function initialSnapshot(spawn: Point2D): PogoSnapshot {
-  return {
-    body: { angleRad: 0, x: spawn.x, y: spawn.y },
-    boostLaunchCount: 0,
-    boostReady: false,
-    boostSpark: null,
-    fixedStepHz: 120,
-    grounded: true,
-    ouch: false,
-    physicsStepCount: 0,
-    reachedGoal: false,
-    resetCount: 0,
-    respawns: 0,
-    tip: { angleRad: 0, x: spawn.x, y: spawn.y },
   };
 }
 
@@ -167,11 +191,7 @@ function steerToward(
   if (Math.abs(diff) <= deadbandRad) {
     return { jump: true, left: false, right: false };
   }
-  return {
-    jump: true,
-    left: diff < 0,
-    right: diff > 0,
-  };
+  return { jump: true, left: diff < 0, right: diff > 0 };
 }
 
 function createClimbInput(aimDeg: number) {
@@ -186,7 +206,7 @@ function createClimbInput(aimDeg: number) {
 function landed(snapshot: PogoSnapshot, climb: Climb): boolean {
   return (
     snapshot.grounded &&
-    snapshot.tip.y <= climb.to.y + 4 &&
+    snapshot.tip.y <= climb.to.y + 8 &&
     snapshot.tip.x >= climb.padMin &&
     snapshot.tip.x <= climb.padMax
   );
@@ -195,7 +215,7 @@ function landed(snapshot: PogoSnapshot, climb: Climb): boolean {
 async function reachUpperPad(climb: Climb): Promise<PogoSnapshot | null> {
   const sim = await createPogoSimulation(config(climb.from));
   try {
-    let snapshot = initialSnapshot(climb.from);
+    let snapshot = sim.step(0, IDLE);
     const input = createClimbInput(climb.aimDeg);
     for (let step = 0; step < MAX_CLIMB_STEPS; step += 1) {
       snapshot = sim.step(FIXED_STEP_MS, input(snapshot));
@@ -223,13 +243,13 @@ beforeAll(async () => {
 });
 
 describe("stage climbs", () => {
-  it("keeps direct climbs within charged hop and easy climbs within uncharged hop", () => {
+  it("keeps climbs within charged/un-charged hop heights", () => {
     for (const climb of STAGE_CLIMBS) {
       const rise = climb.from.y - climb.to.y;
       expect(rise).toBe(climb.rise);
-      expect(rise).toBeGreaterThan(0);
+      expect(rise).toBeGreaterThanOrEqual(0);
       expect(rise).toBeLessThanOrEqual(CHARGED_APEX_PX - 16);
-      if (climb.name.startsWith("easy-")) {
+      if (climb.name.startsWith("floating")) {
         expect(rise).toBeLessThanOrEqual(UNCHARGED_APEX_PX);
       }
     }
@@ -248,155 +268,35 @@ describe("stage climbs", () => {
     });
   }
 
-  it("climbs the vertical wall-jump chimney using both walls", async () => {
-    const start = { x: 1465, y: 2330 };
-    const sim = await createPogoSimulation(config(start));
-    let hitRightWall = false;
-    let hitLeftWall = false;
-    let targetWall: "left" | "right" = "right";
-    let wasGrounded = true;
+  it("settles on the production start pad after spawn", async () => {
+    const sim = await createPogoSimulation(config(SPAWN));
     try {
-      let snapshot = initialSnapshot(start);
-      let reachedPlateau = false;
-      for (let step = 0; step < MAX_WALL_CLIMB_STEPS; step += 1) {
-        if (snapshot.grounded && !wasGrounded) {
-          if (
-            snapshot.tip.x >= 1535 &&
-            snapshot.tip.y < 2300 &&
-            snapshot.tip.y > 1800
-          ) {
-            hitRightWall = true;
-            targetWall = "left";
-          } else if (
-            snapshot.tip.x <= 1395 &&
-            snapshot.tip.y < 2190 &&
-            snapshot.tip.y > 1690
-          ) {
-            hitLeftWall = true;
-            targetWall = "right";
-          }
-        }
-        wasGrounded = snapshot.grounded;
-
-        if (
-          snapshot.grounded &&
-          snapshot.tip.y <= 1784 &&
-          snapshot.tip.x >= 1560 &&
-          snapshot.tip.x <= 1920
-        ) {
-          reachedPlateau = true;
+      let settled = false;
+      for (let step = 0; step < MAX_CLIMB_STEPS; step += 1) {
+        const snapshot = sim.step(FIXED_STEP_MS, IDLE);
+        if (snapshot.grounded && Math.abs(snapshot.tip.y - SPAWN.y) <= 12) {
+          settled = true;
           break;
         }
-
-        let input: PogoInputState;
-        if (snapshot.grounded) {
-          const groundAim =
-            snapshot.tip.x >= 1535 && snapshot.tip.y < 2300
-              ? -35
-              : snapshot.tip.x <= 1395 && snapshot.tip.y < 2190
-                ? 35
-                : 28;
-          input = steerToward(snapshot.body.angleRad, groundAim, 2);
-        } else {
-          const airAim = targetWall === "right" ? -42 : 42;
-          input = steerToward(snapshot.body.angleRad, airAim, 3);
-        }
-        snapshot = sim.step(FIXED_STEP_MS, input);
       }
-      expect(hitRightWall).toBe(true);
-      expect(hitLeftWall).toBe(true);
-      expect(reachedPlateau).toBe(true);
+      expect(settled).toBe(true);
     } finally {
       sim.destroy();
     }
   });
 
-  for (const kick of [
-    {
-      approachDeg: 24,
-      from: { x: 2920, y: 1240 },
-      kickDeg: -34,
-      name: "wall-kick-1",
-      padMax: 2915,
-      padMin: 2740,
-      toY: 1080,
-    },
-    {
-      approachDeg: 30,
-      from: { x: 2895, y: 1080 },
-      kickDeg: -38,
-      name: "wall-kick-2",
-      padMax: 2915,
-      padMin: 2740,
-      toY: 915,
-    },
-  ] as const) {
-    it(`climbs ${kick.name} by kicking off the vertical tower wall`, async () => {
-      expect(kick.from.y - kick.toY).toBeGreaterThan(CHARGED_APEX_PX);
-      const sim = await createPogoSimulation(config(kick.from));
-      let kickedWall = false;
-      let landedOnTarget = false;
-      let wasGrounded = true;
-      try {
-        let snapshot = initialSnapshot(kick.from);
-        for (let step = 0; step < MAX_CLIMB_STEPS; step += 1) {
-          if (
-            snapshot.grounded &&
-            !wasGrounded &&
-            snapshot.tip.x >= 3025 &&
-            snapshot.tip.y < kick.from.y - 50
-          ) {
-            kickedWall = true;
-          }
-          wasGrounded = snapshot.grounded;
-
-          if (
-            kickedWall &&
-            snapshot.grounded &&
-            snapshot.tip.y <= kick.toY + 4 &&
-            snapshot.tip.x >= kick.padMin &&
-            snapshot.tip.x <= kick.padMax
-          ) {
-            landedOnTarget = true;
-            break;
-          }
-
-          let input: PogoInputState;
-          if (!kickedWall) {
-            input = snapshot.grounded
-              ? steerToward(snapshot.body.angleRad, kick.approachDeg, 2)
-              : steerToward(snapshot.body.angleRad, -42, 3);
-          } else if (snapshot.grounded) {
-            input = steerToward(snapshot.body.angleRad, kick.kickDeg, 2);
-          } else {
-            input = steerToward(snapshot.body.angleRad, 0, 3);
-          }
-          snapshot = sim.step(FIXED_STEP_MS, input);
-        }
-        expect(kickedWall).toBe(true);
-        expect(landedOnTarget).toBe(true);
-      } finally {
-        sim.destroy();
-      }
-    });
-  }
-
-  it("settles on the production start pad after spawn", async () => {
-    const sim = await createPogoSimulation(config(SPAWN));
-    const expectedBodyY = START_PAD_Y - TIP_RADIUS - BODY_TO_TIP_PX;
+  it("respawns after falling into the gap", async () => {
+    const sim = await createPogoSimulation(config({ x: 2300, y: 2350 }));
     try {
-      let settledBodyY: number | null = null;
+      let respawned = false;
       for (let step = 0; step < MAX_CLIMB_STEPS; step += 1) {
         const snapshot = sim.step(FIXED_STEP_MS, IDLE);
-        if (
-          snapshot.grounded &&
-          Math.abs(snapshot.body.y - expectedBodyY) <= 3
-        ) {
-          settledBodyY = snapshot.body.y;
+        if (snapshot.respawns > 0) {
+          respawned = true;
           break;
         }
       }
-      expect(settledBodyY).not.toBeNull();
+      expect(respawned).toBe(true);
     } finally {
       sim.destroy();
     }

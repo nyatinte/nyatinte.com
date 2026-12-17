@@ -84,12 +84,12 @@ export const TERRAIN_MIN_EDGE_PX = 2;
 export const KILL_PLANE_MARGIN = 80;
 export const CAMERA_PAN_SPEED = 420;
 export const CAMERA_PAN_LIMIT = 320;
-export const CAMERA_ZOOM = 0.6;
+export const CAMERA_ZOOM = 1.25;
 export const W_S_CAMERA_PAN = true;
 
 export const GRID_CELL_PX = 40;
 export const GRID_MIN_X = -4000;
-export const GRID_MAX_X = 6000;
+export const GRID_MAX_X = 9000;
 export const GRID_MIN_Y = -4000;
 export const GRID_MAX_Y = 4000;
 
