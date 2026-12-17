@@ -5,13 +5,17 @@
   import "./tokens.css";
   import "./viewer.css";
   import "./layouts.css";
+  import "./pogostuck.css";
   import { flushSync, onMount, type Component } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { moveSlidePosition, type SlideDirection } from "./navigation";
 
-  let { component: Deck, title }: { component: Component; title: string } =
-    $props();
+  let {
+    component: Deck,
+    title,
+    deckId = "",
+  }: { component: Component; title: string; deckId?: string } = $props();
 
   let viewport: HTMLDivElement | undefined = $state();
   let stage: HTMLDivElement | undefined = $state();
@@ -21,6 +25,7 @@
   const total = $derived(stepCounts.length);
   let requestedPage = $state(readPageParam(page.url.searchParams.get("page")));
   let fullscreen = $state(false);
+  let pageFade = $state(false);
 
   const currentPage = $derived(
     total === 0 ? 1 : Math.min(Math.max(requestedPage, 1), total),
@@ -95,6 +100,19 @@
       typeof document.startViewTransition !== "function"
     ) {
       apply();
+      return;
+    }
+    if (deckId === "pogostuck") {
+      const fadeNext = stage?.querySelector(
+        '.slide[data-active="true"] .pg-fade-after',
+      );
+      apply();
+      if (fadeNext) {
+        pageFade = true;
+        window.setTimeout(() => {
+          pageFade = false;
+        }, 500);
+      }
       return;
     }
     document.startViewTransition(() => {
@@ -202,6 +220,21 @@
     if (isElement(event.target) && event.target.closest("a, button")) {
       return;
     }
+    if (isElement(event.target)) {
+      const toggle = event.target.closest<HTMLElement>("[data-video-toggle]");
+      if (toggle) {
+        const video = toggle.querySelector<HTMLVideoElement>("video");
+        if (video) {
+          if (video.paused) {
+            void video.play().then(() => toggle.classList.add("is-playing"));
+          } else {
+            video.pause();
+            toggle.classList.remove("is-playing");
+          }
+          return;
+        }
+      }
+    }
     if (window.getSelection()?.toString()) {
       return;
     }
@@ -242,6 +275,29 @@
   });
 
   $effect(() => {
+    if (!stage) {
+      return;
+    }
+    const slides = [...stage.querySelectorAll<HTMLElement>(".slide")];
+    for (const [index, slide] of slides.entries()) {
+      const active = index === currentPage - 1;
+      for (const video of slide.querySelectorAll<HTMLVideoElement>("video")) {
+        const wrapper = video.closest<HTMLElement>(".pg-video-wrap");
+        if (!active) {
+          video.pause();
+          wrapper?.classList.remove("is-playing");
+          continue;
+        }
+        if (video.dataset.manual !== undefined) {
+          wrapper?.classList.remove("is-playing");
+          continue;
+        }
+        void video.play().catch(() => {});
+      }
+    }
+  });
+
+  $effect(() => {
     if (total === 0) {
       return;
     }
@@ -274,6 +330,9 @@
   >
     <Deck />
   </div>
+  {#if pageFade}
+    <div class="slide-page-fade" aria-hidden="true"></div>
+  {/if}
   {#if !fullscreen}
     <button
       aria-label="フルスクリーンで表示"

@@ -13,6 +13,7 @@ export const SLIDE_LAYOUTS = [
   "flow",
   "number",
   "sequence",
+  "pogo",
 ] as const;
 
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];

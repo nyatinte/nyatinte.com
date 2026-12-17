@@ -6,5 +6,5 @@
 </script>
 
 {#key data.id}
-  <SlideViewer component={data.component} title={data.title} />
+  <SlideViewer component={data.component} deckId={data.id} title={data.title} />
 {/key}
