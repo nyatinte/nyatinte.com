@@ -523,7 +523,10 @@ layout: pogo
 
 <div class="pg pg-pogo pg-p22">
   <h2 class="pg-p22-big">本家の方が<br /><span class="pg-gold">100倍くらい面白い。</span></h2>
-  <p class="pg-p22-compare">物理挙動の再現度、ステージの面白さ ↓↓</p>
+  <div class="pg-p22-compare">
+    <div class="pg-p22-metric"><span>物理挙動の再現度</span><strong>↓↓</strong></div>
+    <div class="pg-p22-metric"><span>ステージの面白さ</span><strong>↓↓</strong></div>
+  </div>
 </div>
 
 ---
