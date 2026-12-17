@@ -1,39 +1,27 @@
-import {
-  spawnBoostSparks,
-  stepBoostSparks,
-  type SparkParticle,
-} from "./boost-sparks";
+import type { SparkParticle } from "./boost-sparks";
 import { BOOST_SPARK_COLOR, MODEL_CANVAS_SIZE_PX } from "./constants";
 import { parseGlb, type GlbPartRole, type ParsedGlbModel } from "./glb-parser";
+import { buildNodeMatrices, type ModelRenderPose } from "./model-transform";
 import {
-  buildNodeMatrices,
-  computeCompressionRatio,
-  type ModelRenderPose,
-} from "./model-transform";
-import type { PogoSnapshot } from "./simulate-types";
+  createRendererEffects,
+  SPARK_GLOW_COLOR,
+  SPARK_GLOW_SCALE,
+  tintForNode,
+} from "./renderer-effects";
+import type { PogoRenderer3D, Renderer3DOptions } from "./renderer-types";
+import { createPogoWebGpuRenderer } from "./renderer-webgpu";
 import {
   linkPogoProgram,
   type Canvas3DTarget,
   type GlLike,
 } from "./webgl-program";
 
+export type {
+  PogoRenderer3D,
+  Renderer3DOptions,
+  PogoRendererBackend,
+} from "./renderer-types";
 export type { Canvas3DTarget, GlLike } from "./webgl-program";
-
-const SPARK_GLOW_COLOR: readonly [number, number, number] = [1, 0.78, 0.14];
-const SPARK_GLOW_SCALE = 1.65;
-
-export type PogoRenderer3D = {
-  destroy(): void;
-  isLost(): boolean;
-  render(pose: ModelRenderPose): void;
-  renderSnapshot(snapshot: PogoSnapshot, dtMs?: number): void;
-};
-
-export type Renderer3DOptions = {
-  readonly fetchImpl?: typeof fetch;
-  readonly modelUrl?: string;
-  readonly onContextLost?: () => void;
-};
 
 type GpuPrimitive = {
   readonly indexBuffer: WebGLBuffer;
@@ -48,21 +36,6 @@ type GpuNode = {
   readonly primitives: ReadonlyArray<GpuPrimitive>;
   readonly role: GlbPartRole;
 };
-
-type NodeTint = {
-  readonly color: readonly [number, number, number];
-  readonly mix: number;
-};
-
-function tintForNode(role: GlbPartRole, pose: ModelRenderPose): NodeTint {
-  if (pose.ouch) {
-    return { color: [0.95, 0.22, 0.22], mix: 0.45 };
-  }
-  if (pose.boostReady && (role === "tip" || role === "spring")) {
-    return { color: [0.99, 0.82, 0.12], mix: 0.7 };
-  }
-  return { color: [0, 0, 0], mix: 0 };
-}
 
 type SparkMesh = {
   readonly indexBuffer: WebGLBuffer;
@@ -234,9 +207,6 @@ export function createPogoRenderer3D(
     1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -0.5, 1,
   ]);
 
-  let sparks: Array<SparkParticle> = [];
-  let lastBoostSparkId = 0;
-  let lastResetCount: number | null = null;
   let lost = false;
   let destroyed = false;
 
@@ -260,7 +230,10 @@ export function createPogoRenderer3D(
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
 
-  function render(pose: ModelRenderPose): void {
+  function render(
+    pose: ModelRenderPose,
+    sparks: ReadonlyArray<SparkParticle>,
+  ): void {
     if (lost || destroyed) {
       return;
     }
@@ -356,7 +329,10 @@ export function createPogoRenderer3D(
     }
   }
 
+  const effects = createRendererEffects(render);
+
   return {
+    backend: "webgl",
     destroy(): void {
       if (destroyed) {
         return;
@@ -372,28 +348,8 @@ export function createPogoRenderer3D(
       gl.deleteProgram(program);
     },
     isLost: () => lost,
-    render,
-    renderSnapshot(snapshot: PogoSnapshot, dtMs = 0): void {
-      if (lastResetCount !== null && snapshot.resetCount !== lastResetCount) {
-        sparks = [];
-      }
-      lastResetCount = snapshot.resetCount;
-      if (dtMs > 0 && sparks.length > 0) {
-        sparks = stepBoostSparks(sparks, dtMs);
-      }
-      if (snapshot.boostSpark && snapshot.boostSpark.id !== lastBoostSparkId) {
-        lastBoostSparkId = snapshot.boostSpark.id;
-        sparks = [...sparks, ...spawnBoostSparks(snapshot.boostSpark)];
-      }
-      render({
-        angleRad: snapshot.body.angleRad,
-        boostReady: snapshot.boostReady,
-        compressionRatio: computeCompressionRatio(snapshot.body, snapshot.tip),
-        ouch: snapshot.ouch,
-        tipX: snapshot.tip.x,
-        tipY: snapshot.tip.y,
-      });
-    },
+    render: effects.render,
+    renderSnapshot: effects.renderSnapshot,
   };
 }
 
@@ -408,6 +364,10 @@ export async function mountPogoRenderer3D(
       return null;
     }
     const model = parseGlb(await response.arrayBuffer());
+    const webGpu = await createPogoWebGpuRenderer(canvas, model, options);
+    if (webGpu) {
+      return webGpu;
+    }
     return createPogoRenderer3D(canvas, model, options);
   } catch {
     return null;
