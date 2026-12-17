@@ -49,7 +49,13 @@
     y2={START_PAD_Y}
   />
   <text class="pogo-label" x={SPAWN.x - 65} y={START_PAD_Y - 18}>START</text>
-  <text class="pogo-label" x="560" y="2340">285° BOOST →</text>
+  <text class="pogo-label pogo-label-note" x="560" y="2280">SLOPE 30°</text>
+  <text class="pogo-label pogo-label-note" x="1020" y="2090">STEPS</text>
+  <text class="pogo-label pogo-label-note" x="1620" y="1900">CURVE</text>
+  <text class="pogo-label pogo-label-note" x="2380" y="1760">GAP</text>
+  <text class="pogo-label pogo-label-note" x="2770" y="1620">CLIFF CLIMB</text>
+  <text class="pogo-label pogo-label-note" x="2360" y="1210">OVERHANG</text>
+  <text class="pogo-label" x="350" y="2320">285° BOOST →</text>
 
   <rect
     class="pogo-goal-zone"
