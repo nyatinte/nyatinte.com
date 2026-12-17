@@ -220,21 +220,6 @@
     if (isElement(event.target) && event.target.closest("a, button")) {
       return;
     }
-    if (isElement(event.target)) {
-      const toggle = event.target.closest<HTMLElement>("[data-video-toggle]");
-      if (toggle) {
-        const video = toggle.querySelector<HTMLVideoElement>("video");
-        if (video) {
-          if (video.paused) {
-            void video.play().then(() => toggle.classList.add("is-playing"));
-          } else {
-            video.pause();
-            toggle.classList.remove("is-playing");
-          }
-          return;
-        }
-      }
-    }
     if (window.getSelection()?.toString()) {
       return;
     }
@@ -282,16 +267,14 @@
     for (const [index, slide] of slides.entries()) {
       const active = index === currentPage - 1;
       for (const video of slide.querySelectorAll<HTMLVideoElement>("video")) {
-        const wrapper = video.closest<HTMLElement>(".pg-video-wrap");
         if (!active) {
           video.pause();
-          wrapper?.classList.remove("is-playing");
           continue;
         }
         if (video.dataset.manual !== undefined) {
-          wrapper?.classList.remove("is-playing");
           continue;
         }
+        video.currentTime = 0;
         void video.play().catch(() => {});
       }
     }

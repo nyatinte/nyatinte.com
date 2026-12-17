@@ -67,47 +67,36 @@ layout: pogo
 
 layout: pogo
 
-<div class="pg pg-pogo pg-p7s">
+<div class="pg pg-pogo pg-p7">
   <h2 class="pg-h48">操作はシンプル。でも狂うほどシビア</h2>
-  <div class="pg-video-wrap" data-video-toggle>
-    <video data-manual loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip01.jpg" src="/slides/pogostuck/clip01.mp4"></video>
-    <span class="pg-play-hint">クリックで再生</span>
-  </div>
-  <div class="pg-p7-caption">
-    <strong>01. 止まれない</strong>
-    <span>常に跳ね続ける</span>
-  </div>
-</div>
-
----
-
-layout: pogo
-
-<div class="pg pg-pogo pg-p7s">
-  <h2 class="pg-h48">操作はシンプル。でも狂うほどシビア</h2>
-  <div class="pg-video-wrap" data-video-toggle>
-    <video data-manual loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip02.jpg" src="/slides/pogostuck/clip02.mp4"></video>
-    <span class="pg-play-hint">クリックで再生</span>
-  </div>
-  <div class="pg-p7-caption">
-    <strong>02. 傾けて飛ぶ</strong>
-    <span>角度とチャージが全て</span>
-  </div>
-</div>
-
----
-
-layout: pogo
-
-<div class="pg pg-pogo pg-p7s">
-  <h2 class="pg-h48">操作はシンプル。でも狂うほどシビア</h2>
-  <div class="pg-video-wrap" data-video-toggle>
-    <video data-manual loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip03.jpg" src="/slides/pogostuck/clip03.mp4"></video>
-    <span class="pg-play-hint">クリックで再生</span>
-  </div>
-  <div class="pg-p7-caption">
-    <strong>03. 回転ジャンプ</strong>
-    <span>空中で姿勢を作る</span>
+  <div class="pg-cards3">
+    <article class="pg-card3">
+      <div class="pg-card-video">
+        <video autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip01.jpg" src="/slides/pogostuck/clip01.mp4"></video>
+      </div>
+      <div class="pg-card-body">
+        <p class="pg-card-title">01. 止まれない</p>
+        <p class="pg-card-sub">常に跳ね続ける</p>
+      </div>
+    </article>
+    <article class="pg-card3">
+      <div class="pg-card-video">
+        <video autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip02.jpg" src="/slides/pogostuck/clip02.mp4"></video>
+      </div>
+      <div class="pg-card-body">
+        <p class="pg-card-title">02. 傾けて飛ぶ</p>
+        <p class="pg-card-sub">角度とチャージが全て</p>
+      </div>
+    </article>
+    <article class="pg-card3">
+      <div class="pg-card-video">
+        <video autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip03.jpg" src="/slides/pogostuck/clip03.mp4"></video>
+      </div>
+      <div class="pg-card-body">
+        <p class="pg-card-title">03. 回転ジャンプ</p>
+        <p class="pg-card-sub">空中で姿勢を作る</p>
+      </div>
+    </article>
   </div>
 </div>
 
