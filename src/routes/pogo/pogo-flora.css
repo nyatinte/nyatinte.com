@@ -1,0 +1,44 @@
+@layer components {
+  .pogo-flora {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .pogo-flora-trunk-center {
+    fill: color-mix(in oklab, var(--home-far-ice) 42%, transparent);
+  }
+
+  .pogo-flora-trunk-rib {
+    fill: none;
+    stroke: color-mix(in oklab, var(--home-far-ice-light) 42%, transparent);
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+
+  .pogo-flora-trunk {
+    fill: color-mix(in oklab, var(--home-far-ice) 60%, transparent);
+  }
+
+  .pogo-flora-back {
+    opacity: 0.45;
+  }
+
+  .pogo-flora-leaf {
+    fill: color-mix(in oklab, var(--home-far-ice-light) 68%, transparent);
+    stroke: color-mix(in oklab, var(--home-far-ice) 55%, transparent);
+    stroke-width: 6;
+  }
+
+  .pogo-flora-leaf.alt {
+    fill: color-mix(in oklab, var(--home-far-ice) 52%, transparent);
+  }
+
+  .pogo-flora-main {
+    opacity: 0.6;
+  }
+}

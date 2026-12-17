@@ -1,8 +1,10 @@
 <script lang="ts">
+  import PogoFlora from "./pogo-flora.svelte";
   import "./pogo-sky.css";
 </script>
 
 <div aria-hidden="true" class="pogo-sky">
+  <PogoFlora />
   <div class="pogo-sky-cloud pogo-sky-cloud-one">
     <svg viewBox="0 0 120 36">
       <ellipse cx="28" cy="26" rx="24" ry="9" />
