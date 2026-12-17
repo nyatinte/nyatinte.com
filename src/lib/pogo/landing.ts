@@ -37,17 +37,12 @@ function bonkVelocity(
 ): Point2D {
   const normalSpeed = velocity.x * normal.x + velocity.y * normal.y;
   const incoming = Math.min(0, normalSpeed);
-  const bounce = 1 + restitution;
-  let x = velocity.x - bounce * incoming * normal.x;
-  let y = velocity.y - bounce * incoming * normal.y;
-  const outNormal = x * normal.x + y * normal.y;
   const minNormal = BONK_MIN_NORMAL_SPEED * PIXELS_PER_METER;
-  if (outNormal < minNormal) {
-    const lift = minNormal - outNormal;
-    x += lift * normal.x;
-    y += lift * normal.y;
-  }
-  return { x, y };
+  const speed = Math.max(minNormal, -restitution * incoming);
+  return {
+    x: speed * normal.x,
+    y: speed * normal.y,
+  };
 }
 
 function bonkSpinDegPerSec(input: LandingInput): number {

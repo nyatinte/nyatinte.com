@@ -14,7 +14,6 @@ import {
   GRAVITY_M_PER_SEC2,
   PHYSICS_SUBSTEPS,
   PLAYER_HEIGHT,
-  PLAYER_WIDTH,
   SAFE_MIN_JOINT_LENGTH_PX,
   SPRING_LAUNCH_DAMPING,
   SPRING_LAUNCH_STIFFNESS,
@@ -117,9 +116,9 @@ export function createPogoWorld(
       .setCcdEnabled(true),
   );
   const torsoCollider = world.createCollider(
-    api.ColliderDesc.cuboid(
-      pxToMeters(PLAYER_WIDTH / 2),
-      pxToMeters(PLAYER_HEIGHT / 2),
+    api.ColliderDesc.capsule(
+      pxToMeters(PLAYER_HEIGHT / 2 - TIP_RADIUS),
+      pxToMeters(TIP_RADIUS),
     )
       .setMass(TORSO_MASS_KG)
       .setFriction(BODY_FRICTION),

@@ -47,7 +47,7 @@ describe("R7 ボンク resolveLanding", () => {
     expect(result.angularVelocityDegPerSec).toBe(240);
   });
 
-  it("R7 ボンク ボンクは法線成分を反発係数0.85で反射し接線成分を保つ", () => {
+  it("R7 ボンク ボンクは法線成分を反発係数0.85で反射し接線成分を落とす", () => {
     const result = resolveLanding(
       baseInput({
         contactPart: "head",
@@ -56,12 +56,12 @@ describe("R7 ボンク resolveLanding", () => {
     );
 
     expect(result.outcome).toBe("ouch");
-    expect(result.velocity.x).toBeCloseTo(100, 9);
+    expect(result.velocity.x).toBeCloseTo(0, 9);
     expect(result.velocity.y).toBeCloseTo(-700 * BONK_BOUNCE_RESTITUTION, 9);
     expect(BONK_BOUNCE_RESTITUTION).toBe(0.85);
   });
 
-  it("R7 ボンク 壁面では法線方向へ高速でもクランプせず反射する", () => {
+  it("R7 ボンク 壁面では法線方向へ高速でもクランプせず反射し接線成分を落とす", () => {
     const result = resolveLanding(
       baseInput({
         contactPart: "body",
@@ -71,10 +71,10 @@ describe("R7 ボンク resolveLanding", () => {
     );
 
     expect(result.velocity.x).toBeCloseTo(-2000 * BONK_BOUNCE_RESTITUTION, 9);
-    expect(result.velocity.y).toBeCloseTo(50, 9);
+    expect(result.velocity.y).toBeCloseTo(0, 9);
   });
 
-  it("R7 ボンク 反射後の法線方向速度はsqrt(2*g*0.4)以上にする", () => {
+  it("R7 ボンク 反射後の法線方向速度はsqrt(2*g*0.4)以上にし接線成分を残さない", () => {
     const result = resolveLanding(
       baseInput({
         contactPart: "body",
@@ -84,7 +84,7 @@ describe("R7 ボンク resolveLanding", () => {
     const expectedMinPx =
       Math.sqrt(2 * GRAVITY_M_PER_SEC2 * 0.4) * PIXELS_PER_METER;
 
-    expect(result.velocity.x).toBeCloseTo(100, 9);
+    expect(result.velocity.x).toBeCloseTo(0, 9);
     expect(result.velocity.y).toBeCloseTo(-expectedMinPx, 9);
     expect(BONK_MIN_NORMAL_SPEED * PIXELS_PER_METER).toBeCloseTo(
       expectedMinPx,

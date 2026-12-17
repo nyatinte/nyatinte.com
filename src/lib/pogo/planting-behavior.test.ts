@@ -186,7 +186,40 @@ describe("全サーフェス先端接地", () => {
     }
   });
 
-  it("接地中に法線から75度を超えて外側へ傾くとボンクする", () => {
+  it("82度の急傾斜で先端着地してもボンクせず接地を保ち上限超えまでボンクしない", () => {
+    const scenario = lockOnFloor(82);
+    try {
+      expect(scenario.state.phase).toBe("charging");
+      expect(scenario.state.ouchFlashRemainingMs).toBe(0);
+      expect(radToDeg(scenario.rig.torsoPose().angleRad)).toBeGreaterThan(80);
+      for (let stepIndex = 0; stepIndex < 4; stepIndex += 1) {
+        step(scenario, HOLD);
+        expect(scenario.state.phase).toBe("charging");
+        expect(scenario.state.ouchFlashRemainingMs).toBe(0);
+      }
+    } finally {
+      scenario.rig.destroy();
+    }
+
+    const leanScenario = lockOnFloor(60);
+    try {
+      let bonkedAtDeg = Number.NaN;
+      for (let stepIndex = 0; stepIndex < 24; stepIndex += 1) {
+        step(leanScenario, HOLD_RIGHT);
+        if (leanScenario.state.ouchFlashRemainingMs > 0) {
+          bonkedAtDeg = Math.abs(
+            radToDeg(leanScenario.rig.torsoPose().angleRad),
+          );
+          break;
+        }
+      }
+      expect(bonkedAtDeg).toBeGreaterThan(PLANTED_LEAN_MAX_DEG);
+    } finally {
+      leanScenario.rig.destroy();
+    }
+  });
+
+  it("接地中に傾き上限を超えて外側へ傾くとボンクする", () => {
     const scenario = lockOnFloor(60);
     try {
       let bonked = false;
@@ -206,8 +239,8 @@ describe("全サーフェス先端接地", () => {
     }
   });
 
-  it("75度を超えた姿勢から法線へ戻る方向へ傾けてもボンクしない", () => {
-    const scenario = lockOnFloor(76, HOLD_LEFT);
+  it("傾き上限を超えた姿勢から法線へ戻る方向へ傾けてもボンクしない", () => {
+    const scenario = lockOnFloor(PLANTED_LEAN_MAX_DEG + 1, HOLD);
     try {
       const firstAlignmentDeg = Math.abs(
         radToDeg(scenario.rig.torsoPose().angleRad),

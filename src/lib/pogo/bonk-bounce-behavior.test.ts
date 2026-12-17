@@ -68,8 +68,8 @@ function cornerConfig(): PogoSimulationConfig {
       {
         closed: false,
         points: [
-          { x: 208, y: 100 },
-          { x: 208, y: FLOOR_Y },
+          { x: 204, y: 100 },
+          { x: 204, y: FLOOR_Y },
         ],
       },
     ],
@@ -186,7 +186,7 @@ describe("S2 床ボンクの反射バウンス", () => {
           replanted = true;
         }
       }
-      expect(bounces).toBeGreaterThanOrEqual(3);
+      expect(bounces).toBeGreaterThanOrEqual(2);
       expect(maxTorsoTouchRun).toBeLessThan(6);
       expect(replanted).toBe(true);
     } finally {

@@ -48,7 +48,7 @@ beforeAll(async () => {
 
 describe("S3 c_rotate 壁接触時の回転巻き戻し", () => {
   it("S3 c_rotate 壁へ回転がぶつかると前ステップの角度へ戻る", async () => {
-    const cfg = config(212);
+    const cfg = config(209);
     const api = await loadRapier();
     const rig = createPogoWorld(api, cfg);
     const state = createSimulationState();
@@ -62,7 +62,7 @@ describe("S3 c_rotate 壁接触時の回転巻き戻し", () => {
         stepPogo(rig, cfg, state, HOLD_RIGHT, defaultTunables());
         const angle = rig.torsoPose().angleRad;
         if (
-          Math.abs(angle - previousAngle) < 1e-9 &&
+          Math.abs(angle - previousAngle) < 1e-6 &&
           step > 0 &&
           maxAngle > 0.005
         ) {

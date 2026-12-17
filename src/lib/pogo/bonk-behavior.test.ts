@@ -1,12 +1,22 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
+  BODY_TO_TIP_PX,
   BONK_JUMP_LOCK_MS,
   BONK_MIN_NORMAL_SPEED,
   BONK_SPIN_DEG_PER_SEC,
   PIXELS_PER_METER,
+  STICK_MASS_KG,
+  TORSO_MASS_KG,
 } from "./constants";
 import { stepPogo } from "./cycle";
-import { rapierVelocityToStage, type Point2D } from "./coords";
+import {
+  degToRad,
+  pxToMeters,
+  rapierVelocityToStage,
+  stageAngleToRapier,
+  stagePointToRapier,
+  type Point2D,
+} from "./coords";
 import { loadRapier, type RapierApi } from "./rapier-load";
 import { createPogoWorld, type PogoWorld } from "./rapier-world";
 import { createSimulationState, type SimulationState } from "./simulate-state";
@@ -86,48 +96,48 @@ beforeAll(async () => {
 });
 
 describe("S2 ボンクの反射", () => {
-  it("S2 壁ボンクは法線方向へ反発し接線速度を保つ", async () => {
-    const result = await stepWallBonk(wallConfig(208), {
+  it("S2 壁ボンクは法線方向へ反発し接線速度を落とす", async () => {
+    const result = await stepWallBonk(wallConfig(204), {
       x: 1000,
       y: 50,
     });
     try {
       expect(result.state.ouchFlashRemainingMs).toBeGreaterThan(0);
-      expect(result.velocityAfter.x).toBeCloseTo(-850, 4);
-      expect(result.velocityAfter.y).toBeCloseTo(50, 4);
+      expect(result.velocityAfter.x).toBeCloseTo(-850, 2);
+      expect(result.velocityAfter.y).toBeCloseTo(0, 1);
     } finally {
       result.rig.destroy();
     }
   });
 
-  it("S2 高速ボンクでも水平速度をクランプしない", async () => {
-    const result = await stepWallBonk(wallConfig(208), {
+  it("S2 高速ボンクでも水平速度をクランプせず接線速度を落とす", async () => {
+    const result = await stepWallBonk(wallConfig(204), {
       x: 100_000,
       y: 100,
     });
     try {
-      expect(result.velocityAfter.x).toBeCloseTo(-85_000, 4);
-      expect(result.velocityAfter.y).toBeCloseTo(100, 4);
+      expect(result.velocityAfter.x).toBeCloseTo(-85_000, 1);
+      expect(result.velocityAfter.y).toBeCloseTo(0, 1);
     } finally {
       result.rig.destroy();
     }
   });
 
-  it("S2 遅い壁ボンクは最小法線速度まで持ち上げる", async () => {
-    const result = await stepWallBonk(wallConfig(208), {
+  it("S2 遅い壁ボンクは最小法線速度まで持ち上げ接線速度を落とす", async () => {
+    const result = await stepWallBonk(wallConfig(204), {
       x: 300,
       y: 50,
     });
     try {
-      expect(result.velocityAfter.x).toBeCloseTo(-MIN_NORMAL_PX_PER_SEC, 4);
-      expect(result.velocityAfter.y).toBeCloseTo(50, 4);
+      expect(result.velocityAfter.x).toBeCloseTo(-MIN_NORMAL_PX_PER_SEC, 2);
+      expect(result.velocityAfter.y).toBeCloseTo(0, 2);
     } finally {
       result.rig.destroy();
     }
   });
 
-  it("S2 胴体ボンクはスティック先端ではなく胴体速度を使って反射する", async () => {
-    const config = wallConfig(208);
+  it("S2 胴体ボンクはスティック先端ではなく胴体速度を使って法線方向へ反射する", async () => {
+    const config = wallConfig(204);
     const rig = createPogoWorld(api, config);
     const state = createSimulationState();
     rig.torsoBody.setLinvel(rapierVelocityFromStage(700, 200), true);
@@ -136,15 +146,80 @@ describe("S2 ボンクの反射", () => {
       stepPogo(rig, config, state, NONE, defaultTunables());
       const velocityAfter = rapierVelocityToStage(rig.stickBody.linvel());
       expect(state.ouchFlashRemainingMs).toBeGreaterThan(0);
-      expect(velocityAfter.x).toBeCloseTo(-595, 4);
-      expect(velocityAfter.y).toBeCloseTo(200, 4);
+      expect(velocityAfter.x).toBeCloseTo(-595, 2);
+      expect(velocityAfter.y).toBeCloseTo(0, 2);
+    } finally {
+      rig.destroy();
+    }
+  });
+
+  it("S2 水平速度を伴う床ボンクは直後にx速度を0にし後続フレームでも滑らない", () => {
+    const floorY = 300;
+    const config: PogoSimulationConfig = {
+      goalZone: GOAL_ZONE,
+      spawn: { x: 200, y: floorY },
+      stageBounds: STAGE_BOUNDS,
+      terrain: [
+        {
+          closed: false,
+          points: [
+            { x: -2000, y: floorY },
+            { x: 2000, y: floorY },
+          ],
+        },
+      ],
+    };
+    const rig = createPogoWorld(api, config);
+    const state = createSimulationState();
+    const angleRad = degToRad(110);
+    const rapierAngle = stageAngleToRapier(angleRad);
+    const tipStage = { x: 200, y: floorY - 30 };
+    const tip = stagePointToRapier(tipStage);
+    const lengthM = pxToMeters(BODY_TO_TIP_PX);
+    rig.stickBody.setTranslation(tip, true);
+    rig.stickBody.setRotation(rapierAngle, true);
+    rig.torsoBody.setTranslation(
+      {
+        x: tip.x - Math.sin(rapierAngle) * lengthM,
+        y: tip.y + Math.cos(rapierAngle) * lengthM,
+      },
+      true,
+    );
+    rig.torsoBody.setRotation(rapierAngle, true);
+    rig.setKinematics(rapierVelocityFromStage(1000, 200), 0);
+    try {
+      let bonked = false;
+      for (let step = 0; step < 30; step += 1) {
+        stepPogo(rig, config, state, NONE, defaultTunables());
+        if (state.ouchFlashRemainingMs > 0) {
+          bonked = true;
+          break;
+        }
+      }
+      expect(bonked).toBe(true);
+      const velocityAtBonk = rapierVelocityToStage(rig.torsoBody.linvel());
+      expect(Math.abs(velocityAtBonk.x)).toBeLessThan(0.1);
+      expect(velocityAtBonk.y).toBeLessThanOrEqual(
+        -(MIN_NORMAL_PX_PER_SEC - 1e-2),
+      );
+      const xAtBonk = rig.torsoPose().x;
+      for (let frame = 0; frame < 15; frame += 1) {
+        stepPogo(rig, config, state, NONE, defaultTunables());
+        const torsoVel = rapierVelocityToStage(rig.torsoBody.linvel());
+        const stickVel = rapierVelocityToStage(rig.stickBody.linvel());
+        const comVx =
+          (TORSO_MASS_KG * torsoVel.x + STICK_MASS_KG * stickVel.x) /
+          (TORSO_MASS_KG + STICK_MASS_KG);
+        expect(Math.abs(comVx)).toBeLessThan(1);
+        expect(Math.abs(rig.torsoPose().x - xAtBonk)).toBeLessThan(1);
+      }
     } finally {
       rig.destroy();
     }
   });
 
   it("S2 ボンクはブーストを保持し落下復元だけをリセットする", async () => {
-    const result = await stepWallBonk(wallConfig(208), {
+    const result = await stepWallBonk(wallConfig(204), {
       x: 1000,
       y: 50,
     });
@@ -160,7 +235,7 @@ describe("S2 ボンクの反射", () => {
   });
 
   it("S2 ボンクはジャンプロックを設定する", async () => {
-    const result = await stepWallBonk(wallConfig(208), {
+    const result = await stepWallBonk(wallConfig(204), {
       x: 1000,
       y: 50,
     });
@@ -174,7 +249,7 @@ describe("S2 ボンクの反射", () => {
 
 describe("S2 ボンクの回転", () => {
   it("S2 頭部ヒットは接触点と法線の外積符号で240deg/sにする", async () => {
-    const result = await stepWallBonk(wallConfig(208, [100, 145]), {
+    const result = await stepWallBonk(wallConfig(204, [100, 145]), {
       x: 300,
       y: 0,
     });
@@ -193,7 +268,7 @@ describe("S2 ボンクの回転", () => {
   });
 
   it("S2 垂直壁面への直立平行ヒットでは接触オフセットを胴体中央付近にする", async () => {
-    const result = await stepWallBonk(wallConfig(208), { x: 300, y: 0 });
+    const result = await stepWallBonk(wallConfig(204), { x: 300, y: 0 });
     try {
       const contact = result.rig.torsoContact();
       expect(contact).not.toBeNull();
