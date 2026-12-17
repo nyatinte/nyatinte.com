@@ -7,6 +7,7 @@ export interface DeckMeta {
   date: string;
   description: string;
   id: string;
+  image?: string;
   title: string;
 }
 
@@ -44,6 +45,7 @@ const deckFrontmatterSchema = z
   .object({
     date: isoDate,
     description: singleLine,
+    image: singleLine.optional(),
     title: singleLine,
   })
   .strict();

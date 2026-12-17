@@ -1,6 +1,7 @@
 ---
 title: LLMを型安全に使うTips
 description: TSKaigi 学生LTで話した、LLMの出力をTypeScriptで型安全に扱うためのTips
+image: /slides/llm-type-safe-tips/og.png
 date: 2024-05-17
 ---
 

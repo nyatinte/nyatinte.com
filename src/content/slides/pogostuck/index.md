@@ -1,6 +1,7 @@
 ---
 title: ポゴで遊ぼう
 description: Pogostuck を1年やって Pogo Legend になった話と、Web 画面でポゴる話
+image: /slides/pogostuck/og.png
 date: 2026-12-18
 ---
 

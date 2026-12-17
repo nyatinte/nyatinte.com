@@ -1,13 +1,17 @@
 <script lang="ts">
+  import PageMeta from "../../lib/components/page-meta.svelte";
   import { formatLogDate } from "../../lib/log/format-date";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
 </script>
 
-<svelte:head>
-  <title>スライド | nyatinte.com</title>
-</svelte:head>
+<PageMeta
+  canonicalUrl={data.canonicalUrl}
+  description={data.description}
+  image={data.image}
+  title="スライド | nyatinte.com"
+/>
 
 <main class="slides-index">
   <h1>スライド</h1>

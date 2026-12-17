@@ -1,6 +1,7 @@
 ---
 title: きなこログイン入門
 description: AIお買い物エージェント「きなこ」のログインを追いながら、パスワードを渡さずにセッションを共有する仕組みを10分で解説
+image: /slides/ai-shopping-kentei/og.png
 date: 2026-12-17
 ---
 
