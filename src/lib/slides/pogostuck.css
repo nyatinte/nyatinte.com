@@ -347,46 +347,6 @@
   transform: rotate(-3deg);
 }
 
-/* Population numbers */
-.slide[data-layout="pogo"] .pg-pop-grid {
-  display: flex;
-  gap: 26px;
-  margin-top: 36px;
-}
-
-.slide[data-layout="pogo"] .pg-pop-card {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 14px;
-  justify-content: center;
-  min-height: 300px;
-  padding: 30px 28px;
-  background: var(--pg-bg-2);
-  border: 1px solid #434448;
-  border-radius: 16px;
-}
-
-.slide[data-layout="pogo"] .pg-pop-num {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 76px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--pg-gold);
-}
-
-.slide[data-layout="pogo"] .pg-pop-desc {
-  font-size: 26px;
-  line-height: 1.45;
-  color: #fff;
-}
-
-.slide[data-layout="pogo"] .pg-pop-note {
-  margin-top: 22px;
-  font-size: 20px;
-  color: var(--pg-muted);
-}
-
 /* P9 achievement */
 .slide[data-layout="pogo"] .pg-p9-title {
   margin-bottom: 24px;
@@ -444,6 +404,13 @@
   height: 100%;
   object-fit: cover;
   object-position: center 68%;
+}
+
+.slide[data-layout="pogo"] .pg-p9-note {
+  margin-top: 12px;
+  font-size: 20px;
+  color: var(--pg-muted);
+  text-align: center;
 }
 
 /* P10 chart */
@@ -539,13 +506,6 @@
   color: #fff;
   text-align: center;
   background: #000;
-}
-
-.slide[data-layout="pogo"] .pg-p11-top {
-  font-size: 46px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.06em;
 }
 
 .slide[data-layout="pogo"] .pg-p11-end {

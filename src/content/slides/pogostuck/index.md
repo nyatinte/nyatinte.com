@@ -83,7 +83,7 @@ layout: pogo
         <img data-gif="/slides/pogostuck/clip02.gif" data-poster="/slides/pogostuck/clip02.jpg" src="/slides/pogostuck/clip02.jpg" alt="高い足場" />
       </div>
       <div class="pg-card-body">
-        <p class="pg-card-title">02. 傾けて飛ぶ</p>
+        <p class="pg-card-title">02. 普通のジャンプじゃいけない</p>
         <p class="pg-card-sub">角度とチャージが全て</p>
       </div>
     </article>
@@ -92,7 +92,7 @@ layout: pogo
         <img data-gif="/slides/pogostuck/clip03.gif" data-poster="/slides/pogostuck/clip03.jpg" src="/slides/pogostuck/clip03.jpg" alt="ブーストジャンプ" />
       </div>
       <div class="pg-card-body">
-        <p class="pg-card-title">03. 回転ジャンプ</p>
+        <p class="pg-card-title">03. 回転するとブーストジャンプで飛べる</p>
         <p class="pg-card-sub">空中で姿勢を作る</p>
       </div>
     </article>
@@ -104,9 +104,9 @@ layout: pogo
 layout: pogo
 
 <div class="pg pg-pogo pg-p8">
-  <h2 class="pg-h48">先端以外が当たると、即「ボンク」</h2>
+  <h2 class="pg-h48">着地失敗で制御不能</h2>
   <img class="pg-main-video" src="/slides/pogostuck/clip05.gif" alt="ボンクして落下する様子" />
-  <div class="pg-badge-red">1ミスで数十分が消える</div>
+  <div class="pg-badge-red">即アウる</div>
 </div>
 
 ---
@@ -114,32 +114,9 @@ layout: pogo
 layout: pogo
 
 <div class="pg pg-pogo pg-p8">
-  <h2 class="pg-h48">落ちたら、最初から</h2>
+  <h2 class="pg-h48">1ミスで50%</h2>
   <img class="pg-main-video" src="/slides/pogostuck/clip04.gif" alt="大落下の様子" />
-  <div class="pg-badge-red">ここまで登っても、落ちたら最初から</div>
-</div>
-
----
-
-layout: pogo
-
-<div class="pg pg-pogo pg-pop">
-  <h2 class="pg-h48">30万人規模が遊んだゲーム</h2>
-  <div class="pg-pop-grid">
-    <div class="pg-pop-card">
-      <p class="pg-pop-num">30万+</p>
-      <p class="pg-pop-desc">プレイヤー（開発者発表・2024年2月時点）</p>
-    </div>
-    <div class="pg-pop-card">
-      <p class="pg-pop-num">1,018</p>
-      <p class="pg-pop-desc">歴代同時接続ピーク（2022年1月16日）</p>
-    </div>
-    <div class="pg-pop-card">
-      <p class="pg-pop-num">83.3%</p>
-      <p class="pg-pop-desc">Steam レビュー好評（5,421 / 6,511）</p>
-    </div>
-  </div>
-  <p class="pg-pop-note">SteamSpy 推定所有者 20万〜50万人 ｜ 2026-12-17 時点</p>
+  <div class="pg-badge-red">戻されることも</div>
 </div>
 
 ---
@@ -157,10 +134,15 @@ layout: pogo
       <p><span class="pg-num pg-gold">632</span><span class="pg-unit pg-gold">位</span></p>
       <p class="pg-stat-sub">世界 632位（Legend 到達 974人 / 0.3%）</p>
     </div>
+    <div class="pg-stat-card">
+      <p><span class="pg-num pg-gold">30</span><span class="pg-unit pg-gold">万人+</span></p>
+      <p class="pg-stat-sub">プレイヤー（開発者発表）</p>
+    </div>
   </div>
   <div class="pg-leaderboard">
     <img src="/slides/pogostuck/leaderboard.png" alt="Legend リーダーボード 世界632位" />
   </div>
+  <p class="pg-p9-note">Steam 好評83.3% ｜ 歴代同時接続ピーク1,018（2022-01-16） ｜ 2026-12-17 時点</p>
 </div>
 
 ---
@@ -188,11 +170,10 @@ layout: pogo
 layout: pogo
 
 <div class="pg pg-p11">
-  <p class="pg-p11-top">何かを達成すると、終わってしまう。</p>
   <p class="pg-p11-end">終</p>
   <div class="pg-p11-credit">
     <p>制作・著作</p>
-    <div class="pg-p11-nhk"><span>N</span><span>H</span><span>K</span></div>
+    <div class="pg-p11-nhk"><span>P</span><span>O</span><span>G</span><span>O</span></div>
   </div>
 </div>
 
