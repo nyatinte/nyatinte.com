@@ -513,9 +513,8 @@ layout: pogo
 
 layout: pogo
 
-<div class="pg pg-tech pg-p21">
-  <h2>LIVE DEMO</h2>
-  <img class="pg-main-video3" src="/slides/pogostuck/clip04.gif" alt="Pogostuck のプレイ映像" />
+<div class="pg pg-black pg-loading">
+  <img src="/slides/pogostuck/loading.png" alt="ポゴのローディング画面" />
 </div>
 
 ---
