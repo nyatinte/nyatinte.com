@@ -270,14 +270,21 @@
         for (const [index, card] of stepCards.entries()) {
           card.dataset.active = index === activeIndex ? "true" : "false";
           const video = card.querySelector<HTMLVideoElement>("video");
-          if (!video) {
-            continue;
+          const gif = card.querySelector<HTMLImageElement>("img[data-gif]");
+          if (video) {
+            if (index === activeIndex) {
+              video.currentTime = 0;
+              void video.play().catch(() => {});
+            } else {
+              video.pause();
+            }
           }
-          if (index === activeIndex) {
-            video.currentTime = 0;
-            void video.play().catch(() => {});
-          } else {
-            video.pause();
+          if (gif) {
+            if (index === activeIndex) {
+              gif.src = gif.dataset.gif ?? gif.src;
+            } else if (gif.dataset.poster) {
+              gif.src = gif.dataset.poster;
+            }
           }
         }
       }

@@ -71,7 +71,7 @@ layout: pogo
   <div class="pg-cards3">
     <article class="pg-card3" data-step-card>
       <div class="pg-card-video">
-        <video autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip01.jpg" src="/slides/pogostuck/clip01.mp4"></video>
+        <img data-gif="/slides/pogostuck/clip01.gif" data-poster="/slides/pogostuck/clip01.jpg" src="/slides/pogostuck/clip01.jpg" alt="ホッピングの様子" />
       </div>
       <div class="pg-card-body">
         <p class="pg-card-title">01. 止まれない</p>
@@ -80,7 +80,7 @@ layout: pogo
     </article>
     <article class="pg-card3" data-step-card>
       <div class="pg-card-video">
-        <video autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip02.jpg" src="/slides/pogostuck/clip02.mp4"></video>
+        <img data-gif="/slides/pogostuck/clip02.gif" data-poster="/slides/pogostuck/clip02.jpg" src="/slides/pogostuck/clip02.jpg" alt="高い足場" />
       </div>
       <div class="pg-card-body">
         <p class="pg-card-title">02. 傾けて飛ぶ</p>
@@ -89,7 +89,7 @@ layout: pogo
     </article>
     <article class="pg-card3" data-step-card>
       <div class="pg-card-video">
-        <video autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip03.jpg" src="/slides/pogostuck/clip03.mp4"></video>
+        <img data-gif="/slides/pogostuck/clip03.gif" data-poster="/slides/pogostuck/clip03.jpg" src="/slides/pogostuck/clip03.jpg" alt="ブーストジャンプ" />
       </div>
       <div class="pg-card-body">
         <p class="pg-card-title">03. 回転ジャンプ</p>
@@ -105,7 +105,7 @@ layout: pogo
 
 <div class="pg pg-pogo pg-p8">
   <h2 class="pg-h48">先端以外が当たると、即「ボンク」</h2>
-  <video class="pg-main-video" autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip05.jpg" src="/slides/pogostuck/clip05.mp4"></video>
+  <img class="pg-main-video" src="/slides/pogostuck/clip05.gif" alt="ボンクして落下する様子" />
   <div class="pg-badge-red">1ミスで数十分が消える</div>
 </div>
 
@@ -115,7 +115,7 @@ layout: pogo
 
 <div class="pg pg-pogo pg-p8">
   <h2 class="pg-h48">落ちたら、最初から</h2>
-  <video class="pg-main-video" autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/clip04.jpg" src="/slides/pogostuck/clip04.mp4"></video>
+  <img class="pg-main-video" src="/slides/pogostuck/clip04.gif" alt="大落下の様子" />
   <div class="pg-badge-red">ここまで登っても、落ちたら最初から</div>
 </div>
 
@@ -390,7 +390,7 @@ layout: pogo
 
 <div class="pg pg-tech pg-p21">
   <h2>LIVE DEMO</h2>
-  <video class="pg-main-video3" data-manual controls playsinline preload="metadata" poster="/slides/pogostuck/clip04.jpg" src="/slides/pogostuck/clip04.mp4"></video>
+  <img class="pg-main-video3" src="/slides/pogostuck/clip04.gif" alt="Pogostuck のプレイ映像" />
 </div>
 
 ---
