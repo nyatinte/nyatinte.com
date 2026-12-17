@@ -18,8 +18,8 @@ import {
 import { mergeTune } from "./tune";
 
 describe("R5 接地圧縮フェーズ", () => {
-  it("R5 接地圧縮フェーズ 平地は基準200ms", () => {
-    expect(GROUND_CONTACT_BASE_MS).toBe(200);
+  it("R5 接地圧縮フェーズ 平地は基準220ms", () => {
+    expect(GROUND_CONTACT_BASE_MS).toBe(220);
     expect(computeContactDurationMs(0)).toBe(GROUND_CONTACT_BASE_MS);
   });
 

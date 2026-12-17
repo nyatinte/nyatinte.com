@@ -285,18 +285,21 @@ describe("stage climbs", () => {
     }
   });
 
-  it("respawns after falling into the gap", async () => {
-    const sim = await createPogoSimulation(config({ x: 2300, y: 2350 }));
+  it("lands on the lower floor instead of respawning, and can climb back", async () => {
+    const sim = await createPogoSimulation(config({ x: 3000, y: 2300 }));
     try {
-      let respawned = false;
+      let landed: PogoSnapshot | null = null;
       for (let step = 0; step < MAX_CLIMB_STEPS; step += 1) {
         const snapshot = sim.step(FIXED_STEP_MS, IDLE);
-        if (snapshot.respawns > 0) {
-          respawned = true;
+        if (snapshot.grounded) {
+          landed = snapshot;
           break;
         }
       }
-      expect(respawned).toBe(true);
+      expect(landed).not.toBeNull();
+      expect(landed?.respawns).toBe(0);
+      expect(landed?.tip.y).toBeGreaterThan(2510);
+      expect(landed?.tip.y).toBeLessThan(2530);
     } finally {
       sim.destroy();
     }

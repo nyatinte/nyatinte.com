@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import { FIXED_STEP_MS, ROTATION_MAX_DEG_PER_SEC } from "./constants";
+import { FIXED_STEP_MS } from "./constants";
 import { loadRapier } from "./rapier-load";
 import { createPogoSimulation } from "./simulate";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
@@ -38,6 +38,44 @@ beforeAll(async () => {
 });
 
 describe("接地チャージ中の角度安定性", () => {
+  it("下り坂では入力なしでも頭が自然に低い側へ傾く", async () => {
+    const tan = Math.tan(Math.PI / 6);
+    const yAt = (x: number) => 300 - x * tan;
+    const sim = await createPogoSimulation({
+      goalZone: GOAL_ZONE,
+      spawn: { x: 200, y: yAt(200) },
+      stageBounds: STAGE_BOUNDS,
+      terrain: [
+        {
+          closed: false,
+          points: [
+            { x: -3000, y: yAt(-3000) },
+            { x: 3000, y: yAt(3000) },
+          ],
+        },
+      ],
+    });
+    try {
+      let minAngleDeg = 0;
+      for (let step = 0; step < 60; step += 1) {
+        const snapshot = sim.step(FIXED_STEP_MS, {
+          jump: false,
+          left: false,
+          right: false,
+        });
+        if (snapshot.grounded) {
+          minAngleDeg = Math.min(
+            minAngleDeg,
+            signedAngleDeg(snapshot.body.angleRad),
+          );
+        }
+      }
+      expect(minAngleDeg).toBeLessThan(-10);
+    } finally {
+      sim.destroy();
+    }
+  });
+
   it("約20度傾いた着地で回転入力なしでも倒れず次の離陸まで角度を保つ", async () => {
     const sim = await createPogoSimulation(flatConfig(PAD_Y - 250));
     try {
@@ -47,9 +85,7 @@ describe("接地チャージ中の角度安定性", () => {
       let chargingStartAngleDeg = Number.NaN;
       let launchAngleDeg = Number.NaN;
       let sawOuch = false;
-      const tiltSteps = Math.round(
-        (20 / ROTATION_MAX_DEG_PER_SEC) * (1000 / FIXED_STEP_MS),
-      );
+      const tiltSteps = 9;
       for (let step = 0; step < 300; step += 1) {
         const input = step < tiltSteps ? HOLD_RIGHT : HOLD;
         const snapshot = sim.step(FIXED_STEP_MS, input);

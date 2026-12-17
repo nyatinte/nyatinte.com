@@ -1,19 +1,56 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ROTATION_MAX_DEG_PER_SEC } from "./constants";
+import {
+  FIXED_STEP_SEC,
+  ROTATION_ACCEL_DEG_PER_SEC2,
+  ROTATION_DECEL_DEG_PER_SEC2,
+  ROTATION_MAX_DEG_PER_SEC,
+} from "./constants";
 import { lerpAngleShortArc, lerpPose } from "./coords";
-import { applyStickLock, stepAngularVelocity } from "./rotation";
+import {
+  alignGroundedAngle,
+  applyStickLock,
+  stepAngularVelocity,
+} from "./rotation";
 
 const DEG_TO_RAD = Math.PI / 180;
 
-describe("S3 ゼロ慣性回転 stepAngularVelocity", () => {
-  it("押下で即座に最大角速度になり離鍵で即座に0になる", () => {
+describe("S3 回転のなめらかな加減速", () => {
+  it("押下で徐々に加速し最大角速度で頭打ち、離鍵で徐々に減速して0になる", () => {
     expect(ROTATION_MAX_DEG_PER_SEC).toBe(500);
-    expect(stepAngularVelocity(1)).toBe(ROTATION_MAX_DEG_PER_SEC);
-    expect(stepAngularVelocity(-1)).toBe(-ROTATION_MAX_DEG_PER_SEC);
-    expect(stepAngularVelocity(0)).toBe(0);
-    expect(stepAngularVelocity(0.5)).toBe(ROTATION_MAX_DEG_PER_SEC * 0.5);
-    expect(stepAngularVelocity(2)).toBe(ROTATION_MAX_DEG_PER_SEC);
-    expect(stepAngularVelocity(-2)).toBe(-ROTATION_MAX_DEG_PER_SEC);
+    const firstStep = stepAngularVelocity(0, 1);
+    expect(firstStep).toBe(ROTATION_ACCEL_DEG_PER_SEC2 * FIXED_STEP_SEC);
+    expect(firstStep).toBeLessThan(ROTATION_MAX_DEG_PER_SEC);
+
+    let velocity = 0;
+    for (let step = 0; step < 30; step += 1) {
+      velocity = stepAngularVelocity(velocity, 1);
+    }
+    expect(velocity).toBe(ROTATION_MAX_DEG_PER_SEC);
+
+    const afterRelease = stepAngularVelocity(velocity, 0);
+    expect(afterRelease).toBe(
+      ROTATION_MAX_DEG_PER_SEC - ROTATION_DECEL_DEG_PER_SEC2 * FIXED_STEP_SEC,
+    );
+    expect(afterRelease).toBeGreaterThanOrEqual(0);
+    let stopped = afterRelease;
+    for (let step = 0; step < 30; step += 1) {
+      stopped = stepAngularVelocity(stopped, 0);
+    }
+    expect(stopped).toBe(0);
+    expect(stepAngularVelocity(0, 0.5)).toBeGreaterThan(0);
+    expect(stepAngularVelocity(0, 2)).toBeGreaterThan(0);
+  });
+
+  it("坂に立つと入力なしで地面の法線方向へ自然に傾く", () => {
+    const slopeNormal = { x: -0.5, y: 0.866 };
+    const first = alignGroundedAngle(0, slopeNormal);
+    expect(first).toBeLessThan(0);
+    expect(first).toBeGreaterThan(-0.1);
+    let angle = 0;
+    for (let step = 0; step < 60; step += 1) {
+      angle = alignGroundedAngle(angle, slopeNormal);
+    }
+    expect(angle).toBeCloseTo(Math.atan2(-0.5, 0.866), 2);
   });
 });
 
