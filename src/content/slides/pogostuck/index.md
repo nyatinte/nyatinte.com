@@ -114,9 +114,9 @@ layout: pogo
 layout: pogo
 
 <div class="pg pg-pogo pg-p8">
-  <h2 class="pg-h48">1ミスで50%</h2>
+  <h2 class="pg-h48">ミスると？？</h2>
   <img class="pg-main-video" src="/slides/pogostuck/clip04.gif" alt="大落下の様子" />
-  <div class="pg-badge-red">戻されることも</div>
+  <div class="pg-badge-red">1ミスで50%</div>
 </div>
 
 ---
