@@ -21,7 +21,7 @@
 
 <header class="pogo-hud">
   <div class="pogo-status">
-    <h1>ポゴ PoC</h1>
+    <h1>ポゴ</h1>
     <span class="pogo-badge" data-active={boostReady}>
       {boostReady ? "BOOST READY (285°)" : "285° でブースト"}
     </span>

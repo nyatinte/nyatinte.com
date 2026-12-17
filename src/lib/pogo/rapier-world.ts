@@ -44,6 +44,9 @@ import type { PogoSimulationConfig } from "./simulate-types";
 
 export type { TorsoWorldContact, WorldContact } from "./rapier-contacts";
 
+const TOTAL_MASS_KG = TORSO_MASS_KG + STICK_MASS_KG;
+const STICK_MASS_SHARE = STICK_MASS_KG / TOTAL_MASS_KG;
+
 export type PogoWorld = {
   readonly world: World;
   readonly torsoBody: RigidBody;
@@ -281,16 +284,30 @@ export function createPogoWorld(
     setAirAngle(angleRad: number): void {
       const rapierAngle = stageAngleToRapier(angleRad);
       const torsoPos = torsoBody.translation();
-      if (torsoCollides(torsoPos, rapierAngle)) {
+      const tipPos = stickBody.translation();
+      const centerOfMass = {
+        x: torsoPos.x * (1 - STICK_MASS_SHARE) + tipPos.x * STICK_MASS_SHARE,
+        y: torsoPos.y * (1 - STICK_MASS_SHARE) + tipPos.y * STICK_MASS_SHARE,
+      };
+      const lengthM = jointLengthM();
+      const down = {
+        x: Math.sin(rapierAngle),
+        y: -Math.cos(rapierAngle),
+      };
+      const nextTorso = {
+        x: centerOfMass.x - down.x * lengthM * STICK_MASS_SHARE,
+        y: centerOfMass.y - down.y * lengthM * STICK_MASS_SHARE,
+      };
+      if (torsoCollides(nextTorso, rapierAngle)) {
         return;
       }
-      const lengthM = jointLengthM();
+      torsoBody.setTranslation(nextTorso, true);
       torsoBody.setRotation(rapierAngle, true);
       stickBody.setRotation(rapierAngle, true);
       stickBody.setTranslation(
         {
-          x: torsoPos.x + Math.sin(rapierAngle) * lengthM,
-          y: torsoPos.y - Math.cos(rapierAngle) * lengthM,
+          x: centerOfMass.x + down.x * lengthM * (1 - STICK_MASS_SHARE),
+          y: centerOfMass.y + down.y * lengthM * (1 - STICK_MASS_SHARE),
         },
         true,
       );
