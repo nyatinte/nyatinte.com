@@ -330,26 +330,31 @@ layout: pogo
   <h2 class="pg-h44">初回レンダリング時に 1 回だけ焼く</h2>
   <div class="pg-flow5">
     <div class="pg-step">
+      <img class="pg-step-img" src="/slides/pogostuck/pipe1.png" alt="元画像を縮小取得" />
       <p class="pg-step-no">01</p>
       <p class="pg-step-title">縮小取得</p>
       <p class="pg-step-sub">Canvas 2D</p>
     </div>
     <div class="pg-step">
+      <img class="pg-step-img" src="/slides/pogostuck/pipe2.png" alt="輝度で二値化" />
       <p class="pg-step-no">02</p>
       <p class="pg-step-title">二値化</p>
       <p class="pg-step-sub">輝度 / Sobel</p>
     </div>
     <div class="pg-step">
+      <img class="pg-step-img" src="/slides/pogostuck/pipe3.png" alt="輪郭線を抽出" />
       <p class="pg-step-no">03</p>
       <p class="pg-step-title">輪郭抽出</p>
       <p class="pg-step-sub">Marching Squares</p>
     </div>
     <div class="pg-step">
+      <img class="pg-step-img" src="/slides/pogostuck/pipe4.png" alt="輪郭を簡略化して法線を付与" />
       <p class="pg-step-no">04</p>
       <p class="pg-step-title">簡略化 &amp; 法線</p>
       <p class="pg-step-sub">Douglas–Peucker</p>
     </div>
     <div class="pg-step">
+      <img class="pg-step-img" src="/slides/pogostuck/pipe5.png" alt="物理コライダーとして登録" />
       <p class="pg-step-no">05</p>
       <p class="pg-step-title">物理登録</p>
       <p class="pg-step-sub">Rapier2D WASM</p>
