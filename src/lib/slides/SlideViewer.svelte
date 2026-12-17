@@ -44,6 +44,10 @@
   }
 
   function countSteps(slide: HTMLElement) {
+    const stepCards = slide.querySelectorAll("[data-step-card]");
+    if (stepCards.length > 0) {
+      return Math.max(stepCards.length - 1, 0);
+    }
     if (slide.dataset.layout === "sequence") {
       return slide.querySelectorAll(".sequence-message").length;
     }
@@ -256,6 +260,27 @@
       if (slide.dataset.layout === "sequence") {
         updateSequence(slide, active ? currentStep : null);
       }
+      const stepCards = [
+        ...slide.querySelectorAll<HTMLElement>("[data-step-card]"),
+      ];
+      if (stepCards.length > 0) {
+        const activeIndex = active
+          ? Math.min(currentStep, stepCards.length - 1)
+          : -1;
+        for (const [index, card] of stepCards.entries()) {
+          card.dataset.active = index === activeIndex ? "true" : "false";
+          const video = card.querySelector<HTMLVideoElement>("video");
+          if (!video) {
+            continue;
+          }
+          if (index === activeIndex) {
+            video.currentTime = 0;
+            void video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      }
     }
   });
 
@@ -267,6 +292,9 @@
     for (const [index, slide] of slides.entries()) {
       const active = index === currentPage - 1;
       for (const video of slide.querySelectorAll<HTMLVideoElement>("video")) {
+        if (video.closest("[data-step-card]")) {
+          continue;
+        }
         if (!active) {
           video.pause();
           continue;
