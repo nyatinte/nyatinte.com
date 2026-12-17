@@ -161,6 +161,7 @@ describe("pogo-session ライフサイクルと3D初期配置", () => {
 
     const dispose = startPogoSession(rig, callbacks);
     renderDeferred.resolve({
+      backend: "webgl",
       destroy: vi.fn(),
       isLost: () => false,
       render: vi.fn(),

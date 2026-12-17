@@ -125,6 +125,17 @@ describe("3D WebGL レンダラーとフォールバック", () => {
     expect(mounted).toBeNull();
   });
 
+  it("WebGPU が使えない環境では WebGL バックエンドへフォールバックする", async () => {
+    const fake = createFakeGl();
+    const canvas = createCanvasStub(() => fake.gl);
+    const fetchImpl: typeof fetch = vi.fn(
+      async () => new Response(glbBytes, { status: 200 }),
+    );
+    const mounted = await mountPogoRenderer3D(canvas, { fetchImpl });
+    expect(mounted?.backend).toBe("webgl");
+    mounted?.destroy();
+  });
+
   it("GLB の取得失敗時は null を返して 2D フォールバックへ委ねる", async () => {
     const fake = createFakeGl();
     const canvas = createCanvasStub(() => fake.gl);
