@@ -15,6 +15,7 @@ import {
   NORMAL_REBOUND_HEIGHT_RATIO,
   PLANTED_LEAN_MAX_DEG,
   ROTATION_MAX_DEG_PER_SEC,
+  ROTATION_RAMP_MS,
   UNCHARGED_COMPRESSION_PX,
 } from "./constants";
 
@@ -34,6 +35,7 @@ export type PogoTunables = {
   readonly normalReboundHeightRatio: number;
   readonly plantedLeanMaxDeg: number;
   readonly rotationMaxDegPerSec: number;
+  readonly rotationRampMs: number;
   readonly unchargedCompressionPx: number;
 };
 
@@ -88,6 +90,14 @@ export const POGO_TUNE_FIELDS: ReadonlyArray<PogoTuneField> = [
     min: 60,
     step: 10,
     unit: "deg/s",
+  },
+  {
+    key: "rotationRampMs",
+    label: "回転ランプ",
+    max: 200,
+    min: 0,
+    step: 5,
+    unit: "ms",
   },
   {
     key: "bonkSpinDegPerSec",
@@ -197,6 +207,7 @@ export function defaultTunables(): PogoTunables {
     normalReboundHeightRatio: NORMAL_REBOUND_HEIGHT_RATIO,
     plantedLeanMaxDeg: PLANTED_LEAN_MAX_DEG,
     rotationMaxDegPerSec: ROTATION_MAX_DEG_PER_SEC,
+    rotationRampMs: ROTATION_RAMP_MS,
     unchargedCompressionPx: UNCHARGED_COMPRESSION_PX,
   };
 }

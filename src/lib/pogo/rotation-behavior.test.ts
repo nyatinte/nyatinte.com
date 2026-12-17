@@ -6,6 +6,7 @@ import {
   PLANTED_LEAN_MAX_DEG,
   REPORT_PX_PER_M,
   ROTATION_MAX_DEG_PER_SEC,
+  ROTATION_RAMP_MS,
   TIP_RADIUS,
 } from "./constants";
 import { stepPogo } from "./cycle";
@@ -198,30 +199,63 @@ describe("R2 キーボードブースト", () => {
   });
 });
 
-describe("S3 ゼロ慣性回転 実シミュレーション", () => {
-  it("S3 回転 押下で即座に最大速度になり離鍵で即座に0・逆入力で即座に反転する", async () => {
-    const airConfig: PogoSimulationConfig = {
-      goalZone: GOAL_ZONE,
-      spawn: { x: 200, y: -2000 },
-      stageBounds: STAGE_BOUNDS,
-      terrain: [],
-    };
+describe("S3 回転ランプ 実シミュレーション", () => {
+  const rampSteps = Math.ceil(ROTATION_RAMP_MS / FIXED_STEP_MS);
+  const airConfig: PogoSimulationConfig = {
+    goalZone: GOAL_ZONE,
+    spawn: { x: 200, y: -2000 },
+    stageBounds: STAGE_BOUNDS,
+    terrain: [],
+  };
+
+  it("S3 回転 押下でランプして最大速度になり離鍵でランプして0に戻る", async () => {
     const api = await loadRapier();
     const rig = createPogoWorld(api, airConfig);
     const state = createSimulationState();
     try {
       stepPogo(rig, airConfig, state, HOLD_RIGHT, defaultTunables());
+      expect(state.appliedAngularDegPerSec).toBeGreaterThan(0);
+      expect(state.appliedAngularDegPerSec).toBeLessThan(
+        ROTATION_MAX_DEG_PER_SEC,
+      );
+      for (let step = 1; step < rampSteps; step += 1) {
+        stepPogo(rig, airConfig, state, HOLD_RIGHT, defaultTunables());
+      }
       expect(state.appliedAngularDegPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
-      stepPogo(rig, airConfig, state, HOLD_LEFT, defaultTunables());
-      expect(state.appliedAngularDegPerSec).toBe(-ROTATION_MAX_DEG_PER_SEC);
+
       stepPogo(rig, airConfig, state, NONE, defaultTunables());
-      expect(state.appliedAngularDegPerSec).toBe(0);
+      expect(state.appliedAngularDegPerSec).toBeGreaterThan(0);
+      expect(state.appliedAngularDegPerSec).toBeLessThan(
+        ROTATION_MAX_DEG_PER_SEC,
+      );
+      for (let step = 1; step < rampSteps; step += 1) {
+        stepPogo(rig, airConfig, state, NONE, defaultTunables());
+      }
+      expect(Math.abs(state.appliedAngularDegPerSec)).toBeLessThan(1e-6);
     } finally {
       rig.destroy();
     }
   });
 
-  it("S3 回転 胴体接地後の先端着地でも入力なしなら角速度0にする", async () => {
+  it("S3 回転 逆入力でランプして反転する", async () => {
+    const api = await loadRapier();
+    const rig = createPogoWorld(api, airConfig);
+    const state = createSimulationState();
+    try {
+      for (let step = 0; step < rampSteps; step += 1) {
+        stepPogo(rig, airConfig, state, HOLD_RIGHT, defaultTunables());
+      }
+      expect(state.appliedAngularDegPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
+      for (let step = 0; step < 2 * rampSteps; step += 1) {
+        stepPogo(rig, airConfig, state, HOLD_LEFT, defaultTunables());
+      }
+      expect(state.appliedAngularDegPerSec).toBe(-ROTATION_MAX_DEG_PER_SEC);
+    } finally {
+      rig.destroy();
+    }
+  });
+
+  it("S3 回転 胴体接地後の先端着地でも入力なしなら角速度をランプして0にする", async () => {
     const floorConfig = config();
     const api = await loadRapier();
     const rig = createPogoWorld(api, floorConfig);
@@ -232,7 +266,12 @@ describe("S3 ゼロ慣性回転 実シミュレーション", () => {
     try {
       stepPogo(rig, floorConfig, state, NONE, defaultTunables());
       expect(state.phase).toBe("charging");
-      expect(state.appliedAngularDegPerSec).toBe(0);
+      expect(state.appliedAngularDegPerSec).toBeGreaterThan(0);
+      expect(state.appliedAngularDegPerSec).toBeLessThan(300);
+      for (let step = 1; step < rampSteps; step += 1) {
+        stepPogo(rig, floorConfig, state, NONE, defaultTunables());
+      }
+      expect(Math.abs(state.appliedAngularDegPerSec)).toBeLessThan(1e-6);
     } finally {
       rig.destroy();
     }

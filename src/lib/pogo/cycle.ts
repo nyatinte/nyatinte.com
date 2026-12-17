@@ -167,7 +167,13 @@ export function stepPogo(
   const nextDegPerSec =
     state.bonkSpinning && locked.inputDir === 0
       ? locked.angularDegPerSec
-      : stepAngularVelocity(locked.inputDir, tune.rotationMaxDegPerSec);
+      : stepAngularVelocity(
+          locked.angularDegPerSec,
+          locked.inputDir,
+          FIXED_STEP_MS,
+          tune.rotationMaxDegPerSec,
+          tune.rotationRampMs,
+        );
   state.appliedAngularDegPerSec = nextDegPerSec;
   if (inputDir !== 0) {
     state.boostState = accumulateAirborneRotation(

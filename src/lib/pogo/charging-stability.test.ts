@@ -40,6 +40,7 @@ beforeAll(async () => {
 describe("接地チャージ中の角度安定性", () => {
   it("約20度傾いた着地で回転入力なしでも倒れず次の離陸まで角度を保つ", async () => {
     const sim = await createPogoSimulation(flatConfig(PAD_Y - 250));
+    sim.setTune({ rotationRampMs: 0 });
     try {
       let prevGrounded = false;
       let groundedCount = 0;

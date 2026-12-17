@@ -1,19 +1,76 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ROTATION_MAX_DEG_PER_SEC } from "./constants";
+import {
+  FIXED_STEP_MS,
+  ROTATION_MAX_DEG_PER_SEC,
+  ROTATION_RAMP_MS,
+} from "./constants";
 import { lerpAngleShortArc, lerpPose } from "./coords";
 import { applyStickLock, stepAngularVelocity } from "./rotation";
 
 const DEG_TO_RAD = Math.PI / 180;
 
-describe("S3 ゼロ慣性回転 stepAngularVelocity", () => {
-  it("押下で即座に最大角速度になり離鍵で即座に0になる", () => {
+describe("S3 回転ランプ stepAngularVelocity", () => {
+  const rampSteps = Math.ceil(ROTATION_RAMP_MS / FIXED_STEP_MS);
+
+  it("押下でランプして最大角速度に達し離鍵で0に戻る", () => {
     expect(ROTATION_MAX_DEG_PER_SEC).toBe(500);
-    expect(stepAngularVelocity(1)).toBe(ROTATION_MAX_DEG_PER_SEC);
-    expect(stepAngularVelocity(-1)).toBe(-ROTATION_MAX_DEG_PER_SEC);
-    expect(stepAngularVelocity(0)).toBe(0);
-    expect(stepAngularVelocity(0.5)).toBe(ROTATION_MAX_DEG_PER_SEC * 0.5);
-    expect(stepAngularVelocity(2)).toBe(ROTATION_MAX_DEG_PER_SEC);
-    expect(stepAngularVelocity(-2)).toBe(-ROTATION_MAX_DEG_PER_SEC);
+    let velocity = stepAngularVelocity(0, 1, FIXED_STEP_MS);
+    expect(velocity).toBeGreaterThan(0);
+    expect(velocity).toBeLessThan(ROTATION_MAX_DEG_PER_SEC);
+    for (let step = 1; step < rampSteps; step += 1) {
+      velocity = stepAngularVelocity(velocity, 1, FIXED_STEP_MS);
+    }
+    expect(velocity).toBe(ROTATION_MAX_DEG_PER_SEC);
+
+    velocity = stepAngularVelocity(0, -1, FIXED_STEP_MS);
+    expect(velocity).toBeLessThan(0);
+    expect(velocity).toBeGreaterThan(-ROTATION_MAX_DEG_PER_SEC);
+    for (let step = 1; step < rampSteps; step += 1) {
+      velocity = stepAngularVelocity(velocity, -1, FIXED_STEP_MS);
+    }
+    expect(velocity).toBe(-ROTATION_MAX_DEG_PER_SEC);
+  });
+
+  it("離鍵でランプして0に戻る", () => {
+    let velocity = stepAngularVelocity(
+      ROTATION_MAX_DEG_PER_SEC,
+      0,
+      FIXED_STEP_MS,
+    );
+    expect(velocity).toBeGreaterThan(0);
+    expect(velocity).toBeLessThan(ROTATION_MAX_DEG_PER_SEC);
+    for (let step = 1; step < rampSteps; step += 1) {
+      velocity = stepAngularVelocity(velocity, 0, FIXED_STEP_MS);
+    }
+    expect(Math.abs(velocity)).toBeLessThan(1e-6);
+  });
+
+  it("ランプ0では即座に最大角速度と0になる", () => {
+    expect(
+      stepAngularVelocity(0, 1, FIXED_STEP_MS, ROTATION_MAX_DEG_PER_SEC, 0),
+    ).toBe(ROTATION_MAX_DEG_PER_SEC);
+    expect(
+      stepAngularVelocity(
+        ROTATION_MAX_DEG_PER_SEC,
+        0,
+        FIXED_STEP_MS,
+        ROTATION_MAX_DEG_PER_SEC,
+        0,
+      ),
+    ).toBe(0);
+  });
+
+  it("入力のクランプで目標が最大角速度に収まる", () => {
+    let velocity = 0;
+    for (let step = 0; step < rampSteps; step += 1) {
+      velocity = stepAngularVelocity(velocity, 2, FIXED_STEP_MS);
+    }
+    expect(velocity).toBe(ROTATION_MAX_DEG_PER_SEC);
+    velocity = 0;
+    for (let step = 0; step < rampSteps; step += 1) {
+      velocity = stepAngularVelocity(velocity, -2, FIXED_STEP_MS);
+    }
+    expect(velocity).toBe(-ROTATION_MAX_DEG_PER_SEC);
   });
 });
 

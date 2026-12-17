@@ -53,6 +53,7 @@ export const GROUND_CONTACT_MAX_MS = 200;
 export const GROUND_CONTACT_FALL_MS_PER_100_PX_PER_SEC = 0;
 
 export const ROTATION_MAX_DEG_PER_SEC = 500;
+export const ROTATION_RAMP_MS = 50;
 
 export const PLANTED_LEAN_MAX_DEG = 88;
 export const BONK_BOUNCE_RESTITUTION = 0.5;

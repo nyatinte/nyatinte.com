@@ -1,10 +1,22 @@
-import { ROTATION_MAX_DEG_PER_SEC } from "./constants";
+import { ROTATION_MAX_DEG_PER_SEC, ROTATION_RAMP_MS } from "./constants";
 
 export function stepAngularVelocity(
+  currentDegPerSec: number,
   inputDir: number,
+  dtMs: number,
   maxDegPerSec = ROTATION_MAX_DEG_PER_SEC,
+  rampMs = ROTATION_RAMP_MS,
 ): number {
-  return Math.max(-1, Math.min(1, inputDir)) * maxDegPerSec;
+  const target = Math.max(-1, Math.min(1, inputDir)) * maxDegPerSec;
+  if (rampMs <= 0) {
+    return target;
+  }
+  const maxDelta = (maxDegPerSec * dtMs) / rampMs;
+  const diff = target - currentDegPerSec;
+  if (Math.abs(diff) <= maxDelta) {
+    return target;
+  }
+  return currentDegPerSec + Math.sign(diff) * maxDelta;
 }
 
 export type StickLockResult = {
