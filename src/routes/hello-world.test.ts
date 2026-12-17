@@ -761,31 +761,29 @@ test("GET /log with no matching query hides the article list and keeps the canon
   }
 });
 
-test("GET /slides とサンプルデッキが 200、存在しないデッキが 404 を返す", async () => {
+test("GET /slides とデッキが 200、存在しないデッキが 404 を返す", async () => {
   const list = await fetch(new URL("/slides", targetUrl));
   expect(list.status).toBe(200);
   const listBody = await list.text();
-  expect(listBody).toContain("/slides/llm-type-safe-tips");
-  expect(listBody).toContain("LLMを型安全に使うTips");
+  expect(listBody).toContain("/slides/ai-shopping-kentei");
+  expect(listBody).toContain("きなこログイン入門");
+  expect(listBody).not.toContain("/slides/llm-type-safe-tips");
 
-  const deck = await fetch(new URL("/slides/llm-type-safe-tips", targetUrl));
+  const deck = await fetch(new URL("/slides/ai-shopping-kentei", targetUrl));
   expect(deck.status).toBe(200);
   const deckBody = await deck.text();
   expect(deckBody).toContain('class="slide-viewer"');
   expect(deckBody).toContain('data-layout="title"');
   expect(deckBody).not.toContain("ページの先頭へ戻る");
 
-  const missing = await fetch(new URL("/slides/nope", targetUrl));
-  expect(missing.status).toBe(404);
+  for (const path of ["/slides/nope", "/slides/llm-type-safe-tips"]) {
+    const missing = await fetch(new URL(path, targetUrl));
+    expect(missing.status, path).toBe(404);
+  }
 });
 
 test("スライド一覧と各デッキに OGP サムネイルを出す", async () => {
-  const paths = [
-    "/slides",
-    "/slides/llm-type-safe-tips",
-    "/slides/ai-shopping-kentei",
-    "/slides/pogostuck",
-  ];
+  const paths = ["/slides", "/slides/ai-shopping-kentei", "/slides/pogostuck"];
   for (const path of paths) {
     const body = await fetch(new URL(path, targetUrl)).then((response) =>
       response.text(),
@@ -798,11 +796,7 @@ test("スライド一覧と各デッキに OGP サムネイルを出す", async 
     expect(body, path).toContain('name="twitter:image"');
   }
 
-  for (const deck of [
-    "llm-type-safe-tips",
-    "ai-shopping-kentei",
-    "pogostuck",
-  ]) {
+  for (const deck of ["ai-shopping-kentei", "pogostuck"]) {
     const body = await fetch(new URL(`/slides/${deck}`, targetUrl)).then(
       (response) => response.text(),
     );
