@@ -226,6 +226,7 @@ layout: pogo
     <span>Chrome Extension</span>
     <span>DOM BoundingRect</span>
     <span>Rapier2D (WASM)</span>
+    <span>WebGPU</span>
   </div>
 </div>
 
@@ -261,7 +262,7 @@ layout: pogo
     </div>
     <div class="pg-p17-arrow">発想の転換</div>
     <div class="pg-p17-box pg-p17-right">
-      <img src="/slides/pogostuck/p17_contrast.png" alt="コントラストの輪郭" />
+      <img src="/slides/pogostuck/contour_stage.png" alt="コントラストで抽出した輪郭のデモ画面" />
       <p class="pg-p17-label">見えているピクセルの「周辺との差」＝ 真の接地判定</p>
     </div>
   </div>
@@ -316,21 +317,10 @@ layout: pogo
 
 <div class="pg pg-tech pg-p19">
   <h2 class="pg-h44">DOM の箱ではなく、「見えている輪郭」に判定が生えた</h2>
-  <div class="pg-debug-grid">
-    <figure>
-      <img src="/slides/pogostuck/dom_demo_1.jpg" alt="元の Web 画面" />
-      <figcaption>① 元の Web 画面</figcaption>
-    </figure>
-    <figure>
-      <img src="/slides/pogostuck/debug_mask.png" alt="コントラスト二値化マスク" />
-      <figcaption>② コントラスト二値化マスク</figcaption>
-    </figure>
-    <figure>
-      <img src="/slides/pogostuck/debug_polyline.png" alt="抽出 Polyline と外側法線" />
-      <figcaption>③ 抽出 Polyline ＋ 外側法線</figcaption>
-    </figure>
+  <div class="pg-contour-shot">
+    <img src="/slides/pogostuck/contour_debug.png" alt="コントラストで抽出した輪郭と物理地形のデバッグ画面" />
   </div>
-  <p class="pg-metrics">変換時間: -- ms ｜ 抽出線分数: --- 本 ｜ 判定抜け防止: CCD ON</p>
+  <p class="pg-metrics">実測: 91 contours ｜ 1,568 segments ｜ scan 209 ms ｜ 60 fps ｜ CCD ON</p>
 </div>
 
 ---

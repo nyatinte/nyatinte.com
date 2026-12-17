@@ -977,29 +977,18 @@
   margin-bottom: 28px;
 }
 
-.slide[data-layout="pogo"] .pg-debug-grid {
-  display: flex;
-  gap: 22px;
-}
-
-.slide[data-layout="pogo"] .pg-debug-grid figure {
-  flex: 1;
-  min-width: 0;
-}
-
-.slide[data-layout="pogo"] .pg-debug-grid img {
-  width: 100%;
-  height: 480px;
-  object-fit: cover;
+.slide[data-layout="pogo"] .pg-contour-shot {
+  height: 640px;
+  overflow: hidden;
+  background: #090b0a;
   border: 2px solid #434448;
   border-radius: 12px;
 }
 
-.slide[data-layout="pogo"] .pg-debug-grid figcaption {
-  margin-top: 14px;
-  font-size: 25px;
-  font-weight: 700;
-  text-align: center;
+.slide[data-layout="pogo"] .pg-contour-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .slide[data-layout="pogo"] .pg-metrics {
