@@ -28,9 +28,7 @@
 
   let { children } = $props();
   let theme = $state<HomeTheme | null>(null);
-  const isDeckPage = $derived(
-    page.status < 400 && page.route.id === "/slides/[id]",
-  );
+  const isDeckPage = $derived(page.route.id === "/slides/[id]");
   let themeMessage = $state("");
   let orbitTurn = $state<number | null>(null);
 
