@@ -13,8 +13,13 @@ import { transformArticleDirectives } from "./src/lib/log/article-directives";
 import { remarkHeadingIds } from "./src/lib/log/remark-heading-ids";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
 import { buildZbSearchIndex } from "./src/lib/search/zb-build";
+import {
+  renderSlideDecorations,
+  transformSlideMarkdown,
+} from "./src/lib/slides/parser";
 
 const pathSeparatorPattern = /[/\\]/;
+const slideSourcePattern = /src\/content\/slides\//u;
 
 function zbSearchDevMiddleware(): Plugin {
   return {
@@ -48,8 +53,12 @@ function svelteMarkdown(): PreprocessorGroup {
   return {
     async markup(options) {
       const filename = options.filename ?? "";
-      const source =
-        filename.endsWith(".md") || filename.endsWith(".svx")
+      const normalized = filename.split(pathSeparatorPattern).join("/");
+      const isSlide =
+        slideSourcePattern.test(normalized) && normalized.endsWith(".md");
+      const source = isSlide
+        ? transformSlideMarkdown(options.content)
+        : filename.endsWith(".md") || filename.endsWith(".svx")
           ? transformArticleDirectives(options.content, filename)
           : options.content;
       const result = await processor.markup({
@@ -59,12 +68,13 @@ function svelteMarkdown(): PreprocessorGroup {
       if (!result?.code) {
         return result;
       }
+      const code = result.code.replaceAll(
+        '<script context="module">',
+        "<script module>",
+      );
       return {
         ...result,
-        code: result.code.replaceAll(
-          '<script context="module">',
-          "<script module>",
-        ),
+        code: isSlide ? renderSlideDecorations(code) : code,
       };
     },
     name: "mdsvex",

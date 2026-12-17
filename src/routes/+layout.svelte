@@ -28,6 +28,7 @@
 
   let { children } = $props();
   let theme = $state<HomeTheme | null>(null);
+  const isDeckPage = $derived(page.route.id === "/slides/[id]");
   let themeMessage = $state("");
   let orbitTurn = $state<number | null>(null);
 
@@ -100,7 +101,7 @@
   {:else}
     <meta content={HOME_THEME_COLOR[theme]} name="theme-color" />
   {/if}
-  {#if page.status < 400}
+  {#if !page.error}
     <link
       href={logRssUrl}
       rel="alternate"
@@ -110,21 +111,25 @@
   {/if}
 </svelte:head>
 
-<div
-  class="site"
-  style:--orbit-turn={orbitTurn === null ? undefined : `${orbitTurn}deg`}
->
-  {#if page.status < 400}
-    <HomeNavigation {toggleTheme} />
-    <span aria-live="polite" class="theme-announcement">{themeMessage}</span>
-    <BackToTop />
-  {/if}
+{#if isDeckPage}
   {@render children()}
-  {#if __SVELTE_GRAB_ENABLED__}
-    <SvelteGrab />
-    <SvelteGrabTouchToggle />
-  {/if}
-</div>
+{:else}
+  <div
+    class="site"
+    style:--orbit-turn={orbitTurn === null ? undefined : `${orbitTurn}deg`}
+  >
+    {#if page.status < 400}
+      <HomeNavigation {toggleTheme} />
+      <span aria-live="polite" class="theme-announcement">{themeMessage}</span>
+      <BackToTop />
+    {/if}
+    {@render children()}
+    {#if __SVELTE_GRAB_ENABLED__}
+      <SvelteGrab />
+      <SvelteGrabTouchToggle />
+    {/if}
+  </div>
+{/if}
 
 <style>
   @font-face {

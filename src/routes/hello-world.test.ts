@@ -760,3 +760,21 @@ test("GET /log with no matching query hides the article list and keeps the canon
     expect(body).not.toContain(`/log/${slug}`);
   }
 });
+
+test("GET /slides とサンプルデッキが 200、存在しないデッキが 404 を返す", async () => {
+  const list = await fetch(new URL("/slides", targetUrl));
+  expect(list.status).toBe(200);
+  const listBody = await list.text();
+  expect(listBody).toContain("/slides/llm-type-safe-tips");
+  expect(listBody).toContain("LLMを型安全に使うTips");
+
+  const deck = await fetch(new URL("/slides/llm-type-safe-tips", targetUrl));
+  expect(deck.status).toBe(200);
+  const deckBody = await deck.text();
+  expect(deckBody).toContain('class="slide-viewer"');
+  expect(deckBody).toContain('data-layout="title"');
+  expect(deckBody).not.toContain("ページの先頭へ戻る");
+
+  const missing = await fetch(new URL("/slides/nope", targetUrl));
+  expect(missing.status).toBe(404);
+});
