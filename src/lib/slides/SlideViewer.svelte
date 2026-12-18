@@ -6,6 +6,7 @@
   import "./viewer.css";
   import "./layouts.css";
   import "./pogostuck.css";
+  import "./llm-type-safe-tips.css";
   import { flushSync, onMount, type Component } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";

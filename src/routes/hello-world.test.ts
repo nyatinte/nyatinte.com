@@ -767,7 +767,7 @@ test("GET /slides とデッキが 200、存在しないデッキが 404 を返�
   const listBody = await list.text();
   expect(listBody).toContain("/slides/ai-shopping-kentei");
   expect(listBody).toContain("きなこログイン入門");
-  expect(listBody).not.toContain("/slides/llm-type-safe-tips");
+  expect(listBody).toContain("/slides/llm-type-safe-tips");
 
   const deck = await fetch(new URL("/slides/ai-shopping-kentei", targetUrl));
   expect(deck.status).toBe(200);
@@ -776,14 +776,19 @@ test("GET /slides とデッキが 200、存在しないデッキが 404 を返�
   expect(deckBody).toContain('data-layout="title"');
   expect(deckBody).not.toContain("ページの先頭へ戻る");
 
-  for (const path of ["/slides/nope", "/slides/llm-type-safe-tips"]) {
+  for (const path of ["/slides/nope"]) {
     const missing = await fetch(new URL(path, targetUrl));
     expect(missing.status, path).toBe(404);
   }
 });
 
 test("スライド一覧と各デッキに OGP サムネイルを出す", async () => {
-  const paths = ["/slides", "/slides/ai-shopping-kentei", "/slides/pogostuck"];
+  const paths = [
+    "/slides",
+    "/slides/ai-shopping-kentei",
+    "/slides/pogostuck",
+    "/slides/llm-type-safe-tips",
+  ];
   for (const path of paths) {
     const body = await fetch(new URL(path, targetUrl)).then((response) =>
       response.text(),
@@ -796,7 +801,11 @@ test("スライド一覧と各デッキに OGP サムネイルを出す", async 
     expect(body, path).toContain('name="twitter:image"');
   }
 
-  for (const deck of ["ai-shopping-kentei", "pogostuck"]) {
+  for (const deck of [
+    "ai-shopping-kentei",
+    "pogostuck",
+    "llm-type-safe-tips",
+  ]) {
     const body = await fetch(new URL(`/slides/${deck}`, targetUrl)).then(
       (response) => response.text(),
     );

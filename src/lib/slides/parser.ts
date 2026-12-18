@@ -14,6 +14,7 @@ export const SLIDE_LAYOUTS = [
   "number",
   "sequence",
   "pogo",
+  "llm-tips",
 ] as const;
 
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];
