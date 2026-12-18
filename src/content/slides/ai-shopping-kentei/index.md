@@ -1,6 +1,6 @@
 ---
 title: きなこログイン入門
-description: AIお買い物エージェント「きなこ」のログインを追いながら、パスワードを渡さずにセッションを共有する仕組みを10分で解説
+description: AIお買い物エージェント「きなこ」のログインを追いながら、パスワードを渡さずにセッションを共有する仕組みをまとめた練習スライド
 image: /slides/ai-shopping-kentei/og.png
 date: 2026-12-17
 ---
@@ -11,7 +11,7 @@ layout: title
 
 パスワードを教えていないのに、なぜ買い物できるのか
 
-年末LT / 10分
+スライド作成の練習 / 2026.12.17
 
 ---
 
@@ -25,7 +25,7 @@ layout: scene
 
 layout: bullets
 
-# 年末、きなこに買い物を任せてみた
+# きなこに買い物を任せてみた
 
 - :i-bulb: 電球
 - :i-key: キーケース
@@ -142,7 +142,7 @@ layout: scene
 
 ![きなこ](/slides/ai-shopping-kentei/kinako-searching.webp)
 
-# ここで年末最大のボス：<br>パスキー
+# ここで最大のボス：<br>パスキー
 
 ---
 
