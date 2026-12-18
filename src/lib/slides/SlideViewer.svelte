@@ -1,11 +1,13 @@
 <script lang="ts">
   import "@fontsource/noto-sans-jp/300.css";
   import "@fontsource/noto-sans-jp/400.css";
+  import "@fontsource/noto-sans-jp/500.css";
   import "@fontsource/noto-sans-jp/700.css";
   import "./tokens.css";
   import "./viewer.css";
   import "./layouts.css";
   import "./pogostuck.css";
+  import "./nextjs-mcp-debug.css";
   import { flushSync, onMount, type Component } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
