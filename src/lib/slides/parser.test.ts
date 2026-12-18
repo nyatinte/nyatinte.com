@@ -56,6 +56,8 @@ test.each([
   "flow",
   "number",
   "sequence",
+  "nextjs-mcp",
+  "llm-tips",
 ])("layout: %s を読み取って本文から取り除く", (layout) => {
   const slides = splitSlides(`layout: ${layout}\n\n# heading`);
 

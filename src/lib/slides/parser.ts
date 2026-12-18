@@ -14,6 +14,7 @@ export const SLIDE_LAYOUTS = [
   "number",
   "sequence",
   "pogo",
+  "nextjs-mcp",
   "llm-tips",
 ] as const;
 
