@@ -14,6 +14,8 @@ export const SLIDE_LAYOUTS = [
   "number",
   "sequence",
   "pogo",
+  "nextjs-mcp",
+  "llm-tips",
 ] as const;
 
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];
