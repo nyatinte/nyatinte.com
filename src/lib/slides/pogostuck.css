@@ -1324,6 +1324,12 @@
   border-radius: 12px;
 }
 
+.slide[data-layout="pogo"] .pg-cta-credit {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #a1a1aa;
+}
+
 .slide[data-layout="pogo"] .pg-cta-right {
   flex: 1;
   min-width: 0;
