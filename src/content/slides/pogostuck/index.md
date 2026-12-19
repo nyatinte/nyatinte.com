@@ -538,7 +538,8 @@ layout: pogo
   <div class="pg-cta-left">
     <h2>みんなも<br />ポゴしよう！</h2>
     <p class="pg-cta-link">Pogostuck: Rage With Your Friends<br /><span>store.steampowered.com/app/688130</span></p>
-    <p class="pg-cta-gift">ポゴ欲しい人はギフトするので、DM ください（早い者勝ち）</p>
+    <p class="pg-cta-gift">定価でも 720 円（セール時はさらにお得）！みんな買ってね！</p>
+    <p class="pg-cta-credit">出典: Steam ストア画像・公式アセット © Superku（Pogostuck: Rage With Your Friends）</p>
   </div>
   <div class="pg-cta-right">
     <img src="/slides/pogostuck/steam_store.png" alt="Steam の Pogostuck ストアページ" />
