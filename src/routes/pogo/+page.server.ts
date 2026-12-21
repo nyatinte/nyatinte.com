@@ -5,5 +5,9 @@ import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = () => ({
   canonicalUrl: canonicalSiteUrl("/pogo"),
-  image: resolveArticleImage({ sharedUrl: resolvePageOgImage() }),
+  image: resolveArticleImage({
+    image: "/pogo/og.png",
+    sharedUrl: resolvePageOgImage(),
+    title: "ポゴ",
+  }),
 });
