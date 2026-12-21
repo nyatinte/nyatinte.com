@@ -149,36 +149,9 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
       {
         gallery: [
           {
-            alt: "Bloodborne のスクリーンショット",
-            credit: {
-              notice:
-                "©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.",
-              sourceUrl: "https://www.playstation.com/ja-jp/games/bloodborne/",
-            },
-            height: 720,
-            src: "/images/favorites/bloodborne-1.webp",
-            width: 1280,
-          },
-          {
-            alt: "Bloodborne のスクリーンショット",
-            credit: {
-              notice:
-                "©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.",
-              sourceUrl: "https://www.playstation.com/ja-jp/games/bloodborne/",
-            },
-            height: 720,
-            src: "/images/favorites/bloodborne-2.webp",
-            width: 1280,
-          },
-          {
-            alt: "Bloodborne のスクリーンショット",
-            credit: {
-              notice:
-                "©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.",
-              sourceUrl: "https://www.playstation.com/ja-jp/games/bloodborne/",
-            },
-            height: 720,
-            src: "/images/favorites/bloodborne-3.webp",
+            alt: "Bloodborne のプレイ画面",
+            height: 857,
+            src: "/images/favorites/bloodborne.webp",
             width: 1280,
           },
         ],
@@ -272,10 +245,18 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
   },
   {
     date: "2026-12-06",
+    gallery: [
+      {
+        alt: "キーボードの写真",
+        height: 720,
+        src: "/images/favorites/keyboard.webp",
+        width: 1280,
+      },
+    ],
     image: {
-      alt: "キーボードのイラスト",
-      height: 960,
-      src: "/images/favorites/keyboard.svg",
+      alt: "キーボードの写真",
+      height: 720,
+      src: "/images/favorites/keyboard.webp",
       width: 1280,
     },
     lines: [
@@ -314,10 +295,18 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
   },
   {
     date: "2026-12-06",
+    gallery: [
+      {
+        alt: "川の先の上のラーメン",
+        height: 1280,
+        src: "/images/favorites/ramen.webp",
+        width: 1280,
+      },
+    ],
     image: {
-      alt: "ラーメンのイラスト",
-      height: 960,
-      src: "/images/favorites/ramen.svg",
+      alt: "川の先の上のラーメン",
+      height: 1280,
+      src: "/images/favorites/ramen.webp",
       width: 1280,
     },
     lines: ["地元のラーメン屋が好き"],
@@ -337,10 +326,18 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
   },
   {
     date: "2026-12-06",
+    gallery: [
+      {
+        alt: "うどんの写真",
+        height: 1280,
+        src: "/images/favorites/udon.webp",
+        width: 1280,
+      },
+    ],
     image: {
-      alt: "うどんのイラスト",
-      height: 960,
-      src: "/images/favorites/udon.svg",
+      alt: "うどんの写真",
+      height: 1280,
+      src: "/images/favorites/udon.webp",
       width: 1280,
     },
     lines: ["シンプルなうどんが好き。", "ヒガシマルのうどんスープが大好き"],
@@ -349,11 +346,19 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
   },
   {
     date: "2026-12-06",
+    gallery: [
+      {
+        alt: "Steam プロフィール画面",
+        height: 389,
+        src: "/images/favorites/indie-games-profile.webp",
+        width: 944,
+      },
+    ],
     image: {
-      alt: "インディーゲームの仮イラスト",
-      height: 960,
-      src: "/images/favorites/indie-games.svg",
-      width: 1280,
+      alt: "Steam プロフィールのペンギンのアイコン",
+      height: 660,
+      src: "/images/favorites/indie-games.webp",
+      width: 660,
     },
     links: [
       {
@@ -366,10 +371,18 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
   },
   {
     date: "2026-12-06",
+    gallery: [
+      {
+        alt: "フルーツの乗ったゼリー",
+        height: 1280,
+        src: "/images/favorites/jelly.webp",
+        width: 1280,
+      },
+    ],
     image: {
-      alt: "ゼリーのイラスト",
-      height: 960,
-      src: "/images/favorites/jelly.svg",
+      alt: "フルーツの乗ったゼリー",
+      height: 1280,
+      src: "/images/favorites/jelly.webp",
       width: 1280,
     },
     lines: ["うまいから好き"],
