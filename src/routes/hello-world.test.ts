@@ -820,3 +820,25 @@ test("スライド一覧と各デッキに OGP サムネイルを出す", async 
     expect(image.getUint32(20), deck).toBe(630);
   }
 });
+
+test("/pogo は専用の 1200 × 630 OGP 画像を出す", async () => {
+  const body = await fetch(new URL("/pogo", targetUrl)).then((response) =>
+    response.text(),
+  );
+  const imageUrl = new URL(body.match(ogImagePattern)?.[1] ?? "");
+  expect(imageUrl.pathname).toBe("/pogo/og.png");
+  const response = await fetch(new URL(imageUrl.pathname, targetUrl));
+  const image = new DataView(await response.arrayBuffer());
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toContain("image/png");
+  expect(image.getUint32(0)).toBe(0x89_50_4e_47);
+  expect(image.getUint32(16)).toBe(1200);
+  expect(image.getUint32(20)).toBe(630);
+});
+
+test("好きなものの Pogostuck から /pogo へ移動できる", async () => {
+  const response = await fetch(new URL("/favorites/pogostuck", targetUrl));
+  const body = await response.text();
+  expect(response.status).toBe(200);
+  expect(body).toContain('href="/pogo"');
+});

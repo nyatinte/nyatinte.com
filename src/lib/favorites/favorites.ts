@@ -68,6 +68,10 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
     lines: ["人間の成長を感じられました。今日も今日とてポゴの時間だ！"],
     links: [
       {
+        href: "/pogo",
+        label: "ブラウザでポゴする",
+      },
+      {
         href: "https://store.steampowered.com/app/688130/Pogostuck_Rage_With_Your_Friends/",
         label: "Steam ストアページ",
       },
