@@ -4,7 +4,7 @@
 
 ## 現在の画像
 
-一覧・詳細で使っている20枚は、本人のプレイ画面3枚・本人の写真6枚・本人のSteamプロフィール画像2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト2枚・公式画像6枚で構成している。
+一覧・詳細で使っている22枚は、本人のプレイ画面3枚・本人の写真8枚・本人のSteamプロフィール画像2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト2枚・公式画像6枚で構成している。
 
 ### 本人の写真・プレイ画面
 
@@ -13,8 +13,10 @@
 - `static/images/favorites/penguin-african.webp` — アフリカペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 - `static/images/favorites/penguin-magellanic.webp` — マゼランペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 - `static/images/favorites/ramen.webp` — 本人提供の写真（川の先の上のラーメン、正方形に切り抜き、1280×1280 WebP）
-- `static/images/favorites/udon.webp` — 本人提供の写真（うどん、正方形に切り抜き、1280×1280 WebP）
+- `static/images/favorites/udon.webp` — 本人提供の写真（うどん、1280×960 WebP。元画像の向きのまま使用）
+- `static/images/favorites/udon-orb.webp` — 上記を正方形に収めた一覧用画像（1280×1280 WebP、背景ぼかし）
 - `static/images/favorites/keyboard.webp` — 本人提供の写真（キーボード、16:9 に切り抜き、1280×720 WebP）
+- `static/images/favorites/keyboard-orb.webp` — 上記を正方形に収めた一覧用画像（1280×1280 WebP、背景ぼかし）
 - `static/images/favorites/jelly.webp` — 本人提供の写真（ゼリー、正方形に切り抜き、1280×1280 WebP）
 - `static/images/favorites/bloodborne.webp` — 本人提供のプレイ画面（1280×857 WebP）。Bloodborne の公式スクリーンショット3枚を置き換えた。
 

@@ -255,8 +255,8 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
     ],
     image: {
       alt: "キーボードの写真",
-      height: 720,
-      src: "/images/favorites/keyboard.webp",
+      height: 1280,
+      src: "/images/favorites/keyboard-orb.webp",
       width: 1280,
     },
     lines: [
@@ -329,7 +329,7 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
     gallery: [
       {
         alt: "うどんの写真",
-        height: 1280,
+        height: 960,
         src: "/images/favorites/udon.webp",
         width: 1280,
       },
@@ -337,7 +337,7 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
     image: {
       alt: "うどんの写真",
       height: 1280,
-      src: "/images/favorites/udon.webp",
+      src: "/images/favorites/udon-orb.webp",
       width: 1280,
     },
     lines: ["シンプルなうどんが好き。", "ヒガシマルのうどんスープが大好き"],
