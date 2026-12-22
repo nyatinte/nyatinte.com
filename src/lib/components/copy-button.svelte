@@ -11,6 +11,7 @@
   const message = $derived(result?.text === text ? result.message : "");
   const currentIcon = $derived(message === copyFeedback.success ? check : icon);
   const currentLabel = $derived(message || label);
+  const labels = $derived([label, copyFeedback.success, copyFeedback.failure]);
 
   $effect(() => {
     if (result && result.text !== text) {
@@ -46,6 +47,29 @@
     class="share-action-icon"
     style:mask-image={`url("${currentIcon}")`}
   ></span>
-  <span>{currentLabel}</span>
+  <span class="share-action-labels">
+    {#each labels as candidate}
+      <span
+        aria-hidden={candidate === currentLabel ? undefined : "true"}
+        class="share-action-label"
+        class:is-current={candidate === currentLabel}>{candidate}</span
+      >
+    {/each}
+  </span>
 </button>
 <p aria-live="polite" class="share-action-status">{message}</p>
+
+<style>
+  .share-action-labels {
+    display: grid;
+  }
+
+  .share-action-label {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .share-action-label.is-current {
+    visibility: visible;
+  }
+</style>

@@ -1,0 +1,62 @@
+@layer components {
+  .pogo-touch {
+    display: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .pogo-touch {
+      position: fixed;
+      inset-block-end: 0;
+      inset-inline: 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 0 calc(max(1rem, env(safe-area-inset-bottom)) + 5.5rem);
+      padding-inline: max(1rem, env(safe-area-inset-left))
+        max(1rem, env(safe-area-inset-right));
+      color: var(--home-foreground);
+      pointer-events: none;
+    }
+  }
+
+  .pogo-touch-cluster {
+    display: flex;
+    gap: 0.75rem;
+    pointer-events: auto;
+  }
+
+  .pogo-touch-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 64px;
+    min-block-size: 56px;
+    padding: 0.5rem 1rem;
+    border: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, currentcolor 8%, var(--home-background));
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    /* stylelint-disable-next-line property-no-vendor-prefix -- Safari needs the prefixed property for touch selection */
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  .pogo-touch-button[aria-pressed="true"] {
+    border-color: currentcolor;
+    background: currentcolor;
+    color: var(--home-background);
+  }
+
+  .pogo-touch-button[data-pogo-touch="jump"] {
+    min-inline-size: 80px;
+  }
+}
