@@ -3,10 +3,17 @@
   import "../lib/styles/home-tokens.css";
   import "../lib/styles/share-action.css";
   import { onMount } from "svelte";
+  import { SvelteGrab } from "svelte-grab";
   import { onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
+  import SvelteGrabTouchToggle from "../lib/components/svelte-grab-touch-toggle.svelte";
+  import {
+    clearOrbTransitionSlug,
+    setOrbTransitionSlug,
+  } from "../lib/favorites/orb-transition.svelte";
+  import { favoriteTransitionSlug } from "../lib/favorites/view-transition";
   import {
     type HomeTheme,
     homeThemeMessage,
@@ -21,6 +28,7 @@
 
   let { children } = $props();
   let theme = $state<HomeTheme | null>(null);
+  const isDeckPage = $derived(page.route.id === "/slides/[id]");
   let themeMessage = $state("");
   let orbitTurn = $state<number | null>(null);
 
@@ -42,8 +50,9 @@
     const from = navigation.from?.url.pathname ?? "";
     const to = navigation.to.url.pathname;
     const direction = homeTransitionDirection(from, to);
+    const favoriteSlug = favoriteTransitionSlug(from, to);
     if (
-      !(direction || shouldStartArticleTransition(from, to)) ||
+      !(direction || shouldStartArticleTransition(from, to) || favoriteSlug) ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       typeof document.startViewTransition !== "function"
     ) {
@@ -54,6 +63,9 @@
       if (direction) {
         document.documentElement.dataset.homeTransition = direction;
       }
+      const favoriteToken = favoriteSlug
+        ? setOrbTransitionSlug(favoriteSlug)
+        : null;
       const transition = document.startViewTransition(async () => {
         resolve();
         await navigation.complete;
@@ -64,6 +76,9 @@
           document.documentElement.dataset.homeTransition === direction
         ) {
           delete document.documentElement.dataset.homeTransition;
+        }
+        if (favoriteToken !== null) {
+          clearOrbTransitionSlug(favoriteToken);
         }
       });
     });
@@ -86,7 +101,7 @@
   {:else}
     <meta content={HOME_THEME_COLOR[theme]} name="theme-color" />
   {/if}
-  {#if page.status < 400}
+  {#if !page.error}
     <link
       href={logRssUrl}
       rel="alternate"
@@ -96,17 +111,25 @@
   {/if}
 </svelte:head>
 
-<div
-  class="site"
-  style:--orbit-turn={orbitTurn === null ? undefined : `${orbitTurn}deg`}
->
-  {#if page.status < 400}
-    <HomeNavigation {toggleTheme} />
-    <span aria-live="polite" class="theme-announcement">{themeMessage}</span>
-    <BackToTop />
-  {/if}
+{#if isDeckPage}
   {@render children()}
-</div>
+{:else}
+  <div
+    class="site"
+    style:--orbit-turn={orbitTurn === null ? undefined : `${orbitTurn}deg`}
+  >
+    {#if page.status < 400}
+      <HomeNavigation {toggleTheme} />
+      <span aria-live="polite" class="theme-announcement">{themeMessage}</span>
+      <BackToTop />
+    {/if}
+    {@render children()}
+    {#if __SVELTE_GRAB_ENABLED__}
+      <SvelteGrab />
+      <SvelteGrabTouchToggle />
+    {/if}
+  </div>
+{/if}
 
 <style>
   @font-face {
@@ -140,6 +163,29 @@
     font-weight: 600 900;
     font-display: optional;
     unicode-range: U+0000-00FF;
+  }
+  @font-face {
+    font-family: "M PLUS 1p Fallback";
+    src:
+      local("Hiragino Kaku Gothic ProN W3"), local("Hiragino Sans W3"),
+      local("Hiragino Kaku Gothic ProN"), local("Hiragino Sans"),
+      local("Yu Gothic"), local("Meiryo"), local("Noto Sans CJK JP"),
+      local("Noto Sans JP");
+    font-weight: 400 500;
+    ascent-override: 107.5%;
+    descent-override: 32%;
+    line-gap-override: 9%;
+  }
+  @font-face {
+    font-family: "M PLUS 1p Fallback";
+    src:
+      local("Hiragino Kaku Gothic ProN W6"), local("Hiragino Sans W6"),
+      local("Yu Gothic Bold"), local("Meiryo Bold"),
+      local("Noto Sans CJK JP Bold"), local("Noto Sans JP Bold");
+    font-weight: 600 900;
+    ascent-override: 107.5%;
+    descent-override: 32%;
+    line-gap-override: 9%;
   }
   .site {
     position: relative;
@@ -257,7 +303,8 @@
     }
     :global(html) {
       font-family:
-        "M PLUS 1p", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        "M PLUS 1p", "M PLUS 1p Fallback", "Hiragino Kaku Gothic ProN",
+        "Yu Gothic", sans-serif;
       -webkit-font-smoothing: antialiased;
       font-synthesis: none;
       color-scheme: light;

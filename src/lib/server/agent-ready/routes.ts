@@ -10,6 +10,8 @@ export type AgentRoute =
 function shouldSkipAgentHandling(pathname: string): boolean {
   return (
     pathname.startsWith("/mcp") ||
+    pathname === "/favorites" ||
+    pathname.startsWith("/favorites/") ||
     pathname === "/llms.txt" ||
     pathname === "/sitemap.xml" ||
     staticAssetPattern.test(pathname)
