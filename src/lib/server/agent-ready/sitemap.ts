@@ -1,3 +1,4 @@
+import { favorites } from "../../favorites/favorites";
 import { articles } from "../../log/articles";
 import { escapeXml } from "../../xml";
 import { canonicalSiteUrl } from "./constants";
@@ -15,9 +16,18 @@ function newestStamp() {
 
 export function buildSitemapXml(): string {
   const siteLastmod = newestStamp();
+  const favoritesLastmod =
+    favorites
+      .map((favorite) => favorite.date)
+      .sort()
+      .at(-1) ?? siteLastmod;
   const urls = [
     urlEntry("/", siteLastmod),
     urlEntry("/log", siteLastmod),
+    urlEntry("/favorites", favoritesLastmod),
+    ...favorites.map((favorite) =>
+      urlEntry(`/favorites/${favorite.slug}`, favorite.date),
+    ),
     ...articles.map((article) =>
       urlEntry(`/log/${article.slug}`, article.updated ?? article.date),
     ),

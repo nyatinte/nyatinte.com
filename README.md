@@ -24,6 +24,7 @@ pnpm dev
 | `pnpm run fmt`       | vp fmt と @rsvelte/fmt で整形                                        |
 | `pnpm run fmt:check` | 整形済みかを確認                                                     |
 | `pnpm build`         | SvelteKit Worker のビルド                                            |
+| `pnpm build:preview` | svelte-grab を使えるよう Svelte を開発モードでビルド                 |
 | `pnpm dev:worker`    | ビルド済み Worker をローカルの `:8787` で起動                        |
 | `pnpm preview`       | ビルド済み Worker を `:4173` で確認                                  |
 | `pnpm test`          | Vitest の単体・HTTP テスト                                           |
@@ -41,6 +42,8 @@ pnpm test
 
 HTTP テストの接続先は `VITE_HELLO_WORLD_URL` で変更できます。その他のスクリプトとバージョンは `package.json` を参照してください。
 
+`svelte-grab`（Alt+クリックでコンポーネント情報をコピー）は開発とプレビューだけで有効です。`pnpm dev` 以外で使うときは、`pnpm build` の代わりに `pnpm build:preview` でビルドしてから `pnpm dev:worker` を起動します。`APP_ENV=production` のビルドには含まれません。
+
 ## ログ
 
 `/log` は記事の一覧、`/log/<slug>` は記事です。どちらもログイン不要で閲覧できます。記事は `src/content/log/<slug>/index.md` または `index.svx` に置き、公開ページはビルド時にそのファイルを読みます。一覧は日付の新しい順です。同じ日付の記事はスラッグの昇順です。
@@ -57,7 +60,7 @@ GitHub トークンは実績の PR 作成にだけ使っていました。使う
 
 ## デプロイ
 
-GitHub Actions の `CI` は PR と `main` への push で検証します。CI では svelte-vitals の結果を表示するだけで、Verify はこの結果で失敗しません。inline annotation は GitHub の 1 ステップあたりの上限を超えると欠けることがあるため、完全な結果は Job Summary を正とします。本番デプロイは `main` からワークフローを手動実行し、`production_deploy` に `deploy` を選択します。検証のあと、デプロイと HTTP smoke test を行います。ローカルからは `pnpm run deploy` でも実行可能です。
+GitHub Actions の `CI` は PR と `main` への push で検証します。CI では svelte-vitals の結果を表示するだけで、Verify はこの結果で失敗しません。inline annotation は GitHub の 1 ステップあたりの上限を超えると欠けることがあるため、完全な結果は Job Summary を正とします。本番デプロイは `main` への push で Verify が通ったあとに自動で行います。`main` から `workflow_dispatch` で手動実行し、`production_deploy` に `deploy` を選ぶ方法も引き続き使えます。検証のあと、デプロイと HTTP smoke test を行います。ローカルからは `pnpm run deploy` でも実行可能です。
 
 PR を開くと、コメントに Cloudflare Worker Preview の URL が表示されます。本番の `workers.dev` は引き続きオフです。Preview は無料枠で最大 100 件（100/100）まで利用でき、上限に達すると古い Preview から削除されます。
 

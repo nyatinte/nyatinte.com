@@ -88,6 +88,18 @@ test("GET / serves the home page with an absolute canonical URL", async () => {
   }
 });
 
+test("the built Worker does not serve Vite DevTools", async () => {
+  const response = await fetch(new URL("/", targetUrl));
+  expect(response.status).toBe(200);
+  const body = await response.text();
+  expect(body).not.toContain("/__devtools/embedded.js");
+
+  for (const path of ["/__devtools/", "/__devtools/embedded.js"]) {
+    const response = await fetch(new URL(path, targetUrl));
+    expect(response.status, path).toBe(404);
+  }
+});
+
 test("a colocated article OGP is served by the built Worker", async () => {
   const page = await fetch(new URL("/log/cua-computer-use", targetUrl));
   expect(page.status).toBe(200);
@@ -122,6 +134,28 @@ test("GET / sends fresh CSP nonces for every inline script", async () => {
     expect(inlineScripts.length).toBeGreaterThan(0);
     for (const tag of inlineScripts) {
       expect(tag.match(scriptNoncePattern)?.[1]).toBe(nonce);
+    }
+  }
+});
+
+test("only /pogo CSP allows wasm-unsafe-eval", async () => {
+  const pages = await Promise.all(
+    ["/", "/log/stay-light-in-ai-era", "/pogo"].map(async (pathname) => {
+      const response = await fetch(new URL(pathname, targetUrl));
+      expect(response.status).toBe(200);
+      const csp = response.headers.get("content-security-policy") ?? "";
+      const scriptSource = csp.match(cspScriptSourcePattern)?.[1] ?? "";
+      return { csp, pathname, scriptSource };
+    }),
+  );
+
+  for (const page of pages) {
+    expect(page.scriptSource).toContain("'self'");
+    expect(page.scriptSource).toMatch(cspNoncePattern);
+    if (page.pathname === "/pogo") {
+      expect(page.scriptSource).toContain("'wasm-unsafe-eval'");
+    } else {
+      expect(page.scriptSource).not.toContain("'wasm-unsafe-eval'");
     }
   }
 });
@@ -725,4 +759,86 @@ test("GET /log with no matching query hides the article list and keeps the canon
   for (const slug of logArticleSlugs) {
     expect(body).not.toContain(`/log/${slug}`);
   }
+});
+
+test("GET /slides とデッキが 200、存在しないデッキが 404 を返す", async () => {
+  const list = await fetch(new URL("/slides", targetUrl));
+  expect(list.status).toBe(200);
+  const listBody = await list.text();
+  expect(listBody).toContain("/slides/ai-shopping-kentei");
+  expect(listBody).toContain("きなこログイン入門");
+  expect(listBody).toContain("/slides/llm-type-safe-tips");
+
+  const deck = await fetch(new URL("/slides/ai-shopping-kentei", targetUrl));
+  expect(deck.status).toBe(200);
+  const deckBody = await deck.text();
+  expect(deckBody).toContain('class="slide-viewer"');
+  expect(deckBody).toContain('data-layout="title"');
+  expect(deckBody).not.toContain("ページの先頭へ戻る");
+
+  for (const path of ["/slides/nope"]) {
+    const missing = await fetch(new URL(path, targetUrl));
+    expect(missing.status, path).toBe(404);
+  }
+});
+
+test("スライド一覧と各デッキに OGP サムネイルを出す", async () => {
+  const paths = [
+    "/slides",
+    "/slides/ai-shopping-kentei",
+    "/slides/pogostuck",
+    "/slides/llm-type-safe-tips",
+  ];
+  for (const path of paths) {
+    const body = await fetch(new URL(path, targetUrl)).then((response) =>
+      response.text(),
+    );
+    expect(body, path).toContain('property="og:title"');
+    expect(body, path).toContain('property="og:description"');
+    expect(body, path).toContain('property="og:image"');
+    expect(body, path).toContain('name="twitter:card"');
+    expect(body, path).toContain('content="summary_large_image"');
+    expect(body, path).toContain('name="twitter:image"');
+  }
+
+  for (const deck of [
+    "ai-shopping-kentei",
+    "pogostuck",
+    "llm-type-safe-tips",
+  ]) {
+    const body = await fetch(new URL(`/slides/${deck}`, targetUrl)).then(
+      (response) => response.text(),
+    );
+    const imageUrl = new URL(body.match(ogImagePattern)?.[1] ?? "");
+    expect(imageUrl.pathname, deck).toBe(`/slides/${deck}/og.png`);
+    const response = await fetch(new URL(imageUrl.pathname, targetUrl));
+    const image = new DataView(await response.arrayBuffer());
+    expect(response.status, deck).toBe(200);
+    expect(response.headers.get("content-type"), deck).toContain("image/png");
+    expect(image.getUint32(0), deck).toBe(0x89_50_4e_47);
+    expect(image.getUint32(16), deck).toBe(1200);
+    expect(image.getUint32(20), deck).toBe(630);
+  }
+});
+
+test("/pogo は専用の 1200 × 630 OGP 画像を出す", async () => {
+  const body = await fetch(new URL("/pogo", targetUrl)).then((response) =>
+    response.text(),
+  );
+  const imageUrl = new URL(body.match(ogImagePattern)?.[1] ?? "");
+  expect(imageUrl.pathname).toBe("/pogo/og.png");
+  const response = await fetch(new URL(imageUrl.pathname, targetUrl));
+  const image = new DataView(await response.arrayBuffer());
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toContain("image/png");
+  expect(image.getUint32(0)).toBe(0x89_50_4e_47);
+  expect(image.getUint32(16)).toBe(1200);
+  expect(image.getUint32(20)).toBe(630);
+});
+
+test("好きなものの Pogostuck から /pogo へ移動できる", async () => {
+  const response = await fetch(new URL("/favorites/pogostuck", targetUrl));
+  const body = await response.text();
+  expect(response.status).toBe(200);
+  expect(body).toContain('href="/pogo"');
 });
