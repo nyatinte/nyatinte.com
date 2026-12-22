@@ -7,6 +7,7 @@ export APP_ENV CF_SEND_TELEMETRY
 
 cd "$(dirname "$0")/.."
 pnpm build
+./scripts/assert-no-svelte-grab.sh
 
 tag="${DEPLOY_VERSION_TAG:-}"
 if [ -z "$tag" ]; then
