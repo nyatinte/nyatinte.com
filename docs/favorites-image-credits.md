@@ -36,8 +36,6 @@
 - `static/images/favorites/fromsoftware.svg`
 - `static/images/favorites/apple.svg`
 
-`keyboard.svg`、`ramen.svg`、`udon.svg`、`indie-games.svg`、`jelly.svg` は差し替え前の未使用ファイル。
-
 ### 公式画像
 
 | ファイル                                            | 出典URL                                                                                                      | 権利者表記                                                  |
@@ -51,7 +49,7 @@
 
 - Apple Newsroom の画像は、公式画像を保存し、詳細に「画像の出典」リンクを置いて使う（unvalley.me と同じく出典リンク付きで公式画像を使う方針、2026-12-21 本人選択）。ただし Apple のサイト利用規約（https://www.apple.com/jp/legal/internet-services/terms/site.html）は書面の事前許可のない複製・再公開を禁止しており、出典リンクは許諾ではない。規約違反のリスクは残る。
 - ELDEN RING と SEKIRO はフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）でキービジュアル・スクリーンショットを自分のWebサイトに掲載できる範囲で、Steam ストアのスクリーンショットを縮小して使う。
-- Bloodborne の公式スクリーンショット3枚は未参照。Bloodborne は上記ガイドラインの対象外（著作権はソニー・インタラクティブエンタテインメント）のため、公式画像をやめて本人提供のプレイ画面（`bloodborne.webp`）に差し替えた。
+- Bloodborne の公式スクリーンショット3枚は削除。Bloodborne は上記ガイドラインの対象外（著作権はソニー・インタラクティブエンタテインメント）のため、公式画像をやめて本人提供のプレイ画面（`bloodborne.webp`）に差し替えた。
 - ホットリンクはしない。
 
 ## 本人提供画像と外部画像の利用確認（2026-12-21）
