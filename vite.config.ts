@@ -6,6 +6,7 @@ import { mdsvex } from "mdsvex";
 import type { Plugin } from "vite";
 import nkzw from "@nkzw/oxlint-config";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import { transformArticleDirectives } from "./src/lib/log/article-directives";
 import {
@@ -14,8 +15,13 @@ import {
 } from "./src/lib/log/remark-heading-ids";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
 import { buildZbSearchIndex } from "./src/lib/search/zb-build";
+import {
+  renderSlideDecorations,
+  transformSlideMarkdown,
+} from "./src/lib/slides/parser";
 
 const pathSeparatorPattern = /[/\\]/;
+const slideSourcePattern = /src\/content\/slides\//u;
 
 function zbSearchDevMiddleware(): Plugin {
   return {
@@ -39,10 +45,10 @@ function zbSearchDevMiddleware(): Plugin {
   };
 }
 
-function articleDirectives(): Plugin {
+function markdownTransforms(): Plugin {
   return {
     enforce: "pre",
-    name: "article-directives",
+    name: "markdown-transforms",
     transform(code, id) {
       const queryIndex = id.indexOf("?");
       if (
@@ -56,7 +62,38 @@ function articleDirectives(): Plugin {
       if (!path.endsWith(".md") && !path.endsWith(".svx")) {
         return;
       }
-      return { code: transformArticleDirectives(code, id), map: null };
+      const normalized = path.split(pathSeparatorPattern).join("/");
+      const isSlide =
+        slideSourcePattern.test(normalized) && path.endsWith(".md");
+      return {
+        code: isSlide
+          ? transformSlideMarkdown(code)
+          : transformArticleDirectives(code, id),
+        map: null,
+      };
+    },
+  };
+}
+
+function slideDecorations(): Plugin {
+  return {
+    enforce: "pre",
+    name: "slide-decorations",
+    transform(code, id) {
+      const queryIndex = id.indexOf("?");
+      if (
+        queryIndex >= 0 &&
+        (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
+          /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
+      ) {
+        return;
+      }
+      const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
+      const normalized = path.split(pathSeparatorPattern).join("/");
+      if (!slideSourcePattern.test(normalized) || !path.endsWith(".md")) {
+        return;
+      }
+      return { code: renderSlideDecorations(code), map: null };
     },
   };
 }
@@ -80,6 +117,7 @@ const lint = {
     __PREVIEW_EDIT__: "readonly",
     __PREVIEW_PR__: "readonly",
     __PREVIEW_SHA__: "readonly",
+    __SVELTE_GRAB_ENABLED__: "readonly",
   },
   ignorePatterns: [
     ".agents/**",
@@ -112,6 +150,14 @@ const lint = {
 };
 
 export default defineConfig(({ command, mode }) => ({
+  build: {
+    rollupOptions: {
+      treeshake: {
+        moduleSideEffects: (id) =>
+          !id.includes("svelte-grab-touch-toggle.svelte"),
+      },
+    },
+  },
   check: {
     fmt: true,
     lint: false,
@@ -122,6 +168,12 @@ export default defineConfig(({ command, mode }) => ({
     ),
     __PREVIEW_PR__: JSON.stringify(process.env.PREVIEW_PR ?? ""),
     __PREVIEW_SHA__: JSON.stringify(process.env.PREVIEW_SHA ?? ""),
+    __SVELTE_GRAB_ENABLED__: JSON.stringify(
+      process.env.APP_ENV !== "production",
+    ),
+  },
+  devtools: {
+    apply: "serve",
   },
   fmt: {
     endOfLine: "lf",
@@ -159,13 +211,14 @@ export default defineConfig(({ command, mode }) => ({
           zbSearchDevMiddleware(),
           logFrontmatterPlugin(),
           varlockVitePlugin(),
-          articleDirectives(),
+          markdownTransforms(),
           mdsvex({
             extensions: [".md", ".svx"],
             heading_ids: { slug: headingSlug },
             highlight: false,
             parse_plugins: [remarkHeadingIds],
           }),
+          slideDecorations(),
           sveltekit({
             adapter: adapter(),
             compilerOptions: {
@@ -193,6 +246,20 @@ export default defineConfig(({ command, mode }) => ({
             },
           }),
         ],
+  resolve: {
+    alias:
+      mode === "test"
+        ? {
+            "@dimforge/rapier2d": fileURLToPath(
+              new URL(
+                "./node_modules/@dimforge/rapier2d/rapier.js",
+                import.meta.url,
+              ),
+            ),
+          }
+        : undefined,
+  },
+  ssr: mode === "test" ? { noExternal: ["@dimforge/rapier2d"] } : undefined,
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],

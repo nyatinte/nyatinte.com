@@ -1,6 +1,7 @@
 <script lang="ts">
   import github from "@tabler/icons/outline/brand-github.svg?url";
   import x from "@tabler/icons/outline/brand-x.svg?url";
+  import heart from "@tabler/icons/outline/heart.svg?url";
   import house from "@tabler/icons/outline/home.svg?url";
   import moonIcon from "@tabler/icons/outline/moon.svg?url";
   import notebook from "@tabler/icons/outline/notebook.svg?url";
@@ -20,6 +21,21 @@
       return "page";
     }
     if (isLogArticle) {
+      return "location";
+    }
+  });
+  const isFavoritesIndex = $derived(
+    page.url.pathname === "/favorites" || page.url.pathname === "/favorites/",
+  );
+  const isFavoritesDetail = $derived(
+    page.url.pathname.startsWith("/favorites/") && !isFavoritesIndex,
+  );
+  const isFavorites = $derived(isFavoritesIndex || isFavoritesDetail);
+  const favoritesAriaCurrent = $derived.by(() => {
+    if (isFavoritesIndex) {
+      return "page";
+    }
+    if (isFavoritesDetail) {
       return "location";
     }
   });
@@ -89,6 +105,17 @@
         style:mask-image={`url("${notebook}")`}
       ></span>
       <span class="sr-only">ログ</span>
+    </a>
+    <a
+      aria-current={favoritesAriaCurrent}
+      aria-label="好きなもの"
+      href="/favorites"
+      title="好きなもの"
+      class:current={isFavorites}
+    >
+      <span aria-hidden="true" class="icon" style:mask-image={`url("${heart}")`}
+      ></span>
+      <span class="sr-only">好きなもの</span>
     </a>
   </nav>
 </header>
