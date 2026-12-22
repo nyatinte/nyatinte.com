@@ -42,7 +42,7 @@
                 <a
                   href={image.credit.sourceUrl}
                   rel="noopener noreferrer"
-                  target="_blank">出典</a
+                  target="_blank">画像の出典</a
                 >
               </span>
             {/if}

@@ -4,7 +4,7 @@
 
 ## 現在の画像
 
-一覧・詳細の21枚は、本人のプレイ画面2枚・本人の写真2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト7枚・公式画像9枚で構成している。
+一覧・詳細で使っている22枚は、本人のプレイ画面3枚・本人の写真8枚・本人のSteamプロフィール画像2枚・本人のYouTubeサムネイル1枚・自作 SVG イラスト2枚・公式画像6枚で構成している。
 
 ### 本人の写真・プレイ画面
 
@@ -12,6 +12,18 @@
 - `static/images/favorites/pogo-legend-974.webp` — 本人のプレイ画面（Pogo Legend #974 達成画面, 2560×1440 を 1280×720 に縮小して WebP 化）
 - `static/images/favorites/penguin-african.webp` — アフリカペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 - `static/images/favorites/penguin-magellanic.webp` — マゼランペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
+- `static/images/favorites/ramen.webp` — 本人提供の写真（川の先の上のラーメン、正方形に切り抜き、1280×1280 WebP）
+- `static/images/favorites/udon.webp` — 本人提供の写真（うどん、1280×960 WebP。元画像の向きのまま使用）
+- `static/images/favorites/udon-orb.webp` — 上記を正方形に収めた一覧用画像（1280×1280 WebP、背景ぼかし）
+- `static/images/favorites/keyboard.webp` — 本人提供の写真（キーボード、16:9 に切り抜き、1280×720 WebP）
+- `static/images/favorites/keyboard-orb.webp` — 上記を正方形に収めた一覧用画像（1280×1280 WebP、背景ぼかし）
+- `static/images/favorites/jelly.webp` — 本人提供の写真（ゼリー、正方形に切り抜き、1280×1280 WebP）
+- `static/images/favorites/bloodborne.webp` — 本人提供のプレイ画面（1280×857 WebP）。Bloodborne の公式スクリーンショット3枚を置き換えた。
+
+### 本人の Steam プロフィール画像
+
+- `static/images/favorites/indie-games.webp` — 本人提供の Steam プロフィール画面からペンギンのアイコン部分を切り抜いたもの（660×660 WebP）
+- `static/images/favorites/indie-games-profile.webp` — 本人提供の Steam プロフィール画面（944×389 WebP）
 
 ### 本人のYouTubeサムネイル
 
@@ -19,38 +31,35 @@
 
 ### 自作 SVG イラスト
 
-以下の7枚は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
+以下の2枚は、このサイトのために描いた自作の SVG イラストで、公式素材でも第三者素材でもない。
 
 - `static/images/favorites/fromsoftware.svg`
 - `static/images/favorites/apple.svg`
-- `static/images/favorites/keyboard.svg`
-- `static/images/favorites/ramen.svg`
-- `static/images/favorites/udon.svg`
-- `static/images/favorites/indie-games.svg`
-- `static/images/favorites/jelly.svg`
+
+`keyboard.svg`、`ramen.svg`、`udon.svg`、`indie-games.svg`、`jelly.svg` は差し替え前の未使用ファイル。
 
 ### 公式画像
 
-| ファイル                                            | 出典URL                                                                                                      | 権利者表記                                                                |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `static/images/favorites/apple-iphone-17.webp`      | https://www.apple.com/newsroom/2025/09/apple-debuts-iphone-17/                                               | © Apple Inc.                                                              |
-| `static/images/favorites/apple-macbook-air-m5.webp` | https://www.apple.com/newsroom/2026/03/apple-introduces-the-new-macbook-air-with-m5/                         | © Apple Inc.                                                              |
-| `static/images/favorites/apple-ipad-mini.webp`      | https://www.apple.com/newsroom/2024/10/apple-introduces-powerful-new-ipad-mini-built-for-apple-intelligence/ | © Apple Inc.                                                              |
-| `static/images/favorites/apple-airpods-pro-3.webp`  | https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/              | © Apple Inc.                                                              |
-| `static/images/favorites/elden-ring.webp`           | https://store.steampowered.com/app/1245620/                                                                  | ©BANDAI NAMCO Entertainment Inc. / ©2022 FromSoftware, Inc.               |
-| `static/images/favorites/sekiro.webp`               | https://store.steampowered.com/app/814380/                                                                   | ©2019 FromSoftware, Inc.                                                  |
-| `static/images/favorites/bloodborne-1.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
-| `static/images/favorites/bloodborne-2.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
-| `static/images/favorites/bloodborne-3.webp`         | https://www.playstation.com/ja-jp/games/bloodborne/                                                          | ©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc. |
+| ファイル                                            | 出典URL                                                                                                      | 権利者表記                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `static/images/favorites/apple-iphone-17.webp`      | https://www.apple.com/newsroom/2025/09/apple-debuts-iphone-17/                                               | © Apple Inc.                                                |
+| `static/images/favorites/apple-macbook-air-m5.webp` | https://www.apple.com/newsroom/2026/03/apple-introduces-the-new-macbook-air-with-m5/                         | © Apple Inc.                                                |
+| `static/images/favorites/apple-ipad-mini.webp`      | https://www.apple.com/newsroom/2024/10/apple-introduces-powerful-new-ipad-mini-built-for-apple-intelligence/ | © Apple Inc.                                                |
+| `static/images/favorites/apple-airpods-pro-3.webp`  | https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/              | © Apple Inc.                                                |
+| `static/images/favorites/elden-ring.webp`           | https://store.steampowered.com/app/1245620/                                                                  | ©BANDAI NAMCO Entertainment Inc. / ©2022 FromSoftware, Inc. |
+| `static/images/favorites/sekiro.webp`               | https://store.steampowered.com/app/814380/                                                                   | ©2019 FromSoftware, Inc.                                    |
 
-- Apple Newsroom の画像は個人的・非商用の利用条件に従い、切り抜き・加工はせず縮小とWebP変換のみ。
+- Apple Newsroom の画像は、公式画像を保存し、詳細に「画像の出典」リンクを置いて使う（unvalley.me と同じく出典リンク付きで公式画像を使う方針、2026-12-21 本人選択）。ただし Apple のサイト利用規約（https://www.apple.com/jp/legal/internet-services/terms/site.html）は書面の事前許可のない複製・再公開を禁止しており、出典リンクは許諾ではない。規約違反のリスクは残る。
 - ELDEN RING と SEKIRO はフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）でキービジュアル・スクリーンショットを自分のWebサイトに掲載できる範囲で、Steam ストアのスクリーンショットを縮小して使う。
-- Bloodborne の公式スクリーンショットは、サイト運営者本人の判断で掲載する。参照として指定されたのはフロム・ソフトウェアの「動画・画像の投稿に関するガイドライン」（https://www.fromsoftware.jp/jp/guidelines_video.html）である。このガイドラインは Bloodborne を対象外（著作権はソニー・インタラクティブエンタテインメント）と明記しており、Bloodborne を対象として許諾しているわけではない。画像は PlayStation 公式のゲームページ（https://www.playstation.com/ja-jp/games/bloodborne/）のスクリーンショットを、切り抜きせず縮小と WebP 変換のみして使う。権利者表記は同ページの「©2015 Sony Interactive Entertainment Inc. Developed by FromSoftware, Inc.」に従う。ホットリンクはしない。
-  - 元画像アセット URL（切り抜きなし、縮小と WebP 変換のみ）:
-    - `bloodborne-1.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTGUrxzBv9Nq3FLIHzPtYK/SS1.jpg
-    - `bloodborne-2.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTziTPVFoUzYCXnXKWHow5/SS2.jpg
-    - `bloodborne-3.webp`: https://image.api.playstation.com/cdn/JP9000/CUSA03014_00/FREE_CONTENTXOepL74u8dPal5ZIluLe/SS3.jpg
+- Bloodborne の公式スクリーンショット3枚は未参照。Bloodborne は上記ガイドラインの対象外（著作権はソニー・インタラクティブエンタテインメント）のため、公式画像をやめて本人提供のプレイ画面（`bloodborne.webp`）に差し替えた。
 - ホットリンクはしない。
+
+## 本人提供画像と外部画像の利用確認（2026-12-21）
+
+- ラーメン: 食べログの口コミ画像は利用規約（https://tabelog.com/help/rules/）で無断転載が禁止されているため使わず、本人提供の写真を使う。
+- うどん: ヒガシマル醤油公式サイトの画像は再利用許諾を確認できないため使わず、本人提供の写真を使う。
+- キーボード・ゼリー: 販売店・ブランドの公式画像は再利用許諾を確認できないため使わず、本人提供の写真を使う。
+- インディーゲーム: 本人提供の Steam プロフィール画面を使う。
 
 ## 公式 Pogostuck 画像の検討（2026-12-02）
 
@@ -71,4 +80,4 @@
 
 画像の差し替えは、`src/lib/favorites/favorites.ts` の該当項目の `image`（`src`、`width`、`height`、`alt`）または `gallery`（`src`、`width`、`height`、`alt`、任意の `caption`、任意の `credit.notice` と `credit.sourceUrl`）を変え、ファイルを `static/images/favorites/` に置くだけでよい。コンポーネント側のパスは変えない。
 
-差し替える画像が自作でない場合は、先にこのファイルへ出典 URL、ライセンス、クレジット表記を記録する。利用条件を確認できない画像は使わず、ホットリンクもしない。
+差し替える画像が自作・本人提供でない場合は、先にこのファイルへ出典 URL、ライセンス、クレジット表記を記録する。利用条件を確認できない画像は使わず、ホットリンクもしない。ただし Apple 公式画像は 2026-12-21 の本人判断で出典リンク付きの使用を継続する（上記のリスクあり）。
