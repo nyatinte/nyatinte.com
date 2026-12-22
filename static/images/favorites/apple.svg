@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef8ff"/>
+      <stop offset="1" stop-color="#cfe7f6"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fdff"/>
+      <stop offset="1" stop-color="#dff1fb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="960" fill="url(#bg)"/>
+  <circle cx="244" cy="198" r="130" fill="#ffffff" opacity="0.35"/>
+  <circle cx="1048" cy="254" r="104" fill="#ffffff" opacity="0.25"/>
+  <ellipse cx="640" cy="642" rx="308" ry="30" fill="#86c3e0" opacity="0.45"/>
+  <rect x="394" y="324" width="388" height="252" rx="24" fill="#2d4a63"/>
+  <rect x="412" y="342" width="352" height="212" rx="14" fill="url(#screen)"/>
+  <rect x="556" y="348" width="64" height="12" rx="6" fill="#2d4a63"/>
+  <path d="M352 576 L824 576 L844 602 C848 608 844 614 836 614 L340 614 C332 614 328 608 332 602 Z" fill="#3d5f7c"/>
+  <rect x="540" y="576" width="96" height="12" rx="6" fill="#86c3e0"/>
+  <rect x="752" y="394" width="144" height="240" rx="28" fill="#2d4a63"/>
+  <rect x="766" y="408" width="116" height="212" rx="18" fill="url(#screen)"/>
+  <rect x="798" y="416" width="52" height="10" rx="5" fill="#2d4a63"/>
+  <rect x="802" y="606" width="44" height="6" rx="3" fill="#86c3e0"/>
+</svg>

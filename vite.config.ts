@@ -7,13 +7,19 @@ import type { PreprocessorGroup } from "svelte/compiler";
 import type { Plugin } from "vite";
 import nkzw from "@nkzw/oxlint-config";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import { transformArticleDirectives } from "./src/lib/log/article-directives";
 import { remarkHeadingIds } from "./src/lib/log/remark-heading-ids";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
 import { buildZbSearchIndex } from "./src/lib/search/zb-build";
+import {
+  renderSlideDecorations,
+  transformSlideMarkdown,
+} from "./src/lib/slides/parser";
 
 const pathSeparatorPattern = /[/\\]/;
+const slideSourcePattern = /src\/content\/slides\//u;
 
 function zbSearchDevMiddleware(): Plugin {
   return {
@@ -47,8 +53,12 @@ function svelteMarkdown(): PreprocessorGroup {
   return {
     async markup(options) {
       const filename = options.filename ?? "";
-      const source =
-        filename.endsWith(".md") || filename.endsWith(".svx")
+      const normalized = filename.split(pathSeparatorPattern).join("/");
+      const isSlide =
+        slideSourcePattern.test(normalized) && normalized.endsWith(".md");
+      const source = isSlide
+        ? transformSlideMarkdown(options.content)
+        : filename.endsWith(".md") || filename.endsWith(".svx")
           ? transformArticleDirectives(options.content, filename)
           : options.content;
       const result = await processor.markup({
@@ -58,12 +68,13 @@ function svelteMarkdown(): PreprocessorGroup {
       if (!result?.code) {
         return result;
       }
+      const code = result.code.replaceAll(
+        '<script context="module">',
+        "<script module>",
+      );
       return {
         ...result,
-        code: result.code.replaceAll(
-          '<script context="module">',
-          "<script module>",
-        ),
+        code: isSlide ? renderSlideDecorations(code) : code,
       };
     },
     name: "mdsvex",
@@ -89,6 +100,7 @@ const lint = {
     __PREVIEW_EDIT__: "readonly",
     __PREVIEW_PR__: "readonly",
     __PREVIEW_SHA__: "readonly",
+    __SVELTE_GRAB_ENABLED__: "readonly",
   },
   ignorePatterns: [
     ".agents/**",
@@ -121,6 +133,14 @@ const lint = {
 };
 
 export default defineConfig(({ command, mode }) => ({
+  build: {
+    rollupOptions: {
+      treeshake: {
+        moduleSideEffects: (id) =>
+          !id.includes("svelte-grab-touch-toggle.svelte"),
+      },
+    },
+  },
   check: {
     fmt: true,
     lint: false,
@@ -131,6 +151,12 @@ export default defineConfig(({ command, mode }) => ({
     ),
     __PREVIEW_PR__: JSON.stringify(process.env.PREVIEW_PR ?? ""),
     __PREVIEW_SHA__: JSON.stringify(process.env.PREVIEW_SHA ?? ""),
+    __SVELTE_GRAB_ENABLED__: JSON.stringify(
+      process.env.APP_ENV !== "production",
+    ),
+  },
+  devtools: {
+    apply: "serve",
   },
   fmt: {
     endOfLine: "lf",
@@ -197,6 +223,20 @@ export default defineConfig(({ command, mode }) => ({
             preprocess: svelteMarkdown(),
           }),
         ],
+  resolve: {
+    alias:
+      mode === "test"
+        ? {
+            "@dimforge/rapier2d": fileURLToPath(
+              new URL(
+                "./node_modules/@dimforge/rapier2d/rapier.js",
+                import.meta.url,
+              ),
+            ),
+          }
+        : undefined,
+  },
+  ssr: mode === "test" ? { noExternal: ["@dimforge/rapier2d"] } : undefined,
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
