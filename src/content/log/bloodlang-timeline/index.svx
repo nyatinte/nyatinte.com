@@ -6,8 +6,21 @@ date: 2026-12-24
 
 【ここに導入（書く動機）】
 
-## Blood とは
-Blood（bloodlang）は、Anomaly（[anomalyco](https://github.com/anomalyco)、OpenCode の開発元）の Kit Langton（[@kitlangton](https://x.com/kitlangton)）が作っているプログラミング言語だ。公式サイトは [blood-lang.org](https://blood-lang.org)、リポジトリは [anomalyco/blood](https://github.com/anomalyco/blood)、公式 X は [@blood_lang](https://x.com/blood_lang)。Anomaly 製品の Blood への移行は dax（[@thdxr](https://x.com/thdxr)）が主導している。
+この記事では、OpenCode の開発元である Anomaly が開発・公開した新プログラミング言語 Blood（bloodlang）について、2026-11-08 の構想発表から 2026-12-24 までの動きと現在地をまとめる。主な要点は以下のとおりだ。
+
+- 構想発表から公開まで: Anomaly の Kit Langton が 2026-11-08 に構想を発表し、Blood 製 CLI 群の先行配布とコンパイラのセルフホスト化を経て、2026-12-23 に v0.0.19 として公開・正式アナウンスされた。
+- 性能とベンチマーク議論: 公式は ripgrep 14 比 2.37× や jq 比 15×、360 万行で 1 行変更したときの blood check が約 0.2 秒といった数字を掲げる一方、公式ベンチマーク上の留保や第三者による検証からは「最適化した Rust と同等では」という議論や負ける項目の指摘も出ている。
+- 自社製品への全面採用: 単なる実験ではなく今後作る製品をすべて Blood で書くと宣言されており、メールクライアント Crypt の完全置き換え（PR #60）など Anomaly 製品の移行が進んでいる（一部は公開リポジトリで未確認）。
+- 現在の成熟度: 公式に early pre-alpha と位置づけられており、暗号・TLS は未監査で、所有権チェッカーにも既知の抜けがある。
+
+## OpenCode 開発元 Anomaly が作る新言語 Blood とは
+Blood（bloodlang）は、Anomaly（[anomalyco](https://github.com/anomalyco)、OpenCode の開発元）の Kit Langton（[@kitlangton](https://x.com/kitlangton)）が作っているプログラミング言語だ。Anomaly 製品の Blood への移行は dax（[@thdxr](https://x.com/thdxr)）が主導している。
+
+- 公式サイト: [blood-lang.org](https://blood-lang.org)
+- リポジトリ: [anomalyco/blood](https://github.com/anomalyco/blood)
+- 公式 X: [@blood_lang](https://x.com/blood_lang)
+
+構想発表のポストでは Rust を上回る速度、強力な型システム、エフェクトシステム、メタプログラミング、ゼロコストの worktree、セマンティックマージ、SQLite に保存されるコンテンツアドレッサブルなコードといった特徴が掲げられている。
 
 :::x-post{href="https://x.com/kitlangton/status/2119137520529375499"}
 I’m making a programming language called blood.
@@ -21,9 +34,9 @@ https://blood-lang.org
 
 余談だが、私は血が苦手なので、Blood に関するポストを調べるときは少しビクビクしている。プロモーションビデオにゴア表現が多めなのもちょっと勘弁してほしい。
 
-時系列
+## 構想発表から公開までの時系列（2026-11-08〜2026-12-24）
 
-日付と時刻はすべて日本時間。
+2026-11-08 の構想発表から、Blood 製 CLI 群の先行配布や自社製品への導入を経て、2026-12-23 の v0.0.19 公開とその後のベンチマーク議論に至るまでの流れを追う。日付と時刻はすべて日本時間。
 
 :::::timeline
 
@@ -262,18 +275,9 @@ dax が blood は単なる実験ではなく、CLI やサービス、ビデオ�
 
 :::::
 
-## Anomaly 製品の置き換え
-- **crypt**（メールクライアント、Rust/Rune → Blood）: [PR #60](https://github.com/anomalyco/crypt/pull/60) が 2026-12-20 23時30分にマージされた。+188,098 / -362,075 行、1,397 ファイル。PR 本文には「Replaces the Rust/Rune desktop workspace on `dev` with the standalone Crypt 0.2.0 Blood implementation (single compact binary, ~13.9 MB bundled on macOS)」とある。ほかにも旧 Rust ドキュメントを削除する [PR #106](https://github.com/anomalyco/crypt/pull/106) や、v0.0.21 に追従する [PR #133](https://github.com/anomalyco/crypt/pull/133)（Open）がある。
-- **psychoscript**（JS ランタイム、Rust と並行）: [PR #386](https://github.com/anomalyco/psychoscript/pull/386) が 2026-12-17 にマージされた（+104,501 行）。後続の変更として PR #413・#423、commit ccf64f21・5d957387 がある。
-- **baku**（ヘッドレス Blender）: Blood ネイティブの実行バックエンドを追加する [PR #520](https://github.com/anomalyco/baku/pull/520)（Open、2026-12-24）が出ている。
-- **hex**（音声入力）: [commit adcdc8b9](https://github.com/anomalyco/hex/commit/adcdc8b945f88164b3d6367f59f342260938a48f)（PR #4068）で一部のスクリプトに Blood が使われている。本体の置き換え PR は未確認。
-- **opencode**: Blood 製のビルドシステム thorn で CLI をビルドする [PR #71628](https://github.com/anomalyco/opencode/pull/71628)（Open）が出ている。サーバーの書き換え（RAM 10MB）や desktop は公開リポジトリでは未確認。Kit は「I have blood slack and blood opencode desktop running on it already.」と書いている（[ポスト](https://x.com/kitlangton/status/2135524992448360763)）。
-- **rune**: dax は「we’ll probably set blood rune as primary and backport everything automatically to rust rune」と書いている（[ポスト](https://x.com/thdxr/status/2135781721807388894)）。公開 PR は未確認。
+## 本当に Rust より速いのか　公式ベンチマークと第三者の検証
 
-hex は自分も使っているので、置き換えが進んでいるのは楽しみだ。
-
-## ベンチマーク
-### 公式の数字
+### 公式が掲げる数字とベンチマーク上の留保
 [blood-lang.org](https://blood-lang.org) には次の数字が載っている。
 
 - ripgrep 14 比 2.37×（36.3ms vs 86.2ms）
@@ -289,7 +293,9 @@ hex は自分も使っているので、置き換えが進んでいるのは楽�
 
 ↑スクショ引用でいいかも？出典付きで
 
-### 「最適化した Rust と同等では」という反応
+### 「最適化した Rust と同等では」という指摘
+公開後、こうしたベンチマークに対しては「最適化した Rust と比較すべきだ」という指摘や、限界まで最適化した Rust との差は小さいのではないかという反応が相次いだ。
+
 :::x-post{href="https://x.com/Palanikannan_M/status/2135685197559640567"}
 with all the blood lang benchmarks, we smelled the bullshit
 
@@ -313,6 +319,9 @@ Im not a hater, just insane to me folks arent doing it right.
 AIモデルがRustに詳しくなりすぎて、限界最適化Rustと限界最適化Bloodの差がかなり縮まってる
 :::
 
+### 負けている項目の精査と第三者による追試
+あわせて、公式ベンチマーク表の中で負けている項目の確認や、第三者による独立計測・再実装の検証も行われている。
+
 :::x-post{href="https://x.com/frog_tadano/status/2135503968159895791"}
 OpenCodeのanomalycoが出した新言語「Blood」、型チェックがCargoの94倍速い同じ表のいちばん下に、1行書き換えたdevビルドが0.08倍（12.8倍遅い）という数字もそのまま置いてあった。
 :::
@@ -332,7 +341,26 @@ First independent run on BLOOD 0.0.19 (SHA-256 parity, shared container):
 
 【ここに自分の感想】
 
-## pre-alpha という位置づけ
+## 実験ではなく全面移行へ　Anomaly 製品の Blood 置き換え状況
+dax が今後作るソフトウェアをすべて Blood で書くと宣言しているとおり、既存の Anomaly 製品でも Blood への移行が進んでいる。すでにマージ済みのものと、一部導入や公開リポジトリ未確認のものに分けて状況を整理する。
+
+### 本体の置き換え・追加がマージ済みの製品
+- **crypt**（メールクライアント、Rust/Rune → Blood）: [PR #60](https://github.com/anomalyco/crypt/pull/60) が 2026-12-20 23時30分にマージされた。+188,098 / -362,075 行、1,397 ファイル。PR 本文には「Replaces the Rust/Rune desktop workspace on `dev` with the standalone Crypt 0.2.0 Blood implementation (single compact binary, ~13.9 MB bundled on macOS)」とある。ほかにも旧 Rust ドキュメントを削除する [PR #106](https://github.com/anomalyco/crypt/pull/106) や、v0.0.21 に追従する [PR #133](https://github.com/anomalyco/crypt/pull/133)（Open）がある。
+- **psychoscript**（JS ランタイム、Rust と並行）: [PR #386](https://github.com/anomalyco/psychoscript/pull/386) が 2026-12-17 にマージされた（+104,501 行）。後続の変更として PR #413・#423、commit ccf64f21・5d957387 がある。
+
+### 一部導入・進行中・公開リポジトリ未確認の製品
+- **baku**（ヘッドレス Blender）: Blood ネイティブの実行バックエンドを追加する [PR #520](https://github.com/anomalyco/baku/pull/520)（Open、2026-12-24）が出ている。
+- **hex**（音声入力）: [commit adcdc8b9](https://github.com/anomalyco/hex/commit/adcdc8b945f88164b3d6367f59f342260938a48f)（PR #4068）で一部のスクリプトに Blood が使われている。本体の置き換え PR は未確認。
+- **opencode**: Blood 製のビルドシステム thorn で CLI をビルドする [PR #71628](https://github.com/anomalyco/opencode/pull/71628)（Open）が出ている。サーバーの書き換え（RAM 10MB）や desktop は公開リポジトリでは未確認。Kit は「I have blood slack and blood opencode desktop running on it already.」と書いている（[ポスト](https://x.com/kitlangton/status/2135524992448360763)）。
+- **rune**: dax は「we’ll probably set blood rune as primary and backport everything automatically to rust rune」と書いている（[ポスト](https://x.com/thdxr/status/2135781721807388894)）。公開 PR は未確認。
+
+hex は自分も使っているので、置き換えが進んでいるのは楽しみだ。
+
+## まだ early pre-alpha　Blood の現在地と未確認の点
+
+### 公式が示す early pre-alpha の制約
+Anomaly 社内での採用は進んでいるものの、公開された Blood 自体は明確に early pre-alpha と位置づけられている。暗号や TLS は未監査で、1.0 までは後方互換性がなく、所有権チェッカーにも既知の抜けがある。
+
 - [blood-lang.org](https://blood-lang.org): "early pre-alpha. cryptography and TLS are unaudited. do not use them in production."
 - README: "Blood is early pre-alpha and will change a lot, with no backward compatibility before 1.0. The ownership checker has known gaps. ..."（[anomalyco/blood](https://github.com/anomalyco/blood)）
 - SECURITY.md: 所有権チェッカーは "still accepts some unsafe programs"
@@ -344,10 +372,15 @@ First independent run on BLOOD 0.0.19 (SHA-256 parity, shared container):
 
 【ここに自分の感想】
 
-## 未確認のこと
+### 公開情報だけでは未確認の点
+また、X 上での発表やこれまでの経緯のうち、2026-12-24 時点で公開リポジトリや公式サイトからは確認できない点も残っている。
+
 - opencode server / hex 本体 / rune 本体の Blood 版は公開リポジトリで未確認
 - blood-lang.org/bgrep は現在 404
 - 11 月の Rust 製コンパイラからセルフホストへ移行した際の細かいコミット履歴は公開されていない
+
+## おわりに　agent 時代の新言語はどうなるのか
+Kit Langton は 2026-12-23 の公開ポストで、AI モデルを使った開発に触れながら、この新しい働き方には新しい言語が必要だという考えを示している。
 
 vercel の zero などが「agent 向けの言語！」と謳われて出たのも記憶に新しいが、結局微妙なイメージだ。blood はどうなるのだろうか？agent の性能なども状況が変わってきている。
 
