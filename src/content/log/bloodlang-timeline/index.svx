@@ -7,7 +7,7 @@ date: 2026-12-24
 【ここに導入（書く動機）】
 
 ## Blood とは
-Blood（bloodlang）は、Anomaly（[anomalyco](https://github.com/anomalyco)、OpenCode の開発元）の Kit Langton（[@kitlangton](https://x.com/kitlangton)）が作っているプログラミング言語。公式サイトは [blood-lang.org](https://blood-lang.org)、リポジトリは [anomalyco/blood](https://github.com/anomalyco/blood)、公式 X は [@blood_lang](https://x.com/blood_lang)。Anomaly 製品の Blood への移行は、dax（[@thdxr](https://x.com/thdxr)）が主導している。
+Blood（bloodlang）は、Anomaly（[anomalyco](https://github.com/anomalyco)、OpenCode の開発元）の Kit Langton（[@kitlangton](https://x.com/kitlangton)）が作っているプログラミング言語だ。公式サイトは [blood-lang.org](https://blood-lang.org)、リポジトリは [anomalyco/blood](https://github.com/anomalyco/blood)、公式 X は [@blood_lang](https://x.com/blood_lang)。Anomaly 製品の Blood への移行は dax（[@thdxr](https://x.com/thdxr)）が主導している。
 
 :::x-post{href="https://x.com/kitlangton/status/2119137520529375499"}
 I’m making a programming language called blood.
@@ -19,7 +19,7 @@ Psychosis? Hopefully not.
 https://blood-lang.org
 :::
 
-余談だが、私は血が苦手なので Blood に関するポストを調べるときは少しビクビクしてる。プロモーションビデオにもゴア表現多めなのはちょっと勘弁して欲しい。
+余談だが、私は血が苦手なので、Blood に関するポストを調べるときは少しビクビクしている。プロモーションビデオにゴア表現が多めなのもちょっと勘弁してほしい。
 
 時系列
 
@@ -29,7 +29,7 @@ https://blood-lang.org
 
 ::::timeline-item
 ### 2026-11-08 03時38分　Blood の構想を初発表
-Kit Langton が「I’m making a programming language called blood.」として構想を発表した。
+Kit Langton が「I’m making a programming language called blood.」と投稿し、構想を発表した。
 
 :::x-post{href="https://x.com/kitlangton/status/2119137520529375499"}
 I’m making a programming language called blood.
@@ -53,7 +53,7 @@ Blood のプロジェクトを見るための小さな TUI「blood lens」が公
 (extremely wip and already outdated syntax)
 :::
 
-Kit Langton が、blood で書かれたプロジェクト探索用の小さな TUI「blood lens」が開発途中で構文もすでに古い状態であることについて言及している。
+Kit Langton が blood で書かれたプロジェクト探索用の小さな TUI「blood lens」を紹介し、まだ開発途中で構文もすでに古くなっていると補足している。
 ::::
 
 ::::timeline-item
@@ -62,18 +62,18 @@ Kit Langton が、blood で書かれたプロジェクト探索用の小さな T
 blood fast
 :::
 
-Kit Langton が「blood fast」について言及している。
+Kit Langton が「blood fast」と投稿している。
 ::::
 
 ::::timeline-item
 ### 2026-12-11 09時10分〜09時17分　最初に配布されたバイナリ bgrep（「first blood」）
-「first blood」のポストのあと、Kit は「blood itself will be open sourced next week, probably monday. we'll be releasing some binaries until then.」と書いた。dax は bgrep を「faster drop in replacement for ripgrep written in blood」と紹介している。なお [blood-lang.org/bgrep](https://blood-lang.org/bgrep) は現在 404。
+「first blood」のポストに続けて、Kit は「blood itself will be open sourced next week, probably monday. we'll be releasing some binaries until then.」と書いた。dax は bgrep を「faster drop in replacement for ripgrep written in blood」と紹介している。なお、[blood-lang.org/bgrep](https://blood-lang.org/bgrep) は現在 404 になっている。
 
 :::x-post{href="https://x.com/kitlangton/status/2131179770339836297"}
 first blood
 :::
 
-Kit Langton が「first blood」について言及している。
+Kit Langton が「first blood」と投稿している。
 
 :::x-post{href="https://x.com/kitlangton/status/2131180545455558757"}
 blood itself will be open sourced next week, probably monday.
@@ -85,13 +85,13 @@ benchmark details on the site. obviously there are some differences with real gr
 i'm so god damn excited.
 :::
 
-Kit Langton が blood 本体は来週（おそらく月曜日）にオープンソース化する予定で、それまではバイナリを公開することや、ベンチマーク詳細をサイトに載せており grep/ripgrep との違いやバグの報告を求めていることについて言及している。
+Kit Langton が blood 本体は来週（おそらく月曜日）にオープンソース化する予定で、それまではバイナリを公開していくと予告し、サイトのベンチマーク詳細を案内しつつ grep/ripgrep との違いやバグの報告を呼びかけている。
 
 :::x-post{href="https://x.com/thdxr/status/2131181559235682380"}
 bgrep - faster drop in replacement for ripgrep written in blood
 :::
 
-dax が blood で書かれた ripgrep より高速な代替ツールである bgrep について言及している。
+dax が bgrep を blood で書かれた ripgrep より高速な代替ツールだと説明している。
 ::::
 
 ::::timeline-item
@@ -108,7 +108,7 @@ bawk - 3.04x vs best rival
 bjq - 7.28x vs jaq (14.96x on NDJSON)
 :::
 
-Kit Langton が bdu、bfd、bawk、bjq の 4 本を公開し、最良の Rust 製の競合より速く、小さく、メモリ効率がよいとして、bdu は dua 比 1.12x（dust 比で 12.6x less RAM）、bfd は fd 比 1.88x（3.58x less RAM）、bawk は best rival 比 3.04x、bjq は jaq 比 7.28x（NDJSON では 14.96x）だと発表している。
+Kit Langton が bdu、bfd、bawk、bjq の 4 本を公開し、最良の Rust 製の競合より速くて小さくメモリ効率にも優れるとして、bdu は dua 比 1.12x（dust 比で 12.6x less RAM）、bfd は fd 比 1.88x（3.58x less RAM）、bawk は best rival 比 3.04x、bjq は jaq 比 7.28x（NDJSON では 14.96x）という数値を発表している。
 ::::
 
 ::::timeline-item
@@ -124,7 +124,7 @@ there will be blood (in this repo soon)
 https://github.com/anomalyco/blood
 :::
 
-Kit Langton が anomalyco/blood リポジトリの URL を添えて、まもなくこのリポジトリに blood を公開すると発表している。
+Kit Langton が anomalyco/blood リポジトリの URL を添えて、まもなくここで blood を公開すると予告している。
 
 - [anomalyco/blood commit 16bcbeef](https://github.com/anomalyco/blood/commit/16bcbeefbb553d971d6462f554e00de412a9af95)
 ::::
@@ -137,18 +137,18 @@ thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で�
 blood hex
 :::
 
-Kit Langton が「blood hex」について言及している。
+Kit Langton が「blood hex」と投稿している。
 
 :::x-post{href="https://x.com/kitlangton/status/2132731851055976615"}
 I think you're going to like blood rune :)
 :::
 
-Kit Langton が blood rune を気に入ってもらえると思うと言及している。
+Kit Langton が blood rune を気に入ってもらえると思うと述べている。
 ::::
 
 ::::timeline-item
 ### 2026-12-17　dax が公開遅延の理由と Rune の Blood 対応に言及
-dax は「we don’t like releasing anything we’re not seriously depending on ourselves」「the team only has had access since last week」と書いている。別のポストでは、Rune について「our cross platform ui library in rust (and now blood also)」と書いている。
+dax は「we don’t like releasing anything we’re not seriously depending on ourselves」「the team only has had access since last week」と書いている。別のポストでは、Rune を「our cross platform ui library in rust (and now blood also)」と紹介している。
 
 :::x-post{href="https://x.com/thdxr/status/2133232709740998788"}
 sorry we are slow on the blood compiler. making a language used to take years so i think a few months is fair to ask for
@@ -158,7 +158,7 @@ we don’t like releasing anything we’re not seriously depending on ourselves
 the team only has had access since last week so give us a bit, we are close
 :::
 
-dax が blood コンパイラの公開が遅れていることを謝罪し、自分たちで本格的に使っていないものは公開したくないことと、チームが使い始めたのは先週からだが公開まで近いことについて言及している。
+dax が blood コンパイラの公開が遅れていることを謝罪しつつ、自分たちで本格的に使っていないものは公開したくないことや、チームが使い始めたのは先週からだが公開は間近であることを説明している。
 
 :::x-post{href="https://x.com/thdxr/status/2133553786144657677"}
 no time to write a self congratulatory blog post but
@@ -168,7 +168,7 @@ this is using Rune which is our cross platform ui library in rust (and now blood
 and the majority of it was done in a month by a 23 year old australian
 :::
 
-dax が Rust と Blood に対応したクロスプラットフォーム UI ライブラリ Rune を使っており、その大半は 23 歳のオーストラリア人によって 1 か月で作られたことについて言及している。
+dax が Rust と Blood に対応したクロスプラットフォーム UI ライブラリ Rune の使用に触れ、その大半は 23 歳のオーストラリア人が 1 か月で作り上げたと明かしている。
 ::::
 
 ::::timeline-item
@@ -181,7 +181,7 @@ that's the full server serving a desktop client in use
 🙃
 :::
 
-dax がチームで opencode server を blood で書き換えたところ、最適化前の状態でデスクトップクライアントを稼働させるフルサーバーの RAM 使用量が 10MB であることについて言及している。
+dax がチームで opencode server を blood に書き換えたところ、最適化前の段階でも使用中のデスクトップクライアントを動かすフルサーバーの RAM 使用量が 10MB だと報告している。
 ::::
 
 ::::timeline-item
@@ -191,13 +191,13 @@ dax がチームで opencode server を blood で書き換えたところ、最�
 
 ::::timeline-item
 ### 2026-12-23 04時47分〜05時38分　v0.0.19 公開・正式アナウンス
-Kit のポストには、最初の Rust 版コンパイラが数週間で行き詰まり、コンパイラをセルフホストして確かめたこと、そして「blood is very, very early. it is uneven. it is incomplete.」とある。dax は「everything we are building, CLIs, services, video games, media production tools, cross platform UI apps will now be written in blood」と書いている。
+Kit はポストで、最初の Rust 版コンパイラが数週間で行き詰まり、セルフホストして確かめた経緯を振り返り、「blood is very, very early. it is uneven. it is incomplete.」と記している。dax は「everything we are building, CLIs, services, video games, media production tools, cross platform UI apps will now be written in blood」と書いている。
 
 :::x-post{href="https://x.com/kitlangton/status/2135472599459320165"}
 BLOOD
 :::
 
-Kit Langton が「BLOOD」について言及している。
+Kit Langton が「BLOOD」と投稿している。
 
 :::x-post{href="https://x.com/kitlangton/status/2135472602982600947"}
 this project has consumed me for the past two months.
@@ -229,13 +229,13 @@ merry christmas
 🩸
 :::
 
-Kit Langton が過去 2 か月の開発経緯や Rust 版コンパイラの行き詰まりからセルフホストへ移った流れ、blood はまだ非常に初期段階で不完全でありフィードバックを求めていることについて言及している。
+Kit Langton が過去 2 か月の開発を振り返り、Rust 版コンパイラの行き詰まりからセルフホストへ移行した経緯や、blood はまだごく初期の不完全な段階でありフィードバックを求めていることを綴っている。
 
 :::x-post{href="https://x.com/blood_lang/status/2135472983884079541"}
 HELLO
 :::
 
-公式アカウント @blood_lang が「HELLO」と発表している。
+公式アカウント @blood_lang が「HELLO」と投稿している。
 
 :::x-post{href="https://x.com/thdxr/status/2135473786283495887"}
 this isn't an experimental project we're throwing out there
@@ -245,7 +245,7 @@ everything we are building, CLIs, services, video games, media production tools,
 it's the tool we needed to meet our growing ambition
 :::
 
-dax が blood は単なる実験ではなく、CLI やサービス、ビデオゲーム、メディア制作ツール、クロスプラットフォーム UI アプリを含め今後作るものすべてを blood で書くと発表している。
+dax が blood は単なる実験ではなく、CLI やサービス、ビデオゲーム、メディア制作ツール、クロスプラットフォーム UI アプリなど今後作るものすべてを blood で書いていくと宣言している。
 
 - [v0.0.19 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
 ::::
@@ -257,20 +257,20 @@ dax が blood は単なる実験ではなく、CLI やサービス、ビデオ�
 
 反論側のポストは下の「ベンチマーク」の節にまとめた。
 
-とはいえ最適化した rust と同等レベルの性能を prealpha で出せるのはすごいよね。
+とはいえ、最適化した rust と同等レベルの性能を prealpha の段階で出せるのはすごいよね。
 ::::
 
 :::::
 
 ## Anomaly 製品の置き換え
-- **crypt**（メールクライアント、Rust/Rune → Blood）: [PR #60](https://github.com/anomalyco/crypt/pull/60) が 2026-12-20 23時30分にマージされた。+188,098 / -362,075 行、1,397 ファイル。PR 本文には「Replaces the Rust/Rune desktop workspace on `dev` with the standalone Crypt 0.2.0 Blood implementation (single compact binary, ~13.9 MB bundled on macOS)」とある。ほかに旧 Rust ドキュメントを削除する [PR #106](https://github.com/anomalyco/crypt/pull/106)、v0.0.21 に追従する [PR #133](https://github.com/anomalyco/crypt/pull/133)（Open）がある。
-- **psychoscript**（JS ランタイム、Rust と並行）: [PR #386](https://github.com/anomalyco/psychoscript/pull/386) が 2026-12-17 にマージされた（+104,501 行）。追従として PR #413・#423、commit ccf64f21・5d957387 がある。
-- **baku**（ヘッドレス Blender）: Blood ネイティブの実行バックエンドを追加する [PR #520](https://github.com/anomalyco/baku/pull/520)（Open、2026-12-24）。
+- **crypt**（メールクライアント、Rust/Rune → Blood）: [PR #60](https://github.com/anomalyco/crypt/pull/60) が 2026-12-20 23時30分にマージされた。+188,098 / -362,075 行、1,397 ファイル。PR 本文には「Replaces the Rust/Rune desktop workspace on `dev` with the standalone Crypt 0.2.0 Blood implementation (single compact binary, ~13.9 MB bundled on macOS)」とある。ほかにも旧 Rust ドキュメントを削除する [PR #106](https://github.com/anomalyco/crypt/pull/106) や、v0.0.21 に追従する [PR #133](https://github.com/anomalyco/crypt/pull/133)（Open）がある。
+- **psychoscript**（JS ランタイム、Rust と並行）: [PR #386](https://github.com/anomalyco/psychoscript/pull/386) が 2026-12-17 にマージされた（+104,501 行）。後続の変更として PR #413・#423、commit ccf64f21・5d957387 がある。
+- **baku**（ヘッドレス Blender）: Blood ネイティブの実行バックエンドを追加する [PR #520](https://github.com/anomalyco/baku/pull/520)（Open、2026-12-24）が出ている。
 - **hex**（音声入力）: [commit adcdc8b9](https://github.com/anomalyco/hex/commit/adcdc8b945f88164b3d6367f59f342260938a48f)（PR #4068）で一部のスクリプトに Blood が使われている。本体の置き換え PR は未確認。
-- **opencode**: Blood 製のビルドシステム thorn で CLI をビルドする [PR #71628](https://github.com/anomalyco/opencode/pull/71628)（Open）。サーバーの書き換え（RAM 10MB）や desktop は公開リポジトリでは未確認。Kit は「I have blood slack and blood opencode desktop running on it already.」と書いている（[ポスト](https://x.com/kitlangton/status/2135524992448360763)）。
+- **opencode**: Blood 製のビルドシステム thorn で CLI をビルドする [PR #71628](https://github.com/anomalyco/opencode/pull/71628)（Open）が出ている。サーバーの書き換え（RAM 10MB）や desktop は公開リポジトリでは未確認。Kit は「I have blood slack and blood opencode desktop running on it already.」と書いている（[ポスト](https://x.com/kitlangton/status/2135524992448360763)）。
 - **rune**: dax は「we’ll probably set blood rune as primary and backport everything automatically to rust rune」と書いている（[ポスト](https://x.com/thdxr/status/2135781721807388894)）。公開 PR は未確認。
 
-hex は自分も使ってるので置き換えが進んでいるのは楽しみ。
+hex は自分も使っているので、置き換えが進んでいるのは楽しみだ。
 
 ## ベンチマーク
 ### 公式の数字
@@ -285,7 +285,7 @@ hex は自分も使ってるので置き換えが進んでいるのは楽しみ�
 - Rust 比で Wasm が 1.36× 小さい（README では 25〜27%）
 - 360 万行で 1 行変更したときの blood check が約 0.2 秒
 
-一方、[blood-benchmarks](https://github.com/anomalyco/blood-benchmarks) には留保が書かれている。blood 0.0.17、共有 8-vCPU クラウド VM での exploratory 計測で、887 行中 564 行が NOISY、6 スイート中 qualified は 1 つ、41 行中 10 行は Blood が負けている（honest gaps）。
+一方、[blood-benchmarks](https://github.com/anomalyco/blood-benchmarks) には留保も記されている。blood 0.0.17 を使った共有 8-vCPU クラウド VM での exploratory 計測では、887 行中 564 行が NOISY、6 スイート中 qualified は 1 つであり、41 行中 10 行では Blood が負けている（honest gaps）。
 
 ↑スクショ引用でいいかも？出典付きで
 
@@ -317,7 +317,7 @@ AIモデルがRustに詳しくなりすぎて、限界最適化Rustと限界最�
 OpenCodeのanomalycoが出した新言語「Blood」、型チェックがCargoの94倍速い同じ表のいちばん下に、1行書き換えたdevビルドが0.08倍（12.8倍遅い）という数字もそのまま置いてあった。
 :::
 
-[@frog_tadano のポスト](https://x.com/frog_tadano/status/2135503968159895791) は、負けている項目を精査している。104.5 万行の 50 パッケージ連鎖で中間を 1 行直すと blood check は cargo check の 94.0 倍速い一方、末端 1 行編集の dev ビルドは 12.8 倍遅く、単体テストは 0.63 倍、初回 release ビルドは 0.67 倍と負けている、という内容。
+[@frog_tadano のポスト](https://x.com/frog_tadano/status/2135503968159895791) は、負けている項目を精査している。104.5 万行の 50 パッケージ連鎖で中間を 1 行直すと blood check は cargo check の 94.0 倍速い一方、末端を 1 行編集した dev ビルドは 12.8 倍遅く、単体テストは 0.63 倍、初回 release ビルドは 0.67 倍と下回っているという内容だ。
 
 :::x-post{href="https://x.com/BugNaR0k/status/2135728979231322206"}
 First independent run on BLOOD 0.0.19 (SHA-256 parity, shared container):
@@ -326,9 +326,9 @@ First independent run on BLOOD 0.0.19 (SHA-256 parity, shared container):
 - WASM: 23.3% smaller gzipped than Rust
 :::
 
-[@BugNaR0k の独立計測](https://x.com/BugNaR0k/status/2135728979231322206) では、15 MiB の NDJSON は Blood が simdjson の 1.13 倍で勝ち、50 MiB のログは ripgrep が勝った（24.22 ms vs 52.05 ms）。
+[@BugNaR0k の独立計測](https://x.com/BugNaR0k/status/2135728979231322206) では、15 MiB の NDJSON で Blood が simdjson の 1.13 倍で勝った一方、50 MiB のログでは ripgrep が勝っている（24.22 ms vs 52.05 ms）。
 
-[Sulat の記事](https://news.sulat.com/2026/12/23/blood-compiler/) は、Blood の設計を Rust へ書き戻すと Rust が同等以上だったとしている（"Most of the gain came from the redesign"）。
+[Sulat の記事](https://news.sulat.com/2026/12/23/blood-compiler/) では Blood の設計を Rust へ書き戻すと Rust でも同等以上の結果になったとしている（"Most of the gain came from the redesign"）。
 
 【ここに自分の感想】
 
@@ -347,9 +347,9 @@ First independent run on BLOOD 0.0.19 (SHA-256 parity, shared container):
 ## 未確認のこと
 - opencode server / hex 本体 / rune 本体の Blood 版は公開リポジトリで未確認
 - blood-lang.org/bgrep は現在 404
-- 11 月の Rust 製コンパイラからセルフホストへの移行について、細かいコミット履歴は公開されていない
+- 11 月の Rust 製コンパイラからセルフホストへ移行した際の細かいコミット履歴は公開されていない
 
-vercel の zero などが agent 向けの言語！と謳われて出たのが記憶に新しいが、結局微妙なイメージ。blood はどうなるんだろう？agnet の性能なども状況がかわってきている。
+vercel の zero などが「agent 向けの言語！」と謳われて出たのも記憶に新しいが、結局微妙なイメージだ。blood はどうなるのだろうか？agent の性能なども状況が変わってきている。
 
 ## 参考資料
 - [blood-lang.org](https://blood-lang.org)
