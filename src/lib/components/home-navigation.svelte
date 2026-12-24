@@ -40,21 +40,9 @@
       return "location";
     }
   });
-  const isSlidesIndex = $derived(
+  const isSlides = $derived(
     page.url.pathname === "/slides" || page.url.pathname === "/slides/",
   );
-  const isSlidesDetail = $derived(
-    page.url.pathname.startsWith("/slides/") && !isSlidesIndex,
-  );
-  const isSlides = $derived(isSlidesIndex || isSlidesDetail);
-  const slidesAriaCurrent = $derived.by(() => {
-    if (isSlidesIndex) {
-      return "page";
-    }
-    if (isSlidesDetail) {
-      return "location";
-    }
-  });
 
   let { toggleTheme }: { toggleTheme: () => void } = $props();
 </script>
@@ -134,7 +122,7 @@
       <span class="sr-only">好きなもの</span>
     </a>
     <a
-      aria-current={slidesAriaCurrent}
+      aria-current={isSlides ? "page" : undefined}
       aria-label="スライド"
       href="/slides"
       title="スライド"
