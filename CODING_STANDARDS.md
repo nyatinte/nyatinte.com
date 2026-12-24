@@ -24,9 +24,9 @@
 
 ## 記事の部品
 
-記事から呼び出す共通部品は、Svelte を import せず、`:::name` の directive で書く。使える名前は `figure`、`flow`、`x-post`、`closing`。新しい名前を足すときは、変換の対応表と部品を同じ変更で追加する。知らない名前はビルドを失敗させる。
+記事から呼び出す共通部品は、Svelte を import せず、`:::name` の directive で書く。使える名前は `figure`、`flow`、`x-post`、`closing`、`timeline`、`timeline-item`。新しい名前を足すときは、変換の対応表と部品を同じ変更で追加する。知らない名前はビルドを失敗させる。
 
-図解の枠や X のポスト、締めの吹き出しは部品に任せる。図の中身（SVG の path や、その記事だけの HTML）は `:::figure` の中に直接書く。部品を入れ子にするときは、外側のフェンスをコロン 4 つ以上にする（`::::figure` の中に `:::flow`）。
+図解の枠や X のポスト、締めの吹き出しは部品に任せる。図の中身（SVG の path や、その記事だけの HTML）は `:::figure` の中に直接書く。部品を入れ子にするときは、外側のフェンスをコロン 4 つ以上にする（`::::figure` の中に `:::flow`）。タイムラインを入れ子にするときは、`timeline`、`timeline-item`、`x-post` の順に外側のコロンを多くする（例: `:::::timeline` の中に `::::timeline-item`、その中に `:::x-post`）。
 
 コピー用 Markdown と `Accept: text/markdown` では、`:::name` を HTML や Svelte に展開せず、記事ファイルと同じ書き方のまま出す。
 

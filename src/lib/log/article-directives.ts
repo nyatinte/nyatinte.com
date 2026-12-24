@@ -85,6 +85,20 @@ export const ARTICLE_DIRECTIVES = {
     props: [],
     required: [],
   },
+  timeline: {
+    component: "ArticleTimeline",
+    fromLib: "components/article-timeline.svelte",
+    imageProps: [],
+    props: [],
+    required: [],
+  },
+  "timeline-item": {
+    component: "ArticleTimelineItem",
+    fromLib: "components/article-timeline-item.svelte",
+    imageProps: [],
+    props: [],
+    required: [],
+  },
   "x-post": {
     component: "XPostCard",
     fromLib: "components/x-post-card.svelte",
@@ -395,6 +409,9 @@ function renderDirective(
   }
   const definition = ARTICLE_DIRECTIVES[node.name];
   const inside = renderInside(node, context);
+  if (node.name === "timeline" || node.name === "timeline-item") {
+    return `${openingTag(node.name, node, context)}\n\n${inside}\n</${definition.component}>`;
+  }
   return `${openingTag(node.name, node, context)}\n${inside}</${definition.component}>`;
 }
 

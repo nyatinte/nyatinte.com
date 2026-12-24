@@ -25,8 +25,9 @@ https://blood-lang.org
 
 日付と時刻はすべて日本時間。
 
-【ここに timeline UI：リポジトリにタイムライン部品がないため未適用。下の各項目を timeline UI に差し替える想定】
+:::::timeline
 
+::::timeline-item
 ### 2026-11-08 03時38分　Blood の構想を初発表
 Kit Langton が「I’m making a programming language called blood.」として構想を発表した。
 
@@ -34,9 +35,15 @@ Kit Langton が「I’m making a programming language called blood.」として�
 I’m making a programming language called blood.
 :::
 
+Kit Langton が blood というプログラミング言語を作っていると発表している。
+::::
+
+::::timeline-item
 ### 2026-11-08 07時11分　公式 X @blood_lang 開設
 公式アカウント [@blood_lang](https://x.com/blood_lang) が開設された（引用できるポストなし）。
+::::
 
+::::timeline-item
 ### 2026-11-09 14時45分　Blood 製 TUI「blood lens」
 Blood のプロジェクトを見るための小さな TUI「blood lens」が公開された。ポストには「written in blood」「extremely wip and already outdated syntax」とある。
 
@@ -46,17 +53,27 @@ Blood のプロジェクトを見るための小さな TUI「blood lens」が公
 (extremely wip and already outdated syntax)
 :::
 
+Kit Langton が、blood で書かれたプロジェクト探索用の小さな TUI「blood lens」が開発途中で構文もすでに古い状態であることについて言及している。
+::::
+
+::::timeline-item
 ### 2026-11-21 02時28分　速度デモ「blood fast」
 :::x-post{href="https://x.com/kitlangton/status/2123830841961046469"}
 blood fast
 :::
 
+Kit Langton が「blood fast」について言及している。
+::::
+
+::::timeline-item
 ### 2026-12-11 09時10分〜09時17分　最初に配布されたバイナリ bgrep（「first blood」）
 「first blood」のポストのあと、Kit は「blood itself will be open sourced next week, probably monday. we'll be releasing some binaries until then.」と書いた。dax は bgrep を「faster drop in replacement for ripgrep written in blood」と紹介している。なお [blood-lang.org/bgrep](https://blood-lang.org/bgrep) は現在 404。
 
 :::x-post{href="https://x.com/kitlangton/status/2131179770339836297"}
 first blood
 :::
+
+Kit Langton が「first blood」について言及している。
 
 :::x-post{href="https://x.com/kitlangton/status/2131180545455558757"}
 blood itself will be open sourced next week, probably monday.
@@ -68,13 +85,38 @@ benchmark details on the site. obviously there are some differences with real gr
 i'm so god damn excited.
 :::
 
+Kit Langton が blood 本体は来週（おそらく月曜日）にオープンソース化する予定で、それまではバイナリを公開することや、ベンチマーク詳細をサイトに載せており grep/ripgrep との違いやバグの報告を求めていることについて言及している。
+
 :::x-post{href="https://x.com/thdxr/status/2131181559235682380"}
 bgrep - faster drop in replacement for ripgrep written in blood
 :::
 
+dax が blood で書かれた ripgrep より高速な代替ツールである bgrep について言及している。
+::::
+
+::::timeline-item
+### 2026-12-12 03時11分　Blood 製 CLI 4 本（bdu・bfd・bawk・bjq）
+
+:::x-post{href="https://x.com/kitlangton/status/2131451823701872902"}
+four new blood drops today.
+
+faster, smaller, more memory efficient than their best rust blood rivals.
+
+bdu - 1.12x vs dua (12.6x less RAM than dust)
+bfd - 1.88x vs fd (3.58x less RAM)
+bawk - 3.04x vs best rival
+bjq - 7.28x vs jaq (14.96x on NDJSON)
+:::
+
+Kit Langton が bdu、bfd、bawk、bjq の 4 本を公開し、最良の Rust 製の競合より速く、小さく、メモリ効率がよいとして、bdu は dua 比 1.12x（dust 比で 12.6x less RAM）、bfd は fd 比 1.88x（3.58x less RAM）、bawk は best rival 比 3.04x、bjq は jaq 比 7.28x（NDJSON では 14.96x）だと発表している。
+::::
+
+::::timeline-item
 ### 2026-12-12 07時18分　psychoscript に純 Blood のランタイムを追加する PR #386 が作られる（12-17 マージ）
 [psychoscript PR #386](https://github.com/anomalyco/psychoscript/pull/386)（引用できるポストなし）。
+::::
 
+::::timeline-item
 ### 2026-12-12　anomalyco/blood リポジトリ作成・プレースホルダー
 :::x-post{href="https://x.com/kitlangton/status/2131670448106872888"}
 there will be blood (in this repo soon)
@@ -82,8 +124,12 @@ there will be blood (in this repo soon)
 https://github.com/anomalyco/blood
 :::
 
-- [anomalyco/blood commit 16bcbeef](https://github.com/anomalyco/blood/commit/16bcbeefbb553d971d6462f554e00de412a9af95)
+Kit Langton が anomalyco/blood リポジトリの URL を添えて、まもなくこのリポジトリに blood を公開すると発表している。
 
+- [anomalyco/blood commit 16bcbeef](https://github.com/anomalyco/blood/commit/16bcbeefbb553d971d6462f554e00de412a9af95)
+::::
+
+::::timeline-item
 ### 2026-12-13〜16　thermite / casket / thorn / bpack の誕生、blood hex・blood rune のデモ
 thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で作られている。
 
@@ -91,10 +137,16 @@ thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で�
 blood hex
 :::
 
+Kit Langton が「blood hex」について言及している。
+
 :::x-post{href="https://x.com/kitlangton/status/2132731851055976615"}
 I think you're going to like blood rune :)
 :::
 
+Kit Langton が blood rune を気に入ってもらえると思うと言及している。
+::::
+
+::::timeline-item
 ### 2026-12-17　dax が公開遅延の理由と Rune の Blood 対応に言及
 dax は「we don’t like releasing anything we’re not seriously depending on ourselves」「the team only has had access since last week」と書いている。別のポストでは、Rune について「our cross platform ui library in rust (and now blood also)」と書いている。
 
@@ -106,6 +158,8 @@ we don’t like releasing anything we’re not seriously depending on ourselves
 the team only has had access since last week so give us a bit, we are close
 :::
 
+dax が blood コンパイラの公開が遅れていることを謝罪し、自分たちで本格的に使っていないものは公開したくないことと、チームが使い始めたのは先週からだが公開まで近いことについて言及している。
+
 :::x-post{href="https://x.com/thdxr/status/2133553786144657677"}
 no time to write a self congratulatory blog post but
 
@@ -114,6 +168,10 @@ this is using Rune which is our cross platform ui library in rust (and now blood
 and the majority of it was done in a month by a 23 year old australian
 :::
 
+dax が Rust と Blood に対応したクロスプラットフォーム UI ライブラリ Rune を使っており、その大半は 23 歳のオーストラリア人によって 1 か月で作られたことについて言及している。
+::::
+
+::::timeline-item
 ### 2026-12-20 16時23分　opencode server の Blood 書き換えで RAM 10MB（公開リポジトリでは未確認）
 :::x-post{href="https://x.com/thdxr/status/2134550365203030028"}
 the team rewrote opencode server in blood and before any optimization it uses 10mb ram
@@ -123,15 +181,23 @@ that's the full server serving a desktop client in use
 🙃
 :::
 
+dax がチームで opencode server を blood で書き換えたところ、最適化前の状態でデスクトップクライアントを稼働させるフルサーバーの RAM 使用量が 10MB であることについて言及している。
+::::
+
+::::timeline-item
 ### 2026-12-20 23時30分　Crypt 0.2.0 が Rust/Rune から Blood への完全置き換えでマージ（PR #60）
 [crypt PR #60](https://github.com/anomalyco/crypt/pull/60)（引用できるポストなし）。
+::::
 
+::::timeline-item
 ### 2026-12-23 04時47分〜05時38分　v0.0.19 公開・正式アナウンス
 Kit のポストには、最初の Rust 版コンパイラが数週間で行き詰まり、コンパイラをセルフホストして確かめたこと、そして「blood is very, very early. it is uneven. it is incomplete.」とある。dax は「everything we are building, CLIs, services, video games, media production tools, cross platform UI apps will now be written in blood」と書いている。
 
 :::x-post{href="https://x.com/kitlangton/status/2135472599459320165"}
 BLOOD
 :::
+
+Kit Langton が「BLOOD」について言及している。
 
 :::x-post{href="https://x.com/kitlangton/status/2135472602982600947"}
 this project has consumed me for the past two months.
@@ -163,9 +229,13 @@ merry christmas
 🩸
 :::
 
+Kit Langton が過去 2 か月の開発経緯や Rust 版コンパイラの行き詰まりからセルフホストへ移った流れ、blood はまだ非常に初期段階で不完全でありフィードバックを求めていることについて言及している。
+
 :::x-post{href="https://x.com/blood_lang/status/2135472983884079541"}
 HELLO
 :::
+
+公式アカウント @blood_lang が「HELLO」と発表している。
 
 :::x-post{href="https://x.com/thdxr/status/2135473786283495887"}
 this isn't an experimental project we're throwing out there
@@ -175,8 +245,12 @@ everything we are building, CLIs, services, video games, media production tools,
 it's the tool we needed to meet our growing ambition
 :::
 
-- [v0.0.19 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
+dax が blood は単なる実験ではなく、CLI やサービス、ビデオゲーム、メディア制作ツール、クロスプラットフォーム UI アプリを含め今後作るものすべてを blood で書くと発表している。
 
+- [v0.0.19 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
+::::
+
+::::timeline-item
 ### 2026-12-24　v0.0.20（01時02分）/ v0.0.21（07時05分）、「最適化した Rust と同等では」という議論
 - [v0.0.20 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.20)
 - [v0.0.21 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.21)
@@ -184,6 +258,9 @@ it's the tool we needed to meet our growing ambition
 反論側のポストは下の「ベンチマーク」の節にまとめた。
 
 とはいえ最適化した rust と同等レベルの性能を prealpha で出せるのはすごいよね。
+::::
+
+:::::
 
 ## Anomaly 製品の置き換え
 - **crypt**（メールクライアント、Rust/Rune → Blood）: [PR #60](https://github.com/anomalyco/crypt/pull/60) が 2026-12-20 23時30分にマージされた。+188,098 / -362,075 行、1,397 ファイル。PR 本文には「Replaces the Rust/Rune desktop workspace on `dev` with the standalone Crypt 0.2.0 Blood implementation (single compact binary, ~13.9 MB bundled on macOS)」とある。ほかに旧 Rust ドキュメントを削除する [PR #106](https://github.com/anomalyco/crypt/pull/106)、v0.0.21 に追従する [PR #133](https://github.com/anomalyco/crypt/pull/133)（Open）がある。
