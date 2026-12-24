@@ -5,6 +5,7 @@
   import house from "@tabler/icons/outline/home.svg?url";
   import moonIcon from "@tabler/icons/outline/moon.svg?url";
   import notebook from "@tabler/icons/outline/notebook.svg?url";
+  import presentation from "@tabler/icons/outline/presentation.svg?url";
   import sunIcon from "@tabler/icons/outline/sun.svg?url";
   import { page } from "$app/state";
 
@@ -36,6 +37,21 @@
       return "page";
     }
     if (isFavoritesDetail) {
+      return "location";
+    }
+  });
+  const isSlidesIndex = $derived(
+    page.url.pathname === "/slides" || page.url.pathname === "/slides/",
+  );
+  const isSlidesDetail = $derived(
+    page.url.pathname.startsWith("/slides/") && !isSlidesIndex,
+  );
+  const isSlides = $derived(isSlidesIndex || isSlidesDetail);
+  const slidesAriaCurrent = $derived.by(() => {
+    if (isSlidesIndex) {
+      return "page";
+    }
+    if (isSlidesDetail) {
       return "location";
     }
   });
@@ -116,6 +132,20 @@
       <span aria-hidden="true" class="icon" style:mask-image={`url("${heart}")`}
       ></span>
       <span class="sr-only">好きなもの</span>
+    </a>
+    <a
+      aria-current={slidesAriaCurrent}
+      aria-label="スライド"
+      href="/slides"
+      title="スライド"
+      class:current={isSlides}
+    >
+      <span
+        aria-hidden="true"
+        class="icon"
+        style:mask-image={`url("${presentation}")`}
+      ></span>
+      <span class="sr-only">スライド</span>
     </a>
   </nav>
 </header>
