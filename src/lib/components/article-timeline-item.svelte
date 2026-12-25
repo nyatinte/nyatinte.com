@@ -11,7 +11,7 @@
       return;
     }
     const textNode = Array.from(heading.childNodes).find(
-      (child): child is Text =>
+      (child) =>
         child.nodeType === Node.TEXT_NODE &&
         (child.textContent ?? "").includes("　"),
     );
@@ -32,15 +32,15 @@
     const day = document.createElement("span");
     day.className = "timeline-date-day";
     day.textContent = datePart.slice(dashIndex + 1);
-    date.append(year, " ", day);
+    (date as ParentNode).append(year, " ", day);
     const timeText = timeParts.join(" ");
     if (timeText) {
       const time = document.createElement("span");
       time.className = "timeline-date-time";
       time.textContent = timeText;
-      date.append(" ", time);
+      (date as ParentNode).append(" ", time);
     }
-    node.prepend(date);
+    (node as ParentNode).prepend(date);
     node.dataset.timelineDate = "";
   }
 </script>
