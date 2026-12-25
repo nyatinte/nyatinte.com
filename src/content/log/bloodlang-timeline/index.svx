@@ -2,6 +2,7 @@
 title: bloodlang を時系列で追う
 description: Anomaly の Kit Langton が作っている新言語 Blood（bloodlang）を、2026-11-08 の構想ポストから 2026-12-24 まで時系列で追う
 date: 2026-12-24
+image: ./og.jpg
 ---
 
 【ここに導入（書く動機）】
