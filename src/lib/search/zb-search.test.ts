@@ -74,12 +74,18 @@ test("url-only slug terms do not match article text", async () => {
   expect(await slugs("stay-light-in-ai-era")).toEqual([]);
 });
 test("letter-dot-letter and full-width queries match across runtimes", async () => {
-  expect(await slugs("Next.js")).toEqual(["stay-light-in-ai-era"]);
+  expect(await slugs("Next.js")).toEqual([
+    "bloodlang-timeline",
+    "stay-light-in-ai-era",
+  ]);
   expect(await slugs("index.md")).toEqual(["template"]);
   expect(await slugs("V4.1")).toEqual(["stay-light-in-ai-era"]);
   expect(await slugs("1.5")).toEqual([]);
   expect(await slugs("ｃｕａ")).toEqual(["cua-computer-use"]);
-  expect(await slugs("ＡＩ")).toEqual(["stay-light-in-ai-era"]);
+  expect(await slugs("ＡＩ")).toEqual([
+    "bloodlang-timeline",
+    "stay-light-in-ai-era",
+  ]);
 });
 
 test("the template article is searchable through frontmatter, MDX, and paths", async () => {

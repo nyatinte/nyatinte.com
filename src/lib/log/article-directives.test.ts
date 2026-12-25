@@ -4,6 +4,7 @@ import {
   stripDirectiveMarkers,
   transformArticleDirectives,
 } from "./article-directives";
+import { headingSlug, remarkHeadingIds } from "./remark-heading-ids";
 import { stripSvelteBlocks } from "./strip-svelte-blocks";
 import { extractPlainText } from "../search/zb-extract";
 
@@ -216,6 +217,23 @@ test("stripDirectiveMarkers does not strip ::: inside a code fence", () => {
   expect(result).toContain("```");
 });
 
+test("transformArticleDirectives imports LogDate for inline component usage", () => {
+  const source = `---
+title: 例
+---
+
+本文は<LogDate date="2026-11-08" />です。
+`;
+  const result = transformArticleDirectives(
+    source,
+    "src/content/log/example/index.svx",
+  );
+  expect(result).toContain(
+    'import LogDate from "../../../lib/components/log-date.svelte";',
+  );
+  expect(result).toContain('<LogDate date="2026-11-08" />');
+});
+
 test("extractPlainText keeps directive body and x-post text, and drops markers", () => {
   const source = `:::x-post{href="https://x.com/n/1"}
 Claude Code に Code Mode 来たんだ
@@ -225,5 +243,119 @@ Claude Code に Code Mode 来たんだ
   expect(text).toContain("Claude Code に Code Mode 来たんだ");
   expect(text).toContain("https://x.com/n/1");
   expect(text).not.toContain(":::");
+  expect(text).not.toContain("x-post");
+});
+
+test("transformArticleDirectives converts nested timeline, timeline-item, and x-post", () => {
+  const source = `:::::timeline
+::::timeline-item{date="2026-11-08"}
+### 最初の発表
+本文です。
+
+:::x-post{href="https://x.com/kitlangton/status/1"}
+first post
+:::
+
+- [リンク](https://example.com)
+::::
+:::::
+`;
+  const result = transformArticleDirectives(
+    source,
+    "src/content/log/example/index.svx",
+  );
+  expect(result).toContain(
+    'import ArticleTimeline from "../../../lib/components/article-timeline.svelte";',
+  );
+  expect(result).toContain(
+    'import ArticleTimelineItem from "../../../lib/components/article-timeline-item.svelte";',
+  );
+  expect(result).toContain(
+    'import XPostCard from "../../../lib/components/x-post-card.svelte";',
+  );
+  expect(result).toContain(
+    '<ArticleTimeline>\n\n<ArticleTimelineItem date={"2026-11-08"}>\n\n### 最初の発表',
+  );
+  expect(result).toContain(
+    '<XPostCard href={"https://x.com/kitlangton/status/1"}>',
+  );
+  expect(result).toContain("first post");
+  expect(result).toContain("- [リンク](https://example.com)");
+  expect(result).toContain("</ArticleTimelineItem>");
+  expect(result).toContain("</ArticleTimeline>");
+  expect(result).not.toContain(":::");
+});
+
+test("mdsvex with remarkHeadingIds keeps h3 ids and heading anchors inside timeline-item", () => {
+  const source = `:::::timeline
+::::timeline-item{date="2026-11-08"}
+### 最初の発表
+本文です。
+
+:::x-post{href="https://x.com/kitlangton/status/1"}
+first post
+:::
+::::
+:::::
+`;
+  const transformed = transformArticleDirectives(source, "example.svx");
+  const compiled = compile(transformed, {
+    filename: "example.svx",
+    heading_ids: { slug: headingSlug },
+    highlight: false,
+    parse_plugins: [remarkHeadingIds],
+  });
+  expect(compiled.code).toContain("<ArticleTimeline>");
+  expect(compiled.code).toContain('<ArticleTimelineItem date={"2026-11-08"}>');
+  expect(compiled.code).toContain('<h3 id="最初の発表">');
+  expect(compiled.code).toContain('class="heading-anchor"');
+  expect(compiled.code).toContain("<p>本文です。</p>");
+  expect(compiled.code).toContain("<XPostCard");
+});
+
+test("transformArticleDirectives rejects unknown nested directives and attributes in timeline", () => {
+  expect(() =>
+    transformArticleDirectives(
+      ":::::timeline\n::::unknown\n中身\n::::\n:::::\n",
+      "post.svx",
+    ),
+  ).toThrow("post.svx: unknown directive :::unknown");
+  expect(() =>
+    transformArticleDirectives(
+      ":::::timeline{variant=compact}\n:::::\n",
+      "post.svx",
+    ),
+  ).toThrow("post.svx: :::timeline has an unknown attribute: variant");
+  expect(() =>
+    transformArticleDirectives(
+      "::::timeline-item{label=x}\n中身\n::::\n",
+      "post.svx",
+    ),
+  ).toThrow("post.svx: :::timeline-item has an unknown attribute: label");
+  expect(() =>
+    transformArticleDirectives("::::timeline-item\n中身\n::::\n", "post.svx"),
+  ).toThrow("post.svx: :::timeline-item is missing date");
+});
+
+test("extractPlainText keeps timeline headings and prose without leaking directive markers", () => {
+  const source = `:::::timeline
+::::timeline-item{date="2026-11-08"}
+### 最初の発表
+本文です。
+
+:::x-post{href="https://x.com/kitlangton/status/1"}
+first post
+:::
+::::
+:::::
+`;
+  const text = extractPlainText(source);
+  expect(text).toContain("2026-11-08");
+  expect(text).toContain("最初の発表");
+  expect(text).toContain("本文です。");
+  expect(text).toContain("first post");
+  expect(text).not.toContain(":::");
+  expect(text).not.toContain("timeline-item");
+  expect(text).not.toContain("timeline");
   expect(text).not.toContain("x-post");
 });

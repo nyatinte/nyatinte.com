@@ -85,6 +85,20 @@ export const ARTICLE_DIRECTIVES = {
     props: [],
     required: [],
   },
+  timeline: {
+    component: "ArticleTimeline",
+    fromLib: "components/article-timeline.svelte",
+    imageProps: [],
+    props: [],
+    required: [],
+  },
+  "timeline-item": {
+    component: "ArticleTimelineItem",
+    fromLib: "components/article-timeline-item.svelte",
+    imageProps: [],
+    props: ["date", "dateSuffix"],
+    required: ["date"],
+  },
   "x-post": {
     component: "XPostCard",
     fromLib: "components/x-post-card.svelte",
@@ -395,6 +409,9 @@ function renderDirective(
   }
   const definition = ARTICLE_DIRECTIVES[node.name];
   const inside = renderInside(node, context);
+  if (node.name === "timeline" || node.name === "timeline-item") {
+    return `${openingTag(node.name, node, context)}\n\n${inside}\n</${definition.component}>`;
+  }
   const content = inside.includes("<")
     ? `\n${inside}`
     : inside.replaceAll(/\s*\n\s*/gu, " ").trim();
@@ -433,13 +450,18 @@ function parseBody(body: string) {
     .parse(body) as RootNode;
 }
 
-function importLines(context: TransformContext) {
+function importLines(context: TransformContext, usesLogDate: boolean) {
   const lines: Array<string> = [];
   const names = [...context.used].sort();
   for (const name of names) {
     const definition = ARTICLE_DIRECTIVES[name];
     lines.push(
       `import ${definition.component} from "${componentImportPath(context.filename, definition.fromLib)}";`,
+    );
+  }
+  if (usesLogDate) {
+    lines.push(
+      `import LogDate from "${componentImportPath(context.filename, "components/log-date.svelte")}";`,
     );
   }
   const images = [...context.images.values()].sort((left, right) =>
@@ -474,10 +496,11 @@ export function transformArticleDirectives(source: string, filename = "") {
     images: new Map(),
     used: new Set(),
   };
+  const usesLogDate = /<LogDate(?=[\s/>])/u.test(body);
   const topLevel = (tree.children ?? []).filter((node) =>
     isContainerDirective(node),
   );
-  if (topLevel.length === 0) {
+  if (topLevel.length === 0 && !usesLogDate) {
     return source;
   }
   const nextBody = applyReplacements(
@@ -491,7 +514,7 @@ export function transformArticleDirectives(source: string, filename = "") {
       };
     }),
   );
-  return injectImports(prefix, nextBody, importLines(context));
+  return injectImports(prefix, nextBody, importLines(context, usesLogDate));
 }
 
 function lineContent(line: string) {
