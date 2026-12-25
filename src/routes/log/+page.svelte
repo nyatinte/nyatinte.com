@@ -2,12 +2,12 @@
   import { page } from "$app/state";
   import JsonLd from "../../lib/components/json-ld.svelte";
   import LogArticleTitle from "../../lib/components/log-article-title.svelte";
+  import LogDate from "../../lib/components/log-date.svelte";
   import LogSearch from "../../lib/components/log-search.svelte";
   import PageMeta from "../../lib/components/page-meta.svelte";
   import Pagination from "../../lib/components/pagination.svelte";
   import RssLink from "../../lib/components/rss-link.svelte";
   import { logDescription, logTitle } from "../../lib/log/constants";
-  import { formatLogDate } from "../../lib/log/format-date";
   import { logPageTitle } from "../../lib/log/pagination";
   import {
     articleDateTransitionName,
@@ -43,12 +43,10 @@
       <ol role="list">
         {#each data.articles as article (article.slug)}
           <li>
-            <time
-              datetime={article.date}
-              style:view-transition-name={articleDateTransitionName(
-                article.slug,
-              )}>{formatLogDate(article.date)}</time
-            >
+            <LogDate
+              date={article.date}
+              transitionName={articleDateTransitionName(article.slug)}
+            />
             <LogArticleTitle
               href={`/log/${article.slug}`}
               title={article.title}
@@ -98,11 +96,6 @@
     padding: 0;
     margin: 0;
     list-style: none;
-  }
-
-  time {
-    font-size: 0.9rem;
-    letter-spacing: 0.01em;
   }
 
   li p {
