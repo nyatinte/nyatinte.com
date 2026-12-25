@@ -55,22 +55,31 @@
       void twttr.widgets.load(wrapper);
       return;
     }
-    if (document.querySelector(`script[src="${widgetsUrl}"]`)) {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${widgetsUrl}"]`,
+    );
+    if (existing?.dataset.state === "error") {
+      minBlockSize = "auto";
       return;
     }
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = widgetsUrl;
+    const script = existing ?? document.createElement("script");
+    if (!existing) {
+      script.async = true;
+      script.src = widgetsUrl;
+      document.head.insertAdjacentElement("beforeend", script);
+    }
     script.addEventListener("load", () => {
       const loaded = readTwitterWidgets();
-      if (loaded) {
+      if (loaded?.widgets) {
         bindEvents(loaded);
+      } else {
+        minBlockSize = "auto";
       }
     });
     script.addEventListener("error", () => {
+      script.dataset.state = "error";
       minBlockSize = "auto";
     });
-    document.head.insertAdjacentElement("beforeend", script);
   }
 
   onMount(() => {
