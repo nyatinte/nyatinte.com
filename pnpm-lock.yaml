@@ -211,8 +211,8 @@ importers:
         specifier: ^3.51.0
         version: 3.52.0
       '@zbsearch/tokenizers':
-        specifier: 4.0.4
-        version: 4.0.4
+        specifier: 4.0.6
+        version: 4.0.6
       diff:
         specifier: ^9.0.0
         version: 9.0.0
@@ -1933,8 +1933,8 @@ packages:
   '@yuku-toolchain/types@0.19.0':
     resolution: {integrity: sha512-tFkNbsP4WXX9UMUC5syJGdK9dPMLK0PPaIuXCcCYH75sZ8MrebfBZ2XvCILRTw8AgLivSSCfDa4R67iYBDa4Kg==}
 
-  '@zbsearch/tokenizers@4.0.4':
-    resolution: {integrity: sha512-udO/oLVbDPUfqy/A4y9PbI8+RIJ3nLlIyajgHaXGl3CUGNC1k2gjfz1qgmX7uj/hjzj2HkoxU27SNYBkbfL5Zw==}
+  '@zbsearch/tokenizers@4.0.6':
+    resolution: {integrity: sha512-oVMm2AOIoUJygsKkSShDkl9syYi5foHVc4t4Hz6sqQ1f04nX7macVAKLUrFmavSlBYC1HK72QvSpir/Ehdw6Jg==}
     engines: {node: '>= 20.0.0'}
 
   abort-controller@3.0.0:
@@ -3210,6 +3210,10 @@ packages:
     resolution: {integrity: sha512-uajYItKQcOP6f1z+XqzJSIx1jQPe7PbXajElh7r60KGc1MoSIn/hH9d++SvtkT78GXrZB4fah/e8Ts8jFh2CGw==}
     engines: {node: '>= 20.0.0'}
 
+  zbsearch@4.0.6:
+    resolution: {integrity: sha512-kjWmWSRIcNe8oIVhteMhG29NrKeKz0j7dA6fyI/0ckIIFz3O61Snw7AMMQ3pHPXdqpgdi7lT3lzS2T7NKnZK+Q==}
+    engines: {node: '>= 20.0.0'}
+
   zigpty@0.2.1:
     resolution: {integrity: sha512-MR9JqJx2wf5f4wz8zpx050AlqrmWeIW+1h0SO5iEyhG3HFRjY5luC3szS2ux2EGuPjE5OU9ZAuiCBeMWBTrqZw==}
 
@@ -4454,9 +4458,9 @@ snapshots:
 
   '@yuku-toolchain/types@0.19.0': {}
 
-  '@zbsearch/tokenizers@4.0.4':
+  '@zbsearch/tokenizers@4.0.6':
     dependencies:
-      zbsearch: 4.0.4
+      zbsearch: 4.0.6
 
   abort-controller@3.0.0:
     dependencies:
@@ -5828,6 +5832,8 @@ snapshots:
       yuku-core: 0.19.0
 
   zbsearch@4.0.4: {}
+
+  zbsearch@4.0.6: {}
 
   zigpty@0.2.1: {}
 
