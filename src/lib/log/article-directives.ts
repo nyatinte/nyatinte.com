@@ -412,7 +412,10 @@ function renderDirective(
   if (node.name === "timeline" || node.name === "timeline-item") {
     return `${openingTag(node.name, node, context)}\n\n${inside}\n</${definition.component}>`;
   }
-  return `${openingTag(node.name, node, context)}\n${inside}</${definition.component}>`;
+  const content = inside.includes("<")
+    ? `\n${inside}`
+    : inside.replaceAll(/\s*\n\s*/gu, " ").trim();
+  return `${openingTag(node.name, node, context)}${content}</${definition.component}>`;
 }
 
 function walkNodes(node: NodeBase, visitNode: (node: NodeBase) => void) {

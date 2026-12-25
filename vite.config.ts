@@ -3,14 +3,17 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { varlockVitePlugin } from "@varlock/vite-integration";
 import { mdsvex } from "mdsvex";
-import type { PreprocessorGroup } from "svelte/compiler";
 import type { Plugin } from "vite";
-import nkzw from "@nkzw/oxlint-config";
+import type { OxlintConfig } from "vite-plus/lint";
+import nkzw from "@nkzw/oxlint-config/vite-plus";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import { transformArticleDirectives } from "./src/lib/log/article-directives";
-import { remarkHeadingIds } from "./src/lib/log/remark-heading-ids";
+import {
+  headingSlug,
+  remarkHeadingIds,
+} from "./src/lib/log/remark-heading-ids";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
 import { buildZbSearchIndex } from "./src/lib/search/zb-build";
 import {
@@ -43,41 +46,56 @@ function zbSearchDevMiddleware(): Plugin {
   };
 }
 
-function svelteMarkdown(): PreprocessorGroup {
-  const processor = mdsvex({
-    extensions: [".md", ".svx"],
-    highlight: false,
-    remarkPlugins: [remarkHeadingIds],
-    smartypants: false,
-  });
+function markdownTransforms(): Plugin {
   return {
-    async markup(options) {
-      const filename = options.filename ?? "";
-      const normalized = filename.split(pathSeparatorPattern).join("/");
-      const isSlide =
-        slideSourcePattern.test(normalized) && normalized.endsWith(".md");
-      const source = isSlide
-        ? transformSlideMarkdown(options.content)
-        : filename.endsWith(".md") || filename.endsWith(".svx")
-          ? transformArticleDirectives(options.content, filename)
-          : options.content;
-      const result = await processor.markup({
-        content: source,
-        filename: options.filename,
-      });
-      if (!result?.code) {
-        return result;
+    enforce: "pre",
+    name: "markdown-transforms",
+    transform(code, id) {
+      const queryIndex = id.indexOf("?");
+      if (
+        queryIndex >= 0 &&
+        (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
+          /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
+      ) {
+        return;
       }
-      const code = result.code.replaceAll(
-        '<script context="module">',
-        "<script module>",
-      );
+      const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
+      if (!path.endsWith(".md") && !path.endsWith(".svx")) {
+        return;
+      }
+      const normalized = path.split(pathSeparatorPattern).join("/");
+      const isSlide =
+        slideSourcePattern.test(normalized) && path.endsWith(".md");
       return {
-        ...result,
-        code: isSlide ? renderSlideDecorations(code) : code,
+        code: isSlide
+          ? transformSlideMarkdown(code)
+          : transformArticleDirectives(code, id),
+        map: null,
       };
     },
-    name: "mdsvex",
+  };
+}
+
+function slideDecorations(): Plugin {
+  return {
+    enforce: "pre",
+    name: "slide-decorations",
+    transform(code, id) {
+      const queryIndex = id.indexOf("?");
+      if (
+        queryIndex >= 0 &&
+        (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
+          /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
+      ) {
+        return;
+      }
+      const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
+      const normalized = path.split(pathSeparatorPattern).join("/");
+      if (!slideSourcePattern.test(normalized) || !path.endsWith(".md")) {
+        return;
+      }
+      return { code: renderSlideDecorations(code), map: null };
+    },
   };
 }
 
@@ -101,7 +119,7 @@ const lint = {
     __PREVIEW_PR__: "readonly",
     __PREVIEW_SHA__: "readonly",
     __SVELTE_GRAB_ENABLED__: "readonly",
-  },
+  } as const,
   ignorePatterns: [
     ".agents/**",
     "AGENTS.md",
@@ -130,7 +148,7 @@ const lint = {
     "svelte/no-unnecessary-state-wrap": "off",
     "svelte/require-each-key": "off",
   },
-};
+} satisfies OxlintConfig;
 
 export default defineConfig(({ command, mode }) => ({
   build: {
@@ -194,6 +212,14 @@ export default defineConfig(({ command, mode }) => ({
           zbSearchDevMiddleware(),
           logFrontmatterPlugin(),
           varlockVitePlugin(),
+          markdownTransforms(),
+          mdsvex({
+            extensions: [".md", ".svx"],
+            heading_ids: { slug: headingSlug },
+            highlight: false,
+            parse_plugins: [remarkHeadingIds],
+          }),
+          slideDecorations(),
           sveltekit({
             adapter: adapter(),
             compilerOptions: {
@@ -219,8 +245,6 @@ export default defineConfig(({ command, mode }) => ({
               },
               mode: "auto",
             },
-            extensions: [".svelte", ".md", ".svx"],
-            preprocess: svelteMarkdown(),
           }),
         ],
   resolve: {

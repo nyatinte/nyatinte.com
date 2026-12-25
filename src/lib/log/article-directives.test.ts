@@ -1,10 +1,10 @@
 import { expect, test } from "vite-plus/test";
-import { mdsvex } from "mdsvex";
+import { compile } from "mdsvex/compile";
 import {
   stripDirectiveMarkers,
   transformArticleDirectives,
 } from "./article-directives";
-import { remarkHeadingIds } from "./remark-heading-ids";
+import { headingSlug, remarkHeadingIds } from "./remark-heading-ids";
 import { stripSvelteBlocks } from "./strip-svelte-blocks";
 import { extractPlainText } from "../search/zb-extract";
 
@@ -153,19 +153,37 @@ test("transformArticleDirectives leaves a fenced ::: alone and does not inject i
   expect(transformArticleDirectives(source, "post.md")).toBe(source);
 });
 
-test("mdsvex compiles a transformed figure into the Svelte component tag", async () => {
+test("mdsvex compiles a transformed figure into the Svelte component tag", () => {
   const transformed = transformArticleDirectives(article, "example.svx");
-  const compiled = await mdsvex({
-    highlight: false,
-    smartypants: false,
-  }).markup({
-    content: transformed,
+  const compiled = compile(transformed, {
     filename: "example.svx",
+    highlight: false,
   });
-  expect(compiled?.code).toContain("<ArticleFigure");
-  expect(compiled?.code).toContain("</ArticleFigure>");
-  expect(compiled?.code).toContain("図のタイトル");
-  expect(compiled?.code).toContain('class="scene"');
+  expect(compiled.code).toContain("<ArticleFigure");
+  expect(compiled.code).toContain("</ArticleFigure>");
+  expect(compiled.code).toContain("図のタイトル");
+  expect(compiled.code).toContain('class="scene"');
+});
+
+test("mdsvex compiles directive text without an extra paragraph", () => {
+  const source = `:::x-post{href="https://x.com/nyatinte/status/1"}
+ポストの本文
+:::
+
+:::closing
+飛びつきます
+:::
+`;
+  const compiled = compile(transformArticleDirectives(source, "example.svx"), {
+    filename: "example.svx",
+    highlight: false,
+  });
+  expect(compiled.code).toContain(
+    '<XPostCard href={"https://x.com/nyatinte/status/1"}>ポストの本文</XPostCard>',
+  );
+  expect(compiled.code).toContain(
+    "<ArticleClosing>飛びつきます</ArticleClosing>",
+  );
 });
 
 test("stripSvelteBlocks keeps directive source and still drops style", () => {
@@ -251,7 +269,7 @@ first post
   expect(result).not.toContain(":::");
 });
 
-test("mdsvex with remarkHeadingIds keeps h3 ids and heading anchors inside timeline-item", async () => {
+test("mdsvex with remarkHeadingIds keeps h3 ids and heading anchors inside timeline-item", () => {
   const source = `:::::timeline
 ::::timeline-item
 ### 2026-11-08　最初の発表
@@ -264,21 +282,18 @@ first post
 :::::
 `;
   const transformed = transformArticleDirectives(source, "example.svx");
-  const compiled = await mdsvex({
-    extensions: [".svx"],
-    highlight: false,
-    remarkPlugins: [remarkHeadingIds],
-    smartypants: false,
-  }).markup({
-    content: transformed,
+  const compiled = compile(transformed, {
     filename: "example.svx",
+    heading_ids: { slug: headingSlug },
+    highlight: false,
+    parse_plugins: [remarkHeadingIds],
   });
-  expect(compiled?.code).toContain("<ArticleTimeline>");
-  expect(compiled?.code).toContain("<ArticleTimelineItem>");
-  expect(compiled?.code).toContain('<h3 id="2026-11-08-最初の発表">');
-  expect(compiled?.code).toContain('class="heading-anchor"');
-  expect(compiled?.code).toContain("<p>本文です。</p>");
-  expect(compiled?.code).toContain("<XPostCard");
+  expect(compiled.code).toContain("<ArticleTimeline>");
+  expect(compiled.code).toContain("<ArticleTimelineItem>");
+  expect(compiled.code).toContain('<h3 id="2026-11-08-最初の発表">');
+  expect(compiled.code).toContain('class="heading-anchor"');
+  expect(compiled.code).toContain("<p>本文です。</p>");
+  expect(compiled.code).toContain("<XPostCard");
 });
 
 test("transformArticleDirectives rejects unknown nested directives and attributes in timeline", () => {
