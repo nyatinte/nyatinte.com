@@ -100,6 +100,73 @@
   .timeline-item :global(.timeline-date-time) {
     word-break: keep-all;
   }
+  @media (width < 641px) {
+    .timeline-item {
+      --timeline-dot-size: 0.8rem;
+      --timeline-dot-top: 0.36rem;
+      --timeline-line-width: 2px;
+      --timeline-rail-gap: 1.1rem;
+      padding-inline-start: calc(
+        var(--timeline-dot-size) + var(--timeline-rail-gap)
+      );
+    }
+    .timeline-item::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(
+        (var(--timeline-dot-size) - var(--timeline-line-width)) / 2
+      );
+      inline-size: var(--timeline-line-width);
+      content: "";
+      background: var(--home-nav-border);
+    }
+    .timeline-item:last-child::before {
+      inset-block-end: auto;
+      block-size: calc(var(--timeline-dot-top) + var(--timeline-dot-size) / 2);
+    }
+    .timeline-item::after {
+      position: absolute;
+      inset-block-start: var(--timeline-dot-top);
+      inset-inline-start: 0;
+      z-index: 2;
+      inline-size: var(--timeline-dot-size);
+      block-size: var(--timeline-dot-size);
+      content: "";
+      background: var(--home-accent);
+      border: 2px solid var(--home-background);
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px
+        color-mix(in oklab, var(--home-accent) 18%, transparent);
+    }
+    .timeline-item > :global(.timeline-date) {
+      inline-size: fit-content;
+      margin-block-end: 0.42rem;
+      padding: 0.16rem 0.55rem;
+      color: color-mix(
+        in oklab,
+        var(--home-foreground) 72%,
+        var(--home-accent)
+      );
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+      background: color-mix(
+        in oklab,
+        var(--home-accent) 13%,
+        var(--home-background)
+      );
+      border: 1px solid color-mix(in oklab, var(--home-accent) 32%, transparent);
+      border-radius: 999px;
+    }
+    .timeline-item :global(.timeline-date-year),
+    .timeline-item :global(.timeline-date-day),
+    .timeline-item :global(.timeline-date-time) {
+      font-size: inherit;
+      font-weight: inherit;
+      opacity: 1;
+    }
+  }
   @media (width >= 641px) {
     :global(.timeline-item[data-timeline-date]) {
       display: grid;
