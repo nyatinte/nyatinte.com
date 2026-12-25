@@ -269,8 +269,8 @@ importers:
         specifier: 0.8.3
         version: 0.8.3(@devframes/agentic@1.4.0)(@voidzero-dev/vite-plus-core@8.3.8001)(cac@7.1.1)(crossws@0.4.17(srvx@1.0.8))(srvx@1.0.8)
       mdsvex:
-        specifier: 1.1.0
-        version: 1.1.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(esbuild@0.28.2)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.59.1)
+        specifier: 1.2.0
+        version: 1.2.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(esbuild@0.28.2)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.59.1)
       postcss-html:
         specifier: 2.0.1
         version: 2.0.1(postcss@8.5.33)
@@ -294,7 +294,7 @@ importers:
         version: 4.8.2(picomatch@4.0.7)(svelte@5.59.1)(typescript@6.0.3)
       svelte-grab:
         specifier: 1.4.2
-        version: 1.4.2(svelte@5.59.1)(ws@8.22.1)
+        version: 1.4.2(svelte@5.59.1)(ws@8.23.1)
       svelte-vitals:
         specifier: 0.57.1
         version: 0.57.1(cac@7.1.1)
@@ -999,11 +999,11 @@ packages:
     peerDependencies:
       zod: ^4.0.0
 
-  '@mdsvex/parse@1.1.0':
-    resolution: {integrity: sha512-WDzylNPcaGh5rNiSlwZdkVPLFEbmSXIhzZ1t58qY984jywM/Wy60UC0EOC7znyEBjErPV/aX5aEvKGXZAK8N/A==}
+  '@mdsvex/parse@1.2.0':
+    resolution: {integrity: sha512-I9OrivpH9aGrLVC+Psnb+YURockep6E47LmgHZ+OtPOfujHkt+gmCw25ceuDsn2dfZgZDDOI1NyoZaqJR2bCGA==}
 
-  '@mdsvex/render@1.1.0':
-    resolution: {integrity: sha512-h5pQ0LVa8DmJIsALzhz/VZojnAw9Hu9yjQihpN5gHQH785ypN8ZsJJM7fKeWdI8jdgh+nndPpxVA10Pu5pH3EA==}
+  '@mdsvex/render@1.2.0':
+    resolution: {integrity: sha512-tU2ye1bfQETBWuoUayhvslEp+NwLtCwHvIYmZpHAEcR7Vx/XHQ5MOnJ5hBKx4TPqBcLqeOAtZ1Gvx1AWM7w+eQ==}
     peerDependencies:
       svelte: ^5.7.0
     peerDependenciesMeta:
@@ -2392,12 +2392,13 @@ packages:
   mdn-data@2.27.1:
     resolution: {integrity: sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==}
 
-  mdsvex@1.1.0:
-    resolution: {integrity: sha512-RoKavy9WViuO5JaxlNWeeLsdMBgDQ7AFKLLmA0UoWLLkKjTi32C8bBwXlMPBoi8eT43Hss5V/ZA3txZMCULA3A==}
+  mdsvex@1.2.0:
+    resolution: {integrity: sha512-zlwLAi5hrc5P623n0R4DLF1L++LXCEye32vmMbjO8NmgfIC2Txm5rpB8gLBNL61u+Ysz9IytRs9zxf+vDl5dDA==}
     peerDependencies:
       '@twinkleplop/twoslash': ^0.3.1
       '@twinkleplop/twoslash-svelte': ^0.3.1
       katex: '>=0.16.0'
+      svelte: ^5.7.0
       vite: '>=6.0.0'
     peerDependenciesMeta:
       '@twinkleplop/twoslash':
@@ -2405,6 +2406,8 @@ packages:
       '@twinkleplop/twoslash-svelte':
         optional: true
       katex:
+        optional: true
+      svelte:
         optional: true
       vite:
         optional: true
@@ -3032,18 +3035,6 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.22.1:
-    resolution: {integrity: sha512-oyL6OPYme/CmiFvNuGzeoxCJ4nOrZE2O1FwM9MWM1AsGri6nLXB2pg+lNA8aLeXMSav0J6eIVS1j6vUPzUtK9g==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
@@ -3568,11 +3559,11 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@mdsvex/parse@1.1.0': {}
+  '@mdsvex/parse@1.2.0': {}
 
-  '@mdsvex/render@1.1.0(svelte@5.59.1)':
+  '@mdsvex/render@1.2.0(svelte@5.59.1)':
     dependencies:
-      '@mdsvex/parse': 1.1.0
+      '@mdsvex/parse': 1.2.0
     optionalDependencies:
       svelte: 5.59.1
 
@@ -4193,7 +4184,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 5.1.1(@types/node@26.6.6)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(esbuild@0.28.2)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
-      ws: 8.22.1
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -4733,11 +4724,11 @@ snapshots:
 
   mdn-data@2.27.1: {}
 
-  mdsvex@1.1.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(esbuild@0.28.2)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.59.1):
+  mdsvex@1.2.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(esbuild@0.28.2)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.59.1):
     dependencies:
       '@ampproject/remapping': 2.3.0
-      '@mdsvex/parse': 1.1.0
-      '@mdsvex/render': 1.1.0(svelte@5.59.1)
+      '@mdsvex/parse': 1.2.0
+      '@mdsvex/render': 1.2.0(svelte@5.59.1)
       '@twinkleplop/annotation': 0.1.10
       '@twinkleplop/bash': 0.1.10
       '@twinkleplop/c': 0.2.4
@@ -4770,9 +4761,8 @@ snapshots:
       es-module-lexer: 1.7.0
       temml: 0.14.1
     optionalDependencies:
+      svelte: 5.59.1
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(esbuild@0.28.2)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
-    transitivePeerDependencies:
-      - svelte
 
   micromark-core-commonmark@2.0.4:
     dependencies:
@@ -5233,11 +5223,11 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
-  svelte-grab@1.4.2(svelte@5.59.1)(ws@8.22.1):
+  svelte-grab@1.4.2(svelte@5.59.1)(ws@8.23.1):
     dependencies:
       svelte: 5.59.1
     optionalDependencies:
-      ws: 8.22.1
+      ws: 8.23.1
 
   svelte-vitals@0.57.1(cac@7.1.1):
     dependencies:
@@ -5523,8 +5513,6 @@ snapshots:
   ws@8.21.0: {}
 
   ws@8.22.0: {}
-
-  ws@8.22.1: {}
 
   ws@8.23.1: {}
 
