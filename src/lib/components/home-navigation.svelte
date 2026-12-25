@@ -5,6 +5,7 @@
   import house from "@tabler/icons/outline/home.svg?url";
   import moonIcon from "@tabler/icons/outline/moon.svg?url";
   import notebook from "@tabler/icons/outline/notebook.svg?url";
+  import presentation from "@tabler/icons/outline/presentation.svg?url";
   import sunIcon from "@tabler/icons/outline/sun.svg?url";
   import { page } from "$app/state";
 
@@ -39,6 +40,9 @@
       return "location";
     }
   });
+  const isSlides = $derived(
+    page.url.pathname === "/slides" || page.url.pathname === "/slides/",
+  );
 
   let { toggleTheme }: { toggleTheme: () => void } = $props();
 </script>
@@ -116,6 +120,20 @@
       <span aria-hidden="true" class="icon" style:mask-image={`url("${heart}")`}
       ></span>
       <span class="sr-only">好きなもの</span>
+    </a>
+    <a
+      aria-current={isSlides ? "page" : undefined}
+      aria-label="スライド"
+      href="/slides"
+      title="スライド"
+      class:current={isSlides}
+    >
+      <span
+        aria-hidden="true"
+        class="icon"
+        style:mask-image={`url("${presentation}")`}
+      ></span>
+      <span class="sr-only">スライド</span>
     </a>
   </nav>
 </header>
