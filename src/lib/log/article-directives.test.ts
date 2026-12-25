@@ -217,6 +217,23 @@ test("stripDirectiveMarkers does not strip ::: inside a code fence", () => {
   expect(result).toContain("```");
 });
 
+test("transformArticleDirectives imports LogDate for inline component usage", () => {
+  const source = `---
+title: 例
+---
+
+本文は<LogDate date="2026-11-08" />です。
+`;
+  const result = transformArticleDirectives(
+    source,
+    "src/content/log/example/index.svx",
+  );
+  expect(result).toContain(
+    'import LogDate from "../../../lib/components/log-date.svelte";',
+  );
+  expect(result).toContain('<LogDate date="2026-11-08" />');
+});
+
 test("extractPlainText keeps directive body and x-post text, and drops markers", () => {
   const source = `:::x-post{href="https://x.com/n/1"}
 Claude Code に Code Mode 来たんだ

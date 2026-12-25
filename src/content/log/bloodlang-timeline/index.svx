@@ -1,17 +1,15 @@
 ---
 title: Blood を時系列で追う
-description: Anomaly の Kit Langton が作っている新言語 Blood を、2026-11-08 の構想ポストから 2026-12-24 まで時系列で追う
-date: 2026-12-24
+description: Anomaly の Kit Langton が作っている新言語 Blood を、2026-11-08 の構想ポストから 2026-12-25 まで時系列で追う
+date: 2026-12-25
 image: ./og.jpg
 ---
 
-【ここに導入（書く動機）】
-
 余談だが、私は血が苦手なので、Blood に関するポストを調べるときは少しビクビクしている。プロモーションビデオにゴア表現が多めなのもちょっと勘弁してほしい。
 
-この記事では、[OpenCode](https://opencode.ai) の開発元である [Anomaly](https://github.com/anomalyco) が開発・公開した新プログラミング言語 Blood（bloodlang）について、2026-11-08 の構想発表から 2026-12-24 までの動きと現在地をまとめる。タイムラインは筆者の記憶を手がかりに GrokBot に調べさせた。主な要点は以下のとおりだ。
+この記事では、[OpenCode](https://opencode.ai) の開発元である [Anomaly](https://github.com/anomalyco) が開発・公開した新プログラミング言語 Blood（bloodlang）について、<LogDate date="2026-11-08" /> の構想発表から <LogDate date="2026-12-25" /> までの動きと現在地をまとめる。タイムラインは筆者の記憶を手がかりに GrokBot に調べさせた。主な要点は以下のとおりだ。
 
-- 構想発表から公開まで: 2026-11-08 に構想が発表され、2026-12-23 に early pre-alpha として公開された。
+- 構想発表から公開まで: <LogDate date="2026-11-08" /> に構想が発表され、<LogDate date="2026-12-23" /> に early pre-alpha として公開された。
 - 性能とベンチマーク議論: 公式は ripgrep 14 比 2.37× などの数字を掲げる（ホンマか？）一方、第三者の検証では負ける項目も指摘されている。
 - 自社製品への全面採用: 今後の製品をすべて Blood で書くと宣言しており、Crypt など Anomaly 製品の移行が進んでいる。
 - ステージ: 公式に early pre-alpha と位置づけられている。
@@ -25,9 +23,9 @@ Blood（bloodlang）は、Anomaly（[anomalyco](https://github.com/anomalyco)、
 
 構想発表のポストでは、Rust を上回る速度、強力な型システム、エフェクトシステム、メタプログラミングなどの機能が掲げられている。
 
-## 構想発表から公開までの時系列（2026-11-08〜2026-12-24）
+## 構想発表から公開までの時系列
 
-2026-11-08 の構想発表から、Blood 製 CLI 群の先行配布や自社製品への導入を経て、2026-12-23 の公開とその後のベンチマーク議論に至るまでの流れを追う。
+<LogDate date="2026-11-08" /> の構想発表から、Blood 製 CLI 群の先行配布や自社製品への導入を経て、<LogDate date="2026-12-23" /> の公開とその後のベンチマーク議論に至るまでの流れを追う。
 
 :::::timeline
 
@@ -112,7 +110,7 @@ thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で�
 - **bpack**: Docker なしで Dockerfile から Linux の OCI イメージをビルドするツール
 - **tree-sitter-blood**: Blood の Tree-sitter 文法
 
-blood hex は Anomaly の音声入力アプリ hex を Blood で作り直したもので、2026-12-24 には Rust 版との比較が公開されている。blood rune はクロスプラットフォーム UI ライブラリ Rune の Blood 版にあたる。
+blood hex は Anomaly の音声入力アプリ hex を Blood で作り直したもので、<LogDate date="2026-12-24" /> には Rust 版との比較が公開されている。blood rune はクロスプラットフォーム UI ライブラリ Rune の Blood 版にあたる。
 
 :::x-post{href="https://x.com/kitlangton/status/2132036234663109088"}
 blood hex
@@ -224,6 +222,11 @@ excited for Blood Hex
 とはいえ、最適化した Rust と同等レベルの性能を prealpha の段階で出せるのはすごいよね。
 ::::
 
+::::timeline-item{date="2026-12-25"}
+### v0.0.23 リリース
+[v0.0.23 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.23)。CLI の装飾出力や `blood rewrite --pass`、コンパイラ・標準ライブラリ・エディタ拡張の修正と改善が含まれる。
+::::
+
 :::::
 
 ## 本当に Rust より速いのか　公式ベンチマークと第三者の検証
@@ -298,7 +301,7 @@ dax が今後作るソフトウェアをすべて Blood で書くと宣言して
 hex は自分も使っているので、置き換えが進んでいるのは楽しみだ。
 
 ## おわりに　agent 時代の新言語はどうなるのか
-Kit Langton は 2026-12-23 の公開ポストで、AI モデルを使った開発に触れながら、この新しい働き方には新しい言語が必要だという考えを示している。
+Kit Langton は <LogDate date="2026-12-23" /> の公開ポストで、AI モデルを使った開発に触れながら、この新しい働き方には新しい言語が必要だという考えを示している。
 
 [Vercel の zero](https://zerolang.ai) などが「agent 向けの言語！」と謳われて出たのも記憶に新しいが、結局微妙なイメージだ。Blood はどうなるのだろうか？agent の性能なども状況が変わってきている。
 
