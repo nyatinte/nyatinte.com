@@ -128,13 +128,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   const response = await resolve(event);
-  if (
-    !(
-      isAgentReadMethod(event.request.method) &&
-      route &&
-      shouldEnrichResponse(route, response.status)
-    )
-  ) {
+  if (!(
+    isAgentReadMethod(event.request.method) &&
+    route &&
+    shouldEnrichResponse(route, response.status)
+  )) {
     return finalizeHtmlResponse(response, event.url.pathname);
   }
 
