@@ -227,6 +227,14 @@ dax が blood は単なる実験ではなく、CLI やサービス、ビデオ�
 とはいえ、最適化した rust と同等レベルの性能を prealpha の段階で出せるのはすごいよね。
 ::::
 
+::::timeline-item
+### 2026-12-24 14時33分　v0.0.22 公開
+
+- [v0.0.22 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.22)
+
+anomalyco/blood で v0.0.22 が公開されたことについて言及している。
+::::
+
 :::::
 
 ## 本当に Rust より速いのか　公式ベンチマークと第三者の検証
