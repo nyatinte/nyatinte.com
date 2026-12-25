@@ -84,7 +84,7 @@ bjq - 7.28x vs jaq (14.96x on NDJSON)
 
 ::::timeline-item{date="2026-12-12"}
 ### psychoscript に純 Blood ランタイムを追加
-ファイルシステムやネットワークへのアクセスを持たない JavaScript ランタイム psychoscript に、純 Blood 製のランタイムを追加する [PR #386](https://github.com/anomalyco/psychoscript/pull/386) が作成され、12-17 にマージされた。
+ファイルシステムやネットワークへのアクセスを持たない JavaScript ランタイム [psychoscript](https://github.com/anomalyco/psychoscript) に、純 Blood 製のランタイムを追加する [PR #386](https://github.com/anomalyco/psychoscript/pull/386) が作成され、12-17 にマージされた。
 ::::
 
 ::::timeline-item{date="2026-12-12"}
@@ -108,7 +108,7 @@ thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で�
 - **bpack**: Docker なしで Dockerfile から Linux の OCI イメージをビルドするツール
 - **tree-sitter-blood**: Blood の Tree-sitter 文法
 
-blood hex は Anomaly の音声入力アプリ hex を Blood で作り直したもので、<LogDate date="2026-12-24" /> には Rust 版との比較が公開されている。blood rune はクロスプラットフォーム UI ライブラリ Rune の Blood 版にあたる。
+blood hex は Anomaly の音声入力アプリ [hex](https://github.com/anomalyco/hex) を Blood で作り直したもので、<LogDate date="2026-12-24" /> には Rust 版との比較が公開されている。blood rune はクロスプラットフォーム UI ライブラリ [Rune](https://github.com/anomalyco/rune) の Blood 版にあたる。
 
 :::x-post{href="https://x.com/kitlangton/status/2132036234663109088"}
 blood hex
@@ -155,7 +155,7 @@ that's the full server serving a desktop client in use
 
 ::::timeline-item{date="2026-12-20"}
 ### メールクライアント Crypt が Blood への完全置き換えでマージ
-Crypt を Rust/Rune から Blood へ完全置き換えする [crypt PR #60](https://github.com/anomalyco/crypt/pull/60) がマージされた。
+[Crypt](https://github.com/anomalyco/crypt) を Rust/Rune から Blood へ完全置き換えする [crypt PR #60](https://github.com/anomalyco/crypt/pull/60) がマージされた。
 ::::
 
 ::::timeline-item{date="2026-12-23"}
@@ -289,12 +289,12 @@ dax が今後作るソフトウェアをすべて Blood で書くと宣言して
 
 | 製品 | 内容 | 置き換え状況 |
 | --- | --- | --- |
-| Crypt | メールクライアント | Rust/Rune から Blood へ完全置き換え済み |
-| psychoscript | 制限付き JavaScript ランタイム | Blood ランタイムを追加済み（Rust と並行） |
-| baku | ヘッドレス Blender | Blood ネイティブ実行バックエンドの PR が進行中 |
-| hex | 音声入力 | 一部のスクリプトで利用中。Blood 版と Rust 版の比較を公開 |
-| opencode | コーディングエージェント | サーバーを Blood で書き換え済みと報告。Blood 製ビルドシステム thorn の導入 PR が進行中 |
-| rune | クロスプラットフォーム UI ライブラリ | Blood 版をメインにし、Rust 版へ自動バックポートする方針 |
+| [Crypt](https://github.com/anomalyco/crypt) | メールクライアント | Rust/Rune から Blood へ完全置き換え済み |
+| [psychoscript](https://github.com/anomalyco/psychoscript) | 制限付き JavaScript ランタイム | Blood ランタイムを追加済み（Rust と並行） |
+| [baku](https://github.com/anomalyco/baku) | ヘッドレス Blender | Blood ネイティブ実行バックエンドの PR が進行中 |
+| [hex](https://github.com/anomalyco/hex) | 音声入力 | 一部のスクリプトで利用中。Blood 版と Rust 版の比較を公開 |
+| [opencode](https://github.com/anomalyco/opencode) | コーディングエージェント | サーバーを Blood で書き換え済みと報告。Blood 製ビルドシステム thorn の導入 PR が進行中 |
+| [rune](https://github.com/anomalyco/rune) | クロスプラットフォーム UI ライブラリ | Blood 版をメインにし、Rust 版へ自動バックポートする方針 |
 
 hex は自分も使っているので、置き換えが進んでいるのは楽しみだ。
 
@@ -308,6 +308,7 @@ Kit Langton は <LogDate date="2026-12-23" /> の公開ポストで、AI モデ�
 - [anomalyco/blood](https://github.com/anomalyco/blood)
 - [blood-benchmarks](https://github.com/anomalyco/blood-benchmarks)
 - [anomalyco/psychoscript](https://github.com/anomalyco/psychoscript)
+- [anomalyco/baku](https://github.com/anomalyco/baku)
 - [anomalyco/crypt](https://github.com/anomalyco/crypt)
 - [anomalyco/hex](https://github.com/anomalyco/hex)
 - [anomalyco/rune](https://github.com/anomalyco/rune)
