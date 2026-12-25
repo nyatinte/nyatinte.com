@@ -50,28 +50,31 @@ function markdownTransforms(): Plugin {
   return {
     enforce: "pre",
     name: "markdown-transforms",
-    transform(code, id) {
-      const queryIndex = id.indexOf("?");
-      if (
-        queryIndex >= 0 &&
-        (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
-          /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
-      ) {
-        return;
-      }
-      const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
-      if (!path.endsWith(".md") && !path.endsWith(".svx")) {
-        return;
-      }
-      const normalized = path.split(pathSeparatorPattern).join("/");
-      const isSlide =
-        slideSourcePattern.test(normalized) && path.endsWith(".md");
-      return {
-        code: isSlide
-          ? transformSlideMarkdown(code)
-          : transformArticleDirectives(code, id),
-        map: null,
-      };
+    transform: {
+      order: "pre",
+      handler(code, id) {
+        const queryIndex = id.indexOf("?");
+        if (
+          queryIndex >= 0 &&
+          (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
+            /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
+        ) {
+          return;
+        }
+        const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
+        if (!path.endsWith(".md") && !path.endsWith(".svx")) {
+          return;
+        }
+        const normalized = path.split(pathSeparatorPattern).join("/");
+        const isSlide =
+          slideSourcePattern.test(normalized) && path.endsWith(".md");
+        return {
+          code: isSlide
+            ? transformSlideMarkdown(code)
+            : transformArticleDirectives(code, id),
+          map: null,
+        };
+      },
     },
   };
 }
@@ -80,21 +83,24 @@ function slideDecorations(): Plugin {
   return {
     enforce: "pre",
     name: "slide-decorations",
-    transform(code, id) {
-      const queryIndex = id.indexOf("?");
-      if (
-        queryIndex >= 0 &&
-        (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
-          /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
-      ) {
-        return;
-      }
-      const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
-      const normalized = path.split(pathSeparatorPattern).join("/");
-      if (!slideSourcePattern.test(normalized) || !path.endsWith(".md")) {
-        return;
-      }
-      return { code: renderSlideDecorations(code), map: null };
+    transform: {
+      order: "pre",
+      handler(code, id) {
+        const queryIndex = id.indexOf("?");
+        if (
+          queryIndex >= 0 &&
+          (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
+            /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
+        ) {
+          return;
+        }
+        const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
+        const normalized = path.split(pathSeparatorPattern).join("/");
+        if (!slideSourcePattern.test(normalized) || !path.endsWith(".md")) {
+          return;
+        }
+        return { code: renderSlideDecorations(code), map: null };
+      },
     },
   };
 }

@@ -4,10 +4,10 @@
   import ArticleToc from "../../../lib/components/article-toc.svelte";
   import CopyMdxButton from "../../../lib/components/copy-mdx-button.svelte";
   import JsonLd from "../../../lib/components/json-ld.svelte";
+  import LogDate from "../../../lib/components/log-date.svelte";
   import PageMeta from "../../../lib/components/page-meta.svelte";
   import RssLink from "../../../lib/components/rss-link.svelte";
   import { articleComponent } from "../../../lib/log/components";
-  import { formatLogDate } from "../../../lib/log/format-date";
   import {
     articleDateTransitionName,
     articleTransitionName,
@@ -38,18 +38,14 @@
       </h1>
       <div class="article-meta">
         <div class="dates">
-          <time
-            datetime={data.article.date}
-            style:view-transition-name={articleDateTransitionName(
-              data.article.slug,
-            )}>{formatLogDate(data.article.date)}</time
-          >
+          <LogDate
+            date={data.article.date}
+            transitionName={articleDateTransitionName(data.article.slug)}
+          />
           {#if data.article.updated}
             <p class="updated">
               更新
-              <time datetime={data.article.updated}
-                >{formatLogDate(data.article.updated)}</time
-              >
+              <LogDate date={data.article.updated} />
             </p>
           {/if}
         </div>
@@ -108,13 +104,9 @@
     color: inherit;
   }
 
-  .dates time,
-  .updated {
-    font-size: 0.9rem;
-  }
-
   .updated {
     margin: 0.35rem 0 0;
+    font-size: 0.9rem;
   }
 
   h1 {
