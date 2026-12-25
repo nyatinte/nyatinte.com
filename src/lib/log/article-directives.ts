@@ -395,7 +395,10 @@ function renderDirective(
   }
   const definition = ARTICLE_DIRECTIVES[node.name];
   const inside = renderInside(node, context);
-  return `${openingTag(node.name, node, context)}\n${inside}</${definition.component}>`;
+  const content = inside.includes("<")
+    ? `\n${inside}`
+    : inside.replaceAll(/\s*\n\s*/gu, " ").trim();
+  return `${openingTag(node.name, node, context)}${content}</${definition.component}>`;
 }
 
 function walkNodes(node: NodeBase, visitNode: (node: NodeBase) => void) {
