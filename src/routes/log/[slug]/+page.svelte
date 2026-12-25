@@ -163,6 +163,26 @@
     margin: 0 0 1rem;
   }
 
+  .prose :global(table) {
+    width: 100%;
+    margin: 0 0 1rem;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 0.5rem 0.6rem;
+    text-align: start;
+    vertical-align: top;
+    border-block-end: 1px solid var(--home-nav-border);
+  }
+
+  .prose :global(th) {
+    font-weight: 600;
+    background: var(--home-nav-background);
+  }
+
   .prose :global(h2),
   .prose :global(h3) {
     margin: 2rem 0 0.7rem;
