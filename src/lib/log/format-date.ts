@@ -3,8 +3,49 @@ const dateFormatter = new Intl.DateTimeFormat("ja-JP", {
   timeZone: "UTC",
 });
 
+const dayMs = 24 * 60 * 60 * 1000;
+
 export function formatLogDate(value: string) {
   return dateFormatter.format(new Date(`${value}T00:00:00.000Z`));
+}
+
+export function formatRelativeDate(value: string, now: Date) {
+  const [year, month, day] = value.split("-").map(Number);
+  const todayYear = now.getFullYear();
+  const todayMonth = now.getMonth() + 1;
+  const todayDay = now.getDate();
+  const days =
+    (Date.UTC(todayYear, todayMonth - 1, todayDay) -
+      Date.UTC(year, month - 1, day)) /
+    dayMs;
+
+  if (days === 0) {
+    return "今日";
+  }
+
+  const past = days > 0;
+  const distance = Math.abs(days);
+  if (distance <= 30) {
+    return `${distance}日${past ? "前" : "後"}`;
+  }
+
+  const [fromYear, fromMonth, fromDay] = past
+    ? [todayYear, todayMonth, todayDay]
+    : [year, month, day];
+  const [toYear, toMonth, toDay] = past
+    ? [year, month, day]
+    : [todayYear, todayMonth, todayDay];
+  let months = (fromYear - toYear) * 12 + (fromMonth - toMonth);
+  if (fromDay < toDay) {
+    months -= 1;
+  }
+  const suffix = past ? "前" : "後";
+  if (months < 12) {
+    return `${months}か月${suffix}`;
+  }
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  return rest === 0 ? `${years}年${suffix}` : `${years}年${rest}か月${suffix}`;
 }
 
 export function rssDate(value: string) {

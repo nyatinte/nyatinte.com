@@ -1,6 +1,6 @@
 <script lang="ts">
+  import LogDate from "../../lib/components/log-date.svelte";
   import PageMeta from "../../lib/components/page-meta.svelte";
-  import { formatLogDate } from "../../lib/log/format-date";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
@@ -21,7 +21,7 @@
     <ol role="list">
       {#each data.decks as deck (deck.id)}
         <li>
-          <time datetime={deck.date}>{formatLogDate(deck.date)}</time>
+          <LogDate date={deck.date} />
           <a href={`/slides/${deck.id}`}>{deck.title}</a>
           <p>{deck.description}</p>
         </li>
@@ -51,11 +51,6 @@
     padding: 0;
     margin: 2rem 0 0;
     list-style: none;
-  }
-
-  time {
-    font-size: 0.9rem;
-    letter-spacing: 0.01em;
   }
 
   li a {
