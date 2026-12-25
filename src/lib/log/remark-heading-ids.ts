@@ -1,54 +1,23 @@
-import { uniqueHeadingId } from "./toc";
+import type { HeadingInfo, ParsePlugin } from "mdsvex";
+import { slugifyHeading } from "./toc";
 
-interface MarkdownNode {
-  children?: Array<MarkdownNode>;
-  data?: { hProperties?: Record<string, string> };
-  depth?: number;
-  type?: string;
-  url?: string;
-  value?: string;
-}
-interface MarkdownTree {
-  children?: Array<MarkdownNode>;
-  type: string;
+export function headingSlug(title: string, { depth }: HeadingInfo) {
+  return depth === 2 || depth === 3 ? slugifyHeading(title) : "";
 }
 
-export function remarkHeadingIds() {
-  return (tree: MarkdownTree) => {
-    const used = new Map<string, number>();
-    for (const node of tree.children ?? []) {
+export const remarkHeadingIds: ParsePlugin = {
+  heading: {
+    parse(node) {
       if (node.depth !== 2 && node.depth !== 3) {
-        continue;
+        return;
       }
-      const title = (node.children ?? [])
-        .map(
-          (child) =>
-            child.value ??
-            child.children?.map((part) => part.value ?? "").join("") ??
-            "",
-        )
-        .join("");
-      const id = uniqueHeadingId(title || "section", used);
-      node.data ??= {};
-      node.data.hProperties = {
-        ...node.data.hProperties,
-        id,
+      return () => {
+        const id = node.attrs.id;
+        const title = node.text_content;
+        const link = node.append("link", { href: `#${id}` });
+        link.attrs["aria-label"] = `『${title}』へのリンク`;
+        link.attrs.class = "heading-anchor";
       };
-      node.children = [
-        ...(node.children ?? []),
-        {
-          children: [],
-          data: {
-            hProperties: {
-              "aria-label": `『${title}』へのリンク`,
-              className: "heading-anchor",
-              href: `#${id}`,
-            },
-          },
-          type: "link",
-          url: `#${id}`,
-        },
-      ];
-    }
-  };
-}
+    },
+  },
+};
