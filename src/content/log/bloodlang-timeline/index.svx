@@ -7,7 +7,7 @@ image: ./og.jpg
 
 余談だが、私は血が苦手なので、Blood に関するポストを調べるときは少しビクビクしている。プロモーションビデオにゴア表現が多めなのもちょっと勘弁してほしい。
 
-この記事では、[OpenCode](https://opencode.ai) の開発元である [Anomaly](https://github.com/anomalyco) が開発・公開した新プログラミング言語 Blood（bloodlang）について、<LogDate date="2026-11-08" /> の構想発表から <LogDate date="2026-12-25" /> までの動きと現在地をまとめる。タイムラインは筆者の記憶を手がかりに GrokBot に調べさせた。主な要点は以下のとおりだ。
+[OpenCode](https://opencode.ai) の開発元である [Anomaly](https://github.com/anomalyco) が開発・公開した新プログラミング言語 Blood（bloodlang）について、<LogDate date="2026-11-08" /> の構想発表から <LogDate date="2026-12-25" /> までの動きと現在地をまとめる。タイムラインは自分の記憶を手がかりに GrokBot に調べさせた。
 
 - 構想発表から公開まで: <LogDate date="2026-11-08" /> に構想が発表され、<LogDate date="2026-12-23" /> に early pre-alpha として公開された。
 - 性能とベンチマーク議論: 公式は ripgrep 14 比 2.37× などの数字を掲げる（ホンマか？）一方、第三者の検証では負ける項目も指摘されている。
@@ -24,8 +24,6 @@ Blood（bloodlang）は、Anomaly（[anomalyco](https://github.com/anomalyco)、
 構想発表のポストでは、Rust を上回る速度、強力な型システム、エフェクトシステム、メタプログラミングなどの機能が掲げられている。
 
 ## 構想発表から公開までの時系列
-
-<LogDate date="2026-11-08" /> の構想発表から、Blood 製 CLI 群の先行配布や自社製品への導入を経て、<LogDate date="2026-12-23" /> の公開とその後のベンチマーク議論に至るまでの流れを追う。
 
 :::::timeline
 
@@ -229,7 +227,7 @@ excited for Blood Hex
 
 :::::
 
-## 本当に Rust より速いのか　公式ベンチマークと第三者の検証
+## 本当に Rust より速いのか
 
 ### 公式が掲げる数字とベンチマーク上の留保
 [blood-lang.org](https://blood-lang.org) には次のような比較が載っている。下は grep の項目で、jq、simdjson、zlib などとの比較も同じページのタブで見られる。
@@ -300,7 +298,7 @@ dax が今後作るソフトウェアをすべて Blood で書くと宣言して
 
 hex は自分も使っているので、置き換えが進んでいるのは楽しみだ。
 
-## おわりに　agent 時代の新言語はどうなるのか
+## agent 時代の新言語はどうなるのか
 Kit Langton は <LogDate date="2026-12-23" /> の公開ポストで、AI モデルを使った開発に触れながら、この新しい働き方には新しい言語が必要だという考えを示している。
 
 [Vercel の zero](https://zerolang.ai) などが「agent 向けの言語！」と謳われて出たのも記憶に新しいが、結局微妙なイメージだ。Blood はどうなるのだろうか？agent の性能なども状況が変わってきている。
