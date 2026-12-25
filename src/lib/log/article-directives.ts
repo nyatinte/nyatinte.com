@@ -96,8 +96,8 @@ export const ARTICLE_DIRECTIVES = {
     component: "ArticleTimelineItem",
     fromLib: "components/article-timeline-item.svelte",
     imageProps: [],
-    props: [],
-    required: [],
+    props: ["date", "dateSuffix"],
+    required: ["date"],
   },
   "x-post": {
     component: "XPostCard",

@@ -231,8 +231,8 @@ Claude Code に Code Mode 来たんだ
 
 test("transformArticleDirectives converts nested timeline, timeline-item, and x-post", () => {
   const source = `:::::timeline
-::::timeline-item
-### 2026-11-08　最初の発表
+::::timeline-item{date="2026-11-08"}
+### 最初の発表
 本文です。
 
 :::x-post{href="https://x.com/kitlangton/status/1"}
@@ -257,7 +257,7 @@ first post
     'import XPostCard from "../../../lib/components/x-post-card.svelte";',
   );
   expect(result).toContain(
-    "<ArticleTimeline>\n\n<ArticleTimelineItem>\n\n### 2026-11-08　最初の発表",
+    '<ArticleTimeline>\n\n<ArticleTimelineItem date={"2026-11-08"}>\n\n### 最初の発表',
   );
   expect(result).toContain(
     '<XPostCard href={"https://x.com/kitlangton/status/1"}>',
@@ -271,8 +271,8 @@ first post
 
 test("mdsvex with remarkHeadingIds keeps h3 ids and heading anchors inside timeline-item", () => {
   const source = `:::::timeline
-::::timeline-item
-### 2026-11-08　最初の発表
+::::timeline-item{date="2026-11-08"}
+### 最初の発表
 本文です。
 
 :::x-post{href="https://x.com/kitlangton/status/1"}
@@ -289,8 +289,8 @@ first post
     parse_plugins: [remarkHeadingIds],
   });
   expect(compiled.code).toContain("<ArticleTimeline>");
-  expect(compiled.code).toContain("<ArticleTimelineItem>");
-  expect(compiled.code).toContain('<h3 id="2026-11-08-最初の発表">');
+  expect(compiled.code).toContain('<ArticleTimelineItem date={"2026-11-08"}>');
+  expect(compiled.code).toContain('<h3 id="最初の発表">');
   expect(compiled.code).toContain('class="heading-anchor"');
   expect(compiled.code).toContain("<p>本文です。</p>");
   expect(compiled.code).toContain("<XPostCard");
@@ -315,12 +315,15 @@ test("transformArticleDirectives rejects unknown nested directives and attribute
       "post.svx",
     ),
   ).toThrow("post.svx: :::timeline-item has an unknown attribute: label");
+  expect(() =>
+    transformArticleDirectives("::::timeline-item\n中身\n::::\n", "post.svx"),
+  ).toThrow("post.svx: :::timeline-item is missing date");
 });
 
 test("extractPlainText keeps timeline headings and prose without leaking directive markers", () => {
   const source = `:::::timeline
-::::timeline-item
-### 2026-11-08　最初の発表
+::::timeline-item{date="2026-11-08"}
+### 最初の発表
 本文です。
 
 :::x-post{href="https://x.com/kitlangton/status/1"}
@@ -330,7 +333,8 @@ first post
 :::::
 `;
   const text = extractPlainText(source);
-  expect(text).toContain("2026-11-08 最初の発表");
+  expect(text).toContain("2026-11-08");
+  expect(text).toContain("最初の発表");
   expect(text).toContain("本文です。");
   expect(text).toContain("first post");
   expect(text).not.toContain(":::");

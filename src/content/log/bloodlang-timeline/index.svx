@@ -31,8 +31,8 @@ Blood（bloodlang）は、Anomaly（[anomalyco](https://github.com/anomalyco)、
 
 :::::timeline
 
-::::timeline-item
-### 2026-11-08　Blood の構想を初発表
+::::timeline-item{date="2026-11-08"}
+### Blood の構想を初発表
 Kit Langton が新言語 Blood の構想を初めて発表した。
 
 :::x-post{href="https://x.com/kitlangton/status/2119137520529375499"}
@@ -46,8 +46,8 @@ https://blood-lang.org
 :::
 ::::
 
-::::timeline-item
-### 2026-12-11　first blood
+::::timeline-item{date="2026-12-11"}
+### first blood
 Kit Langton が Blood 本体の翌週オープンソース化を予告しつつ先行バイナリの配布を始め、dax が ripgrep の高速な代替として bgrep を紹介した。
 
 :::x-post{href="https://x.com/kitlangton/status/2131180545455558757"}
@@ -65,8 +65,8 @@ bgrep - faster drop in replacement for ripgrep written in blood
 :::
 ::::
 
-::::timeline-item
-### 2026-12-12　Blood 製 CLI 4 本
+::::timeline-item{date="2026-12-12"}
+### Blood 製 CLI 4 本
 Kit Langton が既存の Rust 製ツールより高速かつ省メモリだと謳う 4 本の CLI を公開した。いずれも Blood で書かれ、名前は Blood の頭文字 b から始まる。
 
 - **bdu**: du の代替（ディスク使用量の表示）
@@ -86,13 +86,13 @@ bjq - 7.28x vs jaq (14.96x on NDJSON)
 :::
 ::::
 
-::::timeline-item
-### 2026-12-12　psychoscript に純 Blood ランタイムを追加
+::::timeline-item{date="2026-12-12"}
+### psychoscript に純 Blood ランタイムを追加
 ファイルシステムやネットワークへのアクセスを持たない JavaScript ランタイム psychoscript に、純 Blood 製のランタイムを追加する [PR #386](https://github.com/anomalyco/psychoscript/pull/386) が作成され、12-17 にマージされた。
 ::::
 
-::::timeline-item
-### 2026-12-12　anomalyco/blood リポジトリ作成
+::::timeline-item{date="2026-12-12"}
+### anomalyco/blood リポジトリ作成
 Kit Langton が [anomalyco/blood](https://github.com/anomalyco/blood) リポジトリを作成し、近いうちにコードを置くと予告した。
 
 :::x-post{href="https://x.com/kitlangton/status/2131670448106872888"}
@@ -102,8 +102,8 @@ https://github.com/anomalyco/blood
 :::
 ::::
 
-::::timeline-item
-### 2026-12-13〜16　他にもいくつかのアプリが Blood で書かれる
+::::timeline-item{date="2026-12-13" dateSuffix="〜16"}
+### 他にもいくつかのアプリが Blood で書かれる
 thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で作られている。
 
 - **thermite**: エージェント向けの Infrastructure as Code
@@ -123,8 +123,8 @@ I think you're going to like blood rune :)
 :::
 ::::
 
-::::timeline-item
-### 2026-12-17　dax が「使っていないものは公開しない」方針と Rune の Blood 対応に言及
+::::timeline-item{date="2026-12-17"}
+### dax が「使っていないものは公開しない」方針と Rune の Blood 対応に言及
 dax は、自分たちで本格的に使っていないものは公開したくないと述べ、コンパイラの公開が遅れている理由に挙げた。あわせて、自社製クロスプラットフォーム UI ライブラリ Rune の Blood 対応にも触れている。
 
 :::x-post{href="https://x.com/thdxr/status/2133232709740998788"}
@@ -144,8 +144,8 @@ and the majority of it was done in a month by a 23 year old australian
 :::
 ::::
 
-::::timeline-item
-### 2026-12-20　opencode server の Blood 書き換えで RAM 10MB と報告
+::::timeline-item{date="2026-12-20"}
+### opencode server の Blood 書き換えで RAM 10MB と報告
 dax が、Blood で書き換えた opencode server は最適化前でもデスクトップクライアント接続時の RAM 使用量が 10MB だと報告した。
 
 :::x-post{href="https://x.com/thdxr/status/2134550365203030028"}
@@ -157,13 +157,13 @@ that's the full server serving a desktop client in use
 :::
 ::::
 
-::::timeline-item
-### 2026-12-20　メールクライアント Crypt が Blood への完全置き換えでマージ
+::::timeline-item{date="2026-12-20"}
+### メールクライアント Crypt が Blood への完全置き換えでマージ
 Crypt を Rust/Rune から Blood へ完全置き換えする [crypt PR #60](https://github.com/anomalyco/crypt/pull/60) がマージされた。
 ::::
 
-::::timeline-item
-### 2026-12-23　v0.0.19 公開・正式アナウンス
+::::timeline-item{date="2026-12-23"}
+### v0.0.19 公開・正式アナウンス
 Kit Langton は Rust 版コンパイラの行き詰まりからセルフホストへ移行した経緯と、まだごく初期の不完全な段階であることを振り返り、dax は今後作る自社製品をすべて Blood で書くと宣言した。
 
 :::x-post{href="https://x.com/kitlangton/status/2135472602982600947"}
@@ -207,8 +207,8 @@ it's the tool we needed to meet our growing ambition
 - [v0.0.19 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
 ::::
 
-::::timeline-item
-### 2026-12-24　v0.0.20〜v0.0.22 の連続リリースとベンチマーク議論
+::::timeline-item{date="2026-12-24"}
+### v0.0.20〜v0.0.22 の連続リリースとベンチマーク議論
 - [v0.0.20 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.20)
 - [v0.0.21 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.21)
 - [v0.0.22 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.22)
