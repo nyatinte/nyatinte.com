@@ -7,7 +7,7 @@ image: ./og.jpg
 
 【ここに導入（書く動機）】
 
-この記事では、[OpenCode](https://opencode.ai) の開発元である [Anomaly](https://github.com/anomalyco) が開発・公開した新プログラミング言語 Blood（bloodlang）について、2026-11-08 の構想発表から 2026-12-24 までの動きと現在地をまとめる。タイムラインの調査は筆者の記憶を元にGrokBotに調査させた。主な要点は以下のとおりだ。
+この記事では、[OpenCode](https://opencode.ai) の開発元である [Anomaly](https://github.com/anomalyco) が開発・公開した新プログラミング言語 Blood（bloodlang）について、2026-11-08 の構想発表から 2026-12-24 までの動きと現在地をまとめる。タイムラインは筆者の記憶を手がかりに GrokBot に調べさせた。主な要点は以下のとおりだ。
 
 - 構想発表から公開まで: 2026-11-08 に構想が発表され、2026-12-23 に early pre-alpha として公開された。
 - 性能とベンチマーク議論: 公式は ripgrep 14 比 2.37× などの数字を掲げる（ホンマか？）一方、第三者の検証では負ける項目も指摘されている。
@@ -88,6 +88,7 @@ bjq - 7.28x vs jaq (14.96x on NDJSON)
 
 ::::timeline-item
 ### 2026-12-12　anomalyco/blood リポジトリ作成・プレースホルダー
+Kit Langton が anomalyco/blood リポジトリを作成し、近いうちにコードを置くと予告した。
 
 :::x-post{href="https://x.com/kitlangton/status/2131670448106872888"}
 there will be blood (in this repo soon)
@@ -98,7 +99,7 @@ https://github.com/anomalyco/blood
 
 ::::timeline-item
 ### 2026-12-13〜16　thermite / casket / thorn / bpack の誕生、blood hex・blood rune のデモ
-thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で作られている。
+thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で作られている。blood hex は Anomaly の音声入力アプリ hex を Blood で作り直したもので、2026-12-24 には Rust 版との比較が公開されている。
 
 :::x-post{href="https://x.com/kitlangton/status/2132036234663109088"}
 blood hex
@@ -111,7 +112,7 @@ I think you're going to like blood rune :)
 
 ::::timeline-item
 ### 2026-12-17　dax が公開遅延の理由と Rune の Blood 対応に言及
-dax は、自分たちで本格的に使っていないものは公開したくないとしてコンパイラ公開の遅れを説明した。あわせて、自社製クロスプラットフォーム UI ライブラリ Rune の Blood 対応にも触れ、大半を 23 歳のオーストラリア人が 1 か月で作ったと明かしている。
+dax は、自分たちで本格的に使っていないものは公開したくないとしてコンパイラ公開の遅れを説明した。あわせて、自社製クロスプラットフォーム UI ライブラリ Rune の Blood 対応にも触れている。
 
 :::x-post{href="https://x.com/thdxr/status/2133232709740998788"}
 sorry we are slow on the blood compiler. making a language used to take years so i think a few months is fair to ask for
@@ -199,9 +200,15 @@ it's the tool we needed to meet our growing ambition
 - [v0.0.21 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.21)
 - [v0.0.22 リリース](https://github.com/anomalyco/blood/releases/tag/v0.0.22)
 
+Kit Langton は Blood 版 Hex と Rust 版 Hex 3.9.1 の比較を公開し、アプリのバンドルサイズが約 5.3 分の 1、CLI での文字起こしが約 3.4〜4.0 倍速く、起動時のピーク RAM が約 8.5 分の 1 になったとしている。
+
+:::x-post{href="https://x.com/kitlangton/status/2135955888490074367"}
+excited for Blood Hex
+:::
+
 同日、公式ベンチマークに対して「最適化した Rust と同等では」という議論が広がった。反論側のポストは下の「ベンチマーク」の節にまとめた。
 
-とはいえ、最適化した rust と同等レベルの性能を prealpha の段階で出せるのはすごいよね。
+とはいえ、最適化した Rust と同等レベルの性能を prealpha の段階で出せるのはすごいよね。
 ::::
 
 :::::
@@ -209,20 +216,11 @@ it's the tool we needed to meet our growing ambition
 ## 本当に Rust より速いのか　公式ベンチマークと第三者の検証
 
 ### 公式が掲げる数字とベンチマーク上の留保
-[blood-lang.org](https://blood-lang.org) には次の数字が載っている。
+[blood-lang.org](https://blood-lang.org) には次のような比較が載っている。下は grep の項目で、jq、simdjson、zlib などとの比較も同じページのタブで見られる。
 
-- ripgrep 14 比 2.37×（36.3ms vs 86.2ms）
-- jq 比 15×
-- simdjson 比 1.42×
-- libdeflate L6 比 1.38×
-- fast_float 比 1.40×
-- libjpeg-turbo 比 1.23×
-- Rust 比で Wasm が 1.36× 小さい（README では 25〜27%）
-- 360 万行で 1 行変更したときの blood check が約 0.2 秒
+![blood-lang.org のベンチマーク。50 MB のログの正規表現検索で ripgrep 14 より 2.37 倍速いなどの結果が並ぶ](./blood-benchmarks.webp)
 
 一方、[blood-benchmarks](https://github.com/anomalyco/blood-benchmarks) には留保も記されている。blood 0.0.17 を使った共有 8-vCPU クラウド VM での exploratory 計測では、887 行中 564 行が NOISY、6 スイート中 qualified は 1 つであり、41 行中 10 行では Blood が負けている（honest gaps）。
-
-↑スクショ引用でいいかも？出典付きで
 
 ### 「最適化した Rust と同等では」という指摘
 公開後、こうしたベンチマークに対しては「最適化した Rust と比較すべきだ」という指摘や、限界まで最適化した Rust との差は小さいのではないかという反応が相次いだ。
@@ -281,7 +279,7 @@ dax が今後作るソフトウェアをすべて Blood で書くと宣言して
 
 ### 一部導入・進行中・公開リポジトリ未確認の製品
 - **baku**（ヘッドレス Blender）: Blood ネイティブの実行バックエンドを追加する [PR #520](https://github.com/anomalyco/baku/pull/520)（Open、2026-12-24）が出ている。
-- **hex**（音声入力）: 一部のスクリプトでの利用が確認できている。
+- **hex**（音声入力）: 一部のスクリプトでの利用が確認できている。Kit は Blood 版と Rust 版の比較を公開している（[ポスト](https://x.com/kitlangton/status/2135955888490074367)）。
 - **opencode**: Blood 製のビルドシステム thorn で CLI をビルドする [PR #71628](https://github.com/anomalyco/opencode/pull/71628)（Open）が出ている。サーバーの書き換え（RAM 10MB）のほか、Kit は blood slack や blood opencode desktop もすでに動かしていると述べている（[ポスト](https://x.com/kitlangton/status/2135524992448360763)）。
 - **rune**: dax は Blood 版 Rune をメインにし、Rust 版へ自動バックポートする方針を示している（[ポスト](https://x.com/thdxr/status/2135781721807388894)）。
 
@@ -313,7 +311,7 @@ Anomaly 社内での採用は進んでいるものの、公開された Blood �
 ## おわりに　agent 時代の新言語はどうなるのか
 Kit Langton は 2026-12-23 の公開ポストで、AI モデルを使った開発に触れながら、この新しい働き方には新しい言語が必要だという考えを示している。
 
-vercel の zero などが「agent 向けの言語！」と謳われて出たのも記憶に新しいが、結局微妙なイメージだ。blood はどうなるのだろうか？agent の性能なども状況が変わってきている。
+Vercel の zero などが「agent 向けの言語！」と謳われて出たのも記憶に新しいが、結局微妙なイメージだ。Blood はどうなるのだろうか？agent の性能なども状況が変わってきている。
 
 ## 参考資料
 - [blood-lang.org](https://blood-lang.org)
