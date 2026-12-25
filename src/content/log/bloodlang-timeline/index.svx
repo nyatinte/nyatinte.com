@@ -58,7 +58,7 @@ Kit Langton が blood というプログラミング言語を作っていると�
 
 ::::timeline-item
 ### 2026-12-11 09時10分〜09時17分　最初に配布されたバイナリ bgrep（「first blood」）
-「first blood」のポストに続けて、Kit は「blood itself will be open sourced next week, probably monday. we'll be releasing some binaries until then.」と書いた。dax は bgrep を「faster drop in replacement for ripgrep written in blood」と紹介している。なお、[blood-lang.org/bgrep](https://blood-lang.org/bgrep) は現在 404 になっている。
+Kit は「blood itself will be open sourced next week, probably monday. we'll be releasing some binaries until then.」と書いた。dax は bgrep を「faster drop in replacement for ripgrep written in blood」と紹介している。なお、[blood-lang.org/bgrep](https://blood-lang.org/bgrep) は現在 404 になっている。
 
 :::x-post{href="https://x.com/kitlangton/status/2131180545455558757"}
 blood itself will be open sourced next week, probably monday.
@@ -117,6 +117,12 @@ Kit Langton が anomalyco/blood リポジトリの URL を添えて、まもな�
 ::::timeline-item
 ### 2026-12-13〜16　thermite / casket / thorn / bpack の誕生、blood hex・blood rune のデモ
 thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で作られている。
+
+:::x-post{href="https://x.com/kitlangton/status/2132036234663109088"}
+blood hex
+:::
+
+Kit Langton が「blood hex」と投稿している。
 
 :::x-post{href="https://x.com/kitlangton/status/2132731851055976615"}
 I think you're going to like blood rune :)
