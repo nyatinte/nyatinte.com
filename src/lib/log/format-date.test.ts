@@ -39,4 +39,9 @@ test("handles month-end and leap-day boundaries", () => {
   expect(formatRelativeDate("2026-01-31", new Date(2026, 2, 31))).toBe(
     "2か月前",
   );
+  expect(formatRelativeDate("2026-01-31", new Date(2026, 3, 30))).toBe(
+    "3か月前",
+  );
+  expect(formatRelativeDate("2028-02-29", new Date(2029, 1, 28))).toBe("1年前");
+  expect(formatRelativeDate("2029-02-28", new Date(2028, 1, 29))).toBe("1年後");
 });

@@ -5,6 +5,10 @@ const dateFormatter = new Intl.DateTimeFormat("ja-JP", {
 
 const dayMs = 24 * 60 * 60 * 1000;
 
+function isLastDayOfMonth(year: number, month: number, day: number) {
+  return day === new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
 export function formatLogDate(value: string) {
   return dateFormatter.format(new Date(`${value}T00:00:00.000Z`));
 }
@@ -24,9 +28,10 @@ export function formatRelativeDate(value: string, now: Date) {
   }
 
   const past = days > 0;
+  const suffix = past ? "前" : "後";
   const distance = Math.abs(days);
   if (distance <= 30) {
-    return `${distance}日${past ? "前" : "後"}`;
+    return `${distance}日${suffix}`;
   }
 
   const [fromYear, fromMonth, fromDay] = past
@@ -36,10 +41,12 @@ export function formatRelativeDate(value: string, now: Date) {
     ? [year, month, day]
     : [todayYear, todayMonth, todayDay];
   let months = (fromYear - toYear) * 12 + (fromMonth - toMonth);
-  if (fromDay < toDay) {
+  const bothMonthEnds =
+    isLastDayOfMonth(fromYear, fromMonth, fromDay) &&
+    isLastDayOfMonth(toYear, toMonth, toDay);
+  if (fromDay < toDay && !bothMonthEnds) {
     months -= 1;
   }
-  const suffix = past ? "前" : "後";
   if (months < 12) {
     return `${months}か月${suffix}`;
   }

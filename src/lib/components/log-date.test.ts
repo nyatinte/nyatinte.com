@@ -27,5 +27,5 @@ test("omits the view transition when no transition name is given", () => {
 test("leaves the relative time to the client", () => {
   const { body } = render(LogDate, { props: { date: "2026-12-23" } });
 
-  expect(body).not.toContain("日前");
+  expect(body).not.toContain('class="relative"');
 });
