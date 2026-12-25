@@ -57,36 +57,8 @@ Kit Langton が blood というプログラミング言語を作っていると�
 ::::
 
 ::::timeline-item
-### 2026-11-09 14時45分　Blood 製 TUI「blood lens」
-Blood のプロジェクトを見るための小さな TUI「blood lens」が公開された。ポストには「written in blood」「extremely wip and already outdated syntax」とある。
-
-:::x-post{href="https://x.com/kitlangton/status/2119667786230480976"}
-𝚋𝚕𝚘𝚘𝚍 𝚕𝚎𝚗𝚜 • a little tui for exploring blood projects, written in blood.
-
-(extremely wip and already outdated syntax)
-:::
-
-Kit Langton が blood で書かれたプロジェクト探索用の小さな TUI「blood lens」を紹介し、まだ開発途中で構文もすでに古くなっていると補足している。
-::::
-
-::::timeline-item
-### 2026-11-21 02時28分　速度デモ「blood fast」
-:::x-post{href="https://x.com/kitlangton/status/2123830841961046469"}
-blood fast
-:::
-
-Kit Langton が「blood fast」と投稿している。
-::::
-
-::::timeline-item
 ### 2026-12-11 09時10分〜09時17分　最初に配布されたバイナリ bgrep（「first blood」）
 「first blood」のポストに続けて、Kit は「blood itself will be open sourced next week, probably monday. we'll be releasing some binaries until then.」と書いた。dax は bgrep を「faster drop in replacement for ripgrep written in blood」と紹介している。なお、[blood-lang.org/bgrep](https://blood-lang.org/bgrep) は現在 404 になっている。
-
-:::x-post{href="https://x.com/kitlangton/status/2131179770339836297"}
-first blood
-:::
-
-Kit Langton が「first blood」と投稿している。
 
 :::x-post{href="https://x.com/kitlangton/status/2131180545455558757"}
 blood itself will be open sourced next week, probably monday.
@@ -146,12 +118,6 @@ Kit Langton が anomalyco/blood リポジトリの URL を添えて、まもな�
 ### 2026-12-13〜16　thermite / casket / thorn / bpack の誕生、blood hex・blood rune のデモ
 thermite / casket / thorn / bpack / tree-sitter-blood は最初から Blood で作られている。
 
-:::x-post{href="https://x.com/kitlangton/status/2132036234663109088"}
-blood hex
-:::
-
-Kit Langton が「blood hex」と投稿している。
-
 :::x-post{href="https://x.com/kitlangton/status/2132731851055976615"}
 I think you're going to like blood rune :)
 :::
@@ -206,12 +172,6 @@ dax がチームで opencode server を blood に書き換えたところ、最�
 ### 2026-12-23 04時47分〜05時38分　v0.0.19 公開・正式アナウンス
 Kit はポストで、最初の Rust 版コンパイラが数週間で行き詰まり、セルフホストして確かめた経緯を振り返り、「blood is very, very early. it is uneven. it is incomplete.」と記している。dax は「everything we are building, CLIs, services, video games, media production tools, cross platform UI apps will now be written in blood」と書いている。
 
-:::x-post{href="https://x.com/kitlangton/status/2135472599459320165"}
-BLOOD
-:::
-
-Kit Langton が「BLOOD」と投稿している。
-
 :::x-post{href="https://x.com/kitlangton/status/2135472602982600947"}
 this project has consumed me for the past two months.
 
@@ -243,12 +203,6 @@ merry christmas
 :::
 
 Kit Langton が過去 2 か月の開発を振り返り、Rust 版コンパイラの行き詰まりからセルフホストへ移行した経緯や、blood はまだごく初期の不完全な段階でありフィードバックを求めていることを綴っている。
-
-:::x-post{href="https://x.com/blood_lang/status/2135472983884079541"}
-HELLO
-:::
-
-公式アカウント @blood_lang が「HELLO」と投稿している。
 
 :::x-post{href="https://x.com/thdxr/status/2135473786283495887"}
 this isn't an experimental project we're throwing out there
