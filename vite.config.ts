@@ -4,7 +4,8 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { varlockVitePlugin } from "@varlock/vite-integration";
 import { mdsvex } from "mdsvex";
 import type { Plugin } from "vite";
-import nkzw from "@nkzw/oxlint-config";
+import type { OxlintConfig } from "vite-plus/lint";
+import nkzw from "@nkzw/oxlint-config/vite-plus";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
@@ -118,7 +119,7 @@ const lint = {
     __PREVIEW_PR__: "readonly",
     __PREVIEW_SHA__: "readonly",
     __SVELTE_GRAB_ENABLED__: "readonly",
-  },
+  } as const,
   ignorePatterns: [
     ".agents/**",
     "AGENTS.md",
@@ -147,7 +148,7 @@ const lint = {
     "svelte/no-unnecessary-state-wrap": "off",
     "svelte/require-each-key": "off",
   },
-};
+} satisfies OxlintConfig;
 
 export default defineConfig(({ command, mode }) => ({
   build: {

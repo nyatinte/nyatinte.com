@@ -294,7 +294,7 @@ importers:
         version: 4.8.2(picomatch@4.0.7)(svelte@5.59.1)(typescript@6.0.3)
       svelte-grab:
         specifier: 1.4.2
-        version: 1.4.2(svelte@5.59.1)(ws@8.22.1)
+        version: 1.4.2(svelte@5.59.1)(ws@8.23.1)
       svelte-vitals:
         specifier: 0.57.1
         version: 0.57.1(cac@7.1.1)
@@ -3032,18 +3032,6 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.22.1:
-    resolution: {integrity: sha512-oyL6OPYme/CmiFvNuGzeoxCJ4nOrZE2O1FwM9MWM1AsGri6nLXB2pg+lNA8aLeXMSav0J6eIVS1j6vUPzUtK9g==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
@@ -4197,7 +4185,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 5.1.1(@types/node@26.6.6)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(esbuild@0.28.2)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
-      ws: 8.22.1
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -5237,11 +5225,11 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
-  svelte-grab@1.4.2(svelte@5.59.1)(ws@8.22.1):
+  svelte-grab@1.4.2(svelte@5.59.1)(ws@8.23.1):
     dependencies:
       svelte: 5.59.1
     optionalDependencies:
-      ws: 8.22.1
+      ws: 8.23.1
 
   svelte-vitals@0.57.1(cac@7.1.1):
     dependencies:
@@ -5527,8 +5515,6 @@ snapshots:
   ws@8.21.0: {}
 
   ws@8.22.0: {}
-
-  ws@8.22.1: {}
 
   ws@8.23.1: {}
 
