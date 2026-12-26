@@ -47,7 +47,7 @@ interface ListNode extends NodeBase {
 interface DirectiveNode extends NodeBase {
   attributes?: DirectiveAttributes | null;
   name: string;
-  type: "containerDirective" | "leafDirective" | "textDirective";
+  type: "containerDirective" | "leafDirective";
 }
 
 function toPosixPath(path: string) {
@@ -136,11 +136,7 @@ function isContainerDirective(node: { type: string }): node is DirectiveNode {
 }
 
 function isDirectiveType(type: string) {
-  return (
-    type === "containerDirective" ||
-    type === "leafDirective" ||
-    type === "textDirective"
-  );
+  return type === "containerDirective" || type === "leafDirective";
 }
 
 function fileLabel(filename: string) {
