@@ -80,4 +80,4 @@ PR を開くと、コメントに Cloudflare Worker Preview の URL が表示さ
 ## ライセンス
 
 [MIT License](./LICENSE) です。Copyright (c) 2026 Takumi Nakamura。
-同梱フォント（SIL OFL 1.1）とアイコン（MIT）のライセンスは [`static/licenses/`](./static/licenses/) を参照してください。
+同梱フォント（SIL OFL 1.1）、アイコン（MIT）、`pogo.wasm` に含まれる Blood の標準ライブラリ（MIT）のライセンスは [`static/licenses/`](./static/licenses/) を参照してください。

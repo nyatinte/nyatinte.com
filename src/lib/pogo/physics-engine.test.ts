@@ -17,6 +17,10 @@ test("pogo.wasm and its Blood source match the recorded hash", () => {
   ).toBe(hash.digest("hex"));
 });
 
+test("pogo.wasm cannot reach anything outside its own memory", async () => {
+  expect(WebAssembly.Module.imports(await loadPhysics())).toEqual([]);
+});
+
 test("a torso crossing a thin floor is pushed out the short way", async () => {
   const engine = createPhysicsEngine(await loadPhysics(), [
     {
