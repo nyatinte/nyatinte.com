@@ -8,6 +8,7 @@ import type { OxlintConfig } from "vite-plus/lint";
 import nkzw from "@nkzw/oxlint-config/vite-plus";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
+import { isMainThread } from "node:worker_threads";
 import { defineConfig } from "vite-plus";
 import { transformArticleDirectives } from "./src/lib/log/article-directives";
 import {
@@ -24,7 +25,7 @@ const pathSeparatorPattern = /[/\\]/;
 // SvelteKit re-evaluates this config in its analyse and prerender workers, which
 // only read `adapter.supports`. Skipping Wrangler there makes the build faster.
 async function createAdapter(): Promise<Adapter> {
-  if (process.env.SVELTEKIT_FORK === "true") {
+  if (!isMainThread && process.env.SVELTEKIT_FORK === "true") {
     return {
       adapt() {},
       name: "@sveltejs/adapter-cloudflare",
