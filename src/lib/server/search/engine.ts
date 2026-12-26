@@ -60,28 +60,24 @@ export function createSearchEngine<Document extends SearchFields>(
   const corpusPointer = allocate(corpus.length);
   new Uint8Array(wasm.memory.buffer).set(corpus, corpusPointer);
 
-  const indexCapacity = corpus.length * 16 + 65_536;
-  const indexPointer = allocate(indexCapacity);
   const indexLength =
-    wasm.search_build(
-      corpusPointer,
-      corpus.length,
-      indexPointer,
-      indexCapacity,
-    ) >>> 0;
-  if (indexLength === 0) {
-    throw new Error("Search index does not fit in the allocated memory");
-  }
+    wasm.search_build(corpusPointer, corpus.length, 0, 0) >>> 0;
+  const indexPointer = allocate(indexLength);
+  wasm.search_build(corpusPointer, corpus.length, indexPointer, indexLength);
 
   const queryPointer = allocate(queryCapacity);
   const resultLength = limit * 2;
   const resultPointer = allocate(resultLength * Uint32Array.BYTES_PER_ELEMENT);
 
   return (query: string): Array<Document> => {
-    const { written } = new TextEncoder().encodeInto(
-      fold(query),
+    const folded = fold(query);
+    const { read, written } = new TextEncoder().encodeInto(
+      folded,
       new Uint8Array(wasm.memory.buffer, queryPointer, queryCapacity),
     );
+    if (read < folded.length) {
+      return [];
+    }
     const count = wasm.search_query(
       corpusPointer,
       corpus.length,

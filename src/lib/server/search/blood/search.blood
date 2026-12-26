@@ -228,11 +228,13 @@ pub fn search(corpus: [u8], ix: [u8], query: [u8], mut out: [u32]) -> u64 {
         let c = ch(query, i)
         i += c.n
         let grams: u64 = 0
+        let doubled = false
         while i < query.len() && query[i] != ' ' {
             let n = ch(query, i)
             let .Some(l) = list_of(ix, x, c.c, n.c, terms.len()) else { return 0 }
             lists.push(l)
             grams += 1
+            if n.c == c.c { doubled = true }
             c = n
             i += n.n
         }
@@ -240,7 +242,7 @@ pub fn search(corpus: [u8], ix: [u8], query: [u8], mut out: [u32]) -> u64 {
             let .Some(l) = list_of(ix, x, c.c, UNI, terms.len()) else { return 0 }
             lists.push(l)
         }
-        terms.push(Term { from, to: i, verify: grams > 1 || alnum(query[from]), cap: 0 })
+        terms.push(Term { from, to: i, verify: grams > 1 || doubled || alnum(query[from]), cap: 0 })
     }
     if terms.len() == 0 || limit == 0 { return 0 }
     let d: u64 = 0
@@ -318,8 +320,7 @@ pub fn search(corpus: [u8], ix: [u8], query: [u8], mut out: [u32]) -> u64 {
 @export("search_build")
 pub fn build_ffi(corpus: [u8], mut out: [u8]) -> u32 {
     let b = build(corpus)
-    if b.len() > out.len() { return 0 }
-    std.slice.copy_bytes(mut out, b)
+    if b.len() <= out.len() { std.slice.copy_bytes(mut out, b) }
     b.len().to_u32()
 }
 
