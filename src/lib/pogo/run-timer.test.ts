@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { FIXED_STEP_MS } from "./constants";
 import type { Point2D } from "./coords";
-import { loadRapier } from "./rapier-load";
+import { loadPhysics } from "./physics-load";
 import {
   BEST_TIME_STORAGE_KEY,
   formatRunTime,
@@ -59,7 +59,7 @@ function timerTick(
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("formatRunTime", () => {

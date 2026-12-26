@@ -7,12 +7,12 @@ import {
   metersToPx,
   pogoUpVector,
   pxToMeters,
-  rapierAngleToStage,
-  rapierPointToStage,
-  rapierVelocityToStage,
-  stageAngleToRapier,
-  stagePointToRapier,
-  stageVelocityToRapier,
+  physicsAngleToStage,
+  physicsPointToStage,
+  physicsVelocityToStage,
+  stageAngleToPhysics,
+  stagePointToPhysics,
+  stageVelocityToPhysics,
 } from "./coords";
 
 describe("pixel and meter conversion", () => {
@@ -22,21 +22,24 @@ describe("pixel and meter conversion", () => {
     }
   });
 
-  it("flips the Y axis between stage and Rapier", () => {
-    expect(stagePointToRapier({ x: 220, y: 860 })).toEqual({ x: 2.2, y: -8.6 });
-    const roundTrip = rapierPointToStage({ x: 2.2, y: -8.6 });
+  it("flips the Y axis between stage and Physics", () => {
+    expect(stagePointToPhysics({ x: 220, y: 860 })).toEqual({
+      x: 2.2,
+      y: -8.6,
+    });
+    const roundTrip = physicsPointToStage({ x: 2.2, y: -8.6 });
     expect(roundTrip.x).toBeCloseTo(220, 9);
     expect(roundTrip.y).toBeCloseTo(860, 9);
-    const velocity = rapierVelocityToStage(
-      stageVelocityToRapier({ x: -200, y: 400 }),
+    const velocity = physicsVelocityToStage(
+      stageVelocityToPhysics({ x: -200, y: 400 }),
     );
     expect(velocity.x).toBeCloseTo(-200, 9);
     expect(velocity.y).toBeCloseTo(400, 9);
   });
 
-  it("flips the rotation sign between screen and Rapier", () => {
-    expect(rapierAngleToStage(stageAngleToRapier(0.4))).toBeCloseTo(0.4, 12);
-    expect(stageAngleToRapier(0.4)).toBeCloseTo(-0.4, 12);
+  it("flips the rotation sign between screen and Physics", () => {
+    expect(physicsAngleToStage(stageAngleToPhysics(0.4))).toBeCloseTo(0.4, 12);
+    expect(stageAngleToPhysics(0.4)).toBeCloseTo(-0.4, 12);
   });
 });
 

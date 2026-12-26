@@ -5,14 +5,14 @@ import {
   REPORT_PX_PER_M,
 } from "./constants";
 import {
-  rapierVelocityToStage,
-  stageVelocityToRapier,
+  physicsVelocityToStage,
+  stageVelocityToPhysics,
   type Point2D,
 } from "./coords";
 import { stepPogo } from "./cycle";
 import { apexSpeedPxPerSec } from "./launch";
-import { loadRapier } from "./rapier-load";
-import { createPogoWorld, type PogoWorld } from "./rapier-world";
+import { loadPhysics } from "./physics-load";
+import { createPogoWorld, type PogoWorld } from "./pogo-world";
 import { createSimulationState, type SimulationState } from "./simulate-state";
 import type { PogoSimulationConfig } from "./simulate-types";
 import { defaultTunables } from "./tune";
@@ -28,12 +28,12 @@ const CONFIG: PogoSimulationConfig = {
 };
 
 function launchVelocity(stageVelocity: Point2D): PogoWorld {
-  const world = createPogoWorld(rapierApi!, CONFIG);
-  world.setKinematics(stageVelocityToRapier(stageVelocity), 0);
+  const world = createPogoWorld(physicsModule!, CONFIG);
+  world.setKinematics(stageVelocityToPhysics(stageVelocity), 0);
   return world;
 }
 
-let rapierApi: Awaited<ReturnType<typeof loadRapier>> | null = null;
+let physicsModule: Awaited<ReturnType<typeof loadPhysics>> | null = null;
 
 function createAirState(): SimulationState {
   return createSimulationState();
@@ -89,7 +89,7 @@ describe("S1 空気抵抗 水平減衰", () => {
         const pose = rig.torsoPose();
         if (step > 1 && pose.y >= start.y) {
           landingX = pose.x - start.x;
-          landingVx = rapierVelocityToStage(rig.torsoBody.linvel()).x;
+          landingVx = physicsVelocityToStage(rig.torsoBody.linvel()).x;
           break;
         }
       }
@@ -113,5 +113,5 @@ describe("S1 空気抵抗 水平減衰", () => {
 });
 
 beforeAll(async () => {
-  rapierApi = await loadRapier();
+  physicsModule = await loadPhysics();
 });

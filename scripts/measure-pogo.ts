@@ -1,24 +1,24 @@
+import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "@dimforge/rapier2d") {
-      return {
-        shortCircuit: true,
-        url: new URL(
-          "../node_modules/@dimforge/rapier2d/rapier.js",
-          import.meta.url,
-        ).href,
-      };
+    if (!specifier.endsWith(".wasm?url&inline")) {
+      return nextResolve(specifier, context);
     }
-    return nextResolve(specifier, context);
+    const file = new URL(specifier.split("?")[0], context.parentURL);
+    const dataUrl = `data:application/wasm;base64,${readFileSync(file, "base64")}`;
+    return {
+      shortCircuit: true,
+      url: `data:text/javascript,export default ${encodeURIComponent(JSON.stringify(dataUrl))}`,
+    };
   },
 });
 
 const constants = await import("../src/lib/pogo/constants");
 const { stepPogo } = await import("../src/lib/pogo/cycle");
-const { loadRapier } = await import("../src/lib/pogo/rapier-load");
-const { createPogoWorld } = await import("../src/lib/pogo/rapier-world");
+const { loadPhysics } = await import("../src/lib/pogo/physics-load");
+const { createPogoWorld } = await import("../src/lib/pogo/pogo-world");
 const { createSimulationState } =
   await import("../src/lib/pogo/simulate-state");
 const { defaultTunables } = await import("../src/lib/pogo/tune");
@@ -61,7 +61,7 @@ const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 4000, maxY: 3500, minX: -4000, minY: -4000 };
 const RUNS = 3;
 
-const api = await loadRapier();
+const api = await loadPhysics();
 
 function flatConfig(dropM: number): SimulationConfig {
   return {

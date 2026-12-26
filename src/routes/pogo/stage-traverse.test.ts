@@ -5,7 +5,7 @@ import {
   UNCHARGED_APEX_PX,
 } from "../../lib/pogo/constants";
 import type { Point2D } from "../../lib/pogo/coords";
-import { loadRapier } from "../../lib/pogo/rapier-load";
+import { loadPhysics } from "../../lib/pogo/physics-load";
 import { createPogoSimulation } from "../../lib/pogo/simulate";
 import type {
   PogoInputState,
@@ -239,7 +239,7 @@ async function reachUpperPad(climb: Climb): Promise<PogoSnapshot | null> {
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("stage climbs", () => {

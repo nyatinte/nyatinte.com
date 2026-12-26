@@ -57,19 +57,3 @@ export function buildPolylineGeometry(
 
   return { indices, vertices };
 }
-
-export function toRapierPolyline(
-  geometry: PolylineGeometry,
-  convert: (point: Point2D) => Point2D,
-): PolylineGeometry {
-  const vertices = new Float32Array(geometry.vertices.length);
-  for (let index = 0; index < geometry.vertices.length; index += 2) {
-    const point = convert({
-      x: geometry.vertices[index],
-      y: geometry.vertices[index + 1],
-    });
-    vertices[index] = point.x;
-    vertices[index + 1] = point.y;
-  }
-  return { indices: geometry.indices, vertices };
-}

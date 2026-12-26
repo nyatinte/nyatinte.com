@@ -1,56 +1,40 @@
-import type {
-  Collider,
-  ImpulseJoint,
-  PrismaticImpulseJoint,
-  RigidBody,
-  World,
-} from "@dimforge/rapier2d";
 import {
   AIR_DRAG_X_PER_SEC,
   AIR_ROTATION_CENTER_FROM_TIP_PX,
   AIR_DRAG_Y_PER_SEC,
-  BODY_FRICTION,
   BODY_TO_TIP_PX,
   FIXED_STEP_SEC,
-  GRAVITY_M_PER_SEC2,
-  PHYSICS_SUBSTEPS,
-  PLAYER_HEIGHT,
-  SAFE_MIN_JOINT_LENGTH_PX,
   SPRING_LAUNCH_DAMPING,
   SPRING_LAUNCH_STIFFNESS,
-  SPRING_MOTOR_MAX_FORCE,
-  STICK_MASS_KG,
-  TIP_FRICTION,
   TIP_RADIUS,
-  TORSO_MASS_KG,
 } from "./constants";
 import {
   degToRad,
   metersToPx,
   pxToMeters,
-  rapierAngleToStage,
-  stageAngleToRapier,
-  stagePointToRapier,
+  physicsAngleToStage,
+  stageAngleToPhysics,
+  stagePointToPhysics,
   type Point2D,
   type Pose,
 } from "./coords";
-import {
-  createContactSampler,
-  createTerrainColliders,
-  type TorsoWorldContact,
-  type WorldContact,
-} from "./rapier-contacts";
-import type { RapierApi } from "./rapier-load";
+import type { PhysicsBody } from "./physics-body";
+import { createPhysicsEngine, type PhysicsContact } from "./physics-engine";
 import type { PogoSimulationConfig } from "./simulate-types";
 
-export type { TorsoWorldContact, WorldContact } from "./rapier-contacts";
+export type WorldContact = {
+  readonly normal: Point2D;
+  readonly offset: Point2D;
+};
+
+export type TorsoWorldContact = WorldContact & {
+  readonly part: "head" | "body";
+};
 
 export type PogoWorld = {
-  readonly world: World;
-  readonly torsoBody: RigidBody;
-  readonly stickBody: RigidBody;
-  readonly torsoCollider: Collider;
-  readonly tipCollider: Collider;
+  readonly world: { step(): void };
+  readonly torsoBody: PhysicsBody;
+  readonly stickBody: PhysicsBody;
   readonly spawnTip: Point2D;
   readonly spawnTorso: Point2D;
   applyAirDrag(): void;
@@ -75,31 +59,23 @@ export type PogoWorld = {
   destroy(): void;
 };
 
-function poseOf(body: RigidBody): Pose {
+function poseOf(body: PhysicsBody): Pose {
   const translation = body.translation();
   return {
-    angleRad: rapierAngleToStage(body.rotation()),
+    angleRad: physicsAngleToStage(body.rotation()),
     x: metersToPx(translation.x),
     y: -metersToPx(translation.y),
   };
 }
 
 export function createPogoWorld(
-  api: RapierApi,
+  api: WebAssembly.Module,
   config: PogoSimulationConfig,
 ): PogoWorld {
-  const world = new api.World({ x: 0, y: -GRAVITY_M_PER_SEC2 });
-  world.timestep = FIXED_STEP_SEC / PHYSICS_SUBSTEPS;
+  const engine = createPhysicsEngine(api, config.terrain);
+  const { stick: stickBody, torso: torsoBody } = engine;
 
-  const terrainBody = world.createRigidBody(api.RigidBodyDesc.fixed());
-  const terrainHandles = createTerrainColliders(
-    api,
-    world,
-    config.terrain,
-    terrainBody,
-  );
-
-  const spawnTip = stagePointToRapier({
+  const spawnTip = stagePointToPhysics({
     x: config.spawn.x,
     y: config.spawn.y - TIP_RADIUS,
   });
@@ -109,63 +85,6 @@ export function createPogoWorld(
   };
   const restLengthM = pxToMeters(BODY_TO_TIP_PX);
 
-  const torsoBody = world.createRigidBody(
-    api.RigidBodyDesc.dynamic()
-      .setTranslation(spawnTorso.x, spawnTorso.y)
-      .setLinearDamping(0)
-      .setAngularDamping(0)
-      .setCcdEnabled(true),
-  );
-  const torsoCollider = world.createCollider(
-    api.ColliderDesc.capsule(
-      pxToMeters(PLAYER_HEIGHT / 2 - TIP_RADIUS),
-      pxToMeters(TIP_RADIUS),
-    )
-      .setMass(TORSO_MASS_KG)
-      .setFriction(BODY_FRICTION),
-    torsoBody,
-  );
-
-  const stickBody = world.createRigidBody(
-    api.RigidBodyDesc.dynamic()
-      .setTranslation(spawnTip.x, spawnTip.y)
-      .setLinearDamping(0)
-      .setAngularDamping(0)
-      .setCcdEnabled(true),
-  );
-  const tipCollider = world.createCollider(
-    api.ColliderDesc.ball(pxToMeters(TIP_RADIUS))
-      .setMass(STICK_MASS_KG)
-      .setFriction(TIP_FRICTION),
-    stickBody,
-  );
-
-  const jointData = api.JointData.prismatic(
-    { x: 0, y: 0 },
-    { x: 0, y: 0 },
-    { x: 0, y: -1 },
-  );
-  jointData.limitsEnabled = true;
-  jointData.limits = [
-    pxToMeters(SAFE_MIN_JOINT_LENGTH_PX),
-    pxToMeters(BODY_TO_TIP_PX),
-  ];
-  const joint = world.createImpulseJoint(
-    jointData,
-    torsoBody,
-    stickBody,
-    true,
-  ) as PrismaticImpulseJoint;
-  joint.setContactsEnabled(false);
-  joint.configureMotorModel(api.MotorModel.ForceBased);
-  joint.setMotorMaxForce(SPRING_MOTOR_MAX_FORCE);
-  joint.configureMotorPosition(
-    restLengthM,
-    SPRING_LAUNCH_STIFFNESS,
-    SPRING_LAUNCH_DAMPING,
-  );
-
-  let pivot: ImpulseJoint | null = null;
   let pivotAnchor: Point2D | null = null;
 
   function jointLengthM(): number {
@@ -174,43 +93,20 @@ export function createPogoWorld(
     return Math.hypot(torso.x - tip.x, torso.y - tip.y);
   }
 
-  const contactSampler = createContactSampler({
-    terrainHandles,
-    tipCollider,
-    torsoBody,
-    torsoCollider,
-    world,
-  });
-
-  function torsoCollides(position: Point2D, rapierAngle: number): boolean {
-    const prediction =
-      world.integrationParameters.normalizedPredictionDistance *
-      world.integrationParameters.lengthUnit;
-    for (const handle of terrainHandles) {
-      const terrain = world.getCollider(handle);
-      if (
-        terrain.contactShape(
-          torsoCollider.shape,
-          position,
-          rapierAngle,
-          prediction,
-        )
-      ) {
-        return true;
-      }
-    }
-    return false;
+  function toContact({ normal, point }: PhysicsContact): WorldContact {
+    const center = torsoBody.translation();
+    return {
+      normal,
+      offset: {
+        x: point.x - metersToPx(center.x),
+        y: point.y + metersToPx(center.y),
+      },
+    };
   }
 
   function removePivot(): void {
-    torsoBody.setGravityScale(1, true);
-    stickBody.setGravityScale(1, true);
     pivotAnchor = null;
-    if (!pivot) {
-      return;
-    }
-    world.removeImpulseJoint(pivot, true);
-    pivot = null;
+    engine.setPivot(null);
   }
 
   function reset(): void {
@@ -223,12 +119,14 @@ export function createPogoWorld(
     stickBody.setRotation(0, true);
     stickBody.setLinvel({ x: 0, y: 0 }, true);
     stickBody.setAngvel(0, true);
-    joint.configureMotorPosition(
+    engine.setMotor(
       restLengthM,
       SPRING_LAUNCH_STIFFNESS,
       SPRING_LAUNCH_DAMPING,
     );
   }
+
+  reset();
 
   const airDragX = Math.exp(-AIR_DRAG_X_PER_SEC * FIXED_STEP_SEC);
   const airDragY = Math.exp(-AIR_DRAG_Y_PER_SEC * FIXED_STEP_SEC);
@@ -248,39 +146,33 @@ export function createPogoWorld(
       return { x: metersToPx(translation.x), y: -metersToPx(translation.y) };
     },
     createPivot(): void {
-      if (pivot) {
+      if (pivotAnchor) {
         return;
       }
       const tip = stickBody.translation();
       pivotAnchor = { x: tip.x, y: tip.y };
-      torsoBody.setGravityScale(0, true);
-      stickBody.setGravityScale(0, true);
       torsoBody.setLinvel({ x: 0, y: 0 }, true);
       stickBody.setLinvel({ x: 0, y: 0 }, true);
       torsoBody.setAngvel(0, true);
       stickBody.setAngvel(0, true);
-      const pivotData = api.JointData.revolute(
-        { x: 0, y: 0 },
-        { x: pivotAnchor.x, y: pivotAnchor.y },
-      );
-      pivot = world.createImpulseJoint(pivotData, stickBody, terrainBody, true);
+      engine.setPivot(pivotAnchor);
     },
-    destroy(): void {
-      removePivot();
-      world.free();
-    },
-    contactNormals: contactSampler.contactNormals,
-    hasPivot: () => pivot !== null,
+    destroy() {},
+    contactNormals: () =>
+      [...engine.tipContacts(), ...engine.torsoContacts()].map(
+        ({ normal }) => normal,
+      ),
+    hasPivot: () => pivotAnchor !== null,
     jointLengthM,
     removePivot,
     reset,
     setAngularVelocity(angularDegPerSec: number): void {
-      const angvel = stageAngleToRapier(degToRad(angularDegPerSec));
+      const angvel = stageAngleToPhysics(degToRad(angularDegPerSec));
       torsoBody.setAngvel(angvel, true);
       stickBody.setAngvel(angvel, true);
     },
     setAirAngle(angleRad: number): void {
-      const rapierAngle = stageAngleToRapier(angleRad);
+      const physicsAngle = stageAngleToPhysics(angleRad);
       const torsoPos = torsoBody.translation();
       const tipPos = stickBody.translation();
       const lengthM = jointLengthM();
@@ -294,19 +186,19 @@ export function createPogoWorld(
         y: tipPos.y + (torsoPos.y - tipPos.y) * pivotFraction,
       };
       const down = {
-        x: Math.sin(rapierAngle),
-        y: -Math.cos(rapierAngle),
+        x: Math.sin(physicsAngle),
+        y: -Math.cos(physicsAngle),
       };
       const nextTorso = {
         x: pivot.x - down.x * (lengthM - pivotDistanceM),
         y: pivot.y - down.y * (lengthM - pivotDistanceM),
       };
-      if (torsoCollides(nextTorso, rapierAngle)) {
+      if (engine.isTorsoBlocked(nextTorso, physicsAngle)) {
         return;
       }
       torsoBody.setTranslation(nextTorso, true);
-      torsoBody.setRotation(rapierAngle, true);
-      stickBody.setRotation(rapierAngle, true);
+      torsoBody.setRotation(physicsAngle, true);
+      stickBody.setRotation(physicsAngle, true);
       stickBody.setTranslation(
         {
           x: pivot.x + down.x * pivotDistanceM,
@@ -319,25 +211,28 @@ export function createPogoWorld(
       const tip = pivotAnchor ?? stickBody.translation();
       const poseAt = (targetAngleRad: number) => {
         const lengthM = jointLengthM();
-        const rapierAngle = stageAngleToRapier(targetAngleRad);
+        const physicsAngle = stageAngleToPhysics(targetAngleRad);
         return {
           position: {
-            x: tip.x - Math.sin(rapierAngle) * lengthM,
-            y: tip.y + Math.cos(rapierAngle) * lengthM,
+            x: tip.x - Math.sin(physicsAngle) * lengthM,
+            y: tip.y + Math.cos(physicsAngle) * lengthM,
           },
-          rapierAngle,
+          physicsAngle,
         };
       };
       const proposed = poseAt(angleRad);
-      const collides = torsoCollides(proposed.position, proposed.rapierAngle);
+      const collides = engine.isTorsoBlocked(
+        proposed.position,
+        proposed.physicsAngle,
+      );
       const applied = collides ? poseAt(revertAngleRad) : proposed;
       if (pivotAnchor) {
         stickBody.setTranslation(pivotAnchor, true);
         stickBody.setLinvel({ x: 0, y: 0 }, true);
       }
       torsoBody.setTranslation(applied.position, true);
-      torsoBody.setRotation(applied.rapierAngle, true);
-      stickBody.setRotation(applied.rapierAngle, true);
+      torsoBody.setRotation(applied.physicsAngle, true);
+      stickBody.setRotation(applied.physicsAngle, true);
       return collides;
     },
     setJointLength(lengthM: number): void {
@@ -352,14 +247,14 @@ export function createPogoWorld(
       );
     },
     setKinematics(velocity: Point2D, angularDegPerSec: number): void {
-      const angvel = stageAngleToRapier(degToRad(angularDegPerSec));
+      const angvel = stageAngleToPhysics(degToRad(angularDegPerSec));
       torsoBody.setLinvel(velocity, true);
       stickBody.setLinvel(velocity, true);
       torsoBody.setAngvel(angvel, true);
       stickBody.setAngvel(angvel, true);
     },
     setMotor(targetLengthM: number, stiffness: number, damping: number): void {
-      joint.configureMotorPosition(targetLengthM, stiffness, damping);
+      engine.setMotor(targetLengthM, stiffness, damping);
     },
     spawnTip,
     spawnTorso,
@@ -367,13 +262,25 @@ export function createPogoWorld(
     terrainPolylines(): Array<Array<Point2D>> {
       return config.terrain.map((polyline) => [...polyline.points]);
     },
-    tipCollider,
-    tipContact: contactSampler.tipContact,
+    tipContact() {
+      const [contact] = engine.tipContacts();
+      return contact ? toContact(contact) : null;
+    },
     tipPose: () => poseOf(stickBody),
     torsoBody,
-    torsoCollider,
-    torsoContact: contactSampler.torsoContact,
+    torsoContact() {
+      const [contact] = engine.torsoContacts();
+      if (!contact) {
+        return null;
+      }
+      const world = toContact(contact);
+      const { angleRad } = poseOf(torsoBody);
+      const along =
+        world.offset.x * Math.sin(angleRad) -
+        world.offset.y * Math.cos(angleRad);
+      return { ...world, part: along > 0 ? "head" : "body" };
+    },
     torsoPose: () => poseOf(torsoBody),
-    world,
+    world: { step: engine.step },
   };
 }

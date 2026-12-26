@@ -7,7 +7,7 @@ import {
   UNCHARGED_APEX_PX,
 } from "./constants";
 import type { Point2D } from "./coords";
-import { loadRapier } from "./rapier-load";
+import { loadPhysics } from "./physics-load";
 import { createPogoSimulation } from "./simulate";
 import type {
   PogoInputState,
@@ -156,10 +156,10 @@ async function releaseHopApexPx(holdTicks: number): Promise<number> {
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
-describe("Rapier pogo cycle", () => {
+describe("Physics pogo cycle", () => {
   it("R3 非線形ブースト数式 auto-bounces to the uncharged height goal", async () => {
     await withSim((sim) => {
       const flight = firstFlight(sim, INPUT_NONE);

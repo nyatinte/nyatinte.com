@@ -1,0 +1,477 @@
+/// Pogo-stick physics: a capsule torso and a ball tip joined by a sprung slider, over line-segment
+/// terrain. The caller owns every buffer, so a step allocates nothing.
+///
+/// Units are metres, seconds, kilograms and radians with y up.
+/// `s` is the state described by the `S_*` offsets. Terrain is `x1 y1 x2 y2` per segment.
+namespace pogo
+
+const TIP: u64 = 6
+const X: u64 = 0
+const Y: u64 = 1
+const A: u64 = 2
+const VX: u64 = 3
+const VY: u64 = 4
+const W: u64 = 5
+const S_TARGET: u64 = 12
+const S_STIFF: u64 = 13
+const S_DAMP: u64 = 14
+const S_PIVOT: u64 = 15
+const S_PIVOT_X: u64 = 16
+const S_PIVOT_Y: u64 = 17
+const S_GRAVITY: u64 = 18
+const S_DT: u64 = 19
+const S_LEN_MIN: u64 = 20
+const S_LEN_MAX: u64 = 21
+const S_RADIUS: u64 = 22
+const S_HALF: u64 = 23
+const S_MASS: u64 = 24
+const S_TIP_MASS: u64 = 25
+const S_MU: u64 = 26
+const S_TIP_MU: u64 = 27
+const S_CONTACTS: u64 = 32
+const SLOTS: u64 = 4
+const CONTACT: u64 = 5
+const S_TIP_CONTACTS: u64 = S_CONTACTS + 1 + SLOTS * CONTACT
+const S_SIZE: u64 = S_TIP_CONTACTS + 1 + SLOTS * CONTACT
+
+const MARGIN: f64 = 0.02
+const SLOP: f64 = 0.005
+const MAX_SWEEP: f64 = 1024.0
+const MAX_DEPTH: f64 = 0.01
+// Rapier 0.21 integrates free fall in sub-steps, so a step drops slightly less than `v * dt`.
+const SAG: f64 = 0.375
+const ITERATIONS: u64 = 24
+
+@derive(Copy)
+priv struct V2 { x: f64, y: f64 }
+
+priv fn dot(a: V2, b: V2) -> f64 { a.x * b.x + a.y * b.y }
+priv fn sub(a: V2, b: V2) -> V2 { V2 { x: a.x - b.x, y: a.y - b.y } }
+priv fn along(a: V2, d: V2, t: f64) -> V2 { V2 { x: a.x + d.x * t, y: a.y + d.y * t } }
+priv fn clamp(x: f64, lo: f64, hi: f64) -> f64 { if x < lo { lo } else if x > hi { hi } else { x } }
+priv fn low(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+priv fn high(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+
+priv fn up(angle: f64) -> V2 { V2 { x: 0.0 - std.f64.sin(angle), y: std.f64.cos(angle) } }
+
+@derive(Copy)
+priv struct Hit { gap: f64, n: V2, p: V2 }
+
+priv fn sphere(c: V2, r: f64, a: V2, b: V2, back: V2) -> Hit {
+    let e = sub(b, a)
+    let t = clamp(dot(sub(c, a), e) / high(dot(e, e), 1e-12), 0.0, 1.0)
+    let p = along(a, e, t)
+    let d = sub(c, p)
+    let len = std.f64.sqrt(dot(d, d))
+    if len < 1e-9 {
+        let l = std.f64.sqrt(high(dot(e, e), 1e-12))
+        let n = V2 { x: 0.0 - e.y / l, y: e.x / l }
+        let side = if dot(n, back) < 0.0 { 0.0 - 1.0 } else { 1.0 }
+        return Hit { gap: 0.0 - r, n: V2 { x: n.x * side, y: n.y * side }, p }
+    }
+    Hit { gap: len - r, n: V2 { x: d.x / len, y: d.y / len }, p }
+}
+
+priv fn seg(t: [f64], i: u64) -> (V2, V2) { (V2 { x: t[i], y: t[i + 1] }, V2 { x: t[i + 2], y: t[i + 3] }) }
+
+priv fn cross(a: V2, b: V2) -> f64 { a.x * b.y - a.y * b.x }
+
+priv fn pierced(c: V2, u: V2, half: f64, r: f64, a: V2, b: V2) -> Option<Hit> {
+    let e = sub(b, a)
+    let det = cross(u, e)
+    if std.f64.abs(det) < 1e-9 { return .None }
+    let s = cross(sub(a, c), e) / det
+    let k = cross(sub(a, c), u) / det
+    if s < 0.0 - half || s > half || k < 0.0 || k > 1.0 { return .None }
+    let l = std.f64.sqrt(dot(e, e))
+    let n = V2 { x: 0.0 - e.y / l, y: e.x / l }
+    let tilt = dot(u, n)
+    let below = if tilt > 0.0 { (s + half) * tilt } else { (s - half) * tilt }
+    let above = std.f64.abs(tilt) * 2.0 * half - below
+    let p = along(a, e, k)
+    if below <= above { .Some(Hit { gap: 0.0 - r - below, n, p }) } else { .Some(Hit { gap: 0.0 - r - above, n: V2 { x: 0.0 - n.x, y: 0.0 - n.y }, p }) }
+}
+
+priv fn capsule(c: V2, u: V2, half: f64, r: f64, a: V2, b: V2, margin: f64) -> Hit {
+    if pierced(c, u, half, r, a, b) is .Some(h) { return h }
+    let top = along(c, u, half)
+    let bottom = along(c, u, 0.0 - half)
+    let h1 = sphere(top, r, a, b, sub(c, top))
+    let h2 = sphere(bottom, r, a, b, sub(c, bottom))
+    let best = if h1.gap < h2.gap { h1 } else { h2 }
+    let both = h1.gap <= margin && h2.gap <= margin && dot(h1.n, h2.n) > 0.99
+    if both {
+        best.p = V2 { x: (h1.p.x + h2.p.x) / 2.0, y: (h1.p.y + h2.p.y) / 2.0 }
+        return best
+    }
+    for k in 0u64..2 {
+        let q = if k == 0 { a } else { b }
+        let s = clamp(dot(sub(q, c), u), 0.0 - half, half)
+        if s > 0.0 - half && s < half {
+            let core = along(c, u, s)
+            let d = sub(core, q)
+            let len = std.f64.sqrt(dot(d, d))
+            if len - r < best.gap && len > 1e-9 { best = Hit { gap: len - r, n: V2 { x: d.x / len, y: d.y / len }, p: q } }
+        }
+    }
+    best
+}
+
+priv fn near(c: V2, reach: f64, a: V2, b: V2) -> bool {
+    low(a.x, b.x) <= c.x + reach && high(a.x, b.x) >= c.x - reach && low(a.y, b.y) <= c.y + reach && high(a.y, b.y) >= c.y - reach
+}
+
+priv fn clearance(s: [f64], t: [f64], torso: V2, tip: V2, u: V2, reach: f64) -> f64 {
+    let best = reach
+    let i: u64 = 0
+    while i < t.len() {
+        let e = seg(t, i)
+        if near(torso, s[S_HALF] + s[S_RADIUS] + reach, e.0, e.1) { best = low(best, capsule(torso, u, s[S_HALF], s[S_RADIUS], e.0, e.1, 0.0).gap) }
+        if near(tip, s[S_RADIUS] + reach, e.0, e.1) { best = low(best, sphere(tip, s[S_RADIUS], e.0, e.1, u).gap) }
+        i += 4
+    }
+    best
+}
+
+priv fn keep(mut s: [f64], at: u64, h: Hit) {
+    let n = s[at].to_u64()
+    let slot = n
+    if n == SLOTS {
+        slot = 0
+        for k in 1..SLOTS { if s[at + 1 + k * CONTACT + 4] > s[at + 1 + slot * CONTACT + 4] { slot = k } }
+        if s[at + 1 + slot * CONTACT + 4] <= h.gap { return }
+    } else { s[at] = (n + 1).to_f64() }
+    let o = at + 1 + slot * CONTACT
+    s[o] = h.n.x
+    s[o + 1] = h.n.y
+    s[o + 2] = h.p.x
+    s[o + 3] = h.p.y
+    s[o + 4] = h.gap
+}
+
+priv fn collide(mut s: [f64], t: [f64]) {
+    s[S_CONTACTS] = 0.0
+    s[S_TIP_CONTACTS] = 0.0
+    let torso = V2 { x: s[X], y: s[Y] }
+    let tip = V2 { x: s[TIP + X], y: s[TIP + Y] }
+    let u = up(s[A])
+    let r = s[S_RADIUS]
+    let i: u64 = 0
+    while i < t.len() {
+        let e = seg(t, i)
+        if near(torso, s[S_HALF] + r + MARGIN, e.0, e.1) {
+            let c = capsule(torso, u, s[S_HALF], r, e.0, e.1, MARGIN)
+            if c.gap <= MARGIN { keep(mut s, S_CONTACTS, c) }
+        }
+        if near(tip, r + MARGIN, e.0, e.1) {
+            let h = sphere(tip, r, e.0, e.1, u)
+            if h.gap <= MARGIN { keep(mut s, S_TIP_CONTACTS, h) }
+        }
+        i += 4
+    }
+    for list in 0u64..2 {
+        let at = if list == 0 { S_CONTACTS } else { S_TIP_CONTACTS }
+        let n = s[at].to_u64()
+        for k in 1..n {
+            let a = at + 1
+            let b = at + 1 + k * CONTACT
+            if s[b + 4] < s[a + 4] { for f in 0..CONTACT { let v = s[a + f]; s[a + f] = s[b + f]; s[b + f] = v } }
+        }
+    }
+}
+
+priv fn push(mut s: [f64], body: u64, im: f64, ii: f64, d: V2, r: V2, j: f64) {
+    s[body + VX] += d.x * j * im
+    s[body + VY] += d.y * j * im
+    s[body + W] += (r.x * d.y - r.y * d.x) * j * ii
+}
+
+priv fn speed(s: [f64], body: u64, d: V2, r: V2) -> f64 {
+    (s[body + VX] - s[body + W] * r.y) * d.x + (s[body + VY] + s[body + W] * r.x) * d.y
+}
+
+priv fn contacts(mut s: [f64], at: u64, body: u64, im: f64, ii: f64, mu: f64, dt: f64, mut acc: [f64]) {
+    for k in 0..s[at].to_u64() {
+        let o = at + 1 + k * CONTACT
+        let n = V2 { x: s[o], y: s[o + 1] }
+        let r = V2 { x: s[o + 2] - s[body + X], y: s[o + 3] - s[body + Y] }
+        let rn = r.x * n.y - r.y * n.x
+        let want = 0.0 - high(s[o + 4], 0.0) / dt
+        let was = acc[k * 2]
+        acc[k * 2] = high(0.0, was - (speed(s, body, n, r) - want) / (im + rn * rn * ii))
+        push(mut s, body, im, ii, n, r, acc[k * 2] - was)
+        let q = V2 { x: 0.0 - n.y, y: n.x }
+        let rq = r.x * q.y - r.y * q.x
+        let slid = acc[k * 2 + 1]
+        let cap = mu * acc[k * 2]
+        acc[k * 2 + 1] = clamp(slid - speed(s, body, q, r) / (im + rq * rq * ii), 0.0 - cap, cap)
+        push(mut s, body, im, ii, q, r, acc[k * 2 + 1] - slid)
+    }
+}
+
+priv fn capsule_inertia(m: f64, half: f64, r: f64) -> f64 {
+    let pi: f64 = 3.141592653589793
+    let box = 4.0 * half * r
+    let disc = pi * r * r
+    let d = m / (box + disc)
+    d * box * (4.0 * half * half + 4.0 * r * r) / 12.0 + d * disc * (r * r / 2.0 + half * half + 8.0 * half * r / (3.0 * pi))
+}
+
+priv fn step(mut s: [f64], t: [f64]) {
+    let dt = s[S_DT]
+    collide(mut s, t)
+    let im1 = 1.0 / s[S_MASS]
+    let ii1 = 1.0 / capsule_inertia(s[S_MASS], s[S_HALF], s[S_RADIUS])
+    let ii2 = 2.0 / (s[S_TIP_MASS] * s[S_RADIUS] * s[S_RADIUS])
+    let held = s[S_PIVOT] != 0.0
+    let im2 = if held { 0.0 } else { 1.0 / s[S_TIP_MASS] }
+    if !held {
+        s[VY] += s[S_GRAVITY] * dt
+        s[TIP + VY] += s[S_GRAVITY] * dt
+    }
+    let u = up(s[A])
+    let side = V2 { x: u.y, y: 0.0 - u.x }
+    let gap = sub(V2 { x: s[X], y: s[Y] }, V2 { x: s[TIP + X], y: s[TIP + Y] })
+    let len = dot(gap, u)
+    let soft = dt * s[S_STIFF] + s[S_DAMP]
+    let cfm = 1.0 / high(dt * soft, 1e-12)
+    let pull = (len - s[S_TARGET]) * s[S_STIFF] / high(soft, 1e-12)
+    let zero = V2 { x: 0.0, y: 0.0 }
+    let lever = V2 { x: 0.0 - u.x * len, y: 0.0 - u.y * len }
+    let spring: f64 = 0.0
+    let stop: f64 = 0.0
+    let acc1: [f64; 8] = [0.0; 8]
+    let acc2: [f64; 8] = [0.0; 8]
+    let axial = im1 + im2
+    for _ in 0..ITERATIONS {
+        let rate = speed(s, 0, u, zero) - speed(s, TIP, u, zero)
+        let was = spring
+        spring = was - (rate + pull + cfm * was) / (axial + cfm)
+        push(mut s, 0, im1, ii1, u, zero, spring - was)
+        push(mut s, TIP, im2, ii2, u, zero, was - spring)
+        rate = speed(s, 0, u, zero) - speed(s, TIP, u, zero)
+        let held_at = stop
+        let lo = (s[S_LEN_MIN] - len) / dt
+        let hi = (s[S_LEN_MAX] - len) / dt
+        let free = held_at - rate / axial
+        stop = if free + lo / axial > 0.0 { free + lo / axial } else if free + hi / axial < 0.0 { free + hi / axial } else { 0.0 }
+        push(mut s, 0, im1, ii1, u, zero, stop - held_at)
+        push(mut s, TIP, im2, ii2, u, zero, held_at - stop)
+        let twist = (s[W] - s[TIP + W]) / (ii1 + ii2)
+        s[W] -= twist * ii1
+        s[TIP + W] += twist * ii2
+        let shear = speed(s, 0, side, lever) - speed(s, TIP, side, zero)
+        let j = 0.0 - shear / (axial + len * len * ii1)
+        push(mut s, 0, im1, ii1, side, lever, j)
+        push(mut s, TIP, im2, ii2, side, zero, 0.0 - j)
+        if held { s[TIP + VX] = 0.0; s[TIP + VY] = 0.0 } else { contacts(mut s, S_TIP_CONTACTS, TIP, im2, ii2, s[S_TIP_MU], dt, mut acc2) }
+        contacts(mut s, S_CONTACTS, 0, im1, ii1, s[S_MU], dt, mut acc1)
+    }
+    advance(mut s, t, dt)
+}
+
+priv fn advance(mut s: [f64], t: [f64], dt: f64) {
+    let sag = if s[S_PIVOT] == 0.0 && s[S_CONTACTS] == 0.0 && s[S_TIP_CONTACTS] == 0.0 { SAG * s[S_GRAVITY] * dt * dt } else { 0.0 }
+    let d1 = V2 { x: s[VX] * dt, y: s[VY] * dt - sag }
+    let d2 = V2 { x: s[TIP + VX] * dt, y: s[TIP + VY] * dt - sag }
+    let turn = s[W] * dt
+    let c1 = V2 { x: s[X], y: s[Y] }
+    let c2 = V2 { x: s[TIP + X], y: s[TIP + Y] }
+    let far = std.f64.sqrt(high(dot(d1, d1), dot(d2, d2))) + std.f64.abs(turn) * (s[S_HALF] + s[S_RADIUS])
+    let f: f64 = 1.0
+    if far > s[S_RADIUS] / 4.0 {
+        let start = clearance(s, t, c1, c2, up(s[A]), far + MARGIN)
+        let floor = low(start, 0.0) - SLOP
+        if start < far {
+            let parts = low(std.f64.floor(far / (s[S_RADIUS] / 4.0)) + 1.0, MAX_SWEEP)
+            let k: f64 = 1.0
+            while k <= parts {
+                if clearance(s, t, along(c1, d1, k / parts), along(c2, d2, k / parts), up(s[A] + turn * k / parts), MARGIN) < floor {
+                    let safe = (k - 1.0) / parts
+                    let hit = k / parts
+                    for _ in 0u64..12 {
+                        let m = (safe + hit) / 2.0
+                        if clearance(s, t, along(c1, d1, m), along(c2, d2, m), up(s[A] + turn * m), MARGIN) < floor { hit = m } else { safe = m }
+                    }
+                    f = safe
+                    break
+                }
+                k += 1.0
+            }
+        }
+    }
+    s[X] += d1.x * f
+    s[Y] += d1.y * f
+    s[A] += turn * f
+    s[TIP + X] += d2.x * f
+    s[TIP + Y] += d2.y * f
+    s[TIP + A] = s[A]
+    settle(mut s, t)
+}
+
+priv fn settle(mut s: [f64], t: [f64]) {
+    let u = up(s[A])
+    if s[S_PIVOT] != 0.0 { s[TIP + X] = s[S_PIVOT_X]; s[TIP + Y] = s[S_PIVOT_Y] }
+    let tip = V2 { x: s[TIP + X], y: s[TIP + Y] }
+    let torso = V2 { x: s[X], y: s[Y] }
+    let gap = sub(torso, tip)
+    let len = clamp(dot(gap, u), s[S_LEN_MIN], s[S_LEN_MAX])
+    let off = V2 { x: u.x * len - gap.x, y: u.y * len - gap.y }
+    let share = if s[S_PIVOT] != 0.0 { 1.0 } else { s[S_TIP_MASS] / (s[S_MASS] + s[S_TIP_MASS]) }
+    if share < 1.0 { share = 1.0 - (1.0 - share) * tip_room(s, t, V2 { x: 0.0 - off.x * (1.0 - share), y: 0.0 - off.y * (1.0 - share) }) }
+    s[X] += off.x * share
+    s[Y] += off.y * share
+    s[TIP + X] -= off.x * (1.0 - share)
+    s[TIP + Y] -= off.y * (1.0 - share)
+    if s[S_PIVOT] != 0.0 { return }
+    for list in 0u64..2 {
+        let at = if list == 0 { S_CONTACTS } else { S_TIP_CONTACTS }
+        if s[at] > 0.0 && s[at + 5] < 0.0 - SLOP { shift(mut s, V2 { x: s[at + 1], y: s[at + 2] }, (0.0 - SLOP - s[at + 5]) * 0.2) }
+    }
+    for _ in 0u64..4 {
+        let h = deepest(s, t)
+        if h.gap >= 0.0 - MAX_DEPTH { return }
+        shift(mut s, h.n, 0.0 - MAX_DEPTH - h.gap)
+    }
+}
+
+priv fn tip_room(s: [f64], t: [f64], d: V2) -> f64 {
+    let tip = V2 { x: s[TIP + X], y: s[TIP + Y] }
+    let k: f64 = 0.0
+    while k < 1.0 {
+        if tip_gap(s, t, along(tip, d, k + 0.125)) < 0.0 - SLOP { return k }
+        k += 0.125
+    }
+    1.0
+}
+
+priv fn tip_gap(s: [f64], t: [f64], tip: V2) -> f64 {
+    let best: f64 = 0.0
+    let i: u64 = 0
+    while i < t.len() {
+        let e = seg(t, i)
+        if near(tip, s[S_RADIUS], e.0, e.1) { best = low(best, sphere(tip, s[S_RADIUS], e.0, e.1, tip).gap) }
+        i += 4
+    }
+    best
+}
+
+priv fn shift(mut s: [f64], d: V2, by: f64) {
+    s[X] += d.x * by
+    s[Y] += d.y * by
+    s[TIP + X] += d.x * by
+    s[TIP + Y] += d.y * by
+}
+
+priv fn deepest(s: [f64], t: [f64]) -> Hit {
+    let torso = V2 { x: s[X], y: s[Y] }
+    let tip = V2 { x: s[TIP + X], y: s[TIP + Y] }
+    let u = up(s[A])
+    let r = s[S_RADIUS]
+    let best = Hit { gap: 0.0, n: u, p: tip }
+    let i: u64 = 0
+    while i < t.len() {
+        let e = seg(t, i)
+        if near(torso, s[S_HALF] + r, e.0, e.1) {
+            let h = capsule(torso, u, s[S_HALF], r, e.0, e.1, 0.0)
+            if h.gap < best.gap { best = h }
+        }
+        if near(tip, r, e.0, e.1) {
+            let h = sphere(tip, r, e.0, e.1, u)
+            if h.gap < best.gap { best = h }
+        }
+        i += 4
+    }
+    best
+}
+
+@export("pogo_step")
+pub fn step_ffi(mut s: [f64], t: [f64]) { step(mut s, t) }
+
+@export("pogo_blocked")
+pub fn blocked_ffi(s: [f64], t: [f64], x: f64, y: f64, angle: f64) -> u32 {
+    let c = V2 { x, y }
+    let u = up(angle)
+    let i: u64 = 0
+    while i < t.len() {
+        let e = seg(t, i)
+        if near(c, s[S_HALF] + s[S_RADIUS] + MARGIN, e.0, e.1) && capsule(c, u, s[S_HALF], s[S_RADIUS], e.0, e.1, MARGIN).gap <= MARGIN { return 1 }
+        i += 4
+    }
+    0
+}
+
+priv fn rig(y: f64) -> [f64; 80] {
+    let s: [f64; 80] = [0.0; 80]
+    s[Y] = y + 0.46
+    s[TIP + Y] = y
+    s[S_TARGET] = 0.46
+    s[S_STIFF] = 60.0
+    s[S_DAMP] = 6.0
+    s[S_GRAVITY] = 0.0 - 8.678
+    s[S_DT] = 1.0 / 240.0
+    s[S_LEN_MIN] = 0.24
+    s[S_LEN_MAX] = 0.46
+    s[S_RADIUS] = 0.05
+    s[S_HALF] = 0.17
+    s[S_MASS] = 1.0
+    s[S_TIP_MASS] = 0.15
+    s[S_MU] = 0.475
+    s[S_TIP_MU] = 0.275
+    s
+}
+
+test "falls like a free body" {
+    let s = rig(10.0)
+    let none: [f64; 0] = []
+    for _ in 0u64..240 { step(mut s, none) }
+    assert std.f64.abs(s[VY] + 8.678) < 1e-9
+    assert std.f64.abs(s[Y] - s[TIP + Y] - 0.46) < 1e-9
+}
+
+test "a tilted, spinning crash never buries the tip" {
+    let ground: [f64; 4] = [0.0 - 5.0, 0.0, 5.0, 0.0]
+    for v in [10.0f64, 40.0, 90.0] {
+        for tilt in [0.0f64 - 1.2, 0.0 - 0.6, 0.6, 1.2] {
+            let s = rig(0.8)
+            s[A] = tilt
+            s[TIP + A] = tilt
+            let u = up(tilt)
+            s[X] = u.x * 0.46
+            s[Y] = 0.8 + u.y * 0.46
+            s[VY] = 0.0 - v
+            s[TIP + VY] = 0.0 - v
+            s[W] = 0.0 - 8.7
+            s[TIP + W] = 0.0 - 8.7
+            for _ in 0u64..60 {
+                step(mut s, ground)
+                assert s[TIP + Y] > 0.035
+            }
+        }
+    }
+}
+
+test "an absurd speed still finishes the step" {
+    let ground: [f64; 4] = [0.0 - 5.0, 0.0, 5.0, 0.0]
+    for v in [1e12f64, 0.0 - 1e12] {
+        let s = rig(0.04)
+        s[VY] = v
+        s[TIP + VY] = v
+        step(mut s, ground)
+        assert std.f64.abs(s[TIP + Y]) < 1e11
+    }
+}
+
+test "a fast fall lands instead of tunnelling" {
+    let ground: [f64; 4] = [0.0 - 5.0, 0.0, 5.0, 0.0]
+    let s = rig(1.0)
+    s[VY] = 0.0 - 90.0
+    s[TIP + VY] = 0.0 - 90.0
+    let touched = false
+    for _ in 0u64..60 {
+        step(mut s, ground)
+        if s[S_TIP_CONTACTS] > 0.0 { touched = true }
+        assert s[TIP + Y] > 0.03
+    }
+    assert touched
+}

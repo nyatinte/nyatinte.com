@@ -13,7 +13,7 @@ import {
   UNCHARGED_APEX_PX,
 } from "./constants";
 import type { Point2D } from "./coords";
-import { loadRapier } from "./rapier-load";
+import { loadPhysics } from "./physics-load";
 import { createPogoSimulation } from "./simulate";
 import type {
   PogoInputState,
@@ -168,7 +168,7 @@ async function expectManualRespawnSettles(
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("R3 非線形ブースト数式 hop apex", () => {

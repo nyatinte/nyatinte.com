@@ -15,6 +15,7 @@ export const TORSO_MASS_KG = 1;
 export const STICK_MASS_KG = 0.15;
 export const BODY_FRICTION = 0.45;
 export const TIP_FRICTION = 0.05;
+export const TERRAIN_FRICTION = 0.5;
 
 export const REPORT_BODY_HEIGHT_M = 1.5;
 export const REPORT_PX_PER_M = PLAYER_HEIGHT / REPORT_BODY_HEIGHT_M;
@@ -72,7 +73,6 @@ export const SPRING_CHARGE_STIFFNESS = 320;
 export const SPRING_CHARGE_DAMPING = 36;
 export const SPRING_LAUNCH_STIFFNESS = 60;
 export const SPRING_LAUNCH_DAMPING = 6;
-export const SPRING_MOTOR_MAX_FORCE = 20_000;
 
 export const UNCHARGED_COMPRESSION_PX = 14;
 export const CHARGED_COMPRESSION_PX = 18;

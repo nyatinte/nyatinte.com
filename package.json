@@ -32,6 +32,7 @@
     "fmt:svelte:check": "git ls-files -z -- '*.svelte' | xargs -0 rsvelte-fmt --check --print-width 80 --tab-width 2",
     "lint": "vp lint --deny-warnings && pnpm run lint:css",
     "lint:css": "stylelint \"src/**/*.{css,svelte}\"",
+    "pogo:wasm": "sh scripts/build-pogo-wasm.sh",
     "prepare": "svelte-kit sync && vp config --no-agent --hooks",
     "preview": "varlock-wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173",
     "search:index": "tsx scripts/build-zbsearch.ts",
@@ -40,7 +41,6 @@
     "vitals": "svelte-vitals --no-animation"
   },
   "dependencies": {
-    "@dimforge/rapier2d": "0.21.0",
     "@fontsource-variable/noto-sans-jp": "5.3.2",
     "@modelcontextprotocol/server": "2.4.0",
     "@tabler/icons": "^3.51.0",
