@@ -7,8 +7,8 @@ import {
 } from "./constants";
 import { isOutsideKillBounds, lerpPose, type Pose } from "./coords";
 import { respawnPogo, stepPogo } from "./cycle";
-import { createPogoWorld } from "./rapier-world";
-import { loadRapier } from "./rapier-load";
+import { createPogoWorld } from "./pogo-world";
+import { loadPhysics } from "./physics-load";
 import type { RespawnReason } from "./respawn";
 import { createSimulationState } from "./simulate-state";
 import type {
@@ -24,7 +24,7 @@ const REST_POSE: Pose = { angleRad: 0, x: 0, y: 0 };
 export async function createPogoSimulation(
   config: PogoSimulationConfig,
 ): Promise<PogoSimulation> {
-  const rig = createPogoWorld(await loadRapier(), config);
+  const rig = createPogoWorld(await loadPhysics(), config);
   const state = createSimulationState();
   const input: PogoInputState = { jump: false, left: false, right: false };
   let tunables = defaultTunables();

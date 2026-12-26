@@ -5,12 +5,12 @@ import {
   degToRad,
   pxToMeters,
   radToDeg,
-  stageAngleToRapier,
-  stagePointToRapier,
+  stageAngleToPhysics,
+  stagePointToPhysics,
   type Point2D,
 } from "./coords";
-import { loadRapier, type RapierApi } from "./rapier-load";
-import { createPogoWorld, type PogoWorld } from "./rapier-world";
+import { loadPhysics } from "./physics-load";
+import { createPogoWorld, type PogoWorld } from "./pogo-world";
 import { createSimulationState, type SimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 import { defaultTunables } from "./tune";
@@ -31,7 +31,7 @@ const HOLD_LEFT: PogoInputState = {
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 4000, maxY: 3500, minX: -4000, minY: -4000 };
 
-let api: RapierApi;
+let api: WebAssembly.Module;
 
 function flatConfig(maxX = 20_000): PogoSimulationConfig {
   return {
@@ -72,17 +72,17 @@ function placeTilted(
   tipStage: Point2D,
   stageAngleRad: number,
 ): void {
-  const tip = stagePointToRapier(tipStage);
-  const rapierAngle = stageAngleToRapier(stageAngleRad);
+  const tip = stagePointToPhysics(tipStage);
+  const physicsAngle = stageAngleToPhysics(stageAngleRad);
   const lengthM = pxToMeters(BODY_TO_TIP_PX);
   const torso = {
-    x: tip.x - Math.sin(rapierAngle) * lengthM,
-    y: tip.y + Math.cos(rapierAngle) * lengthM,
+    x: tip.x - Math.sin(physicsAngle) * lengthM,
+    y: tip.y + Math.cos(physicsAngle) * lengthM,
   };
   rig.stickBody.setTranslation(tip, true);
-  rig.stickBody.setRotation(rapierAngle, true);
+  rig.stickBody.setRotation(physicsAngle, true);
   rig.torsoBody.setTranslation(torso, true);
-  rig.torsoBody.setRotation(rapierAngle, true);
+  rig.torsoBody.setRotation(physicsAngle, true);
   rig.stickBody.setLinvel({ x: 0, y: 0 }, true);
   rig.torsoBody.setLinvel({ x: 0, y: 0 }, true);
   rig.stickBody.setAngvel(0, true);
@@ -135,7 +135,7 @@ function lockOnFloor(
 }
 
 beforeAll(async () => {
-  api = await loadRapier();
+  api = await loadPhysics();
 });
 
 describe("全サーフェス先端接地", () => {

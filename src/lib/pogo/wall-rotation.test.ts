@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { stepPogo } from "./cycle";
-import { loadRapier } from "./rapier-load";
-import { createPogoWorld } from "./rapier-world";
+import { loadPhysics } from "./physics-load";
+import { createPogoWorld } from "./pogo-world";
 import { createSimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 import { defaultTunables } from "./tune";
@@ -43,13 +43,13 @@ function config(wallX: number | null): PogoSimulationConfig {
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("S3 c_rotate 壁接触時の回転巻き戻し", () => {
   it("S3 c_rotate 壁へ回転がぶつかると前ステップの角度へ戻る", async () => {
     const cfg = config(209);
-    const api = await loadRapier();
+    const api = await loadPhysics();
     const rig = createPogoWorld(api, cfg);
     const state = createSimulationState();
     try {
@@ -87,7 +87,7 @@ describe("S3 c_rotate 壁接触時の回転巻き戻し", () => {
 
   it("S3 c_rotate 壁がなければ同じ回転入力で角度が進む", async () => {
     const cfg = config(null);
-    const api = await loadRapier();
+    const api = await loadPhysics();
     const rig = createPogoWorld(api, cfg);
     const state = createSimulationState();
     try {

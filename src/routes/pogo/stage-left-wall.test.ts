@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { FIXED_STEP_MS } from "../../lib/pogo/constants";
-import { loadRapier } from "../../lib/pogo/rapier-load";
+import { loadPhysics } from "../../lib/pogo/physics-load";
 import { createPogoSimulation } from "../../lib/pogo/simulate";
 import type { PogoInputState } from "../../lib/pogo/simulate-types";
 import {
@@ -25,7 +25,7 @@ function config(spawn = SPAWN) {
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("stage start without left wall", () => {

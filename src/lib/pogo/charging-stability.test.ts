@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { FIXED_STEP_MS } from "./constants";
-import { loadRapier } from "./rapier-load";
+import { loadPhysics } from "./physics-load";
 import { createPogoSimulation } from "./simulate";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 
@@ -34,7 +34,7 @@ function signedAngleDeg(angleRad: number): number {
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("接地チャージ中の角度安定性", () => {

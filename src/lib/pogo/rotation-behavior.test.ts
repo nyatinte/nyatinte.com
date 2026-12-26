@@ -10,8 +10,8 @@ import {
   TIP_RADIUS,
 } from "./constants";
 import { stepPogo } from "./cycle";
-import { loadRapier } from "./rapier-load";
-import { createPogoWorld } from "./rapier-world";
+import { loadPhysics } from "./physics-load";
+import { createPogoWorld } from "./pogo-world";
 import { createPogoSimulation } from "./simulate";
 import { createSimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
@@ -179,7 +179,7 @@ async function runKeyboardBoost(
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("R2 キーボードブースト", () => {
@@ -207,7 +207,7 @@ describe("S3 回転の中心", () => {
       stageBounds: STAGE_BOUNDS,
       terrain: [],
     };
-    const api = await loadRapier();
+    const api = await loadPhysics();
     const rig = createPogoWorld(api, cfg);
     try {
       const pivotPoint = () => {
@@ -242,7 +242,7 @@ describe("S3 ゼロ慣性回転 実シミュレーション", () => {
       stageBounds: STAGE_BOUNDS,
       terrain: [],
     };
-    const api = await loadRapier();
+    const api = await loadPhysics();
     const rig = createPogoWorld(api, airConfig);
     const state = createSimulationState();
     try {
@@ -270,7 +270,7 @@ describe("S3 ゼロ慣性回転 実シミュレーション", () => {
 
   it("S3 回転 胴体接地後の先端着地でも入力なしなら角速度0にする", async () => {
     const floorConfig = config();
-    const api = await loadRapier();
+    const api = await loadPhysics();
     const rig = createPogoWorld(api, floorConfig);
     const state = createSimulationState();
     state.torsoWasTouching = true;
@@ -310,7 +310,7 @@ describe("S1 スティックロック 胴体速度", () => {
         },
       ],
     };
-    const api = await loadRapier();
+    const api = await loadPhysics();
     const rig = createPogoWorld(api, wallCfg);
     const state = createSimulationState();
     try {
@@ -355,7 +355,7 @@ describe("S1 スティックロック 胴体速度", () => {
         },
       ],
     };
-    const api = await loadRapier();
+    const api = await loadPhysics();
     const rig = createPogoWorld(api, ceilingCfg);
     const state = createSimulationState();
     try {
