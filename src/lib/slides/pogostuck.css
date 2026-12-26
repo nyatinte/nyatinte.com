@@ -30,7 +30,7 @@
   inset: 0;
   overflow: hidden;
   padding: var(--pg-pad);
-  font-family: "Noto Sans JP", sans-serif;
+  font-family: "Noto Sans JP Variable", sans-serif;
   color: var(--pg-ink);
   background: var(--pg-bg);
 }

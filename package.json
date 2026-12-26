@@ -18,7 +18,7 @@
   },
   "type": "module",
   "scripts": {
-    "build": "wrangler types --include-main-module=false && svelte-kit sync && vp build",
+    "build": "vp build",
     "build:preview": "NODE_ENV=development pnpm build",
     "check": "node --test scripts/test-parse-wrangler-version-id.mjs scripts/test-parse-preview-url.mjs && wrangler types --include-main-module=false && svelte-kit sync && pnpm run fmt:svelte:check && pnpm run lint && vp check && svelte-check --tsconfig ./tsconfig.json",
     "check:ci": "APP_ENV=test CF_SEND_TELEMETRY=false sh -c 'pnpm check && pnpm build && pnpm test:http'",
@@ -41,7 +41,7 @@
   },
   "dependencies": {
     "@dimforge/rapier2d": "0.21.0",
-    "@fontsource/noto-sans-jp": "5.3.2",
+    "@fontsource-variable/noto-sans-jp": "5.3.2",
     "@modelcontextprotocol/server": "2.4.0",
     "@tabler/icons": "^3.51.0",
     "diff": "^9.0.0",
