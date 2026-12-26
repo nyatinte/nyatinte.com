@@ -1,0 +1,356 @@
+/// Substring search over a small corpus with an exact top-k.
+///
+/// Character unigrams and bigrams share one inverted index. The rarest list of a query drives
+/// document-at-a-time evaluation; blocks of `BLOCK` postings carry their largest weight, so whole
+/// blocks that cannot beat the current k-th score are never read (Block-Max pruning).
+///
+/// A term that starts with a letter or digit only matches at the start of an ASCII word.
+///
+/// Corpus: one document per line, `title \t description \t content`, already case-folded.
+/// Index: u32 words `docs, terms, postings`, doc spans, term keys, term offsets, postings, block maxima.
+/// A posting packs `doc:20 | weight:12`.
+namespace search
+
+const HEAD: u64 = 12
+const W_TITLE: u32 = 10
+const W_DESC: u32 = 3
+const BLOCK: u64 = 64
+const UNI: u64 = 0x1FFFFF
+// shortcut: weights saturate at 4095 and documents at 2^20, widen postings to u64 past that.
+const W_MAX: u32 = 4095
+
+priv fn rd(d: [u8], at: u64) -> u32 { std.bytes.load_u32_le(d, at) }
+
+@derive(Copy)
+priv struct Ch { c: u64, n: u64 }
+
+priv fn ch(d: [u8], i: u64) -> Ch {
+    let b = d[i].to_u64()
+    if b < 0x80 { return Ch { c: b, n: 1 } }
+    let n: u64 = if b >= 0xF0 { 4 } else if b >= 0xE0 { 3 } else { 2 }
+    if i + n > d.len() { return Ch { c: b, n: 1 } }
+    let c = if n == 2 { b & 0x1F } else if n == 3 { b & 0x0F } else { b & 0x07 }
+    for k in 1..n { c = (c << 6) | (d[i + k].to_u64() & 0x3F) }
+    Ch { c, n }
+}
+
+priv struct Grams { slots: Vec<u32>, keys: Vec<u64>, df: Vec<u32>, last: Vec<u32> }
+
+@overflow(wrap)
+priv fn hash(k: u64) -> u64 { (k * 0x9E3779B97F4A7C15) >> 32 }
+
+priv fn Grams.grow(mut g: Grams) {
+    let size = g.slots.len() * 2
+    let slots: Vec<u32> = Vec.filled(size, 0)
+    for id in 0..g.keys.len() {
+        let i = hash(g.keys[id]) & (size - 1)
+        while slots[i] != 0 { i = (i + 1) & (size - 1) }
+        slots[i] = id.to_u32() + 1
+    }
+    g.slots = move slots
+}
+
+priv fn Grams.add(mut g: Grams, key: u64, doc: u32) -> u32 {
+    let mask = g.slots.len() - 1
+    let i = hash(key) & mask
+    loop {
+        let s = g.slots[i]
+        if s == 0 { break }
+        let id = (s - 1).to_u64()
+        if g.keys[id] == key {
+            if g.last[id] != doc { g.last[id] = doc; g.df[id] += 1 }
+            return s - 1
+        }
+        i = (i + 1) & mask
+    }
+    let id = g.keys.len().to_u32()
+    g.slots[i] = id + 1
+    g.keys.push(key)
+    g.df.push(1)
+    g.last.push(doc)
+    if g.keys.len() * 2 > g.slots.len() { g.grow() }
+    id
+}
+
+pub fn build(corpus: [u8]) -> std.bytes.Bytes {
+    let g = Grams { slots: Vec.filled(8192, 0), keys: [], df: [], last: [] }
+    let tokens: Vec<u32> = Vec.with_capacity(corpus.len())
+    let ends: Vec<u64> = []
+    let spans: Vec<u32> = []
+    let i: u64 = 0
+    while i < corpus.len() {
+        let doc = ends.len().to_u32()
+        let field: u32 = 0
+        let prev: u64 = 0
+        spans.push(i.to_u32())
+        while i < corpus.len() && corpus[i] != '\n' {
+            if corpus[i] == '\t' {
+                if field < 2 { spans.push(i.to_u32()); field += 1 }
+                prev = 0
+                i += 1
+                continue
+            }
+            let c = ch(corpus, i)
+            if prev != 0 { tokens.push((g.add((prev << 21) | c.c, doc) << 2) | field) }
+            tokens.push((g.add((c.c << 21) | UNI, doc) << 2) | field)
+            prev = c.c
+            i += c.n
+        }
+        while field < 2 { spans.push(i.to_u32()); field += 1 }
+        spans.push(i.to_u32())
+        ends.push(tokens.len())
+        i += 1
+    }
+    let nterms = g.keys.len()
+    let order: Vec<(u64, u32)> = Vec.with_capacity(nterms)
+    for id in 0..nterms { order.push((g.keys[id], id.to_u32())) }
+    order.sort_by { (a: (u64, u32), b: (u64, u32)) -> Ordering => a.0.cmp(b.0) }
+    let next: Vec<u32> = Vec.filled(nterms, 0)
+    let nposts: u32 = 0
+    let head = HEAD + spans.len() * 4
+    let o_at = head + nterms * 8
+    let p_at = o_at + (nterms + 1) * 4
+    for o in order { nposts = (nposts + 7) & 0xFFFFFFF8; next[o.1.to_u64()] = nposts; nposts += g.df[o.1.to_u64()] }
+    let m_at = p_at + nposts.to_u64() * 4
+    let out = std.bytes.Bytes.zeroed(m_at + (nposts.to_u64() / BLOCK + 1) * 4)
+    out.put_u32_le(0, ends.len().to_u32())
+    out.put_u32_le(4, nterms.to_u32())
+    out.put_u32_le(8, nposts)
+    for s in 0..spans.len() { out.put_u32_le(HEAD + s * 4, spans[s]) }
+    for t in 0..nterms {
+        out.put_u32_le(head + t * 8, (order[t].0 >> 21).to_u32())
+        out.put_u32_le(head + t * 8 + 4, (order[t].0 & UNI).to_u32())
+        out.put_u32_le(o_at + t * 4, next[order[t].1.to_u64()])
+    }
+    out.put_u32_le(o_at + nterms * 4, nposts)
+    for l in mut g.last { l = std.u32.MAX }
+    let k: u64 = 0
+    for doc in 0..ends.len() {
+        while k < ends[doc] {
+            let id = (tokens[k] >> 2).to_u64()
+            let f = tokens[k] & 3
+            let w: u32 = if f == 0 { W_TITLE } else if f == 1 { W_DESC } else { 1 }
+            if g.last[id] != doc.to_u32() {
+                if g.last[id] != std.u32.MAX { next[id] += 1 }
+                g.last[id] = doc.to_u32()
+            } else { w += g.df[id] }
+            if w > W_MAX { w = W_MAX }
+            g.df[id] = w
+            let at = next[id].to_u64()
+            out.put_u32_le(p_at + at * 4, (doc.to_u32() << 12) | w)
+            k += 1
+        }
+    }
+    for b in 0..nposts.to_u64() / BLOCK + 1 {
+        let top: u32 = 0
+        for p in b * BLOCK..min(nposts.to_u64(), (b + 1) * BLOCK) {
+            let w = rd(out, p_at + p * 4) & 0xFFF
+            if w > top { top = w }
+        }
+        out.put_u32_le(m_at + b * 4, top)
+    }
+    out
+}
+
+priv fn min(a: u64, b: u64) -> u64 { if a < b { a } else { b } }
+
+@derive(Copy)
+priv struct Ix { terms: u64, t_at: u64, o_at: u64, p_at: u64, m_at: u64 }
+
+priv fn open(ix: [u8]) -> Ix {
+    let terms = rd(ix, 4).to_u64()
+    let t_at = HEAD + rd(ix, 0).to_u64() * 16
+    let o_at = t_at + terms * 8
+    let p_at = o_at + (terms + 1) * 4
+    Ix { terms, t_at, o_at, p_at, m_at: p_at + rd(ix, 8).to_u64() * 4 }
+}
+
+@derive(Copy)
+priv struct List { at: u64, end: u64, term: u64 }
+
+priv fn list_of(ix: [u8], x: Ix, a: u64, b: u64, term: u64) -> Option<List> {
+    let want = (a << 21) | b
+    let lo: u64 = 0
+    let hi = x.terms
+    while lo < hi {
+        let m = (lo + hi) / 2
+        let at = x.t_at + m * 8
+        if ((rd(ix, at).to_u64() << 21) | rd(ix, at + 4).to_u64()) < want { lo = m + 1 } else { hi = m }
+    }
+    if lo >= x.terms || rd(ix, x.t_at + lo * 8).to_u64() != a || rd(ix, x.t_at + lo * 8 + 4).to_u64() != b { return .None }
+    let at = rd(ix, x.o_at + lo * 4).to_u64()
+    let end = rd(ix, x.o_at + lo * 4 + 4).to_u64()
+    while end > at + 1 && rd(ix, x.p_at + (end - 1) * 4) == 0 { end -= 1 }
+    .Some(List { at, end, term })
+}
+
+priv fn alnum(b: u8) -> bool { (b >= '0' && b <= '9') || (b >= 'a' && b <= 'z') }
+
+priv fn count(d: [u8], from: u64, to: u64, needle: [u8]) -> u32 {
+    let word = alnum(needle[0])
+    loop (at: u64 = from, n: u32 = 0) {
+        if at >= to { break n }
+        let hit = std.bytes.find(d, at, to, needle)
+        if hit >= to { break n }
+        if word && hit > from && alnum(d[hit - 1]) { continue(hit + 1, n) }
+        continue(hit + needle.len(), n + 1)
+    }
+}
+
+priv fn exact(corpus: [u8], ix: [u8], doc: u64, needle: [u8]) -> u32 {
+    let at = HEAD + doc * 16
+    let t = rd(ix, at + 4).to_u64()
+    let d = rd(ix, at + 8).to_u64()
+    W_TITLE * count(corpus, rd(ix, at).to_u64(), t, needle) + W_DESC * count(corpus, t, d, needle) + count(corpus, d, rd(ix, at + 12).to_u64(), needle)
+}
+
+@derive(Copy)
+priv struct Term { from: u64, to: u64, verify: bool, cap: u32 }
+
+priv fn list_max(ix: [u8], x: Ix, l: List) -> u32 {
+    let top: u32 = 0
+    for b in l.at / BLOCK..=(l.end - 1) / BLOCK {
+        let m = rd(ix, x.m_at + b * 4)
+        if m > top { top = m }
+    }
+    top
+}
+
+pub fn search(corpus: [u8], ix: [u8], query: [u8], mut out: [u32]) -> u64 {
+    let x = open(ix)
+    let limit = out.len() / 2
+    let terms: Vec<Term> = []
+    let lists: Vec<List> = []
+    let i: u64 = 0
+    while i < query.len() {
+        if query[i] == ' ' { i += 1; continue }
+        let from = i
+        let c = ch(query, i)
+        i += c.n
+        let grams: u64 = 0
+        while i < query.len() && query[i] != ' ' {
+            let n = ch(query, i)
+            let .Some(l) = list_of(ix, x, c.c, n.c, terms.len()) else { return 0 }
+            lists.push(l)
+            grams += 1
+            c = n
+            i += n.n
+        }
+        if grams == 0 {
+            let .Some(l) = list_of(ix, x, c.c, UNI, terms.len()) else { return 0 }
+            lists.push(l)
+        }
+        terms.push(Term { from, to: i, verify: grams > 1 || alnum(query[from]), cap: 0 })
+    }
+    if terms.len() == 0 || limit == 0 { return 0 }
+    let d: u64 = 0
+    for l in 1..lists.len() { if lists[l].end - lists[l].at < lists[d].end - lists[d].at { d = l } }
+    let drive = lists[d]
+    let rest: u32 = 0
+    if terms.len() > 1 {
+        for t in 0..terms.len() {
+            let cap: u32 = std.u32.MAX
+            for l in lists { if l.term == t { let m = list_max(ix, x, l); if m < cap { cap = m } } }
+            terms[t].cap = cap
+            if t != drive.term { rest += cap }
+        }
+    }
+    let bounds: Vec<u32> = Vec.filled(terms.len(), 0)
+    let n: u64 = 0
+    let floor: u32 = 0
+    let p = drive.at
+    while p < drive.end {
+        if p % BLOCK == 0 || p == drive.at {
+            if n == limit && rd(ix, x.m_at + p / BLOCK * 4) + rest <= floor {
+                p = (p / BLOCK + 1) * BLOCK
+                continue
+            }
+        }
+        let post = rd(ix, x.p_at + p * 4)
+        p += 1
+        if n == limit && (post & 0xFFF) + rest <= floor { continue }
+        let doc = post >> 12
+        for t in 0..terms.len() { bounds[t] = std.u32.MAX }
+        bounds[drive.term] = post & 0xFFF
+        let hit = true
+        for l in 0..lists.len() {
+            if l == d { continue }
+            let at = lists[l].at
+            let end = lists[l].end
+            let step: u64 = 1
+            while at + step < end && rd(ix, x.p_at + (at + step) * 4) >> 12 < doc { at += step; step *= 2 }
+            let hi = if at + step < end { at + step + 1 } else { end }
+            while at < hi {
+                let m = (at + hi) / 2
+                if rd(ix, x.p_at + m * 4) >> 12 < doc { at = m + 1 } else { hi = m }
+            }
+            if at >= end { return n }
+            lists[l].at = at
+            let q = rd(ix, x.p_at + at * 4)
+            if q >> 12 != doc { hit = false; break }
+            let t = lists[l].term
+            if q & 0xFFF < bounds[t] { bounds[t] = q & 0xFFF }
+        }
+        if !hit { continue }
+        let score: u32 = 0
+        for b in bounds { score += b }
+        if n == limit && score <= floor { continue }
+        for t in 0..terms.len() {
+            if !terms[t].verify { continue }
+            let s = exact(corpus, ix, doc.to_u64(), query[terms[t].from..terms[t].to])
+            if s == 0 { hit = false; break }
+            score = score - bounds[t] + (if s < bounds[t] { s } else { bounds[t] })
+            if n == limit && score <= floor { hit = false; break }
+        }
+        if !hit { continue }
+        let at = n
+        while at > 0 && out[2 * at - 1] < score { at -= 1 }
+        let j = if n < limit { n } else { limit - 1 }
+        while j > at { out[2 * j] = out[2 * j - 2]; out[2 * j + 1] = out[2 * j - 1]; j -= 1 }
+        out[2 * at] = doc
+        out[2 * at + 1] = score
+        if n < limit { n += 1 }
+        if n == limit { floor = out[2 * n - 1] }
+    }
+    n
+}
+
+@export("search_build")
+pub fn build_ffi(corpus: [u8], mut out: [u8]) -> u32 {
+    let b = build(corpus)
+    if b.len() > out.len() { return 0 }
+    std.slice.copy_bytes(mut out, b)
+    b.len().to_u32()
+}
+
+@export("search_query")
+pub fn search_ffi(corpus: [u8], ix: [u8], query: [u8], mut out: [u32]) -> u32 { search(corpus, ix, query, mut out).to_u32() }
+
+test "ranks title hits first and needs every term" {
+    let corpus = b"cua a\tx\tnone\nb\tcua\tcua cua dog\nc\td\tcu a\n"
+    let ix = build(corpus)
+    let out: [u32; 20] = [0; 20]
+    assert search(corpus, ix, b"cua", mut out) == 2
+    assert out[0] == 0 && out[1] == 10 && out[2] == 1 && out[3] == 5
+    assert search(corpus, ix, b"cua dog", mut out) == 1
+    assert search(corpus, ix, b"zzz", mut out) == 0
+    assert search(corpus, ix, b"a", mut out) == 2
+    assert search(corpus, ix, b"ua", mut out) == 0
+}
+
+test "pruning keeps the exact top k" {
+    let corpus = std.bytes.Bytes.new()
+    for i in 0u64..500 {
+        corpus.push_str("t\td\t")
+        for _ in 0..(i * 7919) % 97 + 1 { corpus.push_str("abc ") }
+        corpus.push_byte('\n')
+    }
+    let ix = build(corpus)
+    for q in ["abc", "ab", "a", "ab abc"] {
+        let few: [u32; 20] = [0; 20]
+        let all: [u32; 1000] = [0; 1000]
+        assert search(corpus, ix, q, mut few) == 10
+        assert search(corpus, ix, q, mut all) == 500
+        for i in 0..few.len() { assert few[i] == all[i] }
+    }
+}

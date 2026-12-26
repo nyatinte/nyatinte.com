@@ -1,78 +1,36 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import type {
-    SearchResponse,
-    SearchResult,
-    SearchStatus,
-  } from "../search/types";
+  import type { SearchResult } from "../search/types";
   import LogArticleTitle from "./log-article-title.svelte";
 
-  const engineLabel = "zbsearch";
-  const loadEngine = () =>
-    import("../search/zb-client").then((module) => module.searchZbSearch);
+  const requestDelay = 80;
 
   const query = $derived(page.url.searchParams.get("q") ?? "");
   let settledQuery = $state("");
-  let status = $state<SearchStatus>("idle");
-  let message = $state("");
+  let status = $state<"idle" | "loading" | "ready" | "empty" | "error">("idle");
   let results = $state<Array<SearchResult>>([]);
   let inputElement = $state<HTMLInputElement>();
-  let enginePromise: Promise<
-    (value: string) => Promise<SearchResponse>
-  > | null = null;
-  let requestSeq = 0;
 
-  function engine() {
-    enginePromise ??= loadEngine().catch((error: unknown) => {
-      enginePromise = null;
-      throw error;
-    });
-    return enginePromise;
-  }
-
-  function reset() {
-    requestSeq += 1;
-    results = [];
-    settledQuery = "";
-    status = "idle";
-    message = "";
-  }
-
-  async function refresh(value: string) {
-    const trimmed = value.trim();
-    if (!trimmed) {
-      reset();
-      return;
-    }
-    requestSeq += 1;
-    const seq = requestSeq;
-    status = "loading";
-    message = "";
+  async function refresh(value: string, signal: AbortSignal) {
     try {
-      const search = await engine();
-      const response = await search(trimmed);
-      if (seq !== requestSeq) {
-        return;
+      const response = await fetch(
+        `/log/search.json?${new URLSearchParams({ q: value })}`,
+        { signal },
+      );
+      if (!response.ok) {
+        throw new Error(`Search returned ${response.status}`);
       }
-      const {
-        results: nextResults,
-        status: nextStatus,
-        message: nextMessage,
-      } = response;
-      results = nextResults;
-      status = nextStatus;
-      message = nextMessage ?? "";
-      settledQuery = trimmed;
+      results = (await response.json()) as Array<SearchResult>;
+      status = results.length > 0 ? "ready" : "empty";
     } catch {
-      if (seq !== requestSeq) {
+      if (signal.aborted) {
         return;
       }
       results = [];
       status = "error";
-      message = "検索に失敗しました";
-      settledQuery = trimmed;
     }
+    settledQuery = value;
   }
 
   function updateQuery(value: string) {
@@ -106,12 +64,24 @@
   }
 
   $effect(() => {
-    refresh(query);
+    const value = query.trim();
+    if (!value) {
+      results = [];
+      settledQuery = "";
+      status = "idle";
+      return;
+    }
+    status = "loading";
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => refresh(value, controller.signal),
+      requestDelay,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   });
-
-  function onFocus() {
-    engine().catch(() => undefined);
-  }
 
   const statusText = $derived.by(() => {
     if (status === "loading") {
@@ -123,14 +93,13 @@
     if (status === "empty") {
       return "一致する記事はありません";
     }
-    return message;
+    return status === "error" ? "検索に失敗しました" : "";
   });
 </script>
 
 <section
   aria-label="記事を検索"
   class="log-search"
-  data-search-engine={engineLabel}
   data-search-query={settledQuery}
   data-search-status={status}
 >
@@ -140,7 +109,6 @@
       autocomplete="off"
       id="log-search-input"
       name="q"
-      onfocus={onFocus}
       oninput={onInput}
       placeholder="記事を検索..."
       type="search"
@@ -166,7 +134,7 @@
     <ol class="log-search-results" data-search-results role="list">
       {#each results as item (item.slug)}
         <li data-search-result-slug={item.slug}>
-          <LogArticleTitle href={item.url} title={item.title} />
+          <LogArticleTitle href={`/log/${item.slug}`} title={item.title} />
           {#if item.excerptSegments.length > 0}
             <p class="log-search-excerpt">
               {#each item.excerptSegments as segment}

@@ -1,5 +1,5 @@
-import { stripDirectiveMarkers } from "../log/article-directives";
-import type { SearchSegment } from "./types";
+import { stripDirectiveMarkers } from "../../log/strip-directive-markers";
+import type { SearchSegment } from "../../search/types";
 
 const scriptBlock = /<script\b[^>]*>[\s\S]*?<\/script>/giu;
 const styleBlock = /<style\b[^>]*>[\s\S]*?<\/style>/giu;
@@ -44,6 +44,20 @@ export function extractPlainText(source: string) {
 const excerptLength = 140;
 const excerptLead = 50;
 
+const wordCharacter = /[a-z0-9]/u;
+
+function indexOfTerm(lower: string, term: string, from = 0) {
+  let at = lower.indexOf(term, from);
+  while (
+    at > 0 &&
+    wordCharacter.test(term[0] ?? "") &&
+    wordCharacter.test(lower[at - 1] ?? "")
+  ) {
+    at = lower.indexOf(term, at + 1);
+  }
+  return at;
+}
+
 function markIntervals(text: string, tokens: Array<string>) {
   const lower = text.toLowerCase();
   const intervals: Array<[number, number]> = [];
@@ -53,7 +67,7 @@ function markIntervals(text: string, tokens: Array<string>) {
     }
     let from = 0;
     while (from < lower.length) {
-      const at = lower.indexOf(token, from);
+      const at = indexOfTerm(lower, token, from);
       if (at === -1) {
         break;
       }
@@ -84,7 +98,7 @@ export function excerptSegments(content: string, query: string) {
   const lower = content.toLowerCase();
   let first = -1;
   for (const token of tokens) {
-    const at = lower.indexOf(token);
+    const at = indexOfTerm(lower, token);
     if (at !== -1 && (first === -1 || at < first)) {
       first = at;
     }
