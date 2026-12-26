@@ -5,7 +5,7 @@ import { articleFileName } from "./file-name";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const lineBreakPattern = /[\r\n]/u;
-const extensionPattern = /\.(md|svx)$/u;
+const extensionPattern = /\.md$/u;
 const localImagePattern =
   /^\.\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:png|jpe?g|webp|gif)$/u;
 
@@ -93,7 +93,6 @@ export interface Article {
   body: string;
   date: string;
   description: string;
-  extension: "md" | "svx";
   image?: string;
   slug: string;
   source: string;
@@ -102,11 +101,10 @@ export interface Article {
 }
 
 export function parseArticleSource(filename: string, source: string): Article {
-  const extension = filename.match(extensionPattern)?.[1];
   const slug = filename.replace(extensionPattern, "");
-  if ((extension !== "md" && extension !== "svx") || !slugPattern.test(slug)) {
+  if (!extensionPattern.test(filename) || !slugPattern.test(slug)) {
     throw new Error(
-      `${filename}: file name must be a slug with a .md or .svx extension`,
+      `${filename}: file name must be a slug with a .md extension`,
     );
   }
   const split = splitFrontmatter(source);
@@ -136,7 +134,6 @@ export function parseArticleSource(filename: string, source: string): Article {
     body: split.body,
     date: parsed.data.date,
     description: parsed.data.description,
-    extension,
     slug,
     source,
     title: parsed.data.title,
@@ -161,12 +158,5 @@ export function articlesFromSources(sources: Record<string, string>) {
   const articles = Object.entries(sources).map(([path, source]) =>
     parseArticleSource(articleFileName(path), source),
   );
-  const seen = new Set<string>();
-  for (const article of articles) {
-    if (seen.has(article.slug)) {
-      throw new Error(`Duplicate article slug: ${article.slug}`);
-    }
-    seen.add(article.slug);
-  }
   return sortArticlesNewestFirst(articles);
 }
