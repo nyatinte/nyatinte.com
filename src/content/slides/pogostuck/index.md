@@ -72,7 +72,7 @@ layout: pogo
   <div class="pg-cards3">
     <article class="pg-card3" data-step-card>
       <div class="pg-card-video">
-        <img data-gif="/slides/pogostuck/clip01.gif" data-poster="/slides/pogostuck/clip01.jpg" src="/slides/pogostuck/clip01.jpg" alt="ホッピングの様子" />
+        <video src="/slides/pogostuck/clip01.mp4" poster="/slides/pogostuck/clip01.jpg" muted loop playsinline preload="metadata" aria-label="ホッピングの様子"></video>
       </div>
       <div class="pg-card-body">
         <p class="pg-card-title">01. 止まれない</p>
@@ -81,7 +81,7 @@ layout: pogo
     </article>
     <article class="pg-card3" data-step-card>
       <div class="pg-card-video">
-        <img data-gif="/slides/pogostuck/clip02.gif" data-poster="/slides/pogostuck/clip02.jpg" src="/slides/pogostuck/clip02.jpg" alt="高い足場" />
+        <video src="/slides/pogostuck/clip02.mp4" poster="/slides/pogostuck/clip02.jpg" muted loop playsinline preload="metadata" aria-label="高い足場"></video>
       </div>
       <div class="pg-card-body">
         <p class="pg-card-title">02. 普通のジャンプじゃいけない</p>
@@ -90,7 +90,7 @@ layout: pogo
     </article>
     <article class="pg-card3" data-step-card>
       <div class="pg-card-video">
-        <img data-gif="/slides/pogostuck/clip03.gif" data-poster="/slides/pogostuck/clip03.jpg" src="/slides/pogostuck/clip03.jpg" alt="ブーストジャンプ" />
+        <video src="/slides/pogostuck/clip03.mp4" poster="/slides/pogostuck/clip03.jpg" muted loop playsinline preload="metadata" aria-label="ブーストジャンプ"></video>
       </div>
       <div class="pg-card-body">
         <p class="pg-card-title">03. 回転するとブーストジャンプで飛べる</p>
@@ -106,7 +106,7 @@ layout: pogo
 
 <div class="pg pg-pogo pg-p8">
   <h2 class="pg-h48">着地失敗で制御不能</h2>
-  <img class="pg-main-video" src="/slides/pogostuck/clip05.gif" alt="ボンクして落下する様子" />
+  <video class="pg-main-video" src="/slides/pogostuck/clip05.mp4" poster="/slides/pogostuck/clip05.jpg" muted loop playsinline preload="metadata" aria-label="ボンクして落下する様子"></video>
   <div class="pg-badge-red">即アウる</div>
 </div>
 
@@ -116,7 +116,7 @@ layout: pogo
 
 <div class="pg pg-pogo pg-p8">
   <h2 class="pg-h48">ミスると？？</h2>
-  <img class="pg-main-video" src="/slides/pogostuck/clip04.gif" alt="大落下の様子" />
+  <video class="pg-main-video" src="/slides/pogostuck/clip04.mp4" poster="/slides/pogostuck/clip04.jpg" muted loop playsinline preload="metadata" aria-label="大落下の様子"></video>
   <div class="pg-badge-red">1ミスで50%</div>
 </div>
 
@@ -257,7 +257,7 @@ layout: pogo
 
 <div class="pg pg-tech pg-split pg-dom-blocks">
   <div class="pg-dom-gif">
-    <img src="/slides/pogostuck/dom_blocks.gif" alt="DOM の矩形を足場にしたデモ GIF" />
+    <video src="/slides/pogostuck/dom_blocks.mp4" poster="/slides/pogostuck/dom_blocks.jpg" muted loop playsinline preload="metadata" aria-label="DOM の矩形を足場にしたデモ GIF"></video>
   </div>
   <div class="pg-dom-copy">
     <h2 class="pg-h48">DOMブロックを地形にする</h2>
