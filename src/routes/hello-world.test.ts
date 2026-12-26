@@ -696,14 +696,24 @@ const logArticleSlugs = [
   "template",
 ];
 
-test("built Worker serves the ZBSearch binary index", async () => {
-  const response = await fetch(new URL("/zbsearch/index.zbsb", targetUrl));
-  expect(response.status).toBe(200);
-  expect(response.headers.get("content-type")).toContain(
-    "application/octet-stream",
+function searchArticles(query: string) {
+  return fetch(
+    new URL(`/log/search.json?${new URLSearchParams({ q: query })}`, targetUrl),
   );
-  expect(response.headers.get("cache-control")).toBe("no-store");
-  expect((await response.arrayBuffer()).byteLength).toBeGreaterThan(1000);
+}
+
+test("GET /log/search.json searches articles with the Blood engine", async () => {
+  const response = await searchArticles("ｃｕａ");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toContain("application/json");
+  expect(await response.json()).toEqual([
+    expect.objectContaining({
+      slug: "cua-computer-use",
+      title: "Cua がなぜ流行っているのか？",
+    }),
+  ]);
+  expect(await (await searchArticles("")).json()).toEqual([]);
+  expect(await (await searchArticles("存在しない語")).json()).toEqual([]);
 });
 
 test("GET /log renders the search UI and the no-JS article list", async () => {

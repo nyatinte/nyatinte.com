@@ -1,12 +1,10 @@
 import { expect, test } from "vite-plus/test";
 import { compile } from "mdsvex/compile";
-import {
-  stripDirectiveMarkers,
-  transformArticleDirectives,
-} from "./article-directives";
+import { transformArticleDirectives } from "./article-directives";
 import { headingSlug, remarkHeadingIds } from "./remark-heading-ids";
+import { stripDirectiveMarkers } from "./strip-directive-markers";
 import { stripSvelteBlocks } from "./strip-svelte-blocks";
-import { extractPlainText } from "../search/zb-extract";
+import { extractPlainText } from "../server/search/extract";
 
 const article = `---
 title: 例
