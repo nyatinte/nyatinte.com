@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { BONK_JUMP_LOCK_MS, FIXED_STEP_MS } from "./constants";
 import { stepPogo } from "./cycle";
-import { loadRapier } from "./rapier-load";
-import { createPogoWorld } from "./rapier-world";
+import { loadPhysics } from "./physics-load";
+import { createPogoWorld } from "./pogo-world";
 import { createSimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 import { defaultTunables } from "./tune";
@@ -39,7 +39,7 @@ async function runTimerTimeline(
   releaseOnCharge: boolean,
 ): Promise<TimerTimeline> {
   const config = flatConfig();
-  const rig = createPogoWorld(await loadRapier(), config);
+  const rig = createPogoWorld(await loadPhysics(), config);
   const state = createSimulationState();
   state.jumpTimerMs = jumpLockMs;
   try {
@@ -74,7 +74,7 @@ async function runTimerTimeline(
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("S2 ジャンプロック", () => {

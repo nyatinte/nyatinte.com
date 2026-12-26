@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { FIXED_STEP_MS, REPORT_PX_PER_M, TIP_RADIUS } from "./constants";
-import { loadRapier } from "./rapier-load";
+import { loadPhysics } from "./physics-load";
 import { createPogoSimulation } from "./simulate";
 import type {
   PogoInputState,
@@ -69,7 +69,7 @@ async function withSim(
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("S4 ブースト離陸カウント", () => {

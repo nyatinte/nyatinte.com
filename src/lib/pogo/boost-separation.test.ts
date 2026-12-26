@@ -9,8 +9,8 @@ import {
   TIP_RADIUS,
 } from "./constants";
 import { stepPogo } from "./cycle";
-import { loadRapier, type RapierApi } from "./rapier-load";
-import { createPogoWorld, type PogoWorld } from "./rapier-world";
+import { loadPhysics } from "./physics-load";
+import { createPogoWorld, type PogoWorld } from "./pogo-world";
 import { createSimulationState, type SimulationState } from "./simulate-state";
 import type { PogoSimulationConfig } from "./simulate-types";
 import { defaultTunables } from "./tune";
@@ -39,10 +39,10 @@ const HOLD: PogoInput = { jump: true, left: false, right: false };
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 4000, maxY: 3500, minX: -4000, minY: -4000 };
 
-let api: RapierApi;
+let api: WebAssembly.Module;
 
 beforeAll(async () => {
-  api = await loadRapier();
+  api = await loadPhysics();
 });
 
 function flatConfig(dropM: number): PogoSimulationConfig {

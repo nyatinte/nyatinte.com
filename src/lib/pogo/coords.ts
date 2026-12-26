@@ -26,31 +26,31 @@ export function metersToPx(meters: number): number {
   return meters * PIXELS_PER_METER;
 }
 
-export function stagePointToRapier(point: Point2D): Point2D {
+export function stagePointToPhysics(point: Point2D): Point2D {
   return { x: pxToMeters(point.x), y: -pxToMeters(point.y) };
 }
 
-export function rapierPointToStage(point: Point2D): Point2D {
+export function physicsPointToStage(point: Point2D): Point2D {
   return { x: metersToPx(point.x), y: -metersToPx(point.y) };
 }
 
-export function stageVectorToRapier(vector: Point2D): Point2D {
+export function stageVectorToPhysics(vector: Point2D): Point2D {
   return { x: vector.x, y: -vector.y };
 }
 
-export function stageVelocityToRapier(velocity: Point2D): Point2D {
+export function stageVelocityToPhysics(velocity: Point2D): Point2D {
   return { x: pxToMeters(velocity.x), y: -pxToMeters(velocity.y) };
 }
 
-export function rapierVelocityToStage(velocity: Point2D): Point2D {
+export function physicsVelocityToStage(velocity: Point2D): Point2D {
   return { x: metersToPx(velocity.x), y: -metersToPx(velocity.y) };
 }
 
-export function stageAngleToRapier(angleRad: number): number {
+export function stageAngleToPhysics(angleRad: number): number {
   return -angleRad;
 }
 
-export function rapierAngleToStage(angleRad: number): number {
+export function physicsAngleToStage(angleRad: number): number {
   return -angleRad;
 }
 

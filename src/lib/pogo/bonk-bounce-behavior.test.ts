@@ -11,13 +11,13 @@ import { stepPogo } from "./cycle";
 import {
   degToRad,
   pxToMeters,
-  rapierVelocityToStage,
-  stageAngleToRapier,
-  stagePointToRapier,
+  physicsVelocityToStage,
+  stageAngleToPhysics,
+  stagePointToPhysics,
   type Point2D,
 } from "./coords";
-import { loadRapier, type RapierApi } from "./rapier-load";
-import { createPogoWorld, type PogoWorld } from "./rapier-world";
+import { loadPhysics } from "./physics-load";
+import { createPogoWorld, type PogoWorld } from "./pogo-world";
 import { createSimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 import { defaultTunables } from "./tune";
@@ -34,7 +34,7 @@ const STAGE_BOUNDS = { maxX: 4000, maxY: 3500, minX: -4000, minY: -4000 };
 const FLOOR_Y = 300;
 const MIN_NORMAL_PX_PER_SEC = BONK_MIN_NORMAL_SPEED * PIXELS_PER_METER;
 
-let api: RapierApi;
+let api: WebAssembly.Module;
 
 function flatConfig(): PogoSimulationConfig {
   return {
@@ -82,17 +82,17 @@ function placeTilted(
   tipStage: Point2D,
   stageAngleRad: number,
 ): void {
-  const tip = stagePointToRapier(tipStage);
-  const rapierAngle = stageAngleToRapier(stageAngleRad);
+  const tip = stagePointToPhysics(tipStage);
+  const physicsAngle = stageAngleToPhysics(stageAngleRad);
   const lengthM = pxToMeters(BODY_TO_TIP_PX);
   const torso = {
-    x: tip.x - Math.sin(rapierAngle) * lengthM,
-    y: tip.y + Math.cos(rapierAngle) * lengthM,
+    x: tip.x - Math.sin(physicsAngle) * lengthM,
+    y: tip.y + Math.cos(physicsAngle) * lengthM,
   };
   rig.stickBody.setTranslation(tip, true);
-  rig.stickBody.setRotation(rapierAngle, true);
+  rig.stickBody.setRotation(physicsAngle, true);
   rig.torsoBody.setTranslation(torso, true);
-  rig.torsoBody.setRotation(rapierAngle, true);
+  rig.torsoBody.setRotation(physicsAngle, true);
   rig.stickBody.setLinvel({ x: 0, y: 0 }, true);
   rig.torsoBody.setLinvel({ x: 0, y: 0 }, true);
   rig.stickBody.setAngvel(0, true);
@@ -100,7 +100,7 @@ function placeTilted(
 }
 
 beforeAll(async () => {
-  api = await loadRapier();
+  api = await loadPhysics();
 });
 
 describe("S2 ボンク後の再接地", () => {
@@ -157,7 +157,7 @@ describe("S2 床ボンクの反射バウンス", () => {
       expect(Math.abs(state.appliedAngularDegPerSec)).toBe(
         BONK_SPIN_DEG_PER_SEC,
       );
-      const launchVelocity = rapierVelocityToStage(rig.stickBody.linvel());
+      const launchVelocity = physicsVelocityToStage(rig.stickBody.linvel());
       expect(-launchVelocity.y).toBeGreaterThanOrEqual(
         MIN_NORMAL_PX_PER_SEC - 0.01,
       );

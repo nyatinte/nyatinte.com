@@ -20,12 +20,12 @@ import {
   metersToPx,
   normalImpactSpeed,
   pxToMeters,
-  rapierVelocityToStage,
-  stageVelocityToRapier,
+  physicsVelocityToStage,
+  stageVelocityToPhysics,
   type Point2D,
 } from "./coords";
 import { resolveLanding, type LandingResolution } from "./landing";
-import type { PogoWorld, WorldContact } from "./rapier-world";
+import type { PogoWorld, WorldContact } from "./pogo-world";
 import type { SimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 import type { PogoTunables } from "./tune";
@@ -36,7 +36,7 @@ function applyLandingResolution(
   resolution: LandingResolution,
 ): void {
   rig.setKinematics(
-    stageVelocityToRapier(resolution.velocity),
+    stageVelocityToPhysics(resolution.velocity),
     resolution.angularVelocityDegPerSec,
   );
   state.appliedAngularDegPerSec = resolution.angularVelocityDegPerSec;
@@ -97,8 +97,8 @@ function startCharge(
   tune: PogoTunables,
 ): void {
   const normal = contact.normal;
-  const normalRapier = { x: normal.x, y: -normal.y };
-  const velocityStage = rapierVelocityToStage(previousStickVelocity);
+  const normalPhysics = { x: normal.x, y: -normal.y };
+  const velocityStage = physicsVelocityToStage(previousStickVelocity);
   const normalImpactSpeedPxPerSec = normalImpactSpeed(velocityStage, normal);
   state.impactSpeedPxPerSec = Math.hypot(velocityStage.x, velocityStage.y);
   state.chargeMs = computeContactChargeMs(
@@ -124,8 +124,8 @@ function startCharge(
   state.ouchFlashRemainingMs = 0;
   state.bonkSpinning = false;
   state.phase = "charging";
-  state.groundNormal = normalRapier;
-  const alignDeg = alignmentDegrees(rig.torsoBody.rotation(), normalRapier);
+  state.groundNormal = normalPhysics;
+  const alignDeg = alignmentDegrees(rig.torsoBody.rotation(), normalPhysics);
   const minLengthPx = safeMinJointLengthPx(alignDeg);
   const targetLengthPx = Math.max(
     minLengthPx,
@@ -170,7 +170,7 @@ export function resolveContacts(
         contactOffset: torsoContact.offset,
         contactPart: torsoContact.part,
         normal: torsoContact.normal,
-        velocity: rapierVelocityToStage(previousTorsoVelocity),
+        velocity: physicsVelocityToStage(previousTorsoVelocity),
       }),
     );
     failedThisStep = true;

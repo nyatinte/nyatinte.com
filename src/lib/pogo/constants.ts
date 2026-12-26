@@ -15,6 +15,7 @@ export const TORSO_MASS_KG = 1;
 export const STICK_MASS_KG = 0.15;
 export const BODY_FRICTION = 0.45;
 export const TIP_FRICTION = 0.05;
+export const TERRAIN_FRICTION = 0.5;
 
 export const REPORT_BODY_HEIGHT_M = 1.5;
 export const REPORT_PX_PER_M = PLAYER_HEIGHT / REPORT_BODY_HEIGHT_M;

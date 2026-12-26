@@ -30,10 +30,10 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 | `FIXED_STEP_HZ`                             | `120`                                        | S1–S4  | 選択値 / chosen   | 物理の固定ステップ周波数                                                  |
 | `FIXED_STEP_MS`                             | `1000 / 120 ≈ 8.333`                         | S1–S4  | 選択値 / chosen   | `1000 / FIXED_STEP_HZ`                                                    |
 | `FIXED_STEP_SEC`                            | `1 / 120 ≈ 0.008333`                         | S1–S4  | 選択値 / chosen   | `1 / FIXED_STEP_HZ`                                                       |
-| `PHYSICS_SUBSTEPS`                          | `2`                                          | S1–S4  | 選択値 / chosen   | 120Hz ステップあたりの Rapier サブステップ数                              |
+| `PHYSICS_SUBSTEPS`                          | `2`                                          | S1–S4  | 選択値 / chosen   | 120Hz ステップあたりの物理サブステップ数                                  |
 | `MAX_FRAME_DT_MS`                           | `50`                                         | S1–S4  | 選択値 / chosen   | 1 描画フレームで取り込む最大経過時間                                      |
 | `MAX_PHYSICS_STEPS_PER_FRAME`               | `8`                                          | S1–S4  | 選択値 / chosen   | 1 描画フレームの物理ステップ上限                                          |
-| `PIXELS_PER_METER`                          | `100`                                        | S1–S4  | 選択値 / chosen   | ステージ px と Rapier メートルの比                                        |
+| `PIXELS_PER_METER`                          | `100`                                        | S1–S4  | 選択値 / chosen   | ステージ px と物理のメートルの比                                          |
 | `PLAYER_WIDTH`                              | `18`                                         | S1–S4  | 選択値 / chosen   | 胴体コライダの幅 px                                                       |
 | `PLAYER_HEIGHT`                             | `44`                                         | S1–S4  | 選択値 / chosen   | 胴体の高さ px                                                             |
 | `BODY_TO_TIP_PX`                            | `46`                                         | S1–S4  | 選択値 / chosen   | 自然長での胴体中心と先端中心の距離 px                                     |
@@ -42,12 +42,13 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 | `STICK_MASS_KG`                             | `0.15`                                       | S1–S4  | 選択値 / chosen   | スティックの質量 kg                                                       |
 | `BODY_FRICTION`                             | `0.45`                                       | S1–S4  | 選択値 / chosen   | 胴体の摩擦                                                                |
 | `TIP_FRICTION`                              | `0.05`                                       | S1–S4  | 選択値 / chosen   | 先端の摩擦                                                                |
+| `TERRAIN_FRICTION`                          | `0.5`                                        | S1–S4  | 選択値 / chosen   | 地形の摩擦（胴体・先端の摩擦との平均を使う）                              |
 | `REPORT_BODY_HEIGHT_M`                      | `1.5`                                        | S1, S4 | レポート値        | キャラクターの身長は約 1.5m                                               |
 | `REPORT_PX_PER_M`                           | `44 / 1.5 ≈ 29.333`                          | S1, S4 | 選択値 / chosen   | `PLAYER_HEIGHT` 44px を 1.5m へ対応させた換算                             |
 | `REPORT_GRAVITY_M_PER_SEC2`                 | `2 × 57 / 1.7² ≈ 39.446`                     | S1, S4 | レポート数式      | 57m 落下に約 1.7 秒から求める基本重力 m/s²                                |
 | `JUMP_RHYTHM_GRAVITY_SCALE`                 | `0.75`                                       | S1     | 選択値 / chosen   | テンポ調整の重力倍率                                                      |
 | `GRAVITY_PX_PER_SEC2`                       | `≈ 867.820`                                  | S1, S4 | レポート数式      | `REPORT_GRAVITY_M_PER_SEC2 * REPORT_PX_PER_M * JUMP_RHYTHM_GRAVITY_SCALE` |
-| `GRAVITY_M_PER_SEC2`                        | `≈ 8.678`                                    | S1, S4 | レポート数式      | Rapier 用 m/s²（`GRAVITY_PX_PER_SEC2 / PIXELS_PER_METER`）                |
+| `GRAVITY_M_PER_SEC2`                        | `≈ 8.678`                                    | S1, S4 | レポート数式      | 物理用 m/s²（`GRAVITY_PX_PER_SEC2 / PIXELS_PER_METER`）                   |
 | `LAUNCH_STICK_WEIGHT`                       | `0.8125`                                     | S1     | レポート数式      | `v_out = 0.8125 d + 0.1875 n` の機体軸重み                                |
 | `LAUNCH_NORMAL_WEIGHT`                      | `0.1875`                                     | S1     | レポート数式      | `v_out = 0.8125 d + 0.1875 n` の接触面法線重み                            |
 | `AIR_DRAG_X_PER_SEC`                        | `0.4`                                        | S1, S4 | Lite-C 2026-12-16 | 空中の X 方向線形抵抗係数                                                 |
@@ -111,7 +112,7 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 ## 実装メモ
 
 - 経路は `/pogo`。見た目は DOM と SVG、キャラクターは `static/pogo/pogo-model.glb` を `/pogo` のマウント時に遅延取得して描く 3D WebGL キャンバス（火花の背面に透過合成）と DOM フォールバックの二段構えとする。`MODEL_YAW_RAD = 0` によりペンギンはカメラ正面を向き、接地圧縮時は `UpperRig` と `PogoSpring` だけを軸方向に縮めて先端位置を動かさない。
-- 物理は Rapier 2D（`@dimforge/rapier2d` 0.21.0）。120Hz 固定ステップあたり `PHYSICS_SUBSTEPS = 2`（240Hz 相当のサブステップ）で進め、高落下速度でもジョイント最小長と胴体クリアランスを保つ。
+- 物理は Blood 製の専用エンジン（`src/lib/pogo/physics/blood/pogo.blood`）。胴体のカプセル、先端の球、それをつなぐばね付きの棒、線分の地形だけを扱う。`.blood` を変えたら `pnpm pogo:wasm` で `pogo.wasm` を作り直す。120Hz 固定ステップあたり `PHYSICS_SUBSTEPS = 2`（240Hz 相当のサブステップ）で進め、高落下速度でもジョイント最小長と胴体クリアランスを保つ。
 - `?tune=1` または `?debug=1` でチューニングパネル（`pogo-tune-gate.svelte` / `pogo-tune.svelte`）が開き、`tune.ts` の `POGO_TUNE_FIELDS` に基づいてライブ調整とリセットが行える。
 
 ## スコープ外

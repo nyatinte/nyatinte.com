@@ -9,7 +9,7 @@ import {
   REPORT_PX_PER_M,
 } from "./constants";
 import type { Point2D } from "./coords";
-import { loadRapier } from "./rapier-load";
+import { loadPhysics } from "./physics-load";
 import { createPogoSimulation } from "./simulate";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 
@@ -57,7 +57,7 @@ function dragFallTimeSec(dropPx: number): number {
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("S1-S4 定理数契約", () => {

@@ -28,12 +28,12 @@ import {
   degToRad,
   metersToPx,
   pxToMeters,
-  rapierVelocityToStage,
-  stageAngleToRapier,
+  physicsVelocityToStage,
+  stageAngleToPhysics,
 } from "./coords";
 import { resolveContacts, triggerPlantedLeanBonk } from "./contact";
 import { computeLaunchDirection, computeLaunchSpeedPxPerSec } from "./launch";
-import type { PogoWorld } from "./rapier-world";
+import type { PogoWorld } from "./pogo-world";
 import { shouldCountFall, type RespawnReason } from "./respawn";
 import {
   alignGroundedAngle,
@@ -162,7 +162,7 @@ export function stepPogo(
   const locked = applyStickLock(
     state.appliedAngularDegPerSec,
     inputDir,
-    rapierVelocityToStage(torsoVelocity),
+    physicsVelocityToStage(torsoVelocity),
     wallNormals,
   );
   if (inputDir !== 0 || locked.angularDegPerSec === 0) {
@@ -250,13 +250,13 @@ export function stepPogo(
     }
     const prevAlignDeg = state.groundNormal
       ? alignmentDegrees(
-          stageAngleToRapier(preStepAngleRad),
+          stageAngleToPhysics(preStepAngleRad),
           state.groundNormal,
         )
       : 0;
     const proposedAlignDeg = state.groundNormal
       ? alignmentDegrees(
-          stageAngleToRapier(proposedAngleRad),
+          stageAngleToPhysics(proposedAngleRad),
           state.groundNormal,
         )
       : 0;

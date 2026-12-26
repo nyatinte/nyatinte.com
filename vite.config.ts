@@ -7,7 +7,6 @@ import type { Plugin } from "vite";
 import type { OxlintConfig } from "vite-plus/lint";
 import nkzw from "@nkzw/oxlint-config/vite-plus";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
-import { fileURLToPath } from "node:url";
 import { isMainThread } from "node:worker_threads";
 import { defineConfig } from "vite-plus";
 import { transformArticleDirectives } from "./src/lib/log/article-directives";
@@ -269,20 +268,6 @@ export default defineConfig(async ({ command, mode }) => ({
             },
           }),
         ],
-  resolve: {
-    alias:
-      mode === "test"
-        ? {
-            "@dimforge/rapier2d": fileURLToPath(
-              new URL(
-                "./node_modules/@dimforge/rapier2d/rapier.js",
-                import.meta.url,
-              ),
-            ),
-          }
-        : undefined,
-  },
-  ssr: mode === "test" ? { noExternal: ["@dimforge/rapier2d"] } : undefined,
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],

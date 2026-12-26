@@ -13,13 +13,13 @@ import { stepPogo } from "./cycle";
 import {
   degToRad,
   pxToMeters,
-  rapierVelocityToStage,
-  stageAngleToRapier,
-  stagePointToRapier,
+  physicsVelocityToStage,
+  stageAngleToPhysics,
+  stagePointToPhysics,
   type Point2D,
 } from "./coords";
-import { loadRapier, type RapierApi } from "./rapier-load";
-import { createPogoWorld, type PogoWorld } from "./rapier-world";
+import { loadPhysics } from "./physics-load";
+import { createPogoWorld, type PogoWorld } from "./pogo-world";
 import { createSimulationState, type SimulationState } from "./simulate-state";
 import type { PogoInputState, PogoSimulationConfig } from "./simulate-types";
 import { defaultTunables } from "./tune";
@@ -29,7 +29,7 @@ const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 4000, maxY: 3500, minX: -4000, minY: -4000 };
 const MIN_NORMAL_PX_PER_SEC = BONK_MIN_NORMAL_SPEED * PIXELS_PER_METER;
 
-let api: RapierApi;
+let api: WebAssembly.Module;
 
 function wallConfig(
   wallX: number,
@@ -58,7 +58,7 @@ function wallConfig(
   };
 }
 
-function rapierVelocityFromStage(
+function physicsVelocityFromStage(
   xPxPerSec: number,
   yPxPerSec: number,
 ): Point2D {
@@ -81,19 +81,19 @@ async function stepWallBonk(
   state.boostState = { accumulatedDeg: 300, ready: true };
   state.impactSpeedPxPerSec = 500;
   rig.setKinematics(
-    rapierVelocityFromStage(incomingStageVelocity.x, incomingStageVelocity.y),
+    physicsVelocityFromStage(incomingStageVelocity.x, incomingStageVelocity.y),
     0,
   );
   stepPogo(rig, config, state, NONE, defaultTunables());
   return {
     rig,
     state,
-    velocityAfter: rapierVelocityToStage(rig.stickBody.linvel()),
+    velocityAfter: physicsVelocityToStage(rig.stickBody.linvel()),
   };
 }
 
 beforeAll(async () => {
-  api = await loadRapier();
+  api = await loadPhysics();
 });
 
 describe("S2 ボンクの反射", () => {
@@ -147,11 +147,11 @@ describe("S2 ボンクの反射", () => {
     const config = wallConfig(204);
     const rig = createPogoWorld(api, config);
     const state = createSimulationState();
-    rig.torsoBody.setLinvel(rapierVelocityFromStage(700, 200), true);
-    rig.stickBody.setLinvel(rapierVelocityFromStage(-100, -100), true);
+    rig.torsoBody.setLinvel(physicsVelocityFromStage(700, 200), true);
+    rig.stickBody.setLinvel(physicsVelocityFromStage(-100, -100), true);
     try {
       stepPogo(rig, config, state, NONE, defaultTunables());
-      const velocityAfter = rapierVelocityToStage(rig.stickBody.linvel());
+      const velocityAfter = physicsVelocityToStage(rig.stickBody.linvel());
       expect(state.ouchFlashRemainingMs).toBeGreaterThan(0);
       expect(velocityAfter.x).toBeCloseTo(-700 * BONK_BOUNCE_RESTITUTION, 2);
       expect(velocityAfter.y).toBeCloseTo(0, 2);
@@ -179,21 +179,21 @@ describe("S2 ボンクの反射", () => {
     const rig = createPogoWorld(api, config);
     const state = createSimulationState();
     const angleRad = degToRad(110);
-    const rapierAngle = stageAngleToRapier(angleRad);
+    const physicsAngle = stageAngleToPhysics(angleRad);
     const tipStage = { x: 200, y: floorY - 30 };
-    const tip = stagePointToRapier(tipStage);
+    const tip = stagePointToPhysics(tipStage);
     const lengthM = pxToMeters(BODY_TO_TIP_PX);
     rig.stickBody.setTranslation(tip, true);
-    rig.stickBody.setRotation(rapierAngle, true);
+    rig.stickBody.setRotation(physicsAngle, true);
     rig.torsoBody.setTranslation(
       {
-        x: tip.x - Math.sin(rapierAngle) * lengthM,
-        y: tip.y + Math.cos(rapierAngle) * lengthM,
+        x: tip.x - Math.sin(physicsAngle) * lengthM,
+        y: tip.y + Math.cos(physicsAngle) * lengthM,
       },
       true,
     );
-    rig.torsoBody.setRotation(rapierAngle, true);
-    rig.setKinematics(rapierVelocityFromStage(1000, 200), 0);
+    rig.torsoBody.setRotation(physicsAngle, true);
+    rig.setKinematics(physicsVelocityFromStage(1000, 200), 0);
     try {
       let bonked = false;
       for (let step = 0; step < 30; step += 1) {
@@ -204,7 +204,7 @@ describe("S2 ボンクの反射", () => {
         }
       }
       expect(bonked).toBe(true);
-      const velocityAtBonk = rapierVelocityToStage(rig.torsoBody.linvel());
+      const velocityAtBonk = physicsVelocityToStage(rig.torsoBody.linvel());
       expect(Math.abs(velocityAtBonk.x)).toBeLessThan(0.1);
       expect(velocityAtBonk.y).toBeLessThanOrEqual(
         -(MIN_NORMAL_PX_PER_SEC - 1e-2),
@@ -212,8 +212,8 @@ describe("S2 ボンクの反射", () => {
       const xAtBonk = rig.torsoPose().x;
       for (let frame = 0; frame < 15; frame += 1) {
         stepPogo(rig, config, state, NONE, defaultTunables());
-        const torsoVel = rapierVelocityToStage(rig.torsoBody.linvel());
-        const stickVel = rapierVelocityToStage(rig.stickBody.linvel());
+        const torsoVel = physicsVelocityToStage(rig.torsoBody.linvel());
+        const stickVel = physicsVelocityToStage(rig.stickBody.linvel());
         const comVx =
           (TORSO_MASS_KG * torsoVel.x + STICK_MASS_KG * stickVel.x) /
           (TORSO_MASS_KG + STICK_MASS_KG);

@@ -10,7 +10,7 @@ import {
 } from "./constants";
 import type { Point2D } from "./coords";
 import { apexSpeedPxPerSec } from "./launch";
-import { loadRapier } from "./rapier-load";
+import { loadPhysics } from "./physics-load";
 import { createPogoSimulation } from "./simulate";
 import type {
   PogoInputState,
@@ -112,7 +112,7 @@ function expectedCycleMs(apexPx: number): number {
 }
 
 beforeAll(async () => {
-  await loadRapier();
+  await loadPhysics();
 });
 
 describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
