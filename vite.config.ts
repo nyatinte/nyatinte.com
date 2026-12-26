@@ -1,4 +1,4 @@
-import adapter from "@sveltejs/adapter-cloudflare";
+import type { Adapter } from "@sveltejs/kit";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { varlockVitePlugin } from "@varlock/vite-integration";
@@ -8,6 +8,7 @@ import type { OxlintConfig } from "vite-plus/lint";
 import nkzw from "@nkzw/oxlint-config/vite-plus";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
+import { isMainThread } from "node:worker_threads";
 import { defineConfig } from "vite-plus";
 import { transformArticleDirectives } from "./src/lib/log/article-directives";
 import {
@@ -22,6 +23,21 @@ import {
 } from "./src/lib/slides/parser";
 
 const pathSeparatorPattern = /[/\\]/;
+// SvelteKit re-evaluates this config in its analyse and prerender workers, which
+// only read `adapter.supports` and the optional `adapter.emulate`, which
+// adapter-cloudflare does not define. Skipping Wrangler makes the build faster.
+async function createAdapter(): Promise<Adapter> {
+  if (!isMainThread && process.env.SVELTEKIT_FORK === "true") {
+    return {
+      adapt() {},
+      name: "@sveltejs/adapter-cloudflare",
+      supports: { instrumentation: () => true, read: () => true },
+    };
+  }
+  const { default: adapter } = await import("@sveltejs/adapter-cloudflare");
+  return adapter();
+}
+
 const slideSourcePattern = /src\/content\/slides\//u;
 
 function zbSearchDevMiddleware(): Plugin {
@@ -156,7 +172,7 @@ const lint = {
   },
 } satisfies OxlintConfig;
 
-export default defineConfig(({ command, mode }) => ({
+export default defineConfig(async ({ command, mode }) => ({
   build: {
     rollupOptions: {
       treeshake: {
@@ -227,7 +243,7 @@ export default defineConfig(({ command, mode }) => ({
           }),
           slideDecorations(),
           sveltekit({
-            adapter: adapter(),
+            adapter: await createAdapter(),
             compilerOptions: {
               runes: ({ filename }) =>
                 filename.split(pathSeparatorPattern).includes("node_modules")
