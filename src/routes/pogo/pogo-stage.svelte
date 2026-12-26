@@ -33,7 +33,7 @@
     <path class="pogo-terrain" {d} data-terrain />
   {/each}
 
-  {#each debugPolygons as polygon, index (index)}
+  {#each debugPolygons as polygon (polygon)}
     <polygon
       class="pogo-debug-terrain"
       points={polygon.map((point) => `${point.x},${point.y}`).join(" ")}

@@ -11,7 +11,11 @@
   const message = $derived(result?.text === text ? result.message : "");
   const currentIcon = $derived(message === copyFeedback.success ? check : icon);
   const currentLabel = $derived(message || label);
-  const labels = $derived([label, copyFeedback.success, copyFeedback.failure]);
+  const labels = $derived([
+    { key: "idle", text: label },
+    { key: "success", text: copyFeedback.success },
+    { key: "failure", text: copyFeedback.failure },
+  ]);
 
   $effect(() => {
     if (result && result.text !== text) {
@@ -48,11 +52,12 @@
     style:mask-image={`url("${currentIcon}")`}
   ></span>
   <span class="share-action-labels">
-    {#each labels as candidate}
+    {#each labels as candidate (candidate.key)}
       <span
-        aria-hidden={candidate === currentLabel ? undefined : "true"}
+        aria-hidden={candidate.text === currentLabel ? undefined : "true"}
         class="share-action-label"
-        class:is-current={candidate === currentLabel}>{candidate}</span
+        class:is-current={candidate.text === currentLabel}
+        >{candidate.text}</span
       >
     {/each}
   </span>
