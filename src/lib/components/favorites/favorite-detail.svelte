@@ -60,6 +60,7 @@
       <li>
         <a
           class:link-card={Boolean(link.thumbnail)}
+          data-sveltekit-reload={external ? undefined : true}
           href={link.href}
           rel={external ? "noopener noreferrer" : undefined}
           target={external ? "_blank" : undefined}

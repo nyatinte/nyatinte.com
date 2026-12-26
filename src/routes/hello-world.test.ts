@@ -840,5 +840,5 @@ test("好きなものの Pogostuck から /pogo へ移動できる", async () =>
   const response = await fetch(new URL("/favorites/pogostuck", targetUrl));
   const body = await response.text();
   expect(response.status).toBe(200);
-  expect(body).toContain('href="/pogo"');
+  expect(body).toMatch(/<a[^>]*data-sveltekit-reload[^>]*href="\/pogo"/u);
 });
