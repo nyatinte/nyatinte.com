@@ -503,7 +503,7 @@ test("published article pages return markdown when requested", async () => {
   expect(body.startsWith("# ")).toBe(true);
 });
 
-test("markdown responses for svx articles omit svelte blocks but keep html and prose", async () => {
+test("markdown responses for articles omit svelte blocks but keep html and prose", async () => {
   const cases = [
     {
       html: ':::figure{eyebrow=BEFORE title="デスクトップ操作の側面しか見えてなかった Cua" note="Codex Computer Use でよくないか？"}',

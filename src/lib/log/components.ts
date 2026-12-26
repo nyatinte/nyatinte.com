@@ -1,14 +1,14 @@
 import type { Component } from "svelte";
 import { articleFileName } from "./file-name";
 
-const extensionPattern = /\.(md|svx)$/u;
+const extensionPattern = /\.md$/u;
 
 interface ArticleModule {
   default: Component;
 }
 
 const modules = import.meta.glob<ArticleModule>(
-  "../../content/log/*/index.{md,svx}",
+  "../../content/log/*/index.md",
   { eager: true },
 );
 

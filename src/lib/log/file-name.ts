@@ -10,9 +10,9 @@ function fileName(path: string) {
 export function articleFileName(path: string) {
   const normalized = path.replaceAll("\\", "/");
   const name = fileName(normalized);
-  if (name !== "index.md" && name !== "index.svx") {
+  if (name !== "index.md") {
     return name;
   }
   const directory = normalized.slice(0, normalized.lastIndexOf("/"));
-  return `${fileName(directory)}${name.slice("index".length)}`;
+  return `${fileName(directory)}.md`;
 }

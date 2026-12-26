@@ -12,11 +12,7 @@
   } from "../log/preview-edit";
   import CopyButton from "./copy-button.svelte";
 
-  let {
-    extension,
-    source,
-    slug,
-  }: { extension: "md" | "svx"; source: string; slug: string } = $props();
+  let { source, slug }: { source: string; slug: string } = $props();
 
   const draftSchema = z.record(z.string(), z.string());
   const storageKey = $derived(
@@ -45,7 +41,6 @@
     createArticlePatch({
       after: applyEdits(source, editedBlocks),
       before: normalizeSource(source),
-      extension,
       pr: __PREVIEW_PR__,
       sha: __PREVIEW_SHA__,
       slug,
