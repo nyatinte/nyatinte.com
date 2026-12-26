@@ -32,21 +32,15 @@ const S_TIP_CONTACTS: usize = S_CONTACTS + 1 + SLOTS * CONTACT;
 #[cfg(test)]
 const S_SIZE: usize = S_TIP_CONTACTS + 1 + SLOTS * CONTACT;
 
-#[cfg(target_arch = "wasm32")]
-fn sqrt_i(x: f64) -> f64 {
-    #[link_name = "llvm.sqrt.f64"]
-    unsafe extern "C" {
-        fn sqrt(x: f64) -> f64;
-    }
-    unsafe { sqrt(x) }
+unsafe extern "C" {
+    #[link_name = "sqrt"]
+    fn raw_sqrt(x: f64) -> f64;
 }
-#[cfg(not(target_arch = "wasm32"))]
+
 fn sqrt_i(x: f64) -> f64 {
-    unsafe extern "C" {
-        fn sqrt(x: f64) -> f64;
-    }
-    unsafe { sqrt(x) }
+    unsafe { raw_sqrt(x) }
 }
+
 const MARGIN: f64 = 0.02;
 const SLOP: f64 = 0.005;
 const MAX_SWEEP: f64 = 1024.0;
@@ -651,15 +645,8 @@ mod trig_accuracy {
                 max_s = max_s.max((s - x.sin()).abs());
                 max_c = max_c.max((c - x.cos()).abs());
             }
-            println!("range {range}: max err sin {max_s:e} cos {max_c:e}");
+            assert!(max_s < 1e-12, "sin {range}: {max_s:e}");
+            assert!(max_c < 1e-12, "cos {range}: {max_c:e}");
         }
-    }
-}
-#[cfg(test)]
-mod dbg_t {
-    use super::sin_cos;
-    #[test]
-    fn dbg() {
-        for x in [0.1f64, 0.5, 0.78, 0.79, 1.0, 2.0, 3.0, -0.8, 1000.0] { let (s,c)=sin_cos(x); println!("x={x} s={s:.17} ref={:.17} err={:e} c={c:.17} refc={:.17} errc={:e}", x.sin(), (s-x.sin()).abs(), x.cos(), (c-x.cos()).abs()); }
     }
 }

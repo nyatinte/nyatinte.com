@@ -11,6 +11,7 @@ test("pogo.wasm and its Rust source match the recorded hash", () => {
   for (const file of [
     "rust/Cargo.toml",
     "rust/Cargo.lock",
+    "rust/.cargo/config.toml",
     "rust/src/lib.rs",
     "pogo.wasm",
   ]) {
