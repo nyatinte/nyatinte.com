@@ -6,13 +6,13 @@ import { loadPhysics } from "./physics-load";
 
 const directory = "src/lib/pogo/physics";
 
-test("pogo.wasm is built from the committed Blood source", () => {
+test("pogo.wasm and its Blood source match the recorded hash", () => {
   const hash = createHash("sha256");
-  for (const file of ["package.blood", "pogo.blood"]) {
-    hash.update(readFileSync(`${directory}/blood/${file}`));
+  for (const file of ["blood/package.blood", "blood/pogo.blood", "pogo.wasm"]) {
+    hash.update(readFileSync(`${directory}/${file}`));
   }
   expect(
-    readFileSync(`${directory}/pogo.wasm.source-sha256`, "utf8").trim(),
+    readFileSync(`${directory}/pogo.wasm.sha256`, "utf8").trim(),
     "run pnpm pogo:wasm",
   ).toBe(hash.digest("hex"));
 });

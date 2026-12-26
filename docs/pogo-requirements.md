@@ -87,7 +87,6 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 | `SPRING_CHARGE_DAMPING`                     | `36`                                         | S1     | 選択値 / chosen   | 接地圧縮フェーズの減衰                                                    |
 | `SPRING_LAUNCH_STIFFNESS`                   | `60`                                         | S1     | 選択値 / chosen   | 離陸時のばね剛性                                                          |
 | `SPRING_LAUNCH_DAMPING`                     | `6`                                          | S1     | 選択値 / chosen   | 離陸時の減衰                                                              |
-| `SPRING_MOTOR_MAX_FORCE`                    | `20000`                                      | S1     | 選択値 / chosen   | ジョイントモーターの最大力                                                |
 | `UNCHARGED_COMPRESSION_PX`                  | `14`                                         | S1     | 選択値 / chosen   | 無チャージ時の圧縮 px                                                     |
 | `CHARGED_COMPRESSION_PX`                    | `18`                                         | S1     | 選択値 / chosen   | チャージ時の圧縮 px                                                       |
 | `BOOST_COMPRESSION_PX`                      | `22`                                         | S1, S4 | 選択値 / chosen   | ブースト時の圧縮 px                                                       |

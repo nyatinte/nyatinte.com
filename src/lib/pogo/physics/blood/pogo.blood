@@ -36,7 +36,9 @@ const S_SIZE: u64 = S_TIP_CONTACTS + 1 + SLOTS * CONTACT
 
 const MARGIN: f64 = 0.02
 const SLOP: f64 = 0.005
+const MAX_SWEEP: f64 = 1024.0
 const MAX_DEPTH: f64 = 0.01
+// Rapier 0.21 integrates free fall in sub-steps, so a step drops slightly less than `v * dt`.
 const SAG: f64 = 0.375
 const ITERATIONS: u64 = 24
 
@@ -50,10 +52,8 @@ priv fn clamp(x: f64, lo: f64, hi: f64) -> f64 { if x < lo { lo } else if x > hi
 priv fn low(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
 priv fn high(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
 
-/// Up along the stick, from tip to torso.
 priv fn up(angle: f64) -> V2 { V2 { x: 0.0 - std.f64.sin(angle), y: std.f64.cos(angle) } }
 
-/// Surface gap, outward normal and contact point of a sphere against a segment.
 @derive(Copy)
 priv struct Hit { gap: f64, n: V2, p: V2 }
 
@@ -76,7 +76,6 @@ priv fn seg(t: [f64], i: u64) -> (V2, V2) { (V2 { x: t[i], y: t[i + 1] }, V2 { x
 
 priv fn cross(a: V2, b: V2) -> f64 { a.x * b.y - a.y * b.x }
 
-/// Shortest way out for a capsule whose core crosses the segment.
 priv fn pierced(c: V2, u: V2, half: f64, r: f64, a: V2, b: V2) -> Option<Hit> {
     let e = sub(b, a)
     let det = cross(u, e)
@@ -93,12 +92,8 @@ priv fn pierced(c: V2, u: V2, half: f64, r: f64, a: V2, b: V2) -> Option<Hit> {
     if below <= above { .Some(Hit { gap: 0.0 - r - below, n, p }) } else { .Some(Hit { gap: 0.0 - r - above, n: V2 { x: 0.0 - n.x, y: 0.0 - n.y }, p }) }
 }
 
-/// Deepest point of a capsule against a segment, plus how many of its ends touch within `margin`.
-@derive(Copy)
-priv struct Touch { hit: Hit, both: bool }
-
-priv fn capsule(c: V2, u: V2, half: f64, r: f64, a: V2, b: V2, margin: f64) -> Touch {
-    if pierced(c, u, half, r, a, b) is .Some(h) { return Touch { hit: h, both: false } }
+priv fn capsule(c: V2, u: V2, half: f64, r: f64, a: V2, b: V2, margin: f64) -> Hit {
+    if pierced(c, u, half, r, a, b) is .Some(h) { return h }
     let top = along(c, u, half)
     let bottom = along(c, u, 0.0 - half)
     let h1 = sphere(top, r, a, b, sub(c, top))
@@ -107,7 +102,7 @@ priv fn capsule(c: V2, u: V2, half: f64, r: f64, a: V2, b: V2, margin: f64) -> T
     let both = h1.gap <= margin && h2.gap <= margin && dot(h1.n, h2.n) > 0.99
     if both {
         best.p = V2 { x: (h1.p.x + h2.p.x) / 2.0, y: (h1.p.y + h2.p.y) / 2.0 }
-        return Touch { hit: best, both }
+        return best
     }
     for k in 0u64..2 {
         let q = if k == 0 { a } else { b }
@@ -119,27 +114,26 @@ priv fn capsule(c: V2, u: V2, half: f64, r: f64, a: V2, b: V2, margin: f64) -> T
             if len - r < best.gap && len > 1e-9 { best = Hit { gap: len - r, n: V2 { x: d.x / len, y: d.y / len }, p: q } }
         }
     }
-    Touch { hit: best, both: false }
+    best
 }
 
 priv fn near(c: V2, reach: f64, a: V2, b: V2) -> bool {
     low(a.x, b.x) <= c.x + reach && high(a.x, b.x) >= c.x - reach && low(a.y, b.y) <= c.y + reach && high(a.y, b.y) >= c.y - reach
 }
 
-/// Smallest gap between the posed figure and the terrain.
 priv fn clearance(s: [f64], t: [f64], torso: V2, tip: V2, u: V2, reach: f64) -> f64 {
     let best = reach
     let i: u64 = 0
     while i < t.len() {
         let e = seg(t, i)
-        if near(torso, s[S_HALF] + s[S_RADIUS] + reach, e.0, e.1) { best = low(best, capsule(torso, u, s[S_HALF], s[S_RADIUS], e.0, e.1, 0.0).hit.gap) }
+        if near(torso, s[S_HALF] + s[S_RADIUS] + reach, e.0, e.1) { best = low(best, capsule(torso, u, s[S_HALF], s[S_RADIUS], e.0, e.1, 0.0).gap) }
         if near(tip, s[S_RADIUS] + reach, e.0, e.1) { best = low(best, sphere(tip, s[S_RADIUS], e.0, e.1, u).gap) }
         i += 4
     }
     best
 }
 
-priv fn keep(mut s: [f64], at: u64, h: Hit, both: bool) {
+priv fn keep(mut s: [f64], at: u64, h: Hit) {
     let n = s[at].to_u64()
     let slot = n
     if n == SLOTS {
@@ -155,7 +149,6 @@ priv fn keep(mut s: [f64], at: u64, h: Hit, both: bool) {
     s[o + 4] = h.gap
 }
 
-/// Refills both contact lists, deepest contact first.
 priv fn collide(mut s: [f64], t: [f64]) {
     s[S_CONTACTS] = 0.0
     s[S_TIP_CONTACTS] = 0.0
@@ -168,11 +161,11 @@ priv fn collide(mut s: [f64], t: [f64]) {
         let e = seg(t, i)
         if near(torso, s[S_HALF] + r + MARGIN, e.0, e.1) {
             let c = capsule(torso, u, s[S_HALF], r, e.0, e.1, MARGIN)
-            if c.hit.gap <= MARGIN { keep(mut s, S_CONTACTS, c.hit, c.both) }
+            if c.gap <= MARGIN { keep(mut s, S_CONTACTS, c) }
         }
         if near(tip, r + MARGIN, e.0, e.1) {
             let h = sphere(tip, r, e.0, e.1, u)
-            if h.gap <= MARGIN { keep(mut s, S_TIP_CONTACTS, h, false) }
+            if h.gap <= MARGIN { keep(mut s, S_TIP_CONTACTS, h) }
         }
         i += 4
     }
@@ -187,7 +180,6 @@ priv fn collide(mut s: [f64], t: [f64]) {
     }
 }
 
-/// Applies `j` along `d` at offset `r` from a body's centre.
 priv fn push(mut s: [f64], body: u64, im: f64, ii: f64, d: V2, r: V2, j: f64) {
     s[body + VX] += d.x * j * im
     s[body + VY] += d.y * j * im
@@ -217,7 +209,6 @@ priv fn contacts(mut s: [f64], at: u64, body: u64, im: f64, ii: f64, mu: f64, dt
     }
 }
 
-/// Moment of inertia of a uniform capsule about its centre.
 priv fn capsule_inertia(m: f64, half: f64, r: f64) -> f64 {
     let pi: f64 = 3.141592653589793
     let box = 4.0 * half * r
@@ -279,7 +270,6 @@ priv fn step(mut s: [f64], t: [f64]) {
     advance(mut s, t, dt)
 }
 
-/// Moves both bodies, stopping short of terrain a fast fall would otherwise skip.
 priv fn advance(mut s: [f64], t: [f64], dt: f64) {
     let sag = if s[S_PIVOT] == 0.0 && s[S_CONTACTS] == 0.0 && s[S_TIP_CONTACTS] == 0.0 { SAG * s[S_GRAVITY] * dt * dt } else { 0.0 }
     let d1 = V2 { x: s[VX] * dt, y: s[VY] * dt - sag }
@@ -293,7 +283,7 @@ priv fn advance(mut s: [f64], t: [f64], dt: f64) {
         let start = clearance(s, t, c1, c2, up(s[A]), far + MARGIN)
         let floor = low(start, 0.0) - SLOP
         if start < far {
-            let parts = std.f64.floor(far / (s[S_RADIUS] / 4.0)) + 1.0
+            let parts = low(std.f64.floor(far / (s[S_RADIUS] / 4.0)) + 1.0, MAX_SWEEP)
             let k: f64 = 1.0
             while k <= parts {
                 if clearance(s, t, along(c1, d1, k / parts), along(c2, d2, k / parts), up(s[A] + turn * k / parts), MARGIN) < floor {
@@ -319,7 +309,6 @@ priv fn advance(mut s: [f64], t: [f64], dt: f64) {
     settle(mut s, t)
 }
 
-/// Removes joint drift and part of any penetration.
 priv fn settle(mut s: [f64], t: [f64]) {
     let u = up(s[A])
     if s[S_PIVOT] != 0.0 { s[TIP + X] = s[S_PIVOT_X]; s[TIP + Y] = s[S_PIVOT_Y] }
@@ -346,7 +335,6 @@ priv fn settle(mut s: [f64], t: [f64]) {
     }
 }
 
-/// How much of a tip move fits before it digs in; the torso takes the rest of the correction.
 priv fn tip_room(s: [f64], t: [f64], d: V2) -> f64 {
     let tip = V2 { x: s[TIP + X], y: s[TIP + Y] }
     let k: f64 = 0.0
@@ -385,7 +373,7 @@ priv fn deepest(s: [f64], t: [f64]) -> Hit {
     while i < t.len() {
         let e = seg(t, i)
         if near(torso, s[S_HALF] + r, e.0, e.1) {
-            let h = capsule(torso, u, s[S_HALF], r, e.0, e.1, 0.0).hit
+            let h = capsule(torso, u, s[S_HALF], r, e.0, e.1, 0.0)
             if h.gap < best.gap { best = h }
         }
         if near(tip, r, e.0, e.1) {
@@ -400,7 +388,6 @@ priv fn deepest(s: [f64], t: [f64]) -> Hit {
 @export("pogo_step")
 pub fn step_ffi(mut s: [f64], t: [f64]) { step(mut s, t) }
 
-/// Whether the torso posed at `(x, y, angle)` would touch the terrain.
 @export("pogo_blocked")
 pub fn blocked_ffi(s: [f64], t: [f64], x: f64, y: f64, angle: f64) -> u32 {
     let c = V2 { x, y }
@@ -408,7 +395,7 @@ pub fn blocked_ffi(s: [f64], t: [f64], x: f64, y: f64, angle: f64) -> u32 {
     let i: u64 = 0
     while i < t.len() {
         let e = seg(t, i)
-        if near(c, s[S_HALF] + s[S_RADIUS] + MARGIN, e.0, e.1) && capsule(c, u, s[S_HALF], s[S_RADIUS], e.0, e.1, MARGIN).hit.gap <= MARGIN { return 1 }
+        if near(c, s[S_HALF] + s[S_RADIUS] + MARGIN, e.0, e.1) && capsule(c, u, s[S_HALF], s[S_RADIUS], e.0, e.1, MARGIN).gap <= MARGIN { return 1 }
         i += 4
     }
     0
@@ -461,6 +448,17 @@ test "a tilted, spinning crash never buries the tip" {
                 assert s[TIP + Y] > 0.035
             }
         }
+    }
+}
+
+test "an absurd speed still finishes the step" {
+    let ground: [f64; 4] = [0.0 - 5.0, 0.0, 5.0, 0.0]
+    for v in [1e12f64, 0.0 - 1e12] {
+        let s = rig(0.04)
+        s[VY] = v
+        s[TIP + VY] = v
+        step(mut s, ground)
+        assert std.f64.abs(s[TIP + Y]) < 1e11
     }
 }
 
