@@ -115,7 +115,7 @@ test("articles must be Markdown files", () => {
   mkdirSync(join(directory, "my-post"));
   writeFileSync(join(directory, "my-post", "index.svx"), valid);
   expect(() => loadArticlesFromDirectory(directory)).toThrow(
-    "my-post: missing index.md",
+    "my-post: rename index.svx to index.md",
   );
 });
 

@@ -23,7 +23,11 @@ export function loadArticlesFromDirectory(directory: string) {
     if (!entry.isDirectory()) {
       throw new Error(`Expected an article directory: ${entry.name}`);
     }
-    if (!readdirSync(join(directory, entry.name)).includes("index.md")) {
+    const files = readdirSync(join(directory, entry.name));
+    if (files.includes("index.svx")) {
+      throw new Error(`${entry.name}: rename index.svx to index.md`);
+    }
+    if (!files.includes("index.md")) {
       throw new Error(`${entry.name}: missing index.md`);
     }
     sources[`${entry.name}/index.md`] = readFileSync(
