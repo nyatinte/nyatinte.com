@@ -120,7 +120,18 @@ test("excerpts mark Latin terms only at the start of a word", () => {
 });
 
 test("results match a brute-force scan, including order and the top 10 cut", () => {
-  const syllables = ["検", "索", "ab", "a", "b ", "エン", "ジン", "x", "。"];
+  const syllables = [
+    "検",
+    "索",
+    "ab",
+    "a",
+    "b ",
+    "エン",
+    "ジン",
+    "x",
+    "。",
+    "ああ",
+  ];
   let seed = 1;
   const pick = () => {
     seed = (seed * 48_271) % 2_147_483_647;
@@ -143,6 +154,8 @@ test("results match a brute-force scan, including order and the top 10 cut", () 
     "検索 ab",
     "aba x",
     "索検索",
+    "ああ",
+    "あああ",
   ];
   for (const query of queries) {
     const terms = query.split(" ");
@@ -172,10 +185,24 @@ test("results match a brute-force scan, including order and the top 10 cut", () 
   }
 });
 
+test("the index fits documents with mostly unique characters", () => {
+  const documents = Array.from({ length: 200 }, (_, id) => ({
+    content: String.fromCodePoint(
+      ...Array.from({ length: 100 }, (__, i) => 0x4e_00 + id * 100 + i),
+    ),
+    description: "",
+    id,
+    title: "",
+  }));
+  const engine = createSearchEngine(module, documents);
+  expect(engine(documents[7]?.content.slice(0, 5) ?? "")[0]?.id).toBe(7);
+});
+
 test("empty, oversized, and malformed queries do not break the engine", () => {
   expect(search("")).toEqual([]);
   expect(search(" \n\t ")).toEqual([]);
   expect(search("あ".repeat(5000))).toEqual([]);
+  expect(search(`${"a".repeat(1024)}b`)).toEqual([]);
   expect(search("\uD800")).toEqual([]);
   expect(slugs("ｃｕａ")).toEqual(["cua-computer-use"]);
 });
