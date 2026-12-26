@@ -87,7 +87,6 @@ test("creates a git-apply-able patch with preview headers", () => {
   const patch = createArticlePatch({
     after,
     before: source,
-    extension: "svx",
     pr: "123",
     sha: "abcdef1234567890",
     slug: "sample",
@@ -97,8 +96,8 @@ test("creates a git-apply-able patch with preview headers", () => {
     throw new Error("patch was not created");
   }
   expect(patch.startsWith("# PR #123 @ abcdef1\n--- a/")).toBe(true);
-  expect(patch).toContain("--- a/src/content/log/sample/index.svx");
-  expect(patch).toContain("+++ b/src/content/log/sample/index.svx");
+  expect(patch).toContain("--- a/src/content/log/sample/index.md");
+  expect(patch).toContain("+++ b/src/content/log/sample/index.md");
   expect(patch).not.toContain("\n===");
   expect(patch).not.toMatch(/^(?:---|\+\+\+) .*\t$/mu);
   expect(applyPatch(source, patch)).toBe(after);
@@ -109,7 +108,6 @@ test("omits an unchanged patch and missing header parts", () => {
     createArticlePatch({
       after: source,
       before: source,
-      extension: "svx",
       pr: "123",
       sha: "abcdef1",
       slug: "sample",
@@ -122,23 +120,10 @@ test("omits an unchanged patch and missing header parts", () => {
   const patch = createArticlePatch({
     after,
     before: source,
-    extension: "svx",
     pr: "7",
     slug: "sample",
   });
   expect(patch?.startsWith("# PR #7\n--- a/")).toBe(true);
-});
-
-test("targets the article file extension in the patch", () => {
-  const blocks = extractBlocks(source);
-  const paragraph = blocks.findIndex((block) => block.text === "段落。");
-  const patch = createArticlePatch({
-    after: applyEdits(source, new Map([[paragraph, "変更した段落。"]])),
-    before: source,
-    extension: "md",
-    slug: "sample",
-  });
-  expect(patch).toContain("--- a/src/content/log/sample/index.md");
 });
 
 test("maps blocks correctly for CRLF sources", () => {

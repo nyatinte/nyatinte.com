@@ -31,7 +31,6 @@ export interface ArticleBlock {
 export interface ArticlePatchInput {
   after: string;
   before: string;
-  extension: "md" | "svx";
   pr?: string;
   sha?: string;
   slug: string;
@@ -127,7 +126,6 @@ export function applyEdits(rawSource: string, edits: Map<number, string>) {
 export function createArticlePatch({
   after,
   before,
-  extension,
   pr,
   sha,
   slug,
@@ -135,7 +133,7 @@ export function createArticlePatch({
   if (before === after) {
     return null;
   }
-  const path = `src/content/log/${slug}/index.${extension}`;
+  const path = `src/content/log/${slug}/index.md`;
   const diff = createTwoFilesPatch(
     `a/${path}`,
     `b/${path}`,

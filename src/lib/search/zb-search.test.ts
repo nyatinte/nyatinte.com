@@ -88,9 +88,8 @@ test("letter-dot-letter and full-width queries match across runtimes", async () 
   ]);
 });
 
-test("the template article is searchable through frontmatter, MDX, and paths", async () => {
+test("the template article is searchable through frontmatter and paths", async () => {
   expect(await slugs("frontmatter")).toEqual(["template"]);
-  expect(await slugs("MDX")).toEqual(["template"]);
   expect(await slugs("src/content/log")).toEqual(["template"]);
 });
 

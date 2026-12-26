@@ -24,18 +24,16 @@ export function loadArticlesFromDirectory(directory: string) {
       throw new Error(`Expected an article directory: ${entry.name}`);
     }
     const files = readdirSync(join(directory, entry.name));
-    const articles = files.filter(
-      (name) => name === "index.md" || name === "index.svx",
+    if (files.includes("index.svx")) {
+      throw new Error(`${entry.name}: rename index.svx to index.md`);
+    }
+    if (!files.includes("index.md")) {
+      throw new Error(`${entry.name}: missing index.md`);
+    }
+    sources[`${entry.name}/index.md`] = readFileSync(
+      join(directory, entry.name, "index.md"),
+      "utf8",
     );
-    if (articles.length === 0) {
-      throw new Error(`${entry.name}: missing index.md or index.svx`);
-    }
-    for (const name of articles) {
-      sources[`${entry.name}/${name}`] = readFileSync(
-        join(directory, entry.name, name),
-        "utf8",
-      );
-    }
   }
   const articles = articlesFromSources(sources);
   for (const article of articles) {

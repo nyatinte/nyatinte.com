@@ -3,11 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { loadArticlesFromDirectory } from "./directory";
-import {
-  articlesFromSources,
-  parseArticleSource,
-  sortArticlesNewestFirst,
-} from "./frontmatter";
+import { parseArticleSource, sortArticlesNewestFirst } from "./frontmatter";
 
 const valid = `---
 title: 調べたこと
@@ -30,9 +26,9 @@ test("reads required frontmatter and keeps the raw source", () => {
   expect(article.body.trim()).toBe("本文");
 });
 
-test("accepts optional updated and image fields on svx files", () => {
+test("accepts optional updated and image fields", () => {
   const article = parseArticleSource(
-    "with-image.svx",
+    "with-image.md",
     `---
 title: 画像つき
 description: OGP 用のパスを持つ。
@@ -87,15 +83,6 @@ test("sorts articles newest first", () => {
   ).toEqual(["newer", "older"]);
 });
 
-test("rejects duplicate slugs", () => {
-  expect(() =>
-    articlesFromSources({
-      "same.md": valid,
-      "same.svx": valid,
-    }),
-  ).toThrow("Duplicate article slug: same");
-});
-
 test("a directory of invalid frontmatter fails validation", () => {
   const directory = mkdtempSync(join(tmpdir(), "log-"));
   mkdirSync(join(directory, "broken"));
@@ -123,13 +110,12 @@ test("article directories use their directory name as the slug", () => {
   });
 });
 
-test("rejects duplicate index files in an article directory", () => {
+test("articles must be Markdown files", () => {
   const directory = mkdtempSync(join(tmpdir(), "log-"));
   mkdirSync(join(directory, "my-post"));
-  writeFileSync(join(directory, "my-post", "index.md"), valid);
   writeFileSync(join(directory, "my-post", "index.svx"), valid);
   expect(() => loadArticlesFromDirectory(directory)).toThrow(
-    "Duplicate article slug: my-post",
+    "my-post: rename index.svx to index.md",
   );
 });
 
