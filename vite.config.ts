@@ -15,7 +15,6 @@ import {
   remarkHeadingIds,
 } from "./src/lib/log/remark-heading-ids";
 import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
-import { buildZbSearchIndex } from "./src/lib/search/zb-build";
 import {
   renderSlideDecorations,
   transformSlideMarkdown,
@@ -23,28 +22,6 @@ import {
 
 const pathSeparatorPattern = /[/\\]/;
 const slideSourcePattern = /src\/content\/slides\//u;
-
-function zbSearchDevMiddleware(): Plugin {
-  return {
-    configureServer(server) {
-      server.middlewares.use((request, response, next) => {
-        if ((request.url?.split("?")[0] ?? "") !== "/zbsearch/index.zbsb") {
-          next();
-          return;
-        }
-        try {
-          const { bytes } = buildZbSearchIndex("src/content/log");
-          response.setHeader("Content-Type", "application/octet-stream");
-          response.setHeader("Cache-Control", "no-store");
-          response.end(Buffer.from(bytes));
-        } catch (error) {
-          next(error);
-        }
-      });
-    },
-    name: "zbsearch-dev",
-  };
-}
 
 function markdownTransforms(): Plugin {
   return {
@@ -215,7 +192,6 @@ export default defineConfig(({ command, mode }) => ({
           }),
         ]
       : [
-          zbSearchDevMiddleware(),
           logFrontmatterPlugin(),
           varlockVitePlugin(),
           markdownTransforms(),

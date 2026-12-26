@@ -18,7 +18,7 @@
   },
   "type": "module",
   "scripts": {
-    "build": "wrangler types --include-main-module=false && svelte-kit sync && vp build && pnpm search:index",
+    "build": "wrangler types --include-main-module=false && svelte-kit sync && vp build",
     "build:preview": "NODE_ENV=development pnpm build",
     "check": "node --test scripts/test-parse-wrangler-version-id.mjs scripts/test-parse-preview-url.mjs && wrangler types --include-main-module=false && svelte-kit sync && pnpm run fmt:svelte:check && pnpm run lint && vp check && svelte-check --tsconfig ./tsconfig.json",
     "check:ci": "APP_ENV=test CF_SEND_TELEMETRY=false sh -c 'pnpm check && pnpm build && pnpm test:http'",
@@ -34,7 +34,7 @@
     "lint:css": "stylelint \"src/**/*.{css,svelte}\"",
     "prepare": "svelte-kit sync && vp config --no-agent --hooks",
     "preview": "varlock-wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173",
-    "search:index": "tsx scripts/build-zbsearch.ts",
+    "search:wasm": "sh scripts/build-search-wasm.sh",
     "test": "vp test --run",
     "test:http": "APP_ENV=test CF_SEND_TELEMETRY=false sh scripts/test-built-worker.sh",
     "vitals": "svelte-vitals --no-animation"
@@ -44,12 +44,10 @@
     "@fontsource/noto-sans-jp": "5.3.2",
     "@modelcontextprotocol/server": "2.4.0",
     "@tabler/icons": "^3.51.0",
-    "@zbsearch/tokenizers": "4.0.6",
     "diff": "^9.0.0",
     "jose": "6.2.18",
     "valibot": "1.5.0",
     "yaml": "2.9.1",
-    "zbsearch": "4.0.4",
     "zod": "4.6.7"
   },
   "devDependencies": {

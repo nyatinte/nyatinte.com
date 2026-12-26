@@ -25,6 +25,7 @@ pnpm dev
 | `pnpm run fmt:check` | 整形済みかを確認                                                     |
 | `pnpm build`         | SvelteKit Worker のビルド                                            |
 | `pnpm build:preview` | svelte-grab を使えるよう Svelte を開発モードでビルド                 |
+| `pnpm search:wasm`   | 検索エンジンの wasm を作り直す（Blood 0.0.22 と `wasm-ld` が必要）   |
 | `pnpm dev:worker`    | ビルド済み Worker をローカルの `:8787` で起動                        |
 | `pnpm preview`       | ビルド済み Worker を `:4173` で確認                                  |
 | `pnpm test`          | Vitest の単体・HTTP テスト                                           |
