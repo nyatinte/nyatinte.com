@@ -39,7 +39,7 @@ function markdownTransforms(): Plugin {
           return;
         }
         const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
-        if (!path.endsWith(".md") && !path.endsWith(".svx")) {
+        if (!path.endsWith(".md")) {
           return;
         }
         const normalized = path.split(pathSeparatorPattern).join("/");
@@ -196,7 +196,7 @@ export default defineConfig(({ command, mode }) => ({
           varlockVitePlugin(),
           markdownTransforms(),
           mdsvex({
-            extensions: [".md", ".svx"],
+            extensions: [".md"],
             heading_ids: { slug: headingSlug },
             highlight: false,
             parse_plugins: [remarkHeadingIds],

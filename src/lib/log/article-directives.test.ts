@@ -56,7 +56,7 @@ test("transformArticleDirectives converts flow lists and nested figure children"
 `;
   const result = transformArticleDirectives(
     source,
-    "src/content/log/example/index.svx",
+    "src/content/log/example/index.md",
   );
   expect(result).toContain("import ArticleFigure from");
   expect(result).toContain("import ArticleFlow from");
@@ -77,7 +77,7 @@ test("transformArticleDirectives converts x-post to the official embed component
 `;
   const result = transformArticleDirectives(
     source,
-    "src/content/log/example/index.svx",
+    "src/content/log/example/index.md",
   );
   expect(result).toContain(
     'import XPostCard from "../../../lib/components/x-post-card.svelte";',
@@ -92,17 +92,17 @@ test("transformArticleDirectives converts x-post to the official embed component
 
 test("transformArticleDirectives throws when x-post href is missing", () => {
   expect(() =>
-    transformArticleDirectives(":::x-post\n本文\n:::\n", "post.svx"),
-  ).toThrow("post.svx: :::x-post is missing href");
+    transformArticleDirectives(":::x-post\n本文\n:::\n", "post.md"),
+  ).toThrow("post.md: :::x-post is missing href");
 });
 
 test("transformArticleDirectives throws on an unknown x-post attribute", () => {
   expect(() =>
     transformArticleDirectives(
       ':::x-post{href="https://x.com/n/1" author=nyatinte}\n本文\n:::\n',
-      "post.svx",
+      "post.md",
     ),
-  ).toThrow("post.svx: :::x-post has an unknown attribute: author");
+  ).toThrow("post.md: :::x-post has an unknown attribute: author");
 });
 
 test("transformArticleDirectives merges imports into an existing script", () => {
@@ -116,7 +116,7 @@ test("transformArticleDirectives merges imports into an existing script", () => 
 `;
   const result = transformArticleDirectives(
     source,
-    "src/content/log/example/index.svx",
+    "src/content/log/example/index.md",
   );
   expect(result).toMatch(
     /<script>\n {2}import ArticleClosing from "..\/..\/..\/lib\/components\/article-closing\.svelte";\n {2}const ready = true;\n<\/script>/u,
@@ -161,9 +161,9 @@ test("transformArticleDirectives leaves a fenced ::: alone and does not inject i
 });
 
 test("mdsvex compiles a transformed figure into the Svelte component tag", () => {
-  const transformed = transformArticleDirectives(article, "example.svx");
+  const transformed = transformArticleDirectives(article, "example.md");
   const compiled = compile(transformed, {
-    filename: "example.svx",
+    filename: "example.md",
     highlight: false,
   });
   expect(compiled.code).toContain("<ArticleFigure");
@@ -181,8 +181,8 @@ test("mdsvex compiles directive text without an extra paragraph", () => {
 飛びつきます
 :::
 `;
-  const compiled = compile(transformArticleDirectives(source, "example.svx"), {
-    filename: "example.svx",
+  const compiled = compile(transformArticleDirectives(source, "example.md"), {
+    filename: "example.md",
     highlight: false,
   });
   expect(compiled.code).toContain(
@@ -233,7 +233,7 @@ title: 例
 `;
   const result = transformArticleDirectives(
     source,
-    "src/content/log/example/index.svx",
+    "src/content/log/example/index.md",
   );
   expect(result).toContain(
     'import LogDate from "../../../lib/components/log-date.svelte";',
@@ -269,7 +269,7 @@ first post
 `;
   const result = transformArticleDirectives(
     source,
-    "src/content/log/example/index.svx",
+    "src/content/log/example/index.md",
   );
   expect(result).toContain(
     'import ArticleTimeline from "../../../lib/components/article-timeline.svelte";',
@@ -305,9 +305,9 @@ first post
 ::::
 :::::
 `;
-  const transformed = transformArticleDirectives(source, "example.svx");
+  const transformed = transformArticleDirectives(source, "example.md");
   const compiled = compile(transformed, {
-    filename: "example.svx",
+    filename: "example.md",
     heading_ids: { slug: headingSlug },
     highlight: false,
     parse_plugins: [remarkHeadingIds],
@@ -324,24 +324,24 @@ test("transformArticleDirectives rejects unknown nested directives and attribute
   expect(() =>
     transformArticleDirectives(
       ":::::timeline\n::::unknown\n中身\n::::\n:::::\n",
-      "post.svx",
+      "post.md",
     ),
-  ).toThrow("post.svx: unknown directive :::unknown");
+  ).toThrow("post.md: unknown directive :::unknown");
   expect(() =>
     transformArticleDirectives(
       ":::::timeline{variant=compact}\n:::::\n",
-      "post.svx",
+      "post.md",
     ),
-  ).toThrow("post.svx: :::timeline has an unknown attribute: variant");
+  ).toThrow("post.md: :::timeline has an unknown attribute: variant");
   expect(() =>
     transformArticleDirectives(
       "::::timeline-item{label=x}\n中身\n::::\n",
-      "post.svx",
+      "post.md",
     ),
-  ).toThrow("post.svx: :::timeline-item has an unknown attribute: label");
+  ).toThrow("post.md: :::timeline-item has an unknown attribute: label");
   expect(() =>
-    transformArticleDirectives("::::timeline-item\n中身\n::::\n", "post.svx"),
-  ).toThrow("post.svx: :::timeline-item is missing date");
+    transformArticleDirectives("::::timeline-item\n中身\n::::\n", "post.md"),
+  ).toThrow("post.md: :::timeline-item is missing date");
 });
 
 test("extractPlainText keeps timeline headings and prose without leaking directive markers", () => {

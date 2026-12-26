@@ -68,9 +68,8 @@ test("letter-dot-letter and full-width queries match across runtimes", () => {
   expect(slugs("ＡＩ")).toEqual(["bloodlang-timeline", "stay-light-in-ai-era"]);
 });
 
-test("the template article is searchable through frontmatter, MDX, and paths", () => {
+test("the template article is searchable through frontmatter and paths", () => {
   expect(slugs("frontmatter")).toEqual(["template"]);
-  expect(slugs("MDX")).toEqual(["template"]);
   expect(slugs("src/content/log")).toEqual(["template"]);
 });
 

@@ -1,13 +1,10 @@
 import { articlesFromSources } from "./frontmatter";
 
-const rawFiles = import.meta.glob<string>(
-  "../../content/log/*/index.{md,svx}",
-  {
-    eager: true,
-    import: "default",
-    query: "?raw",
-  },
-);
+const rawFiles = import.meta.glob<string>("../../content/log/*/index.md", {
+  eager: true,
+  import: "default",
+  query: "?raw",
+});
 
 const images = import.meta.glob<string>(
   "../../content/log/*/*.{png,jpg,jpeg,webp,gif}",
