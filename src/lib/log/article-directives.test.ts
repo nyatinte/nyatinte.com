@@ -142,6 +142,12 @@ test("transformArticleDirectives throws on a leaf directive", () => {
   ).toThrow("post.md: :::figure must be a container block");
 });
 
+test("transformArticleDirectives keeps inline colons as text", () => {
+  const source =
+    "会議は 12:30 から。比率は 16:9。\n\nlocalhost:3000 と foo:figure[a]{b=c} を開く。\n";
+  expect(transformArticleDirectives(source, "post.md")).toBe(source);
+});
+
 test("transformArticleDirectives throws when a required figure title is missing", () => {
   expect(() =>
     transformArticleDirectives(":::figure\n中身\n:::\n", "post.md"),
