@@ -1,4 +1,5 @@
 node_modules/
+.pnpm/
 src/lib/pogo/physics/rust/target/
 
 dist/

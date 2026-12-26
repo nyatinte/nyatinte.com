@@ -9,3 +9,6 @@ catalog:
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
+
+cargo:
+  enabled: true
