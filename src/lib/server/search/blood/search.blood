@@ -110,7 +110,7 @@ pub fn build(corpus: [u8]) -> std.bytes.Bytes {
     let head = HEAD + spans.len() * 4
     let o_at = head + nterms * 8
     let p_at = o_at + (nterms + 1) * 4
-    for o in order { nposts = (nposts + 7) & 0xFFFFFFF8; next[o.1.to_u64()] = nposts; nposts += g.df[o.1.to_u64()] }
+    for o in order { next[o.1.to_u64()] = nposts; nposts += g.df[o.1.to_u64()] }
     let m_at = p_at + nposts.to_u64() * 4
     let out = std.bytes.Bytes.zeroed(m_at + (nposts.to_u64() / BLOCK + 1) * 4)
     out.put_u32_le(0, ends.len().to_u32())
@@ -180,7 +180,6 @@ priv fn list_of(ix: [u8], x: Ix, a: u64, b: u64, term: u64) -> Option<List> {
     if lo >= x.terms || rd(ix, x.t_at + lo * 8).to_u64() != a || rd(ix, x.t_at + lo * 8 + 4).to_u64() != b { return .None }
     let at = rd(ix, x.o_at + lo * 4).to_u64()
     let end = rd(ix, x.o_at + lo * 4 + 4).to_u64()
-    while end > at + 1 && rd(ix, x.p_at + (end - 1) * 4) == 0 { end -= 1 }
     .Some(List { at, end, term })
 }
 
