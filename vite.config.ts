@@ -24,7 +24,8 @@ import {
 
 const pathSeparatorPattern = /[/\\]/;
 // SvelteKit re-evaluates this config in its analyse and prerender workers, which
-// only read `adapter.supports`. Skipping Wrangler there makes the build faster.
+// only read `adapter.supports` and the optional `adapter.emulate`, which
+// adapter-cloudflare does not define. Skipping Wrangler makes the build faster.
 async function createAdapter(): Promise<Adapter> {
   if (!isMainThread && process.env.SVELTEKIT_FORK === "true") {
     return {
