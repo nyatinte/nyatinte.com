@@ -36,6 +36,7 @@ const S_SIZE: u64 = S_TIP_CONTACTS + 1 + SLOTS * CONTACT
 
 const MARGIN: f64 = 0.02
 const SLOP: f64 = 0.005
+const MAX_DEPTH: f64 = 0.01
 const SAG: f64 = 0.375
 const ITERATIONS: u64 = 24
 
@@ -229,10 +230,10 @@ priv fn step(mut s: [f64], t: [f64]) {
     let dt = s[S_DT]
     collide(mut s, t)
     let im1 = 1.0 / s[S_MASS]
-    let im2 = 1.0 / s[S_TIP_MASS]
     let ii1 = 1.0 / capsule_inertia(s[S_MASS], s[S_HALF], s[S_RADIUS])
     let ii2 = 2.0 / (s[S_TIP_MASS] * s[S_RADIUS] * s[S_RADIUS])
     let held = s[S_PIVOT] != 0.0
+    let im2 = if held { 0.0 } else { 1.0 / s[S_TIP_MASS] }
     if !held {
         s[VY] += s[S_GRAVITY] * dt
         s[TIP + VY] += s[S_GRAVITY] * dt
@@ -328,6 +329,7 @@ priv fn settle(mut s: [f64], t: [f64]) {
     let len = clamp(dot(gap, u), s[S_LEN_MIN], s[S_LEN_MAX])
     let off = V2 { x: u.x * len - gap.x, y: u.y * len - gap.y }
     let share = if s[S_PIVOT] != 0.0 { 1.0 } else { s[S_TIP_MASS] / (s[S_MASS] + s[S_TIP_MASS]) }
+    if share < 1.0 { share = 1.0 - (1.0 - share) * tip_room(s, t, V2 { x: 0.0 - off.x * (1.0 - share), y: 0.0 - off.y * (1.0 - share) }) }
     s[X] += off.x * share
     s[Y] += off.y * share
     s[TIP + X] -= off.x * (1.0 - share)
@@ -335,14 +337,64 @@ priv fn settle(mut s: [f64], t: [f64]) {
     if s[S_PIVOT] != 0.0 { return }
     for list in 0u64..2 {
         let at = if list == 0 { S_CONTACTS } else { S_TIP_CONTACTS }
-        if s[at] > 0.0 && s[at + 5] < 0.0 - SLOP {
-            let fix = (0.0 - SLOP - s[at + 5]) * 0.2
-            s[X] += s[at + 1] * fix
-            s[Y] += s[at + 2] * fix
-            s[TIP + X] += s[at + 1] * fix
-            s[TIP + Y] += s[at + 2] * fix
-        }
+        if s[at] > 0.0 && s[at + 5] < 0.0 - SLOP { shift(mut s, V2 { x: s[at + 1], y: s[at + 2] }, (0.0 - SLOP - s[at + 5]) * 0.2) }
     }
+    for _ in 0u64..4 {
+        let h = deepest(s, t)
+        if h.gap >= 0.0 - MAX_DEPTH { return }
+        shift(mut s, h.n, 0.0 - MAX_DEPTH - h.gap)
+    }
+}
+
+/// How much of a tip move fits before it digs in; the torso takes the rest of the correction.
+priv fn tip_room(s: [f64], t: [f64], d: V2) -> f64 {
+    let tip = V2 { x: s[TIP + X], y: s[TIP + Y] }
+    let k: f64 = 0.0
+    while k < 1.0 {
+        if tip_gap(s, t, along(tip, d, k + 0.125)) < 0.0 - SLOP { return k }
+        k += 0.125
+    }
+    1.0
+}
+
+priv fn tip_gap(s: [f64], t: [f64], tip: V2) -> f64 {
+    let best: f64 = 0.0
+    let i: u64 = 0
+    while i < t.len() {
+        let e = seg(t, i)
+        if near(tip, s[S_RADIUS], e.0, e.1) { best = low(best, sphere(tip, s[S_RADIUS], e.0, e.1, tip).gap) }
+        i += 4
+    }
+    best
+}
+
+priv fn shift(mut s: [f64], d: V2, by: f64) {
+    s[X] += d.x * by
+    s[Y] += d.y * by
+    s[TIP + X] += d.x * by
+    s[TIP + Y] += d.y * by
+}
+
+priv fn deepest(s: [f64], t: [f64]) -> Hit {
+    let torso = V2 { x: s[X], y: s[Y] }
+    let tip = V2 { x: s[TIP + X], y: s[TIP + Y] }
+    let u = up(s[A])
+    let r = s[S_RADIUS]
+    let best = Hit { gap: 0.0, n: u, p: tip }
+    let i: u64 = 0
+    while i < t.len() {
+        let e = seg(t, i)
+        if near(torso, s[S_HALF] + r, e.0, e.1) {
+            let h = capsule(torso, u, s[S_HALF], r, e.0, e.1, 0.0).hit
+            if h.gap < best.gap { best = h }
+        }
+        if near(tip, r, e.0, e.1) {
+            let h = sphere(tip, r, e.0, e.1, u)
+            if h.gap < best.gap { best = h }
+        }
+        i += 4
+    }
+    best
 }
 
 @export("pogo_step")
@@ -388,6 +440,28 @@ test "falls like a free body" {
     for _ in 0u64..240 { step(mut s, none) }
     assert std.f64.abs(s[VY] + 8.678) < 1e-9
     assert std.f64.abs(s[Y] - s[TIP + Y] - 0.46) < 1e-9
+}
+
+test "a tilted, spinning crash never buries the tip" {
+    let ground: [f64; 4] = [0.0 - 5.0, 0.0, 5.0, 0.0]
+    for v in [10.0f64, 40.0, 90.0] {
+        for tilt in [0.0f64 - 1.2, 0.0 - 0.6, 0.6, 1.2] {
+            let s = rig(0.8)
+            s[A] = tilt
+            s[TIP + A] = tilt
+            let u = up(tilt)
+            s[X] = u.x * 0.46
+            s[Y] = 0.8 + u.y * 0.46
+            s[VY] = 0.0 - v
+            s[TIP + VY] = 0.0 - v
+            s[W] = 0.0 - 8.7
+            s[TIP + W] = 0.0 - 8.7
+            for _ in 0u64..60 {
+                step(mut s, ground)
+                assert s[TIP + Y] > 0.035
+            }
+        }
+    }
 }
 
 test "a fast fall lands instead of tunnelling" {
