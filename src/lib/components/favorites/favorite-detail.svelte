@@ -60,7 +60,7 @@
       <li>
         <a
           class:link-card={Boolean(link.thumbnail)}
-          data-sveltekit-reload={external ? undefined : true}
+          data-sveltekit-reload={link.href === "/pogo" ? true : undefined}
           href={link.href}
           rel={external ? "noopener noreferrer" : undefined}
           target={external ? "_blank" : undefined}
