@@ -21,7 +21,7 @@
 - OGP は、frontmatter の `image` がなければ `src/routes/og.png` を共通画像に使う。記事のメタデータは公開ページから生成する。記事ごとの画像を画像生成 AI で作り、プロンプトをスキルにして記事を置く作業に組み込む方針は [docs/adr/0001-ogp-image-generation.md](docs/adr/0001-ogp-image-generation.md) に書く。費用がかかるため、今は実装しない。
 - `wrangler.jsonc` を Worker 設定と型生成の正本とする。本番デプロイは Varlock Wrangler で既存の変数とシークレットを保持する。
 - ホームとほかのページの間、ログ一覧と記事の間（どちらの向きも）の移動では、ルートレイアウトの `onNavigate` が `document.startViewTransition` を呼ぶ。API がないときと `prefers-reduced-motion: reduce` のときは呼ばない。`/log` 以下のドキュメント間遷移はログレイアウトの `@view-transition` で有効にする。これも `prefers-reduced-motion: no-preference` のときだけで、一覧と記事の間以外の移動はガードでスキップする。`::view-transition` の CSS はルートレイアウトにまとめる。
-- `/pogo` の物理エンジンは Blood で書き、ビルド済みの `src/lib/pogo/physics/pogo.wasm` をコミットする。CI とデプロイに Blood は要らない。`.blood` を変えたら `pnpm pogo:wasm` で作り直す。作り直していなければテストが失敗する。
+- `/pogo` の物理エンジンは Rust で書き、ビルド済みの `src/lib/pogo/physics/pogo.wasm` をコミットする。CI とデプロイに Rust は要らない。`src/lib/pogo/physics/rust/src/lib.rs` を変えたら `pnpm pogo:wasm` で作り直す。作り直していなければテストが失敗する。
 - `/llms.txt`、`Accept: text/markdown`、`Link` の `rel=alternate` は記事向けに残す。RSS は `/log/rss.xml`。サイトマップは `/sitemap.xml`。
 
 ## スキル

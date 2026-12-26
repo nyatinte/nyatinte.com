@@ -111,7 +111,7 @@ _Pogostuck: Rage With Your Friends_（開発者 Superku / Hendrik Felix Pohl、2
 ## 実装メモ
 
 - 経路は `/pogo`。見た目は DOM と SVG、キャラクターは `static/pogo/pogo-model.glb` を `/pogo` のマウント時に遅延取得して描く 3D WebGL キャンバス（火花の背面に透過合成）と DOM フォールバックの二段構えとする。`MODEL_YAW_RAD = 0` によりペンギンはカメラ正面を向き、接地圧縮時は `UpperRig` と `PogoSpring` だけを軸方向に縮めて先端位置を動かさない。
-- 物理は Blood 製の専用エンジン（`src/lib/pogo/physics/blood/pogo.blood`）。胴体のカプセル、先端の球、それをつなぐばね付きの棒、線分の地形だけを扱う。`.blood` を変えたら `pnpm pogo:wasm` で `pogo.wasm` を作り直す。120Hz 固定ステップあたり `PHYSICS_SUBSTEPS = 2`（240Hz 相当のサブステップ）で進め、高落下速度でもジョイント最小長と胴体クリアランスを保つ。
+- 物理は Rust 製の専用エンジン（`src/lib/pogo/physics/rust/src/lib.rs`）。胴体のカプセル、先端の球、それをつなぐばね付きの棒、線分の地形だけを扱う。`src/lib.rs` を変えたら `pnpm pogo:wasm` で `pogo.wasm` を作り直す。120Hz 固定ステップあたり `PHYSICS_SUBSTEPS = 2`（240Hz 相当のサブステップ）で進め、高落下速度でもジョイント最小長と胴体クリアランスを保つ。
 - `?tune=1` または `?debug=1` でチューニングパネル（`pogo-tune-gate.svelte` / `pogo-tune.svelte`）が開き、`tune.ts` の `POGO_TUNE_FIELDS` に基づいてライブ調整とリセットが行える。
 
 ## スコープ外

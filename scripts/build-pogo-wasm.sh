@@ -1,11 +1,10 @@
 #!/usr/bin/env sh
 set -eu
 
-cd "$(dirname "$0")/../src/lib/pogo/physics/blood"
+cd "$(dirname "$0")/../src/lib/pogo/physics/rust"
 
-blood check
-blood lint
-blood test
-BLOOD_CPU=-mno-simd128 blood build pogo --emit cdylib --target wasm32-unknown-unknown --opt 3 -o ../pogo.wasm
+cargo test
+cargo build --release --target wasm32-unknown-unknown
+cp target/wasm32-unknown-unknown/release/pogo.wasm ../pogo.wasm
 chmod 644 ../pogo.wasm
-cat package.blood pogo.blood ../pogo.wasm | shasum -a 256 | cut -d ' ' -f 1 >../pogo.wasm.sha256
+cat Cargo.toml Cargo.lock src/lib.rs ../pogo.wasm | shasum -a 256 | cut -d ' ' -f 1 >../pogo.wasm.sha256

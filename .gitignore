@@ -1,5 +1,5 @@
 node_modules/
-.blood/
+src/lib/pogo/physics/rust/target/
 
 dist/
 .svelte-kit/
