@@ -1,0 +1,7 @@
+[target.wasm32-unknown-unknown]
+rustflags = [
+  "-C",
+  "link-arg=--export=__wasm_call_ctors",
+  "-C",
+  "link-arg=--no-export-dynamic",
+]

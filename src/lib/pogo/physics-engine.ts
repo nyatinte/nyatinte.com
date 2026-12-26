@@ -34,7 +34,7 @@ export type PhysicsContact = {
 
 type PhysicsExports = WebAssembly.Exports & {
   __wasm_call_ctors: () => void;
-  blood_alloc: (size: number, align: number) => number;
+  pogo_alloc: (size: number, align: number) => number;
   memory: WebAssembly.Memory;
   pogo_blocked: (
     state: number,
@@ -76,7 +76,7 @@ export function createPhysicsEngine(
   wasm.__wasm_call_ctors();
   const segments = terrainSegments(terrain);
   const statePointer =
-    wasm.blood_alloc((STATE_SIZE + segments.length) * 8, 16) >>> 0;
+    wasm.pogo_alloc((STATE_SIZE + segments.length) * 8, 16) >>> 0;
   if (statePointer === 0) {
     throw new Error("Physics engine could not allocate its state");
   }

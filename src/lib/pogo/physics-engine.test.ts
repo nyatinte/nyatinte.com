@@ -6,9 +6,15 @@ import { loadPhysics } from "./physics-load";
 
 const directory = "src/lib/pogo/physics";
 
-test("pogo.wasm and its Blood source match the recorded hash", () => {
+test("pogo.wasm and its Rust source match the recorded hash", () => {
   const hash = createHash("sha256");
-  for (const file of ["blood/package.blood", "blood/pogo.blood", "pogo.wasm"]) {
+  for (const file of [
+    "rust/Cargo.toml",
+    "rust/Cargo.lock",
+    "rust/.cargo/config.toml",
+    "rust/src/lib.rs",
+    "pogo.wasm",
+  ]) {
     hash.update(readFileSync(`${directory}/${file}`));
   }
   expect(
