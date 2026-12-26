@@ -18,7 +18,7 @@
           rel="prev">前へ</a
         >
       {:else}
-        <span aria-disabled="true" class="disabled">前へ</span>
+        <span class="disabled">前へ</span>
       {/if}
     </li>
     {#each pages as page (page)}
@@ -40,7 +40,7 @@
           rel="next">次へ</a
         >
       {:else}
-        <span aria-disabled="true" class="disabled">次へ</span>
+        <span class="disabled">次へ</span>
       {/if}
     </li>
   </ol>
