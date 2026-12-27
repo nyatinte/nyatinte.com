@@ -119,7 +119,7 @@
     style:--orbit-turn={orbitTurn === null ? undefined : `${orbitTurn}deg`}
   >
     {#if page.status < 400}
-      <HomeNavigation {toggleTheme} />
+      <HomeNavigation {theme} {toggleTheme} />
       <span aria-live="polite" class="theme-announcement">{themeMessage}</span>
       <BackToTop />
     {/if}
