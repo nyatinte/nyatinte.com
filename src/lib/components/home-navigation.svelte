@@ -90,9 +90,7 @@
 {/snippet}
 
 <header class="header">
-  <a aria-current={isHome ? "page" : undefined} class="wordmark" href="/">
-    nyatinte.com
-  </a>
+  <a class="wordmark" href="/"> nyatinte.com </a>
   <div class="nav-social nav-social-mobile">
     {@render socialLinks()}
     {@render themeToggle()}
@@ -249,9 +247,6 @@
         clip-path: inset(50%);
       }
       @media (width > 700px) {
-        .nav-home {
-          display: none;
-        }
         .nav-social-mobile {
           display: none;
         }
