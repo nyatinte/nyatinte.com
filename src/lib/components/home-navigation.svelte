@@ -72,12 +72,30 @@
   </a>
 {/snippet}
 
+{#snippet themeToggle()}
+  <button
+    aria-label="テーマを切り替え"
+    aria-pressed={themePressed}
+    class="nav-theme"
+    onclick={toggleTheme}
+    title="テーマを切り替え"
+    type="button"
+  >
+    <span
+      aria-hidden="true"
+      class="icon"
+      style:mask-image={`url("${themeIcon}")`}
+    ></span>
+  </button>
+{/snippet}
+
 <header class="header">
   <a aria-current={isHome ? "page" : undefined} class="wordmark" href="/">
     nyatinte.com
   </a>
   <div class="nav-social nav-social-mobile">
     {@render socialLinks()}
+    {@render themeToggle()}
   </div>
   <nav aria-label="メインナビゲーション" class="navigation">
     <div class="nav-bar">
@@ -125,21 +143,7 @@
     <div class="nav-social nav-social-desktop">
       {@render socialLinks()}
     </div>
-    <button
-      aria-label="テーマを切り替え"
-      aria-pressed={themePressed}
-      class="nav-item nav-theme"
-      onclick={toggleTheme}
-      title="テーマを切り替え"
-      type="button"
-    >
-      <span
-        aria-hidden="true"
-        class="icon"
-        style:mask-image={`url("${themeIcon}")`}
-      ></span>
-      <span class="nav-label">テーマ</span>
-    </button>
+    {@render themeToggle()}
   </nav>
 </header>
 
@@ -183,6 +187,7 @@
         display: none;
       }
       .nav-item,
+      .nav-theme,
       .social-link {
         display: inline-flex;
         align-items: center;
@@ -206,6 +211,7 @@
         font-weight: 500;
         line-height: 1;
       }
+      .nav-theme,
       .social-link {
         inline-size: 2.75rem;
         block-size: 2.75rem;
@@ -216,6 +222,7 @@
         outline-offset: 4px;
       }
       .nav-item:hover,
+      .nav-theme:hover,
       .social-link:hover,
       .nav-item.current {
         background: var(--home-nav-background);
@@ -281,9 +288,9 @@
           inset-block-end: max(1rem, env(safe-area-inset-bottom));
           inset-inline-start: 50%;
           display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 0.125rem;
-          inline-size: min(22.5rem, calc(100vw - 1.5rem));
+          inline-size: min(16.875rem, calc(100vw - 1.5rem));
           padding: 0.375rem;
           background: var(--home-nav-background);
           border: 1px solid var(--home-nav-border);
@@ -302,6 +309,9 @@
         }
         .nav-item.current {
           background: var(--home-nav-current);
+        }
+        .navigation > .nav-theme {
+          display: none;
         }
         @media (height <= 420px) {
           .navigation {
