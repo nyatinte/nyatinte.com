@@ -3,14 +3,23 @@
   import { onMount } from "svelte";
   import { formatLogDate, formatRelativeDate } from "../log/format-date";
 
-  let { date, transitionName }: { date: string; transitionName?: string } =
-    $props();
+  let {
+    date,
+    transitionName,
+    showRelative = false,
+  }: {
+    date: string;
+    transitionName?: string;
+    showRelative?: boolean;
+  } = $props();
 
   let now = $state<Date | null>(null);
   onMount(() => {
     now = new Date();
   });
-  const relative = $derived(now ? formatRelativeDate(date, now) : "");
+  const relative = $derived(
+    showRelative && now ? formatRelativeDate(date, now) : "",
+  );
 </script>
 
 <time class="date" datetime={date} style:view-transition-name={transitionName}>
