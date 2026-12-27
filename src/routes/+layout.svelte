@@ -28,12 +28,21 @@
 
   let { children } = $props();
   let theme = $state<HomeTheme | null>(null);
+  let systemTheme = $state<HomeTheme | null>(null);
+  const effectiveTheme = $derived(theme ?? systemTheme);
   const isDeckPage = $derived(page.route.id === "/slides/[id]");
   let themeMessage = $state("");
   let orbitTurn = $state<number | null>(null);
 
   onMount(() => {
     theme = readAppliedHomeTheme();
+    const colorScheme = matchMedia("(prefers-color-scheme: dark)");
+    const updateSystemTheme = () => {
+      systemTheme = colorScheme.matches ? "dark" : "light";
+    };
+    updateSystemTheme();
+    colorScheme.addEventListener("change", updateSystemTheme);
+    return () => colorScheme.removeEventListener("change", updateSystemTheme);
   });
 
   function toggleTheme() {
@@ -119,7 +128,7 @@
     style:--orbit-turn={orbitTurn === null ? undefined : `${orbitTurn}deg`}
   >
     {#if page.status < 400}
-      <HomeNavigation {toggleTheme} />
+      <HomeNavigation theme={effectiveTheme} {toggleTheme} />
       <span aria-live="polite" class="theme-announcement">{themeMessage}</span>
       <BackToTop />
     {/if}

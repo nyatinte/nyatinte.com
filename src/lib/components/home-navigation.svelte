@@ -7,6 +7,12 @@
   import notebook from "@tabler/icons/outline/notebook.svg?url";
   import sunIcon from "@tabler/icons/outline/sun.svg?url";
   import { page } from "$app/state";
+  import type { HomeTheme } from "../home-theme";
+
+  let {
+    theme,
+    toggleTheme,
+  }: { theme: HomeTheme | null; toggleTheme: () => void } = $props();
 
   const isHome = $derived(page.url.pathname === "/");
   const isLogIndex = $derived(
@@ -39,84 +45,103 @@
       return "location";
     }
   });
-
-  let { toggleTheme }: { toggleTheme: () => void } = $props();
+  const themeIcon = $derived(theme === "dark" ? sunIcon : moonIcon);
+  const themePressed = $derived(theme === null ? undefined : theme === "dark");
 </script>
 
+{#snippet socialLinks()}
+  <a
+    aria-label="GitHub"
+    class="social-link"
+    href="https://github.com/nyatinte"
+    title="GitHub"
+  >
+    <span aria-hidden="true" class="icon" style:mask-image={`url("${github}")`}
+    ></span>
+    <span class="sr-only">GitHub</span>
+  </a>
+  <a
+    aria-label="X: @nyatinte"
+    class="social-link"
+    href="https://x.com/nyatinte"
+    title="X: @nyatinte"
+  >
+    <span aria-hidden="true" class="icon" style:mask-image={`url("${x}")`}
+    ></span>
+    <span class="sr-only">X: @nyatinte</span>
+  </a>
+{/snippet}
+
+{#snippet themeToggle()}
+  <button
+    aria-label="テーマを切り替え"
+    aria-pressed={themePressed}
+    class="nav-theme"
+    onclick={toggleTheme}
+    title="テーマを切り替え"
+    type="button"
+  >
+    <span
+      aria-hidden="true"
+      class="icon"
+      style:mask-image={`url("${themeIcon}")`}
+    ></span>
+  </button>
+{/snippet}
+
 <header class="header">
-  <a class="wordmark" href="/">nyatinte.com</a>
+  <a class="wordmark" href="/"> nyatinte.com </a>
+  <div class="nav-social nav-social-mobile">
+    {@render socialLinks()}
+    {@render themeToggle()}
+  </div>
   <nav aria-label="メインナビゲーション" class="navigation">
-    <a
-      aria-current={isHome ? "page" : undefined}
-      aria-label="ホーム"
-      href="/"
-      title="ホーム"
-      class:current={isHome}
-    >
-      <span aria-hidden="true" class="icon" style:mask-image={`url("${house}")`}
-      ></span>
-      <span class="sr-only">ホーム</span>
-    </a>
-    <a aria-label="GitHub" href="https://github.com/nyatinte" title="GitHub">
-      <span
-        aria-hidden="true"
-        class="icon"
-        style:mask-image={`url("${github}")`}
-      ></span>
-      <span class="sr-only">GitHub</span>
-    </a>
-    <a
-      aria-label="X: @nyatinte"
-      href="https://x.com/nyatinte"
-      title="X: @nyatinte"
-    >
-      <span aria-hidden="true" class="icon" style:mask-image={`url("${x}")`}
-      ></span>
-      <span class="sr-only">X: @nyatinte</span>
-    </a>
-    <button
-      aria-label="ライト・ダークを切り替え"
-      class="theme-toggle"
-      onclick={toggleTheme}
-      title="ライト・ダークを切り替え"
-      type="button"
-    >
-      <span
-        aria-hidden="true"
-        class="icon"
-        style:mask-image={`url("${sunIcon}")`}
-      ></span>
-      <span
-        aria-hidden="true"
-        class="icon"
-        style:mask-image={`url("${moonIcon}")`}
-      ></span>
-    </button>
-    <a
-      aria-current={logAriaCurrent}
-      aria-label="ログ"
-      href="/log"
-      title="ログ"
-      class:current={isLog}
-    >
-      <span
-        aria-hidden="true"
-        class="icon"
-        style:mask-image={`url("${notebook}")`}
-      ></span>
-      <span class="sr-only">ログ</span>
-    </a>
-    <a
-      aria-current={favoritesAriaCurrent}
-      aria-label="好きなもの"
-      href="/favorites"
-      title="好きなもの"
-      class:current={isFavorites}
-    >
-      <span aria-hidden="true" class="icon" style:mask-image={`url("${heart}")`}
-      ></span>
-      <span class="sr-only">好きなもの</span>
-    </a>
+    <div class="nav-bar">
+      <a
+        aria-current={isHome ? "page" : undefined}
+        class="nav-item nav-home"
+        class:current={isHome}
+        href="/"
+      >
+        <span
+          aria-hidden="true"
+          class="icon"
+          style:mask-image={`url("${house}")`}
+        ></span>
+        <span class="nav-label">ホーム</span>
+      </a>
+      <a
+        aria-current={logAriaCurrent}
+        class="nav-item nav-log"
+        class:current={isLog}
+        href="/log"
+      >
+        <span
+          aria-hidden="true"
+          class="icon"
+          style:mask-image={`url("${notebook}")`}
+        ></span>
+        <span class="nav-label">ログ</span>
+      </a>
+      <a
+        aria-current={favoritesAriaCurrent}
+        class="nav-item nav-favorites"
+        class:current={isFavorites}
+        href="/favorites"
+      >
+        <span
+          aria-hidden="true"
+          class="icon"
+          style:mask-image={`url("${heart}")`}
+        ></span>
+        <span class="nav-label">好きなもの</span>
+      </a>
+    </div>
+    <span aria-hidden="true" class="nav-divider"></span>
+    <div class="nav-social nav-social-desktop">
+      {@render socialLinks()}
+    </div>
+    {@render themeToggle()}
   </nav>
 </header>
 
@@ -134,6 +159,9 @@
         view-transition-name: site-header;
       }
       .wordmark {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 2.75rem;
         font-size: 1.125rem;
         font-weight: 700;
         color: inherit;
@@ -145,51 +173,69 @@
         gap: 0.5rem;
         align-items: center;
       }
-      .navigation a,
-      .navigation button {
+      .nav-bar {
+        display: contents;
+      }
+      .nav-social {
         display: flex;
+        gap: 0.25rem;
+        align-items: center;
+      }
+      .nav-social-desktop {
+        display: none;
+      }
+      .nav-item,
+      .nav-theme,
+      .social-link {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-inline-size: 3rem;
-        block-size: 3rem;
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+        font-family: inherit;
         color: inherit;
         text-decoration: none;
+        white-space: nowrap;
         cursor: pointer;
         background: transparent;
         border: 0;
-        border-radius: 3rem;
+        border-radius: 999px;
+      }
+      .nav-item {
+        gap: 0.375rem;
+        block-size: 2.75rem;
+        padding-inline: 0.875rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        line-height: 1;
+      }
+      .nav-theme,
+      .social-link {
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
       }
       a:focus-visible,
       button:focus-visible {
         outline: 2px solid currentcolor;
         outline-offset: 4px;
       }
-
-      .navigation a:hover,
-      .navigation button:hover,
-      .navigation .current {
+      .nav-item:hover,
+      .nav-theme:hover,
+      .social-link:hover,
+      .nav-item.current {
         background: var(--home-nav-background);
       }
-      .theme-toggle {
-        gap: 0.125rem;
+      .nav-label {
+        white-space: nowrap;
       }
       .icon {
+        flex: none;
         inline-size: 1.25rem;
         block-size: 1.25rem;
         background: currentcolor;
         mask-repeat: no-repeat;
         mask-position: center;
         mask-size: contain;
-      }
-      .theme-toggle .icon {
-        inline-size: 0.9rem;
-        block-size: 0.9rem;
-      }
-      @media (forced-colors: active) {
-        .icon {
-          forced-color-adjust: none;
-          background: CanvasText;
-        }
       }
       .sr-only {
         position: absolute;
@@ -200,6 +246,20 @@
         white-space: nowrap;
         clip-path: inset(50%);
       }
+      @media (width > 700px) {
+        .nav-social-mobile {
+          display: none;
+        }
+        .nav-social-desktop {
+          display: flex;
+        }
+        .nav-divider {
+          inline-size: 1px;
+          block-size: 1.5rem;
+          margin-inline: 0.25rem;
+          background: var(--home-nav-border);
+        }
+      }
       @media (height <= 420px) {
         :scope {
           position: relative;
@@ -207,56 +267,73 @@
           gap: 0.5rem;
         }
         .navigation {
-          position: static;
-          transform: none;
+          flex-wrap: wrap;
+          justify-content: flex-end;
         }
       }
       @media (width <= 700px) {
         :scope {
           padding: 1.5rem;
         }
+        .nav-divider {
+          display: none;
+        }
         .navigation {
           position: fixed;
           inset-block-end: max(1rem, env(safe-area-inset-bottom));
           inset-inline-start: 50%;
-          gap: 0.25rem;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0.125rem;
+          inline-size: min(16.875rem, calc(100vw - 1.5rem));
           padding: 0.375rem;
           background: var(--home-nav-background);
           border: 1px solid var(--home-nav-border);
-          border-radius: 3rem;
+          border-radius: 1.75rem;
           transform: translateX(-50%);
         }
-        .navigation .current {
+        .nav-item {
+          display: flex;
+          flex-direction: column;
+          gap: 0.1875rem;
+          block-size: auto;
+          padding: 0.375rem 0.125rem;
+          font-size: 0.75rem;
+          line-height: 1.2;
+          border-radius: 1.25rem;
+        }
+        .nav-item.current {
           background: var(--home-nav-current);
+        }
+        .navigation > .nav-theme {
+          display: none;
         }
         @media (height <= 420px) {
           .navigation {
             position: static;
+            inline-size: auto;
             transform: none;
           }
-        }
-      }
-      @media (width < 240px) {
-        .navigation {
-          flex-wrap: wrap;
-          justify-content: center;
-          max-inline-size: calc(100vw - 1rem);
         }
       }
       @media (width <= 380px) {
         @media (height <= 420px) {
           :scope {
-            padding-inline: 0.25rem;
+            padding-inline: 0.5rem;
           }
         }
-        .navigation {
-          gap: 0;
-          padding: 0.125rem;
+        .nav-item {
+          font-size: 0.6875rem;
         }
-        .navigation a,
-        .navigation button {
-          min-inline-size: 2.75rem;
-          block-size: 2.75rem;
+      }
+      @media (forced-colors: active) {
+        .icon,
+        .nav-divider {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+        .nav-item.current {
+          border: 1px solid CanvasText;
         }
       }
     }
