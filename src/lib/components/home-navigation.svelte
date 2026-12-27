@@ -8,6 +8,7 @@
   import sunIcon from "@tabler/icons/outline/sun.svg?url";
   import { page } from "$app/state";
   import type { HomeTheme } from "../home-theme";
+  import { navAriaCurrent } from "../navigation-current";
 
   let {
     theme,
@@ -15,36 +16,12 @@
   }: { theme: HomeTheme | null; toggleTheme: () => void } = $props();
 
   const isHome = $derived(page.url.pathname === "/");
-  const isLogIndex = $derived(
-    page.url.pathname === "/log" || page.url.pathname === "/log/",
+  const logAriaCurrent = $derived(navAriaCurrent(page.url.pathname, "/log"));
+  const isLog = $derived(logAriaCurrent !== undefined);
+  const favoritesAriaCurrent = $derived(
+    navAriaCurrent(page.url.pathname, "/favorites"),
   );
-  const isLogArticle = $derived(
-    page.url.pathname.startsWith("/log/") && !isLogIndex,
-  );
-  const isLog = $derived(isLogIndex || isLogArticle);
-  const logAriaCurrent = $derived.by(() => {
-    if (isLogIndex) {
-      return "page";
-    }
-    if (isLogArticle) {
-      return "location";
-    }
-  });
-  const isFavoritesIndex = $derived(
-    page.url.pathname === "/favorites" || page.url.pathname === "/favorites/",
-  );
-  const isFavoritesDetail = $derived(
-    page.url.pathname.startsWith("/favorites/") && !isFavoritesIndex,
-  );
-  const isFavorites = $derived(isFavoritesIndex || isFavoritesDetail);
-  const favoritesAriaCurrent = $derived.by(() => {
-    if (isFavoritesIndex) {
-      return "page";
-    }
-    if (isFavoritesDetail) {
-      return "location";
-    }
-  });
+  const isFavorites = $derived(favoritesAriaCurrent !== undefined);
   const themeIcon = $derived(theme === "dark" ? sunIcon : moonIcon);
   const themePressed = $derived(theme === null ? undefined : theme === "dark");
 </script>

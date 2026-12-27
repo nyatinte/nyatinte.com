@@ -8,6 +8,7 @@
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
+  import SiteFooter from "../lib/components/site-footer.svelte";
   import SvelteGrabTouchToggle from "../lib/components/svelte-grab-touch-toggle.svelte";
   import {
     clearOrbTransitionSlug,
@@ -133,6 +134,9 @@
       <BackToTop />
     {/if}
     {@render children()}
+    {#if page.status < 400 && page.route.id !== "/"}
+      <SiteFooter />
+    {/if}
     {#if __SVELTE_GRAB_ENABLED__}
       <SvelteGrab />
       <SvelteGrabTouchToggle />
