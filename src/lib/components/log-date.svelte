@@ -66,7 +66,11 @@
 
     .relative {
       font-size: 0.82em;
-      opacity: 0.72;
+      color: color-mix(
+        in oklch,
+        var(--home-foreground) 78%,
+        var(--home-background)
+      );
     }
 
     @media (prefers-reduced-motion: reduce) {

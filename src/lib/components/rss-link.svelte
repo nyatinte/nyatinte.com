@@ -43,20 +43,24 @@
   }
 
   .rss.subdued {
+    color: color-mix(
+      in oklch,
+      var(--home-foreground) 78%,
+      var(--home-background)
+    );
     background: transparent;
     border-color: transparent;
-    opacity: 0.72;
   }
 
   .rss.subdued:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+    color: var(--home-foreground);
     background: transparent;
-    opacity: 1;
   }
 
   .rss.subdued:focus-visible {
-    opacity: 1;
+    color: var(--home-foreground);
   }
 
   .icon {
