@@ -1,22 +1,13 @@
 <script lang="ts">
   import arrowUp from "@tabler/icons/outline/arrow-up.svg?url";
-  import { backToTopScrollBehavior, shouldShowBackToTop } from "../back-to-top";
+  import { scrollToTop, shouldShowBackToTop } from "../back-to-top";
 
+  let { hideOnMobile = false }: { hideOnMobile?: boolean } = $props();
   let scrollY = $state(0);
   const visible = $derived(shouldShowBackToTop(scrollY));
 
-  function prefersReducedMotion() {
-    return matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
-
   function backToTop() {
-    window.scrollTo({
-      behavior: backToTopScrollBehavior(prefersReducedMotion()),
-      top: 0,
-    });
-    document
-      .querySelector<HTMLElement>("header .wordmark")
-      ?.focus({ preventScroll: true });
+    scrollToTop(matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 </script>
 
@@ -25,6 +16,7 @@
 <button
   aria-label="ページの先頭へ戻る"
   class="back-to-top"
+  class:hide-on-mobile={hideOnMobile}
   hidden={!visible}
   onclick={backToTop}
   title="ページの先頭へ戻る"
@@ -75,6 +67,11 @@
       .icon {
         forced-color-adjust: none;
         background: CanvasText;
+      }
+    }
+    @media (width < 1150px) {
+      .back-to-top.hide-on-mobile {
+        display: none;
       }
     }
     @media (width <= 700px) and (height > 420px) {

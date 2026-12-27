@@ -9,3 +9,13 @@ export function backToTopScrollBehavior(
 ): ScrollBehavior {
   return prefersReducedMotion ? "instant" : "smooth";
 }
+
+export function scrollToTop(prefersReducedMotion: boolean) {
+  window.scrollTo({
+    behavior: backToTopScrollBehavior(prefersReducedMotion),
+    top: 0,
+  });
+  document
+    .querySelector<HTMLElement>("header .wordmark")
+    ?.focus({ preventScroll: true });
+}

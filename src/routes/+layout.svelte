@@ -32,6 +32,11 @@
   let systemTheme = $state<HomeTheme | null>(null);
   const effectiveTheme = $derived(theme ?? systemTheme);
   const isDeckPage = $derived(page.route.id === "/slides/[id]");
+  const hasMobileArticleToc = $derived(
+    page.route.id === "/log/[slug]" &&
+      Array.isArray(page.data.headings) &&
+      page.data.headings.length > 0,
+  );
   let themeMessage = $state("");
   let orbitTurn = $state<number | null>(null);
 
@@ -131,7 +136,7 @@
     {#if page.status < 400}
       <HomeNavigation theme={effectiveTheme} {toggleTheme} />
       <span aria-live="polite" class="theme-announcement">{themeMessage}</span>
-      <BackToTop />
+      <BackToTop hideOnMobile={hasMobileArticleToc} />
     {/if}
     {@render children()}
     {#if page.status < 400 && page.route.id !== "/"}
