@@ -1,5 +1,6 @@
 import { error } from "@sveltejs/kit";
-import { getArticle } from "../../../lib/log/articles";
+import { adjacentArticles } from "../../../lib/log/adjacent-articles";
+import { articles, getArticle } from "../../../lib/log/articles";
 import { resolveArticleImage } from "../../../lib/log/og-image";
 import { stripSvelteBlocks } from "../../../lib/log/strip-svelte-blocks";
 import { extractHeadings } from "../../../lib/log/toc";
@@ -24,5 +25,6 @@ export const load: PageServerLoad = ({ params }) => {
       title: article.title,
     }),
     jsonLd: createArticleJsonLd(article),
+    ...adjacentArticles(articles, article.slug),
   };
 };

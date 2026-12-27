@@ -32,7 +32,13 @@
 <div class="layout">
   <main class="article">
     <div class="article-header">
-      <p class="back"><a href="/log">ログへ</a></p>
+      <nav aria-label="パンくずリスト" class="breadcrumb">
+        <ol>
+          <li><a href="/">ホーム</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a aria-current="location" href="/log">ログ</a></li>
+        </ol>
+      </nav>
       <h1 style:view-transition-name={articleTransitionName(data.article.slug)}>
         {data.article.title}
       </h1>
@@ -74,6 +80,30 @@
         <ArticleShare title={data.article.title} url={data.canonicalUrl} />
         <RssLink subdued />
       </div>
+      {#if data.previous || data.next}
+        <nav aria-label="前後の記事" class="article-nav">
+          {#if data.previous}
+            <a
+              class="article-nav-link previous"
+              href={`/log/${data.previous.slug}`}
+              rel="prev"
+            >
+              <span class="article-nav-label">← 前の記事</span>
+              <span class="article-nav-title">{data.previous.title}</span>
+            </a>
+          {/if}
+          {#if data.next}
+            <a
+              class="article-nav-link next"
+              href={`/log/${data.next.slug}`}
+              rel="next"
+            >
+              <span class="article-nav-label">次の記事 →</span>
+              <span class="article-nav-title">{data.next.title}</span>
+            </a>
+          {/if}
+        </nav>
+      {/if}
     </div>
   </main>
   {#if data.headings.length}
@@ -98,15 +128,29 @@
     margin-inline: auto;
   }
 
-  .back {
-    margin: 0 0 1.5rem;
+  .breadcrumb {
+    margin: 0 0 0.75rem;
+    font-size: 0.82rem;
   }
 
-  .back a {
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .breadcrumb a {
     display: inline-flex;
     align-items: center;
     min-block-size: 2.75rem;
     color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    opacity: 0.72;
   }
 
   .updated {
@@ -159,6 +203,62 @@
 
   .article-actions :global(.rss) {
     margin-inline-start: auto;
+  }
+
+  .article-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .article-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding: 0.7rem 0.9rem;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--home-nav-border);
+    border-radius: 0.5rem;
+  }
+
+  .article-nav-link.previous {
+    grid-column: 1;
+  }
+
+  .article-nav-link.next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  .article-nav-link:hover {
+    background: var(--home-nav-background);
+  }
+
+  .article-nav-label {
+    font-size: 0.78rem;
+    opacity: 0.72;
+  }
+
+  .article-nav-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  @media (width <= 700px) {
+    .article-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .article-nav-link.previous,
+    .article-nav-link.next {
+      grid-column: auto;
+      text-align: start;
+    }
   }
 
   .prose {
@@ -330,5 +430,11 @@
   a:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 4px;
+  }
+
+  .breadcrumb a:hover,
+  .breadcrumb a:focus-visible,
+  .breadcrumb a[aria-current] {
+    opacity: 1;
   }
 </style>
