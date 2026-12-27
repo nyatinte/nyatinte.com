@@ -1,10 +1,13 @@
 <script lang="ts">
   import rss from "@tabler/icons/outline/rss.svg?url";
   import { logRssPath } from "../log/constants";
+
+  let { subdued = false }: { subdued?: boolean } = $props();
 </script>
 
 <a
   class="rss"
+  class:subdued
   data-sveltekit-preload-data="off"
   data-sveltekit-reload
   href={logRssPath}
@@ -37,6 +40,27 @@
   .rss:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 4px;
+  }
+
+  .rss.subdued {
+    color: color-mix(
+      in oklch,
+      var(--home-foreground) 78%,
+      var(--home-background)
+    );
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .rss.subdued:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    color: var(--home-foreground);
+    background: transparent;
+  }
+
+  .rss.subdued:focus-visible {
+    color: var(--home-foreground);
   }
 
   .icon {

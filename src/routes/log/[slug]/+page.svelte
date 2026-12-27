@@ -41,11 +41,12 @@
           <LogDate
             date={data.article.date}
             transitionName={articleDateTransitionName(data.article.slug)}
+            showRelative
           />
           {#if data.article.updated}
             <p class="updated">
               更新
-              <LogDate date={data.article.updated} />
+              <LogDate date={data.article.updated} showRelative />
             </p>
           {/if}
         </div>
@@ -69,8 +70,10 @@
           <Body />
         </div>
       {/if}
-      <ArticleShare title={data.article.title} url={data.canonicalUrl} />
-      <div class="subscribe"><RssLink /></div>
+      <div class="article-actions">
+        <ArticleShare title={data.article.title} url={data.canonicalUrl} />
+        <RssLink subdued />
+      </div>
     </div>
   </main>
   {#if data.headings.length}
@@ -143,10 +146,19 @@
     font-size: 1.05rem;
   }
 
-  .subscribe {
+  .article-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    justify-content: space-between;
     padding-block-start: 1.5rem;
-    margin-block-start: 3rem;
+    margin-block-start: 2.5rem;
     border-block-start: 1px solid var(--home-nav-border);
+  }
+
+  .article-actions :global(.rss) {
+    margin-inline-start: auto;
   }
 
   .prose {

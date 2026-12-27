@@ -46,6 +46,7 @@
             <LogDate
               date={article.date}
               transitionName={articleDateTransitionName(article.slug)}
+              showRelative
             />
             <LogArticleTitle
               href={`/log/${article.slug}`}

@@ -465,7 +465,7 @@ test("記事ページに X シェアを出す", async () => {
   expect(body).toContain('rel="noopener noreferrer"');
   expect(body).toContain('target="_blank"');
   expect(body).toContain("X でシェア");
-  expect(body).not.toContain("リンクをコピー");
+  expect(body).toContain("リンクをコピー");
   expect(body).toContain('aria-label="記事の共有"');
 });
 
