@@ -41,3 +41,7 @@
 - 本文では `![代替テキスト](./filename.webp)` と書く。代替テキストは必須。装飾だけは `<img>` の `alt=""` を使う。
 - `<img>` には `width` と `height` を付け、先頭の大きな画像以外は `loading="lazy"` にする。
 - コピー用 Markdown と `Accept: text/markdown` では、実装後、画像を `https://nyatinte.com/...` の絶対 URL にする。記事ファイル上のパスは相対のままにする。
+
+## スキル
+
+- `skills-lock.json` で管理する外部スキル（`.agents/skills/` 配下）は手で編集しない。やむを得ず変更した場合は `skills-lock.json` のハッシュも揃える。
