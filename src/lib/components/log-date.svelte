@@ -96,7 +96,7 @@
       content: "";
       inline-size: 0.34rem;
       block-size: 0.34rem;
-      background: var(--home-accent);
+      background: var(--home-background);
       border-radius: 50%;
     }
 

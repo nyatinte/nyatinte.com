@@ -100,6 +100,9 @@
   }
 
   .back a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
     color: inherit;
   }
 
@@ -146,6 +149,11 @@
     border-block-start: 1px solid var(--home-nav-border);
   }
 
+  .prose {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
   .prose :global(p),
   .prose :global(ul),
   .prose :global(ol),
@@ -183,11 +191,20 @@
     scroll-margin-block-start: 6rem;
   }
 
+  .prose :global(h2) {
+    font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.65rem);
+  }
+
+  .prose :global(h3) {
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  }
+
   .prose :global(.heading-anchor) {
     display: inline-block;
     inline-size: 0.8em;
     block-size: 0.8em;
     margin-inline-start: 0.4em;
+    text-decoration: none;
     background-color: currentcolor;
     opacity: 0;
     mask-image: var(--heading-anchor-icon);
@@ -226,12 +243,21 @@
     color: inherit;
   }
 
-  .prose :global(a:hover) {
+  .prose :global(a:not(.heading-anchor)) {
     color: var(--home-accent);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .prose :global(a:not(.heading-anchor):hover),
+  .prose :global(a:not(.heading-anchor):focus-visible) {
+    text-decoration-thickness: 2px;
   }
 
   .prose :global(code) {
     padding: 0.1em 0.3em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     background: var(--home-nav-background);
     border-radius: 0.3rem;
   }
@@ -239,6 +265,7 @@
   .prose :global(pre) {
     padding: 1rem;
     overflow: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     background: var(--home-nav-background);
     border-radius: 0.6rem;
   }
