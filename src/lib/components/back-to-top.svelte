@@ -69,7 +69,7 @@
         background: CanvasText;
       }
     }
-    @media (width <= 700px) {
+    @media (width < 1150px) {
       .back-to-top.hide-on-mobile {
         display: none;
       }

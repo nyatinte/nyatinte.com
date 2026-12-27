@@ -1,8 +1,8 @@
 @layer components {
   .mobile-toc-pill {
     position: fixed;
-    inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + 4.875rem);
-    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    inset-block-end: max(1.5rem, env(safe-area-inset-bottom));
+    inset-inline-end: max(1.5rem, env(safe-area-inset-right));
     z-index: 3;
     display: none;
     align-items: center;
@@ -276,15 +276,27 @@
     }
   }
 
-  @media (width <= 700px) {
+  @media (width < 1150px) {
     .mobile-toc-pill {
       display: flex;
+    }
+  }
+  @media (width <= 700px) {
+    .mobile-toc-pill {
+      inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + 4.875rem);
+      inset-inline-end: max(1rem, env(safe-area-inset-right));
     }
   }
   @media (width <= 700px) and (height <= 420px) {
     .mobile-toc-pill {
       inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
       inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+    }
+  }
+  @media (width > 700px) and (width < 1150px) {
+    .mobile-toc-sheet {
+      inline-size: min(32rem, calc(100% - 3rem));
+      margin-inline: auto;
     }
   }
 

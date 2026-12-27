@@ -52,11 +52,7 @@
 
 <style>
   .toc {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    display: none;
   }
   .toc h2 {
     margin: 0 0 0.5rem;
@@ -85,13 +81,10 @@
       grid-row: 2;
       grid-column: 3;
       align-self: start;
-      width: auto;
-      height: auto;
       max-height: calc(100vh - 4rem);
       padding-inline-start: 1rem;
       overflow: auto;
       border-inline-start: 1px solid var(--home-nav-border);
-      clip-path: none;
     }
   }
 </style>

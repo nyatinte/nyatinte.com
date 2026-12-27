@@ -112,7 +112,7 @@
   }
 
   onMount(() => {
-    const mobileQuery = matchMedia("(width <= 700px)");
+    const mobileQuery = matchMedia("(width < 1150px)");
     const onWidthChange = () => {
       if (!mobileQuery.matches) {
         closeSheet();
