@@ -71,15 +71,41 @@ test("lock と .agents/skills が一致し pr だけが allowlist なら 0 件",
   }
 });
 
-test("version 1 は v1 ハッシュと v2 ハッシュの両方を受け入れる", () => {
-  for (const computedHash of [V1_HASH, V2_HASH]) {
-    const dir = createRoot(
-      { version: 1, skills: { alpha: { computedHash } } },
-      ["alpha"],
-      { alpha: writeSkillFiles },
-    );
+test("version 1 は v1 ハッシュ一致のみを受け入れる", () => {
+  const valid = createRoot(
+    { version: 1, skills: { alpha: { computedHash: V1_HASH } } },
+    ["alpha"],
+    { alpha: writeSkillFiles },
+  );
+  const v2 = createRoot(
+    { version: 1, skills: { alpha: { computedHash: V2_HASH } } },
+    ["alpha"],
+    { alpha: writeSkillFiles },
+  );
+  try {
+    assert.deepEqual(checkSkillsLock(valid), []);
+    const errors = checkSkillsLock(v2);
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /alpha/);
+    assert.notEqual(runCli(v2).status, 0);
+  } finally {
+    rmSync(valid, { force: true, recursive: true });
+    rmSync(v2, { force: true, recursive: true });
+  }
+});
+
+test("version が欠落・未知だとエラー", () => {
+  for (const version of [undefined, 3]) {
+    const lock = { skills: { alpha: { computedHash: V1_HASH } } };
+    if (version !== undefined) {
+      lock.version = version;
+    }
+    const dir = createRoot(lock, ["alpha"], { alpha: writeSkillFiles });
     try {
-      assert.deepEqual(checkSkillsLock(dir), []);
+      const errors = checkSkillsLock(dir);
+      assert.equal(errors.length, 1);
+      assert.match(errors[0], /version/);
+      assert.notEqual(runCli(dir).status, 0);
     } finally {
       rmSync(dir, { force: true, recursive: true });
     }

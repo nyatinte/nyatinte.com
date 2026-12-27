@@ -88,6 +88,9 @@ export function checkSkillsLock(
   ) {
     return ["skills-lock.json の形式が不正です"];
   }
+  if (lock.version !== 1 && lock.version !== 2) {
+    return ["skills-lock.json の version が不正です"];
+  }
 
   let entries;
   try {
@@ -125,17 +128,9 @@ export function checkSkillsLock(
       continue;
     }
     const skillDir = join(rootDir, ".agents/skills", name);
-    const v2Hash = computeV2Hash(skillDir);
-    if (lock.version === 2) {
-      if (entry.computedHash !== v2Hash) {
-        errors.push(
-          `${name} の computedHash が .agents/skills/${name} と一致しません`,
-        );
-      }
-    } else if (
-      entry.computedHash !== computeV1Hash(skillDir) &&
-      entry.computedHash !== v2Hash
-    ) {
+    const expectedHash =
+      lock.version === 1 ? computeV1Hash(skillDir) : computeV2Hash(skillDir);
+    if (entry.computedHash !== expectedHash) {
       errors.push(
         `${name} の computedHash が .agents/skills/${name} と一致しません`,
       );
