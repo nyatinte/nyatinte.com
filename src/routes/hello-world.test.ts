@@ -842,3 +842,37 @@ test("好きなものの Pogostuck から /pogo へ移動できる", async () =>
   expect(response.status).toBe(200);
   expect(body).toMatch(/<a[^>]*data-sveltekit-reload[^>]*href="\/pogo"/u);
 });
+
+const footerNavPattern =
+  /<nav aria-label="フッターナビゲーション"[\s\S]*?<\/nav>/u;
+const footerLinkPattern = /<a\s+([^>]*)>([^<]*)<\/a>/gu;
+const ariaCurrentPattern = /\baria-current="([^"]+)"/u;
+
+function footerAriaCurrent(body: string, label: string) {
+  const footer = body.match(footerNavPattern)?.[0] ?? "";
+  const link = [...footer.matchAll(footerLinkPattern)].find(
+    (match) => match[2]?.trim() === label,
+  );
+  return link?.[1]?.match(ariaCurrentPattern)?.[1];
+}
+
+test("フッターナビゲーションは現在のページを示す", async () => {
+  const slug = await publishedArticleSlug();
+  expect(slug).toBeTruthy();
+  const cases = [
+    ["/log", { favorites: undefined, log: "page" }],
+    [`/log/${slug}`, { favorites: undefined, log: "location" }],
+    ["/favorites", { favorites: "page", log: undefined }],
+    ["/favorites/pogostuck", { favorites: "location", log: undefined }],
+    ["/", { favorites: undefined, log: undefined }],
+  ] as const;
+  for (const [path, expected] of cases) {
+    const response = await fetch(new URL(path, targetUrl));
+    const body = await response.text();
+    expect(response.status, path).toBe(200);
+    expect(footerAriaCurrent(body, "ログ"), path).toBe(expected.log);
+    expect(footerAriaCurrent(body, "好きなもの"), path).toBe(
+      expected.favorites,
+    );
+  }
+});

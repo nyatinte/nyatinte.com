@@ -1,11 +1,18 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import { logRssPath } from "../log/constants";
+  import { navAriaCurrent } from "../navigation-current";
 </script>
 
 <footer class="site-footer">
   <nav aria-label="フッターナビゲーション">
-    <a href="/log">ログ</a>
-    <a href="/favorites">好きなもの</a>
+    <a aria-current={navAriaCurrent(page.url.pathname, "/log")} href="/log"
+      >ログ</a
+    >
+    <a
+      aria-current={navAriaCurrent(page.url.pathname, "/favorites")}
+      href="/favorites">好きなもの</a
+    >
     <a
       data-sveltekit-preload-data="off"
       data-sveltekit-reload
