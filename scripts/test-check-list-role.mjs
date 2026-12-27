@@ -34,6 +34,42 @@ test("タグ指定のリストで list-style: none を検出する", () => {
       .length,
     1,
   );
+  assert.equal(
+    checkSvelteListRole(
+      withStyle("<nav><ul></ul></nav>", "nav ul { list-style: none; }"),
+    ).length,
+    1,
+  );
+  assert.equal(
+    checkSvelteListRole(
+      withStyle(
+        "<section><ol></ol></section>",
+        ".section > ol { list-style: none; }",
+      ),
+    ).length,
+    1,
+  );
+});
+
+test("入れ子 CSS のリストで list-style: none を検出する", () => {
+  assert.equal(
+    checkSvelteListRole(
+      withStyle(
+        '<ul class="links"></ul>',
+        ".links { list-style: none; li { margin: 0; } }",
+      ),
+    ).length,
+    1,
+  );
+  assert.equal(
+    checkSvelteListRole(
+      withStyle(
+        '<ol class="section items"></ol>',
+        ".section { &.items { list-style: none; } }",
+      ),
+    ).length,
+    1,
+  );
 });
 
 test("role=list がある場合は検出しない", () => {

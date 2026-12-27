@@ -1,167 +1,86 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { parse } from "yaml";
 
 const pathsFilterUsePattern = /^dorny\/paths-filter(?:@|$)/;
-const negationPattern = /^\s*-\s+(?:['"]!|!)/;
-const blockScalarHeaderPattern = /^[|>][0-9+-]*(?:\s+#.*)?$/;
-const mappingPattern = /^([A-Za-z0-9_-]+):(?:\s*(.*))?$/;
 
-function stripComment(value) {
-  let quote;
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index];
-    if (quote) {
-      if (char === quote) {
-        quote = undefined;
+function hasNegation(value) {
+  if (typeof value === "string") {
+    return value.split(/\r?\n/).some((line) => {
+      const trimmed = line.trim();
+      if (trimmed === "" || trimmed.startsWith("#")) {
+        return false;
       }
-      continue;
-    }
-    if (char === "'" || char === '"') {
-      quote = char;
-      continue;
-    }
-    if (char === "#" && (index === 0 || /\s/.test(value.at(index - 1)))) {
-      return value.slice(0, index);
-    }
+      const item = trimmed.startsWith("-") ? trimmed.slice(1).trim() : trimmed;
+      return /^(['"]?)!/.test(item);
+    });
   }
-  return value;
+  if (Array.isArray(value)) {
+    return value.some(hasNegation);
+  }
+  if (value && typeof value === "object") {
+    return Object.values(value).some(hasNegation);
+  }
+  return false;
 }
 
-function stripQuotes(value) {
-  const trimmed = value.trim();
-  if (
-    trimmed.length >= 2 &&
-    (trimmed.at(0) === "'" || trimmed.at(0) === '"') &&
-    trimmed.at(-1) === trimmed.at(0)
-  ) {
-    return trimmed.slice(1, -1);
-  }
-  return trimmed;
-}
-
-function parseEntries(content) {
-  const lines = content.split(/\r?\n/);
-  const entries = [];
-  let index = 0;
-  while (index < lines.length) {
-    const line = lines.at(index);
-    const rawIndent = line.length - line.trimStart().length;
-    let rest = line.slice(rawIndent);
-    if (rest === "" || rest.startsWith("#")) {
-      index += 1;
-      continue;
-    }
-    const hasDash = /^-\s/.test(rest);
-    if (hasDash) {
-      rest = rest.replace(/^-\s+/, "");
-    }
-    const keyIndent = rawIndent + (hasDash ? 2 : 0);
-    const match = mappingPattern.exec(rest);
+function findPathsFilterUsesLines(content) {
+  const lines = [];
+  const sourceLines = content.split(/\r?\n/);
+  for (let index = 0; index < sourceLines.length; index += 1) {
+    const match = /^\s*(?:-\s*)?uses\s*:\s*(.*)$/.exec(sourceLines[index]);
     if (!match) {
-      index += 1;
       continue;
     }
-    const key = match.at(1);
-    const rawValue = match.at(2) ?? "";
-    const entry = {
-      blockLines: [],
-      hasDash,
-      key,
-      keyIndent,
-      line: index + 1,
-      rawIndent,
-      value: "",
-    };
-    if (blockScalarHeaderPattern.test(rawValue.trim())) {
-      let next = index + 1;
-      while (next < lines.length) {
-        const nextLine = lines.at(next);
-        if (nextLine.trim() === "") {
-          entry.blockLines.push("");
-          next += 1;
-          continue;
-        }
-        const nextIndent = nextLine.length - nextLine.trimStart().length;
-        if (nextIndent <= keyIndent) {
-          break;
-        }
-        entry.blockLines.push(nextLine);
-        next += 1;
-      }
-      index = next;
+    let value = match[1].trim();
+    if (value.startsWith('"') || value.startsWith("'")) {
+      const quote = value[0];
+      const end = value.indexOf(quote, 1);
+      value = end === -1 ? value.slice(1) : value.slice(1, end);
     } else {
-      entry.value = stripComment(rawValue).trim();
-      index += 1;
+      value = value.split(/\s+#/)[0].trim();
     }
-    entries.push(entry);
+    if (pathsFilterUsePattern.test(value)) {
+      lines.push(index + 1);
+    }
   }
-  return entries;
+  return lines;
 }
 
 export function checkPathsFilterContent(content, filePath = "<input>") {
-  const entries = parseEntries(content);
+  const workflow = parse(content);
+  const usesLines = findPathsFilterUsesLines(content);
+  let usesIndex = 0;
   const violations = [];
-  for (let index = 0; index < entries.length; index += 1) {
-    const entry = entries.at(index);
-    if (entry.key !== "uses") {
+  for (const job of Object.values(workflow?.jobs ?? {})) {
+    if (!Array.isArray(job?.steps)) {
       continue;
     }
-    const uses = stripQuotes(entry.value);
-    if (!pathsFilterUsePattern.test(uses)) {
-      continue;
-    }
-    const stepEntries = [];
-    for (let next = index + 1; next < entries.length; next += 1) {
-      const candidate = entries.at(next);
+    for (const step of job.steps) {
       if (
-        candidate.keyIndent < entry.keyIndent ||
-        (candidate.hasDash && candidate.rawIndent < entry.keyIndent)
+        typeof step?.uses !== "string" ||
+        !pathsFilterUsePattern.test(step.uses)
       ) {
-        break;
+        continue;
       }
-      stepEntries.push(candidate);
-    }
-    const withIndex = stepEntries.findIndex((item) => item.key === "with");
-    if (withIndex === -1) {
-      continue;
-    }
-    const withEntry = stepEntries[withIndex];
-    const withEntries = [];
-    for (let next = withIndex + 1; next < stepEntries.length; next += 1) {
-      const candidate = stepEntries.at(next);
-      if (candidate.keyIndent <= withEntry.keyIndent) {
-        break;
+      const line = usesLines[usesIndex] ?? 1;
+      usesIndex += 1;
+      const withValue = step.with;
+      if (!withValue || typeof withValue !== "object") {
+        continue;
       }
-      withEntries.push(candidate);
-    }
-    const quantifierEntry = withEntries.find(
-      (item) => item.key === "predicate-quantifier",
-    );
-    const quantifier = quantifierEntry
-      ? stripQuotes(quantifierEntry.value)
-      : undefined;
-    const filtersEntry = withEntries.find((item) => item.key === "filters");
-    if (!filtersEntry) {
-      continue;
-    }
-    const filtersLines =
-      filtersEntry.blockLines.length > 0
-        ? filtersEntry.blockLines
-        : [filtersEntry.value];
-    const hasNegation = filtersLines.some((line) => {
-      const trimmed = line.trim();
-      return (
-        trimmed !== "" && !trimmed.startsWith("#") && negationPattern.test(line)
-      );
-    });
-    if (hasNegation && quantifier !== "every") {
-      violations.push({
-        file: filePath,
-        line: entry.line,
-        message:
-          "dorny/paths-filter の否定パターンには predicate-quantifier: every が必要です",
-      });
+      if (withValue["predicate-quantifier"] === "every") {
+        continue;
+      }
+      if (hasNegation(withValue.filters)) {
+        violations.push({
+          file: filePath,
+          line,
+          message:
+            "dorny/paths-filter の否定パターンには predicate-quantifier: every が必要です",
+        });
+      }
     }
   }
   return violations;

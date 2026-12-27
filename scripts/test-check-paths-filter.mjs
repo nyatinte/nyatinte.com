@@ -93,6 +93,27 @@ test("否定パターンが無ければ predicate-quantifier 無しでも通る"
   assert.deepEqual(violations, []);
 });
 
+test("with が uses より前にあっても違反を検出する", () => {
+  const content = `name: CI
+on: pull_request
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Detect application changes
+        with:
+          filters: |
+            app:
+              - '**'
+              - '!README.md'
+        uses: dorny/paths-filter@v4
+`;
+  const violations = checkPathsFilterContent(content);
+  assert.equal(violations.length, 1);
+  assert.equal(violations[0].line, 13);
+  assert.match(violations[0].message, /predicate-quantifier: every/);
+});
+
 test("- uses の同一行形式でも違反を検出する", () => {
   const content = `name: CI
 on: pull_request
