@@ -208,7 +208,7 @@
     box-sizing: border-box;
     width: 100%;
     padding: 0.7rem 0.9rem;
-    padding-inline-end: 2.75rem;
+    padding-inline-end: 3.5rem;
     font: inherit;
     color: inherit;
     background: var(--home-nav-background);
@@ -231,8 +231,8 @@
     inset-inline-end: 0.3rem;
     display: grid;
     place-items: center;
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
     font-size: 1.1rem;
     line-height: 1;
     color: inherit;
@@ -266,12 +266,18 @@
     list-style: none;
   }
 
-  .log-search-empty a:hover {
-    color: var(--home-accent);
-  }
-
   .log-search-empty {
     margin: 0.5rem 0 0;
+  }
+
+  .log-search-empty a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+
+  .log-search-empty a:hover {
+    color: var(--home-accent);
   }
 
   .log-search-excerpt {

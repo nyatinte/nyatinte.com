@@ -20,6 +20,7 @@
     display: inline-flex;
     gap: 0.45rem;
     align-items: center;
+    min-block-size: 2.75rem;
     padding: 0.375rem 0.75rem;
     font-size: 0.85rem;
     color: inherit;
