@@ -54,7 +54,7 @@
 {/snippet}
 
 {#snippet renderLinks(links: Array<FavoriteLink>)}
-  <ul class="links">
+  <ul class="links" role="list">
     {#each links as link (link.href)}
       {@const external = link.href.startsWith("https://")}
       <li>
