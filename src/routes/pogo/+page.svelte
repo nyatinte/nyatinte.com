@@ -215,6 +215,7 @@
   <div
     aria-label="ポゴ物理ステージ"
     bind:this={viewportEl}
+    role="region"
     class="pogo-viewport"
     data-boost-launch-count={boostLaunchCount}
     data-render-mode={render3dReady ? "3d" : "2d"}

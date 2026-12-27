@@ -169,7 +169,7 @@
           <LogArticleTitle href={item.url} title={item.title} />
           {#if item.excerptSegments.length > 0}
             <p class="log-search-excerpt">
-              {#each item.excerptSegments as segment}
+              {#each item.excerptSegments as segment (segment)}
                 {#if segment.mark}
                   <mark>{segment.text}</mark>
                 {:else}
