@@ -7,7 +7,7 @@
 - `:root` は `color-scheme: light dark`。保存テーマがなければ OS の `prefers-color-scheme` に従う。
 - テーマの保存値は `localStorage` の `nyatinte-home-theme`。`src/app.html` が描画前に `html[data-home-theme="light"]` か `html[data-home-theme="dark"]` を付ける。
 - `html[data-home-theme="light"]` は `--home-scheme: light` と `color-scheme: light`、`html[data-home-theme="dark"]` は `--home-scheme: dark` と `color-scheme: dark` を設定する。
-- 色トークンは `light-dark(ライト値, ダーク値)` で両テーマの値を持つ。
+- テーマで変わる色トークンは `light-dark(ライト値, ダーク値)` で両テーマの値を持つ。
 
 ### UI トークン
 
@@ -22,9 +22,9 @@
 | `--home-focus-inner`    | `oklch(100% 0 0deg)`                                                                     | ホームの氷山シーンでペンギンに付けるフォーカス輪郭の内側（`outline`）               | 一般 UI のフォーカス輪郭 |
 | `--home-focus-outer`    | `oklch(31.6% 0.0526 240.84deg)`                                                          | ホームの氷山シーンでペンギンに付けるフォーカス輪郭の外側（`box-shadow`）            | 一般 UI のフォーカス輪郭 |
 
-### ホームの氷山シーン専用トークン
+### シーン用トークン
 
-`--home-sky`、`--home-cloud`、`--home-far-ice`、`--home-far-ice-light`、`--home-sea`、`--home-distant-ice`、`--home-glacier`、`--home-glacier-depth`、`--home-glacier-highlight`、`--home-sun`、`--home-moon`、`--home-aurora-base`、`--home-aurora-blue`、`--home-aurora-violet`、`--home-aurora-mint`、`--home-aurora-mask`、`--home-initial-orbit`、`--home-initial-aurora-opacity` はホームの氷山シーンだけで使う。一般の UI や記事では使わない。`--home-initial-orbit` と `--home-initial-aurora-opacity` はダーク時にだけ設定される。
+`--home-sky`、`--home-cloud`、`--home-far-ice`、`--home-far-ice-light`、`--home-sea`、`--home-distant-ice`、`--home-glacier`、`--home-glacier-depth`、`--home-glacier-highlight`、`--home-sun`、`--home-moon`、`--home-aurora-base`、`--home-aurora-blue`、`--home-aurora-violet`、`--home-aurora-mint`、`--home-aurora-mask`、`--home-initial-orbit`、`--home-initial-aurora-opacity` はホームの氷山シーンで使い、`pogo` ページの空・背景・地形と「好きなもの」ページのバブル・詳細でも使う。一般の UI や記事では使わない。`--home-initial-orbit` と `--home-initial-aurora-opacity` はダーク時にだけ設定される。
 
 ### 補助色の `color-mix`
 
