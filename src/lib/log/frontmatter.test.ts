@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
@@ -117,6 +117,20 @@ test("articles must be Markdown files", () => {
   expect(() => loadArticlesFromDirectory(directory)).toThrow(
     "my-post: rename index.svx to index.md",
   );
+});
+
+test("fails when index.svx remains alongside index.md", () => {
+  const directory = mkdtempSync(join(tmpdir(), "log-"));
+  try {
+    mkdirSync(join(directory, "my-post"));
+    writeFileSync(join(directory, "my-post", "index.md"), valid);
+    writeFileSync(join(directory, "my-post", "index.svx"), valid);
+    expect(() => loadArticlesFromDirectory(directory)).toThrow(
+      "my-post: rename index.svx to index.md",
+    );
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
 });
 
 test("the published log directory is valid", () => {
