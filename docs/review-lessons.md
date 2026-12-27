@@ -135,13 +135,15 @@ Neon のレビューは、GitHub のコメント（レビュー本文・行コ�
 - 規則の要約: 実データや他要素にも出る固定文字列ではなく確かめたい要素やフィクスチャに対してテストを書き、変更の中心になる振る舞いをテストで固定する。
 - 仕組み: `CODING_STANDARDS.md` の「テスト」節
 - 出典: #140、#179、#182、#239、#279、#289
-  - https://github.com/nyatinte/nyatinte.com/pull/179#discussion_r4658745569
-  - https://github.com/nyatinte/nyatinte.com/pull/182#discussion_r4662536269
-  - https://github.com/nyatinte/nyatinte.com/pull/279#pullrequestreview-6512598926
-  - https://github.com/nyatinte/nyatinte.com/pull/140#discussion_r4572441007
-  - https://github.com/nyatinte/nyatinte.com/pull/140#discussion_r4572549849
-  - https://github.com/nyatinte/nyatinte.com/pull/239#pullrequestreview-6396374673
-  - https://github.com/nyatinte/nyatinte.com/pull/289#pullrequestreview-6513386187
+  - テストが実データ等に依存する指摘:
+    - https://github.com/nyatinte/nyatinte.com/pull/179#discussion_r4658745569
+    - https://github.com/nyatinte/nyatinte.com/pull/182#discussion_r4662536269
+    - https://github.com/nyatinte/nyatinte.com/pull/279#pullrequestreview-6512598926
+  - 回帰防止のテスト不足:
+    - https://github.com/nyatinte/nyatinte.com/pull/140#discussion_r4572441007
+    - https://github.com/nyatinte/nyatinte.com/pull/140#discussion_r4572549849
+    - https://github.com/nyatinte/nyatinte.com/pull/239#pullrequestreview-6396374673
+    - https://github.com/nyatinte/nyatinte.com/pull/289#pullrequestreview-6513386187
 
 ### 記事の出典と内容の重複
 
@@ -158,15 +160,6 @@ Neon のレビューは、GitHub のコメント（レビュー本文・行コ�
     - https://github.com/nyatinte/nyatinte.com/pull/260#pullrequestreview-6497937788
     - https://github.com/nyatinte/nyatinte.com/pull/260#pullrequestreview-6508384571
 
-### 公開前に残った一時デバッグ設定・未記入プレースホルダー
-
-- 種類: チェックスクリプト
-- 規則の要約: `src/content` 配下の記事に `【` で始まる編集用プレースホルダー、`.github/workflows` や `package.json` の `scripts` に `RUST_LOG` や `*_DEBUG` などのデバッグ用環境変数が残っていれば失敗させる。
-- 仕組み: `scripts/check-leftovers.mjs`（テスト: `scripts/test-check-leftovers.mjs`、`package.json` の `check` に組み込み）
-- 出典: #187、#260
-  - https://github.com/nyatinte/nyatinte.com/pull/187#discussion_r4666679874
-  - https://github.com/nyatinte/nyatinte.com/pull/260#discussion_r5045546219
-
 ### 記事ディレクトリの同居ファイル
 
 - 種類: テスト（ビルド時検証）
@@ -178,24 +171,25 @@ Neon のレビューは、GitHub のコメント（レビュー本文・行コ�
 
 ## 外したもの
 
-| 候補                                   | 外した理由                                                                                                       |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 設定・条件の適用範囲が広すぎる         | 指摘ごとに対象が違い、共通の規則にできない（#102 は `.gitignore`、#119 は view transition、#288 はリロード条件） |
-| ライセンス表記                         | #111 と #120 の 2 件だが、vendored skill とフォントで対象が違い、今後も出にくい                                  |
-| 公開ページ/フィードのメタ情報          | #109 の 2 件は同じ PR の続き。#234 のスライドのメタは別件で 1 回                                                 |
-| 未参照画像・アセット                   | #211 と #250 の 2 件だが、種類が違う                                                                             |
-| 境界ビューポート/固定寸法              | 指摘ごとに原因が違うレイアウトの個別問題                                                                         |
-| 代替入力で操作・情報が得られない       | #172（JS 無効のクリアボタン）と #273（ホバーのみ）で種類が違う。#260 は該当しない                                |
-| ブラウザ履歴・URL パラメータの同期     | #172 と #234 の 2 件。SvelteKit の API の使い方に依存し、共通の規則にしにくい                                    |
-| 状態リセット・クリーンアップ漏れ       | 実質 #168 の `CopyButton` だけ。#202 と #224 は別の種類                                                          |
-| CI/スクリプトの終了コードの握りつぶし  | #132 と #211 の 2 件だが、原因が違う（終了コードの意味と、コマンド置換）                                         |
-| 環境変数・リモート名など実行環境依存   | #113 と #282 の 2 件だが、対象が違う                                                                             |
-| `minimumReleaseAge` による CI 一時失敗 | 依存更新の運用上の待ちで、コードの規則ではない                                                                   |
-| 接地・接触中の入力/蓄積条件            | pogo の物理の個別仕様（#202、#239）                                                                              |
-| 物理エンジンの接触・姿勢・法線計算     | pogo の物理の個別不具合（#202、#286）                                                                            |
-| テーマ状態の解決・OS 配色変更への追従  | #206 と #296 の 2 件だが、対象が違う（X 埋め込みとテーマボタン）                                                 |
-| Markdown/HTML 構文解析が正規表現ベース | #195 の 1 つの PR だけ                                                                                           |
-| directive の構造検証と変換範囲の不一致 | #196 の 1 件。#260 は別の種類                                                                                    |
-| ツールチェーンバージョンの固定         | #289 と #290。#290 で `rust-toolchain.toml` に一本化済み                                                         |
-| wasm ハッシュ検査の入力集合            | #289 と #290 の 2 件だが、pogo wasm のビルドだけの話                                                             |
-| テーマ/背景の適用がページクラス依存    | #140 の 1 つの PR だけ                                                                                           |
+| 候補                                                       | 外した理由                                                                                                       |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 設定・条件の適用範囲が広すぎる                             | 指摘ごとに対象が違い、共通の規則にできない（#102 は `.gitignore`、#119 は view transition、#288 はリロード条件） |
+| ライセンス表記                                             | #111 と #120 の 2 件だが、vendored skill とフォントで対象が違い、今後も出にくい                                  |
+| 公開ページ/フィードのメタ情報                              | #109 の 2 件は同じ PR の続き。#234 のスライドのメタは別件で 1 回                                                 |
+| 未参照画像・アセット                                       | #211 と #250 の 2 件だが、種類が違う                                                                             |
+| 境界ビューポート/固定寸法                                  | 指摘ごとに原因が違うレイアウトの個別問題                                                                         |
+| 代替入力で操作・情報が得られない                           | #172（JS 無効のクリアボタン）と #273（ホバーのみ）で種類が違う。#260 は該当しない                                |
+| ブラウザ履歴・URL パラメータの同期                         | #172 と #234 の 2 件。SvelteKit の API の使い方に依存し、共通の規則にしにくい                                    |
+| 状態リセット・クリーンアップ漏れ                           | 実質 #168 の `CopyButton` だけ。#202 と #224 は別の種類                                                          |
+| CI/スクリプトの終了コードの握りつぶし                      | #132 と #211 の 2 件だが、原因が違う（終了コードの意味と、コマンド置換）                                         |
+| 環境変数・リモート名など実行環境依存                       | #113 と #282 の 2 件だが、対象が違う                                                                             |
+| `minimumReleaseAge` による CI 一時失敗                     | 依存更新の運用上の待ちで、コードの規則ではない                                                                   |
+| 接地・接触中の入力/蓄積条件                                | pogo の物理の個別仕様（#202、#239）                                                                              |
+| 物理エンジンの接触・姿勢・法線計算                         | pogo の物理の個別不具合（#202、#286）                                                                            |
+| テーマ状態の解決・OS 配色変更への追従                      | #206 と #296 の 2 件だが、対象が違う（X 埋め込みとテーマボタン）                                                 |
+| Markdown/HTML 構文解析が正規表現ベース                     | #195 の 1 つの PR だけ                                                                                           |
+| directive の構造検証と変換範囲の不一致                     | #196 の 1 件。#260 は別の種類                                                                                    |
+| ツールチェーンバージョンの固定                             | #289 と #290。#290 で `rust-toolchain.toml` に一本化済み                                                         |
+| wasm ハッシュ検査の入力集合                                | #289 と #290 の 2 件だが、pogo wasm のビルドだけの話                                                             |
+| テーマ/背景の適用がページクラス依存                        | #140 の 1 つの PR だけ                                                                                           |
+| 公開前に削除すべき一時デバッグ設定・未記入プレースホルダー | #187 の一時デバッグ用環境変数と #260 の記事の編集用プレースホルダーで種類が違い、それぞれ 1 回ずつ               |
