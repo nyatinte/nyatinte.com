@@ -9,7 +9,3 @@ catalog:
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
-
-minimumReleaseAgeExclude:
-  - "@meowsora/bloub-core@3.0.0"
-  - "@meowsora/bloub-svelte@3.0.0"
