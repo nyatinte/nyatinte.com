@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount, type Component } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import type {
@@ -8,11 +9,29 @@
   } from "../search/types";
   import LogArticleTitle from "./log-article-title.svelte";
 
+  type AvatarRenderStatus = "ready" | "lost" | "unavailable" | "error";
+  type AvatarExports = {
+    squish: () => void;
+  };
+  type AvatarComponent = Component<
+    {
+      onRenderStatus?: (status: AvatarRenderStatus) => void;
+      size?: number;
+      status: SearchStatus;
+    },
+    AvatarExports
+  >;
+
   const engineLabel = "zbsearch";
   const loadEngine = () =>
     import("../search/zb-client").then((module) => module.searchZbSearch);
 
   const query = $derived(page.url.searchParams.get("q") ?? "");
+  let AvatarCanvas = $state.raw<AvatarComponent | null>(null);
+  let avatarInstance = $state<AvatarExports>();
+  let avatarReady = $state(false);
+  let fallbackSquishing = $state(false);
+  let fallbackSquishFrame = 0;
   let settledQuery = $state("");
   let status = $state<SearchStatus>("idle");
   let message = $state("");
@@ -105,6 +124,46 @@
     inputElement?.focus();
   }
 
+  onMount(() => {
+    import("./log-search-bloub.svelte")
+      .then((module) => {
+        AvatarCanvas = module.default;
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelAnimationFrame(fallbackSquishFrame);
+    };
+  });
+
+  function onAvatarRenderStatus(nextStatus: AvatarRenderStatus) {
+    avatarReady = nextStatus === "ready";
+    if (avatarReady) {
+      cancelAnimationFrame(fallbackSquishFrame);
+      fallbackSquishing = false;
+    }
+  }
+
+  function onAvatarPress() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    if (avatarReady) {
+      avatarInstance?.squish();
+      return;
+    }
+    cancelAnimationFrame(fallbackSquishFrame);
+    if (!fallbackSquishing) {
+      fallbackSquishing = true;
+      return;
+    }
+    fallbackSquishing = false;
+    fallbackSquishFrame = requestAnimationFrame(() => {
+      fallbackSquishFrame = 0;
+      fallbackSquishing = true;
+    });
+  }
+
   $effect(() => {
     refresh(query);
   });
@@ -135,32 +194,65 @@
   data-search-status={status}
 >
   <label class="log-search-label" for="log-search-input">記事を検索</label>
-  <div class="log-search-field">
-    <input
-      autocomplete="off"
-      id="log-search-input"
-      name="q"
-      onfocus={onFocus}
-      oninput={onInput}
-      placeholder="記事を検索..."
-      type="search"
-      value={query}
-      bind:this={inputElement}
-    />
-    {#if query !== ""}
-      <button
-        aria-label="検索語を消す"
-        class="log-search-clear"
-        onclick={clear}
-        type="button"
-      >
-        ×
-      </button>
-    {/if}
+  <div class="log-search-controls">
+    <button
+      aria-label="ペンギンを押す"
+      class="log-search-avatar"
+      data-ready={avatarReady || undefined}
+      onclick={onAvatarPress}
+      type="button"
+    >
+      <img
+        alt=""
+        class="log-search-avatar-fallback"
+        data-squishing={fallbackSquishing || undefined}
+        height="56"
+        onanimationend={() => {
+          fallbackSquishing = false;
+        }}
+        src="/images/log-search-avatar.svg"
+        width="56"
+      />
+      {#if AvatarCanvas}
+        <span aria-hidden="true" class="log-search-avatar-canvas">
+          <AvatarCanvas
+            onRenderStatus={onAvatarRenderStatus}
+            size={56}
+            {status}
+            bind:this={avatarInstance}
+          />
+        </span>
+      {/if}
+    </button>
+    <div class="log-search-main">
+      <div class="log-search-field">
+        <input
+          autocomplete="off"
+          id="log-search-input"
+          name="q"
+          onfocus={onFocus}
+          oninput={onInput}
+          placeholder="記事を検索..."
+          type="search"
+          value={query}
+          bind:this={inputElement}
+        />
+        {#if query !== ""}
+          <button
+            aria-label="検索語を消す"
+            class="log-search-clear"
+            onclick={clear}
+            type="button"
+          >
+            ×
+          </button>
+        {/if}
+      </div>
+      <p aria-live="polite" class="log-search-status" role="status">
+        {statusText}
+      </p>
+    </div>
   </div>
-  <p aria-live="polite" class="log-search-status" role="status">
-    {statusText}
-  </p>
   {#if settledQuery !== "" && results.length > 0}
     <!-- Safari drops the list role when list-style is none. -->
     <ol class="log-search-results" data-search-results role="list">
@@ -198,6 +290,99 @@
     overflow: hidden;
     white-space: nowrap;
     clip-path: inset(50%);
+  }
+
+  .log-search-controls {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .log-search-main {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .log-search-avatar {
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+  }
+
+  .log-search-avatar:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+
+  .log-search-avatar-fallback,
+  .log-search-avatar-canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .log-search-avatar-fallback {
+    transform-origin: 50% 78%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .log-search-avatar-fallback[data-squishing] {
+      animation: log-search-avatar-squish 560ms ease-in-out;
+    }
+  }
+
+  .log-search-avatar-canvas {
+    opacity: 0;
+  }
+
+  .log-search-avatar[data-ready] .log-search-avatar-canvas {
+    opacity: 1;
+  }
+
+  :global(html[data-home-theme="dark"]) .log-search-avatar-fallback {
+    filter: invert(1) brightness(1.12);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-home-theme="light"])) .log-search-avatar-fallback {
+      filter: invert(1) brightness(1.12);
+    }
+  }
+
+  .log-search-avatar[data-ready] .log-search-avatar-fallback {
+    display: none;
+  }
+
+  @keyframes log-search-avatar-squish {
+    0% {
+      transform: scale(1, 1);
+    }
+
+    22% {
+      transform: scale(1.26, 0.79);
+    }
+
+    54% {
+      transform: scale(0.89, 1.13);
+    }
+
+    80% {
+      transform: scale(1.04, 0.96);
+    }
+
+    100% {
+      transform: scale(1, 1);
+    }
   }
 
   .log-search-field {
