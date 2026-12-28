@@ -74,13 +74,13 @@
         display: none;
       }
     }
-    @media (width <= 700px) and (height > 420px) {
+    @media (width <= 700px) {
       .back-to-top {
         inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + 4.5rem);
         inset-inline-end: max(1rem, env(safe-area-inset-right));
       }
     }
-    @media (height <= 420px) {
+    @media (height <= 420px) and (width >= 500px) {
       .back-to-top {
         inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
         inset-inline-end: max(0.75rem, env(safe-area-inset-right));

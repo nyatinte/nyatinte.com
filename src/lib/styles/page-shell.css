@@ -17,7 +17,7 @@ body:has(.page-shell) {
   }
 }
 
-@media (height <= 420px) {
+@media (height <= 420px) and (width >= 500px) {
   .page-shell {
     padding-block: 0;
   }

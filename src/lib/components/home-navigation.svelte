@@ -6,14 +6,37 @@
   import moonIcon from "@tabler/icons/outline/moon.svg?url";
   import notebook from "@tabler/icons/outline/notebook.svg?url";
   import sunIcon from "@tabler/icons/outline/sun.svg?url";
+  import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import type { HomeTheme } from "../home-theme";
+  import {
+    type MobileKeyboardObserver,
+    observeMobileKeyboard,
+  } from "../mobile-keyboard";
   import { navAriaCurrent } from "../navigation-current";
 
   let {
     theme,
     toggleTheme,
   }: { theme: HomeTheme | null; toggleTheme: () => void } = $props();
+
+  let isKeyboardOpen = $state(false);
+  let keyboardObserver: MobileKeyboardObserver | null = null;
+
+  $effect(() => {
+    keyboardObserver = observeMobileKeyboard((open) => {
+      isKeyboardOpen = open;
+    });
+    return () => {
+      keyboardObserver?.destroy();
+      keyboardObserver = null;
+      isKeyboardOpen = false;
+    };
+  });
+
+  afterNavigate(() => {
+    keyboardObserver?.sync();
+  });
 
   const isHome = $derived(page.url.pathname === "/");
   const logAriaCurrent = $derived(navAriaCurrent(page.url.pathname, "/log"));
@@ -66,13 +89,18 @@
   </button>
 {/snippet}
 
-<header class="header">
+<header class="header" data-keyboard-open={isKeyboardOpen ? "" : undefined}>
   <a class="wordmark" href="/"> nyatinte.com </a>
   <div class="nav-social nav-social-mobile">
     {@render socialLinks()}
     {@render themeToggle()}
   </div>
-  <nav aria-label="メインナビゲーション" class="navigation">
+  <nav
+    aria-hidden={isKeyboardOpen ? "true" : undefined}
+    aria-label="メインナビゲーション"
+    class="navigation"
+    inert={isKeyboardOpen || undefined}
+  >
     <div class="nav-bar">
       <a
         aria-current={isHome ? "page" : undefined}
@@ -237,7 +265,7 @@
           background: var(--home-nav-border);
         }
       }
-      @media (height <= 420px) {
+      @media (height <= 420px) and (width >= 500px) {
         :scope {
           position: relative;
           flex-wrap: wrap;
@@ -285,7 +313,11 @@
         .navigation > .nav-theme {
           display: none;
         }
-        @media (height <= 420px) {
+        :scope[data-keyboard-open] .navigation {
+          visibility: hidden;
+          pointer-events: none;
+        }
+        @media (height <= 420px) and (width >= 500px) {
           .navigation {
             position: static;
             inline-size: auto;
@@ -294,11 +326,6 @@
         }
       }
       @media (width <= 380px) {
-        @media (height <= 420px) {
-          :scope {
-            padding-inline: 0.5rem;
-          }
-        }
         .nav-item {
           font-size: 0.6875rem;
         }
