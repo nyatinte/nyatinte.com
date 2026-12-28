@@ -1,5 +1,9 @@
 <script module lang="ts">
-  import type { RenderStatus } from "@meowsora/bloub-svelte";
+  import {
+    defineColor,
+    defineShape,
+    type RenderStatus,
+  } from "@meowsora/bloub-svelte";
   import type { SearchStatus } from "../search/types";
 
   export type LogSearchBloubProps = {
@@ -7,18 +11,35 @@
     size?: number;
     status: SearchStatus;
   };
+
+  function penguinRadius(angle: number): number {
+    const s = Math.sin(angle);
+    const c2 = Math.cos(angle) ** 2;
+    const upperPinch = Math.exp(-((s + 0.42) ** 2) / 0.14) * c2 * 0.1;
+    const lowerBelly = Math.exp(-((s - 0.35) ** 2) / 0.28) * c2 * 0.12;
+    const flatBottom = Math.max(0, s - 0.6) ** 2 * 0.65;
+    return 0.95 - upperPinch + lowerBelly - flatBottom;
+  }
+
+  const penguinShape = defineShape({
+    faceY: -0.14,
+    name: "penguin",
+    radius: penguinRadius,
+    travel: [0.56, 0.5],
+  });
+
+  const penguinColor = defineColor({
+    body: "#2b2f33",
+    dark: { body: "#eff5f3", eyes: "#2b2f33" },
+    eyes: "#ffffff",
+    name: "penguin",
+  });
 </script>
 
 <script lang="ts">
   import { BloubBot, defineAction } from "@meowsora/bloub-svelte";
   import { onMount } from "svelte";
-  import {
-    penguinColor,
-    penguinConcern,
-    penguinMaterial,
-    penguinNatural,
-    penguinShape,
-  } from "./log-search-penguin";
+  import { type HomeTheme, readAppliedHomeTheme } from "../home-theme";
 
   const squishAction = defineAction({
     duration: 0.56,
@@ -39,30 +60,37 @@
 
   let { onRenderStatus, size = 56, status }: LogSearchBloubProps = $props();
 
-  let materialFailed = $state(false);
+  function readTheme(): HomeTheme {
+    return (
+      readAppliedHomeTheme() ??
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    );
+  }
+
+  let theme = $state<HomeTheme>(readTheme());
   let reducedMotion = $state(
     matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  let bot = $state<ReturnType<typeof BloubBot>>();
+  let bot: ReturnType<typeof BloubBot> | undefined;
   let previousStatus: SearchStatus | null = null;
 
   const bloubState = $derived(status === "loading" ? "think" : "idle");
-  const bloubExpression = $derived(
-    status === "empty" ? penguinConcern : penguinNatural,
-  );
+  const bloubExpression = $derived(status === "empty" ? "concern" : "natural");
 
-  function handleMaterialError() {
-    materialFailed = true;
-    onRenderStatus?.("error");
-  }
-
-  function handleRenderStatus(nextStatus: RenderStatus) {
-    if (!materialFailed) {
-      onRenderStatus?.(nextStatus);
-    }
+  function updateTheme() {
+    theme = readTheme();
   }
 
   onMount(() => {
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, {
+      attributeFilter: ["data-home-theme"],
+      attributes: true,
+    });
+
+    const colorSchemeQuery = matchMedia("(prefers-color-scheme: dark)");
+    colorSchemeQuery.addEventListener("change", updateTheme);
+
     const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
     const onMotionChange = () => {
       reducedMotion = motionQuery.matches;
@@ -70,6 +98,8 @@
     motionQuery.addEventListener("change", onMotionChange);
 
     return () => {
+      observer.disconnect();
+      colorSchemeQuery.removeEventListener("change", updateTheme);
       motionQuery.removeEventListener("change", onMotionChange);
     };
   });
@@ -94,17 +124,15 @@
   }
 </script>
 
-{#if !materialFailed}
-  <BloubBot
-    bind:this={bot}
-    color={penguinColor}
-    expression={bloubExpression}
-    material={penguinMaterial}
-    onMaterialError={handleMaterialError}
-    onRenderStatus={handleRenderStatus}
-    paused={reducedMotion}
-    shape={penguinShape}
-    {size}
-    state={bloubState}
-  />
-{/if}
+<BloubBot
+  bind:this={bot}
+  color={penguinColor}
+  expression={bloubExpression}
+  material="flat"
+  {onRenderStatus}
+  paused={reducedMotion}
+  shape={penguinShape}
+  {size}
+  state={bloubState}
+  {theme}
+/>

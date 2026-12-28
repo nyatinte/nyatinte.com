@@ -349,6 +349,16 @@
     opacity: 1;
   }
 
+  :global(html[data-home-theme="dark"]) .log-search-avatar-fallback {
+    filter: invert(1) brightness(1.12);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-home-theme="light"])) .log-search-avatar-fallback {
+      filter: invert(1) brightness(1.12);
+    }
+  }
+
   .log-search-avatar[data-ready] .log-search-avatar-fallback {
     display: none;
   }
