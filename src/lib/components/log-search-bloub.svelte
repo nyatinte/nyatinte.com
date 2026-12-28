@@ -37,9 +37,26 @@
 </script>
 
 <script lang="ts">
-  import { BloubBot } from "@meowsora/bloub-svelte";
+  import { BloubBot, defineAction } from "@meowsora/bloub-svelte";
   import { onMount } from "svelte";
   import { type HomeTheme, readAppliedHomeTheme } from "../home-theme";
+
+  const squishAction = defineAction({
+    duration: 0.56,
+    handoff: 0.12,
+    name: "squish",
+    pose(_progress, p) {
+      const press = p.bump(0, 0.16, 0.22, 0.48);
+      const rebound = p.bump(0.32, 0.52, 0.54, 0.78);
+      const settle = p.bump(0.66, 0.8, 0.82, 1);
+      p.move({
+        ground: 1,
+        squash: 0.28 * press - 0.12 * rebound + 0.045 * settle,
+      });
+    },
+    protectBlink: { until: 0.75 },
+    takeover: 0.9,
+  });
 
   let { onRenderStatus, size = 56, status }: LogSearchBloubProps = $props();
 
@@ -99,6 +116,12 @@
     }
     previousStatus = current;
   });
+
+  export function squish() {
+    if (!reducedMotion) {
+      bot?.play(squishAction);
+    }
+  }
 </script>
 
 <BloubBot

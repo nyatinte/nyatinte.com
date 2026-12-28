@@ -10,11 +10,17 @@
   import LogArticleTitle from "./log-article-title.svelte";
 
   type AvatarRenderStatus = "ready" | "lost" | "unavailable" | "error";
-  type AvatarComponent = Component<{
-    onRenderStatus?: (status: AvatarRenderStatus) => void;
-    size?: number;
-    status: SearchStatus;
-  }>;
+  type AvatarExports = {
+    squish: () => void;
+  };
+  type AvatarComponent = Component<
+    {
+      onRenderStatus?: (status: AvatarRenderStatus) => void;
+      size?: number;
+      status: SearchStatus;
+    },
+    AvatarExports
+  >;
 
   const engineLabel = "zbsearch";
   const loadEngine = () =>
@@ -22,7 +28,10 @@
 
   const query = $derived(page.url.searchParams.get("q") ?? "");
   let AvatarCanvas = $state.raw<AvatarComponent | null>(null);
+  let avatarInstance = $state<AvatarExports>();
   let avatarReady = $state(false);
+  let fallbackSquishing = $state(false);
+  let fallbackSquishFrame = 0;
   let settledQuery = $state("");
   let status = $state<SearchStatus>("idle");
   let message = $state("");
@@ -121,10 +130,38 @@
         AvatarCanvas = module.default;
       })
       .catch(() => undefined);
+
+    return () => {
+      cancelAnimationFrame(fallbackSquishFrame);
+    };
   });
 
   function onAvatarRenderStatus(nextStatus: AvatarRenderStatus) {
     avatarReady = nextStatus === "ready";
+    if (avatarReady) {
+      cancelAnimationFrame(fallbackSquishFrame);
+      fallbackSquishing = false;
+    }
+  }
+
+  function onAvatarPress() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    if (avatarReady) {
+      avatarInstance?.squish();
+      return;
+    }
+    cancelAnimationFrame(fallbackSquishFrame);
+    if (!fallbackSquishing) {
+      fallbackSquishing = true;
+      return;
+    }
+    fallbackSquishing = false;
+    fallbackSquishFrame = requestAnimationFrame(() => {
+      fallbackSquishFrame = 0;
+      fallbackSquishing = true;
+    });
   }
 
   $effect(() => {
@@ -158,28 +195,35 @@
 >
   <label class="log-search-label" for="log-search-input">記事を検索</label>
   <div class="log-search-controls">
-    <div
-      aria-hidden="true"
+    <button
+      aria-label="ペンギンを押す"
       class="log-search-avatar"
       data-ready={avatarReady || undefined}
+      onclick={onAvatarPress}
+      type="button"
     >
       <img
         alt=""
         class="log-search-avatar-fallback"
+        data-squishing={fallbackSquishing || undefined}
         height="56"
+        onanimationend={() => {
+          fallbackSquishing = false;
+        }}
         src="/images/log-search-avatar.svg"
         width="56"
       />
       {#if AvatarCanvas}
-        <div class="log-search-avatar-canvas">
+        <span aria-hidden="true" class="log-search-avatar-canvas">
           <AvatarCanvas
             onRenderStatus={onAvatarRenderStatus}
             size={56}
             {status}
+            bind:this={avatarInstance}
           />
-        </div>
+        </span>
       {/if}
-    </div>
+    </button>
     <div class="log-search-main">
       <div class="log-search-field">
         <input
@@ -261,9 +305,22 @@
 
   .log-search-avatar {
     position: relative;
+    display: block;
     flex: none;
     inline-size: 3.5rem;
     block-size: 3.5rem;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+  }
+
+  .log-search-avatar:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
   }
 
   .log-search-avatar-fallback,
@@ -272,6 +329,16 @@
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
+  }
+
+  .log-search-avatar-fallback {
+    transform-origin: 50% 78%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .log-search-avatar-fallback[data-squishing] {
+      animation: log-search-avatar-squish 560ms ease-in-out;
+    }
   }
 
   .log-search-avatar-canvas {
@@ -294,6 +361,28 @@
 
   .log-search-avatar[data-ready] .log-search-avatar-fallback {
     display: none;
+  }
+
+  @keyframes log-search-avatar-squish {
+    0% {
+      transform: scale(1, 1);
+    }
+
+    22% {
+      transform: scale(1.26, 0.79);
+    }
+
+    54% {
+      transform: scale(0.89, 1.13);
+    }
+
+    80% {
+      transform: scale(1.04, 0.96);
+    }
+
+    100% {
+      transform: scale(1, 1);
+    }
   }
 
   .log-search-field {
