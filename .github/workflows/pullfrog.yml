@@ -16,6 +16,14 @@ permissions:
 
 jobs:
   pullfrog:
+    if: >-
+      ${{ !(
+        contains(inputs.prompt, '"author":"nyatinte"') && (
+          contains(inputs.prompt, '"trigger":"pull_request_opened"') ||
+          contains(inputs.prompt, '"trigger":"pull_request_ready_for_review"') ||
+          contains(inputs.prompt, '"trigger":"pull_request_synchronize"')
+        )
+      ) }}
     runs-on: ubuntu-latest
     permissions:
       id-token: write
