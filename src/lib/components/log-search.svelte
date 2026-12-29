@@ -9,18 +9,8 @@
   } from "../search/types";
   import LogArticleTitle from "./log-article-title.svelte";
 
-  type AvatarRenderStatus = "ready" | "lost" | "unavailable" | "error";
-  type AvatarExports = {
-    squish: () => void;
-  };
-  type AvatarComponent = Component<
-    {
-      onRenderStatus?: (status: AvatarRenderStatus) => void;
-      size?: number;
-      status: SearchStatus;
-    },
-    AvatarExports
-  >;
+  type AvatarExports = { squish: () => void };
+  type AvatarComponent = Component<{ status: SearchStatus }, AvatarExports>;
 
   const engineLabel = "zbsearch";
   const loadEngine = () =>
@@ -29,7 +19,7 @@
   const query = $derived(page.url.searchParams.get("q") ?? "");
   let AvatarCanvas = $state.raw<AvatarComponent | null>(null);
   let avatarInstance = $state<AvatarExports>();
-  let avatarReady = $state(false);
+  const avatarReady = $derived(AvatarCanvas !== null);
   let fallbackSquishing = $state(false);
   let fallbackSquishFrame = 0;
   let settledQuery = $state("");
@@ -125,8 +115,10 @@
   }
 
   onMount(() => {
-    import("./log-search-bloub.svelte")
+    import("./log-search-penguin.svelte")
       .then((module) => {
+        cancelAnimationFrame(fallbackSquishFrame);
+        fallbackSquishing = false;
         AvatarCanvas = module.default;
       })
       .catch(() => undefined);
@@ -135,14 +127,6 @@
       cancelAnimationFrame(fallbackSquishFrame);
     };
   });
-
-  function onAvatarRenderStatus(nextStatus: AvatarRenderStatus) {
-    avatarReady = nextStatus === "ready";
-    if (avatarReady) {
-      cancelAnimationFrame(fallbackSquishFrame);
-      fallbackSquishing = false;
-    }
-  }
 
   function onAvatarPress() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -215,12 +199,7 @@
       />
       {#if AvatarCanvas}
         <span aria-hidden="true" class="log-search-avatar-canvas">
-          <AvatarCanvas
-            onRenderStatus={onAvatarRenderStatus}
-            size={56}
-            {status}
-            bind:this={avatarInstance}
-          />
+          <AvatarCanvas {status} bind:this={avatarInstance} />
         </span>
       {/if}
     </button>
@@ -332,30 +311,17 @@
   }
 
   .log-search-avatar-fallback {
+    background: radial-gradient(
+      circle closest-side at 50% 62.9167%,
+      light-dark(transparent, #5c6876) 0 87.8652%,
+      transparent 87.8652%
+    );
     transform-origin: 50% 78%;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .log-search-avatar-fallback[data-squishing] {
       animation: log-search-avatar-squish 560ms ease-in-out;
-    }
-  }
-
-  .log-search-avatar-canvas {
-    opacity: 0;
-  }
-
-  .log-search-avatar[data-ready] .log-search-avatar-canvas {
-    opacity: 1;
-  }
-
-  :global(html[data-home-theme="dark"]) .log-search-avatar-fallback {
-    filter: invert(1) brightness(1.12);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(html:not([data-home-theme="light"])) .log-search-avatar-fallback {
-      filter: invert(1) brightness(1.12);
     }
   }
 
