@@ -1,5 +1,5 @@
-export type PenguinMode = "idle" | "think";
-export type PenguinExpression = "natural" | "concern";
+type PenguinMode = "idle" | "think";
+type PenguinExpression = "natural" | "concern";
 
 export type PenguinPose = {
   bodyRotate: number;
@@ -23,7 +23,6 @@ const HAT_ANCHOR_X = 60;
 const HAT_ANCHOR_Y = 47;
 const HAT_BASE_ROTATE = -7;
 const HAT_SCALE_FOLLOW = 0.25;
-
 const CYCLE_DURATION = 6;
 const BLINK_DURATION = 3.6;
 const BLINK_PEAK = 1.8;
@@ -33,15 +32,14 @@ const CONCERN_BLEND_DURATION = 0.28;
 const WINK_DURATION = 0.5;
 const WINK_BLINK_TAIL = 0.12;
 const SQUISH_DURATION = 0.56;
-const SQUISH_HANDOFF_DURATION = 0.06;
+const SQUISH_HANDOFF = 0.06;
 
-function clamp(value: number, min = 0, max = 1): number {
-  return Math.min(Math.max(value, min), max);
-}
+const clamp = (value: number, min = 0, max = 1) =>
+  Math.min(Math.max(value, min), max);
 
-function lerp(from: number, to: number, t: number): number {
-  return from + (to - from) * t;
-}
+const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
+
+const fmt = (value: number) => Number(value.toFixed(3)).toString();
 
 function smoothstep(value: number, start: number, end: number): number {
   const u = clamp((value - start) / (end - start));
@@ -52,34 +50,18 @@ function bell(t: number, s: number, p: number, r: number, e: number): number {
   return smoothstep(t, s, p) * (1 - smoothstep(t, r, e));
 }
 
-function osc(progress: number, cycles: number): number {
-  return (1 - Math.cos(Math.PI * 2 * cycles * progress)) / 2;
-}
-
-function wrap(elapsed: number, duration: number): number {
-  return (((elapsed % duration) + duration) % duration) / duration;
-}
-
-function fmt(value: number): string {
-  return Number(value.toFixed(3)).toString();
-}
-
 function createBlend(initial: number, duration: number) {
   let from = initial;
   let to = initial;
   let start = -duration;
-
-  function value(time: number): number {
-    if (from === to) {
-      return to;
-    }
-    return lerp(from, to, smoothstep(time, start, start + duration));
-  }
+  const value = (time: number) =>
+    from === to
+      ? to
+      : lerp(from, to, smoothstep(time, start, start + duration));
 
   return {
-    endTime(time: number): number {
-      return from !== to && to === 0 ? start + duration : time;
-    },
+    endTime: (time: number) =>
+      from !== to && to === 0 ? start + duration : time,
     set(next: number, time: number) {
       if (next === to) {
         return;
@@ -90,14 +72,6 @@ function createBlend(initial: number, duration: number) {
     },
     value,
   };
-}
-
-function squishCurve(progress: number): number {
-  return (
-    0.28 * bell(progress, 0, 0.16, 0.22, 0.48) -
-    0.12 * bell(progress, 0.32, 0.52, 0.54, 0.78) +
-    0.045 * bell(progress, 0.66, 0.8, 0.82, 1)
-  );
 }
 
 export function formatBodyTransform(pose: PenguinPose): string {
@@ -121,22 +95,6 @@ export function formatHatTransform(pose: PenguinPose): string {
   return `translate(${fmt(movedX)} ${fmt(movedY)}) rotate(${fmt(pose.bodyRotate + HAT_BASE_ROTATE)}) scale(${fmt(scaleX)} ${fmt(scaleY)}) translate(${-HAT_ANCHOR_X} ${-HAT_ANCHOR_Y})`;
 }
 
-export function sampleStaticPose(expression: PenguinExpression): PenguinPose {
-  return {
-    bodyRotate: 0,
-    bodyX: 0,
-    bodyY: 0,
-    concern: expression === "concern" ? 1 : 0,
-    gazeRoll: 0,
-    gazeX: 0,
-    gazeY: expression === "concern" ? 2.2 : 0,
-    open: 1,
-    scaleX: 1,
-    scaleY: 1,
-    wink: 0,
-  };
-}
-
 export function createPenguinMotion(
   initialMode: PenguinMode,
   initialExpression: PenguinExpression,
@@ -154,36 +112,33 @@ export function createPenguinMotion(
   let squishStart: number | null = null;
   let squishFrom = 0;
 
-  function squishAt(time: number) {
+  function squishAt(time: number): number {
     if (squishStart === null) {
-      return { amount: 0, active: false };
+      return 0;
     }
     const elapsed = time - squishStart;
     if (elapsed >= SQUISH_DURATION) {
-      return { amount: 0, active: false };
+      return 0;
     }
-    const progress = clamp(elapsed / SQUISH_DURATION);
-    const blend =
-      elapsed < SQUISH_HANDOFF_DURATION
-        ? smoothstep(elapsed, 0, SQUISH_HANDOFF_DURATION)
-        : 1;
-    return {
-      active: progress < 0.75,
-      amount: lerp(squishFrom, squishCurve(progress), blend),
-    };
+    const p = clamp(elapsed / SQUISH_DURATION);
+    const curve =
+      0.28 * bell(p, 0, 0.16, 0.22, 0.48) -
+      0.12 * bell(p, 0.32, 0.52, 0.54, 0.78) +
+      0.045 * bell(p, 0.66, 0.8, 0.82, 1);
+    return elapsed < SQUISH_HANDOFF
+      ? lerp(squishFrom, curve, smoothstep(elapsed, 0, SQUISH_HANDOFF))
+      : curve;
   }
 
   function sample(time: number): PenguinPose {
     const think = thinkBlend.value(time);
     const concern = concernBlend.value(time);
-    const squish = squishAt(time);
-    const p = wrap(time, CYCLE_DURATION);
-    const breath = osc(p, 2);
+    const p = (time % CYCLE_DURATION) / CYCLE_DURATION;
+    const breath = (1 - Math.cos(Math.PI * 4 * p)) / 2;
     const sway =
       bell(p, 0.12, 0.24, 0.38, 0.5) - bell(p, 0.62, 0.74, 0.86, 0.96);
-    const blinkTime = wrap(time, BLINK_DURATION) * BLINK_DURATION;
     const blink = bell(
-      blinkTime,
+      time % BLINK_DURATION,
       BLINK_PEAK - 0.36 * BLINK_WIDTH,
       BLINK_PEAK,
       BLINK_PEAK + 0.09 * BLINK_WIDTH,
@@ -193,12 +148,11 @@ export function createPenguinMotion(
     let bodyX = lerp(0.8, 2.2, think) * sway;
     let bodyY = -1.4 * think * breath + 0.6 * concern;
     let bodyRotate = lerp(1.1, 6.2, think) * sway;
-    const gazeX = lerp(1.4, 3.6, think) * sway * (1 - 0.5 * concern);
-    const gazeY = -0.6 * breath - 2.6 * think + 2.2 * concern;
     let squash =
-      -lerp(0.022, 0.015, think) * breath + squish.amount + 0.015 * concern;
+      -lerp(0.022, 0.015, think) * breath + squishAt(time) + 0.015 * concern;
     let wink = 0;
-    let suppressBlink = squish.active;
+    let suppressBlink =
+      squishStart !== null && time - squishStart < SQUISH_DURATION * 0.75;
 
     if (winkStart !== null && time >= winkStart) {
       const elapsed = time - winkStart;
@@ -223,8 +177,8 @@ export function createPenguinMotion(
       bodyY,
       concern,
       gazeRoll: lerp(0.8, 2.5, think) * sway,
-      gazeX,
-      gazeY,
+      gazeX: lerp(1.4, 3.6, think) * sway * (1 - 0.5 * concern),
+      gazeY: -0.6 * breath - 2.6 * think + 2.2 * concern,
       open: 1 - (suppressBlink ? 0 : blink),
       scaleX,
       scaleY: 1 / scaleX,
@@ -234,7 +188,19 @@ export function createPenguinMotion(
 
   return {
     sample,
-    sampleStatic: () => sampleStaticPose(expression),
+    sampleStatic: (): PenguinPose => ({
+      bodyRotate: 0,
+      bodyX: 0,
+      bodyY: 0,
+      concern: expression === "concern" ? 1 : 0,
+      gazeRoll: 0,
+      gazeX: 0,
+      gazeY: expression === "concern" ? 2.2 : 0,
+      open: 1,
+      scaleX: 1,
+      scaleY: 1,
+      wink: 0,
+    }),
     setExpression(next: PenguinExpression, time: number) {
       if (next === expression) {
         return;
@@ -249,7 +215,7 @@ export function createPenguinMotion(
       thinkBlend.set(next === "think" ? 1 : 0, time);
     },
     triggerSquish(time: number) {
-      squishFrom = squishAt(time).amount;
+      squishFrom = squishAt(time);
       squishStart = time;
     },
     triggerWink(time: number) {
