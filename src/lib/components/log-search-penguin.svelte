@@ -4,6 +4,7 @@
   import {
     createPenguinMotion,
     formatBodyTransform,
+    formatEyes,
     formatFaceTransform,
     formatHatTransform,
     type PenguinPose,
@@ -31,21 +32,16 @@
   let frameId = 0;
   let previousStatus: SearchStatus | null = null;
 
-  const eyeScaleY = $derived(
-    Math.max(0.16, pose.open * (1 - 0.32 * pose.concern)),
-  );
-  const leftEyeTransform = $derived(
-    `translate(-9.65 -6.4) rotate(${44 * pose.concern}) scale(1 ${eyeScaleY})`,
-  );
-  const rightEyeScaleY = $derived(
-    pose.wink > 0 ? Math.max(0.16, 1 - pose.wink / 0.35) : eyeScaleY,
-  );
-  const rightEyeTransform = $derived(
-    `translate(11.45 -7.3) rotate(${-44 * pose.concern}) scale(1 ${rightEyeScaleY})`,
-  );
+  const eyes = $derived(formatEyes(pose));
 
   function canAnimate() {
     return !reducedMotion && !document.hidden && inView;
+  }
+
+  function stopLoop() {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    lastTimestamp = null;
   }
 
   function tick(timestamp: number) {
@@ -64,9 +60,7 @@
 
   function syncLoop() {
     if (!canAnimate()) {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
-      lastTimestamp = null;
+      stopLoop();
       if (reducedMotion) {
         pose = motion.sampleStatic();
       }
@@ -96,7 +90,7 @@
     syncLoop();
 
     return () => {
-      cancelAnimationFrame(frameId);
+      stopLoop();
       observer.disconnect();
       reducedMotionQuery.removeEventListener("change", onMotionChange);
     };
@@ -157,8 +151,8 @@
         href={`#${cheekId}`}
         transform="translate(19.2 1.9) scale(0.95 0.96)"
       />
-      <use href={`#${eyeId}`} transform={leftEyeTransform} />
-      {#if pose.wink > 0.35}
+      <use href={`#${eyeId}`} transform={eyes.left} />
+      {#if eyes.winkArc}
         <path
           d="M -3.2 1.2 Q 0 -3.4 3.2 1.2"
           fill="none"
@@ -168,7 +162,7 @@
           transform="translate(11.45 -7.3)"
         />
       {:else}
-        <use href={`#${eyeId}`} transform={rightEyeTransform} />
+        <use href={`#${eyeId}`} transform={eyes.right} />
       {/if}
     </g>
   </g>

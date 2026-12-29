@@ -23,17 +23,15 @@ const HAT_ANCHOR_X = 60;
 const HAT_ANCHOR_Y = 47;
 const HAT_BASE_ROTATE = -7;
 const HAT_SCALE_FOLLOW = 0.25;
+const EYE_MIN_SCALE = 0.16;
+const EYE_CONCERN_SQUEEZE = 0.32;
+const EYE_CONCERN_TILT = 44;
+const WINK_THRESHOLD = 0.35;
 const CYCLE_DURATION = 6;
 const BLINK_PERIOD = 3.6;
-const BLINK_PEAK = 1.8;
-const BLINK_CLOSE_SECONDS = 0.06;
-const BLINK_SHUT_SECONDS = 0.02;
-const BLINK_OPEN_SECONDS = 0.1;
-const BLINK_START = BLINK_PEAK - BLINK_CLOSE_SECONDS;
-const BLINK_OPEN_START = BLINK_CLOSE_SECONDS + BLINK_SHUT_SECONDS;
-const BLINK_SPAN = BLINK_OPEN_START + BLINK_OPEN_SECONDS;
 const MODE_BLEND_DURATION = 0.3;
 const CONCERN_BLEND_DURATION = 0.28;
+const CONCERN_GAZE_Y = 2.2;
 const WINK_DURATION = 0.5;
 const WINK_BLINK_TAIL = 0.1;
 const SQUISH_DURATION = 0.56;
@@ -65,8 +63,7 @@ function bell(t: number, s: number, p: number, r: number, e: number): number {
 }
 
 function blinkAt(time: number): number {
-  const elapsed = (time % BLINK_PERIOD) - BLINK_START;
-  return bell(elapsed, 0, BLINK_CLOSE_SECONDS, BLINK_OPEN_START, BLINK_SPAN);
+  return bell(time % BLINK_PERIOD, 1.74, 1.8, 1.82, 1.92);
 }
 
 function createBlend(initial: number, duration: number) {
@@ -89,6 +86,7 @@ function createBlend(initial: number, duration: number) {
       to = next;
       start = time;
     },
+    target: () => to,
     value,
   };
 }
@@ -99,6 +97,24 @@ export function formatBodyTransform(pose: PenguinPose): string {
 
 export function formatFaceTransform(pose: PenguinPose): string {
   return `translate(${fmt(FACE_X + pose.gazeX)} ${fmt(FACE_Y + pose.gazeY)}) rotate(${fmt(pose.gazeRoll)})`;
+}
+
+export function formatEyes(pose: PenguinPose) {
+  const tilt = EYE_CONCERN_TILT * pose.concern;
+  const openScale = Math.max(
+    EYE_MIN_SCALE,
+    pose.open * (1 - EYE_CONCERN_SQUEEZE * pose.concern),
+  );
+  const rightScale =
+    pose.wink > 0
+      ? Math.max(EYE_MIN_SCALE, 1 - pose.wink / WINK_THRESHOLD)
+      : openScale;
+
+  return {
+    left: `translate(-9.65 -6.4) rotate(${tilt}) scale(1 ${openScale})`,
+    right: `translate(11.45 -7.3) rotate(${-tilt}) scale(1 ${rightScale})`,
+    winkArc: pose.wink > WINK_THRESHOLD,
+  };
 }
 
 export function formatHatTransform(pose: PenguinPose): string {
@@ -118,7 +134,6 @@ export function createPenguinMotion(
   initialMode: PenguinMode,
   initialExpression: PenguinExpression,
 ) {
-  let expression = initialExpression;
   const thinkBlend = createBlend(
     initialMode === "think" ? 1 : 0,
     MODE_BLEND_DURATION,
@@ -164,23 +179,20 @@ export function createPenguinMotion(
     let squash =
       -lerp(0.022, 0.015, think) * breath + squishAt(time) + 0.015 * concern;
     let wink = 0;
-    let suppressBlink =
-      squishStart !== null && time - squishStart < SQUISH_DURATION * 0.75;
+    const winkElapsed =
+      winkStart !== null && time >= winkStart ? time - winkStart : null;
+    const suppressBlink =
+      (squishStart !== null && time - squishStart < SQUISH_DURATION * 0.75) ||
+      (winkElapsed !== null && winkElapsed < WINK_DURATION + WINK_BLINK_TAIL);
 
-    if (winkStart !== null && time >= winkStart) {
-      const elapsed = time - winkStart;
-      if (elapsed < WINK_DURATION + WINK_BLINK_TAIL) {
-        suppressBlink = true;
-      }
-      if (elapsed < WINK_DURATION) {
-        const wp = clamp(elapsed / WINK_DURATION);
-        wink = bell(wp, 0.05, 0.25, 0.45, 0.8);
-        const tilt = Math.sin(Math.PI * wp);
-        bodyX += tilt;
-        bodyY -= 0.9 * tilt;
-        bodyRotate += 3.8 * tilt - 0.6 * bell(wp, 0.65, 0.82, 0.82, 1);
-        squash += 0.018 * wink;
-      }
+    if (winkElapsed !== null && winkElapsed < WINK_DURATION) {
+      const wp = clamp(winkElapsed / WINK_DURATION);
+      wink = bell(wp, 0.05, 0.25, 0.45, 0.8);
+      const tilt = Math.sin(Math.PI * wp);
+      bodyX += tilt;
+      bodyY -= 0.9 * tilt;
+      bodyRotate += 3.8 * tilt - 0.6 * bell(wp, 0.65, 0.82, 0.82, 1);
+      squash += 0.018 * wink;
     }
 
     const scaleX = 1 + clamp(squash, -0.35, 0.45);
@@ -191,7 +203,7 @@ export function createPenguinMotion(
       concern,
       gazeRoll: lerp(0.8, 2.5, think) * sway,
       gazeX: lerp(1.4, 3.6, think) * sway * (1 - 0.5 * concern),
-      gazeY: -0.6 * breath - 2.6 * think + 2.2 * concern,
+      gazeY: -0.6 * breath - 2.6 * think + CONCERN_GAZE_Y * concern,
       open: 1 - (suppressBlink ? 0 : blink),
       scaleX,
       scaleY: 1 / scaleX,
@@ -201,28 +213,31 @@ export function createPenguinMotion(
 
   return {
     sample,
-    sampleStatic: (): PenguinPose => ({
-      bodyRotate: 0,
-      bodyX: 0,
-      bodyY: 0,
-      concern: expression === "concern" ? 1 : 0,
-      gazeRoll: 0,
-      gazeX: 0,
-      gazeY: expression === "concern" ? 2.2 : 0,
-      open: 1,
-      scaleX: 1,
-      scaleY: 1,
-      wink: 0,
-    }),
+    sampleStatic(): PenguinPose {
+      const concern = concernBlend.target();
+      return {
+        bodyRotate: 0,
+        bodyX: 0,
+        bodyY: 0,
+        concern,
+        gazeRoll: 0,
+        gazeX: 0,
+        gazeY: CONCERN_GAZE_Y * concern,
+        open: 1,
+        scaleX: 1,
+        scaleY: 1,
+        wink: 0,
+      };
+    },
     setExpression(next: PenguinExpression, time: number) {
-      if (next === expression) {
+      const target = next === "concern" ? 1 : 0;
+      if (target === concernBlend.target()) {
         return;
       }
-      if (next === "concern" && winkStart !== null && time < winkStart) {
+      if (target === 1 && winkStart !== null && time < winkStart) {
         winkStart = null;
       }
-      concernBlend.set(next === "concern" ? 1 : 0, time);
-      expression = next;
+      concernBlend.set(target, time);
     },
     setMode(next: PenguinMode, time: number) {
       thinkBlend.set(next === "think" ? 1 : 0, time);
