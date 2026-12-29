@@ -10,7 +10,7 @@
   };
 
   const BODY_PATH =
-    "M 30 41 C 55 43 77 55 85 68 C 92 80 95.5 95 96.2 108 C 96.6 118 96.4 130 96 150 L -45 150 L -45 85 C -25 78 -10 70 0 61.7 C 7 56 14 50 21.5 49 L 30 41 Z";
+    "M -10 28 C 20 4 86 4 110 34 C 118 62 116 100 100 150 L -12 150 C -30 110 -32 64 -10 28 Z";
   const FACE_PATCH_PATH =
     "M 0 -8.4 C -6 -8.4 -9 -18.8 -21 -18.8 C -32 -18.8 -37 -12 -39.5 0 C -41 7 -42 15 -42 26 L -42 72 L 42 72 L 42 26 C 42 15 41 7 39.5 0 C 37 -12 32 -18.8 21 -18.8 C 9 -18.8 6 -8.4 0 -8.4 Z";
   const CROWN_PATH =
@@ -51,7 +51,7 @@
   let { onRenderStatus, size = 56, status }: LogSearchPenguinProps = $props();
 
   const clipPrefix = $props.id();
-  const bodyClipId = `${clipPrefix}-body`;
+  const avatarClipId = `${clipPrefix}-avatar`;
   const crownClipId = `${clipPrefix}-crown`;
   const brimClipId = `${clipPrefix}-brim`;
 
@@ -196,8 +196,8 @@
   xmlns="http://www.w3.org/2000/svg"
 >
   <defs>
-    <clipPath id={bodyClipId}>
-      <path d={BODY_PATH} />
+    <clipPath id={avatarClipId}>
+      <circle cx="53" cy="73" r="47" />
     </clipPath>
     <clipPath id={crownClipId}>
       <path d={CROWN_PATH} />
@@ -207,8 +207,8 @@
     </clipPath>
   </defs>
   <g transform={bodyTransform}>
-    <path d={BODY_PATH} fill="#303132" />
-    <g clip-path={`url(#${bodyClipId})`}>
+    <g clip-path={`url(#${avatarClipId})`}>
+      <path d={BODY_PATH} fill="#303132" />
       <g transform={facePatchTransform}>
         <path d={FACE_PATCH_PATH} fill="#fefbf5" />
       </g>
@@ -269,6 +269,5 @@
     inline-size: 100%;
     block-size: 100%;
     overflow: visible;
-    clip-path: inset(-20% 0 0 0);
   }
 </style>
