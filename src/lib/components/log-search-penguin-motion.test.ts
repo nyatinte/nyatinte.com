@@ -2,8 +2,26 @@ import { describe, expect, it } from "vitest";
 import {
   createPenguinMotion,
   formatFaceTransform,
+  formatHatTransform,
   sampleStaticPose,
 } from "./log-search-penguin-motion";
+
+function parseTransform(value: string) {
+  const match =
+    /^translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\) scale\(([-\d.]+) ([-\d.]+)\)/.exec(
+      value,
+    );
+  if (!match) {
+    throw new Error(`Unexpected transform: ${value}`);
+  }
+  return {
+    rotate: Number(match[3]),
+    scaleX: Number(match[4]),
+    scaleY: Number(match[5]),
+    x: Number(match[1]),
+    y: Number(match[2]),
+  };
+}
 
 describe("createPenguinMotion", () => {
   it("keeps idle breathing and swaying area-preserving and bounded", () => {
@@ -101,15 +119,45 @@ describe("createPenguinMotion", () => {
     expect(settled.scaleX).toBeLessThan(1.05);
   });
 
-  it("returns neutral 20deg rotated face for sampleStatic", () => {
+  it("returns neutral 6deg rotated face and static hat for sampleStatic", () => {
     const natural = sampleStaticPose("natural");
     const concern = sampleStaticPose("concern");
     expect(natural.scaleX).toBe(1);
     expect(natural.scaleY).toBe(1);
     expect(natural.bodyRotate).toBe(0);
     expect(natural.concern).toBe(0);
-    expect(formatFaceTransform(natural)).toBe("translate(64 73.5) rotate(20)");
+    expect(formatFaceTransform(natural)).toBe("translate(57.4 78.5) rotate(6)");
+    expect(formatHatTransform(natural)).toBe(
+      "translate(60.5 47.4) rotate(0) scale(1 1) translate(-60.5 -47.4)",
+    );
     expect(concern.concern).toBe(1);
     expect(concern.gazeY).toBeGreaterThan(natural.gazeY);
+  });
+
+  it("moves hat with body top and damps hat scale to 20-30% during squish and rebound", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    const rest = parseTransform(
+      formatHatTransform(sampleStaticPose("natural")),
+    );
+    motion.triggerSquish(1);
+    const pressPose = motion.sample(1.11);
+    const reboundPose = motion.sample(1.3);
+    const press = parseTransform(formatHatTransform(pressPose));
+    const rebound = parseTransform(formatHatTransform(reboundPose));
+
+    expect(press.y).toBeGreaterThan(rest.y + 8);
+    expect(rebound.y).toBeLessThan(rest.y - 4);
+
+    for (const [body, hat] of [
+      [pressPose, press],
+      [reboundPose, rebound],
+    ] as const) {
+      const ratioX = Math.abs(hat.scaleX - 1) / Math.abs(body.scaleX - 1);
+      const ratioY = Math.abs(hat.scaleY - 1) / Math.abs(body.scaleY - 1);
+      expect(ratioX).toBeGreaterThanOrEqual(0.2);
+      expect(ratioX).toBeLessThanOrEqual(0.3);
+      expect(ratioY).toBeGreaterThanOrEqual(0.2);
+      expect(ratioY).toBeLessThanOrEqual(0.3);
+    }
   });
 });

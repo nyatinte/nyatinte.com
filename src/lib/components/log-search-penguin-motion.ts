@@ -17,9 +17,12 @@ export type PenguinPose = {
 
 const PIVOT_X = 60;
 const PIVOT_Y = 112;
-const FACE_X = 64;
-const FACE_Y = 73.5;
-const FACE_REST_ROTATE = 20;
+const FACE_X = 57.4;
+const FACE_Y = 78.5;
+const FACE_REST_ROTATE = 6;
+const HAT_ANCHOR_X = 60.5;
+const HAT_ANCHOR_Y = 47.4;
+const HAT_SCALE_FOLLOW = 0.25;
 
 const CYCLE_DURATION = 6;
 const BLINK_DURATION = 3.6;
@@ -103,6 +106,19 @@ export function formatBodyTransform(pose: PenguinPose): string {
 
 export function formatFaceTransform(pose: PenguinPose): string {
   return `translate(${fmt(FACE_X + pose.gazeX)} ${fmt(FACE_Y + pose.gazeY)}) rotate(${fmt(FACE_REST_ROTATE + pose.gazeRoll)})`;
+}
+
+export function formatHatTransform(pose: PenguinPose): string {
+  const rad = (pose.bodyRotate * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const dx = (HAT_ANCHOR_X - PIVOT_X) * pose.scaleX;
+  const dy = (HAT_ANCHOR_Y - PIVOT_Y) * pose.scaleY;
+  const movedX = PIVOT_X + pose.bodyX + dx * cos - dy * sin;
+  const movedY = PIVOT_Y + pose.bodyY + dx * sin + dy * cos;
+  const scaleX = 1 + (pose.scaleX - 1) * HAT_SCALE_FOLLOW;
+  const scaleY = 1 + (pose.scaleY - 1) * HAT_SCALE_FOLLOW;
+  return `translate(${fmt(movedX)} ${fmt(movedY)}) rotate(${fmt(pose.bodyRotate)}) scale(${fmt(scaleX)} ${fmt(scaleY)}) translate(${-HAT_ANCHOR_X} ${-HAT_ANCHOR_Y})`;
 }
 
 export function sampleStaticPose(expression: PenguinExpression): PenguinPose {

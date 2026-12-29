@@ -10,16 +10,17 @@
   };
 
   const BODY_PATH =
-    "M 35 42 C 50 33 78 39 93 54 C 101 66 102 80 98 92 C 93 106 80 112 62 112 C 44 112 27 107 22 93 C 18 81 24 56 35 42 Z";
+    "M 31.5 46 C 46 39 74 44 90 57 C 98 67 102 77 101.2 86 C 100.2 98 92 108 77 111.2 C 64 113 50 112.4 39 110 C 24 106.5 18.2 95.5 18.8 82.5 C 19.5 68 23.5 54 31.5 46 Z";
   const FACE_PATH =
-    "M 0 -13 C -4.6 -13 -6.6 -22 -14 -22 C -22.5 -22 -28.5 -12.5 -29 2 C -29.5 15.2 -18.8 23 0 23 C 18.8 23 29.5 15.2 29 2 C 28.5 -12.5 22.5 -22 14 -22 C 6.6 -22 4.6 -13 0 -13 Z";
-  const CROWN_PATH = "M -27 -1 C -24 -16 -13 -22 0 -22 C 13 -22 24 -16 27 -1 Z";
+    "M 0 -13.8 C -4.6 -13.8 -6.6 -23.4 -14.2 -23.4 C -23.2 -23.4 -29.4 -13.5 -30 2 C -30.5 15.8 -19.5 24 0 24 C 19.5 24 30.5 15.8 30 2 C 29.4 -13.5 23.2 -22.8 14.2 -22.8 C 6.6 -22.8 4.6 -13.8 0 -13.8 Z";
+  const CROWN_PATH =
+    "M 38.8 35.5 C 43 25.5 53.5 20.8 65.5 21.8 C 78.5 22.8 87.8 31.2 90.8 44.5 L 84 47 C 68 38.5 52 35.5 38.8 35.5 Z";
   const CROWN_RIBS_PATH =
-    "M -7 -18 C -12 -14.5 -14.5 -10 -15.5 -6 M -2.5 -19.2 C -4.2 -15 -5.2 -10.5 -5.6 -6.5 M 2.5 -19.2 C 4.2 -15 5.2 -10.5 5.6 -6.5 M 7 -18 C 12 -14.5 14.5 -10 15.5 -6";
+    "M 59.5 22.8 C 54.4 25.4 50.2 28.8 47.6 34.5 M 64.2 22.8 C 61.4 26 59.5 29.5 58.2 35 M 70.3 23.6 C 71.2 27.2 71.4 31 70.8 36.8 M 76.1 25.6 C 79.4 29 81.6 33.6 82.6 40.5";
   const BRIM_PATH =
-    "M -32 5 C -33.5 2 -32.5 -4 -29.5 -6.5 C -18 -10.5 18 -10.5 29.5 -6.5 C 32.5 -4 33.5 2 32 5 C 30.5 6.8 28.5 6.5 26 5.2 C 13 1.4 -13 1.4 -26 5.2 C -28.5 6.5 -30.5 6.8 -32 5 Z";
+    "M 32 47.7 C 30.5 46 30.8 41.2 32.8 37.2 C 34.4 34 36.8 32.2 40.2 32 C 53 31.4 67 33.2 79.8 37.8 C 85.4 39.8 89.8 42.2 92.6 45.2 C 95 47.8 95.6 52.8 94.2 57 C 93.4 59.4 92 60.2 90.6 59.4 C 82.5 53.6 72 49.4 60.6 47.4 C 49.8 45.5 39.4 45.8 33.6 47.8 C 32.8 48.1 32.3 48 32 47.7 Z";
   const BRIM_RIBS_PATH =
-    "M -26.4 -4.5 L -25.4 2 M -19.8 -5.6 L -19.2 1 M -13.1 -6.5 L -12.8 0.2 M -6.5 -7 L -6.4 -0.3 M 0 -7.1 L 0 -0.4 M 6.5 -7 L 6.4 -0.3 M 13.1 -6.5 L 12.8 0.2 M 19.8 -5.6 L 19.2 1 M 26.4 -4.5 L 25.4 2";
+    "M 36.8 35.6 L 34.9 43.8 M 43.1 34.6 L 41.4 43.2 M 49.5 34.5 L 47.9 43.3 M 56 35.1 L 54.4 44 M 62.5 36.1 L 60.8 45.2 M 68.9 37.7 L 67.2 46.9 M 75.2 39.7 L 73.4 49.1 M 81.3 42.3 L 79.4 51.8 M 87.1 45.3 L 85.1 54.9 M 92.2 48.8 L 90.4 57.6";
   const WINK_PATH = "M -4.2 1.2 Q 0 -3.4 4.2 1.2";
 </script>
 
@@ -29,10 +30,13 @@
     createPenguinMotion,
     formatBodyTransform,
     formatFaceTransform,
+    formatHatTransform,
     type PenguinExpression,
     type PenguinMode,
     type PenguinPose,
   } from "./log-search-penguin-motion";
+
+  const EYE_REST_ROTATE = 14;
 
   let { onRenderStatus, size = 56, status }: LogSearchPenguinProps = $props();
 
@@ -64,17 +68,18 @@
 
   const bodyTransform = $derived(formatBodyTransform(pose));
   const faceTransform = $derived(formatFaceTransform(pose));
+  const hatTransform = $derived(formatHatTransform(pose));
   const eyeScaleY = $derived(
     Math.max(0.16, pose.open * (1 - 0.32 * pose.concern)),
   );
   const leftEyeTransform = $derived(
-    `translate(-12.5 -5.5) rotate(${48 * pose.concern}) scale(1 ${eyeScaleY})`,
+    `translate(-13.5 -5.5) rotate(${EYE_REST_ROTATE + 48 * pose.concern}) scale(1 ${eyeScaleY})`,
   );
   const rightCapsuleScaleY = $derived(
     pose.wink > 0 ? Math.max(0.16, 1 - pose.wink / 0.35) : eyeScaleY,
   );
   const rightEyeTransform = $derived(
-    `translate(12.5 -5.5) rotate(${-48 * pose.concern}) scale(1 ${rightCapsuleScaleY})`,
+    `translate(13.5 -5.5) rotate(${EYE_REST_ROTATE - 48 * pose.concern}) scale(1 ${rightCapsuleScaleY})`,
   );
 
   function stopLoop() {
@@ -201,8 +206,8 @@
     <path d={BODY_PATH} fill="#343537" />
     <g transform={faceTransform}>
       <path d={FACE_PATH} fill="#fefdf8" />
-      <use href={`#${cheekId}`} x="-20" y="4.5" />
-      <use href={`#${cheekId}`} x="20" y="4.5" />
+      <use href={`#${cheekId}`} x="-21.2" y="4.2" />
+      <use href={`#${cheekId}`} x="21.2" y="4.2" />
       <use href={`#${eyeId}`} transform={leftEyeTransform} />
       {#if pose.wink > 0.35}
         <path
@@ -211,31 +216,31 @@
           stroke="#1b1b1d"
           stroke-linecap="round"
           stroke-width="2.4"
-          transform="translate(12.5 -5.5)"
+          transform="translate(13.5 -5.5)"
         />
       {:else}
         <use href={`#${eyeId}`} transform={rightEyeTransform} />
       {/if}
     </g>
-    <g transform="translate(65 46) rotate(20)">
-      <circle cx="0" cy="-29" fill="#418ed6" r="9.4" />
-      <path d={CROWN_PATH} fill="#3278be" />
-      <path
-        d={CROWN_RIBS_PATH}
-        fill="none"
-        stroke="#296aae"
-        stroke-linecap="round"
-        stroke-width="2"
-      />
-      <path d={BRIM_PATH} fill="#529be0" />
-      <path
-        d={BRIM_RIBS_PATH}
-        fill="none"
-        stroke="#3e86ce"
-        stroke-linecap="round"
-        stroke-width="1.8"
-      />
-    </g>
+  </g>
+  <g transform={hatTransform}>
+    <circle cx="71.6" cy="18.8" fill="#418ed6" r="9.4" />
+    <path d={CROWN_PATH} fill="#3278be" />
+    <path
+      d={CROWN_RIBS_PATH}
+      fill="none"
+      stroke="#296aae"
+      stroke-linecap="round"
+      stroke-width="2"
+    />
+    <path d={BRIM_PATH} fill="#529be0" />
+    <path
+      d={BRIM_RIBS_PATH}
+      fill="none"
+      stroke="#3e86ce"
+      stroke-linecap="round"
+      stroke-width="1.8"
+    />
   </g>
 </svg>
 
