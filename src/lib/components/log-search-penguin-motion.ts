@@ -40,10 +40,10 @@ type BlinkEvent = { duration: number; peak: number };
 type SquishSample = { amount: number; progress: number | null };
 
 const PIVOT_X = 60;
-const PIVOT_Y = 110;
-const FACE_X = 48.4;
-const FACE_Y = 80.8;
-const FACE_REST_ROTATE = 20.9;
+const PIVOT_Y = 112;
+const FACE_X = 57.4;
+const FACE_Y = 78.5;
+const FACE_REST_ROTATE = 6;
 
 const IDLE_DURATION = 7.2;
 const THINK_DURATION = 5.2;
@@ -169,11 +169,14 @@ function squishCurve(progress: number): number {
   return 0.28 * press - 0.12 * rebound + 0.045 * settle;
 }
 
-const EYE_HALF = 5.1;
-const EYE_STROKE = 6.5;
-const EYE_REST_STROKE = 3.5;
-const EYE_CLOSED_HALF = 4.75;
-const EYE_CLOSED_STROKE = 2.8;
+const EYE_HALF = 4.1;
+const EYE_STROKE = 5.2;
+const EYE_REST_STROKE = 3.0;
+const EYE_CLOSED_HALF = 4.2;
+const EYE_CLOSED_STROKE = 2.4;
+const EYE_TILT_RAD = (14 * Math.PI) / 180;
+const EYE_TILT_X = Math.sin(EYE_TILT_RAD);
+const EYE_TILT_Y = Math.cos(EYE_TILT_RAD);
 
 export function buildEyePath(eye: EyeState, side: -1 | 1): EyePathSpec {
   const open = clamp(eye.open);
@@ -182,17 +185,18 @@ export function buildEyePath(eye: EyeState, side: -1 | 1): EyePathSpec {
   if (wink > 0.001) {
     if (wink < 0.35) {
       const u = 1 - wink / 0.35;
-      const yMid = lerp(0.45, 0, u);
+      const half = EYE_HALF * u;
+      const yMid = lerp(0.35, 0, u);
       return {
-        d: `M 0 ${fmt(yMid - EYE_HALF * u)} Q 0 ${fmt(yMid)} 0 ${fmt(yMid + EYE_HALF * u)}`,
+        d: `M ${fmt(half * EYE_TILT_X)} ${fmt(yMid - half * EYE_TILT_Y)} Q 0 ${fmt(yMid)} ${fmt(-half * EYE_TILT_X)} ${fmt(yMid + half * EYE_TILT_Y)}`,
         strokeWidth: lerp(EYE_STROKE * 0.49, EYE_STROKE, u),
       };
     }
     const t = (wink - 0.35) / 0.65;
     const x = EYE_CLOSED_HALF * t;
-    const yEnd = lerp(0.45, 1.8, t);
+    const yEnd = lerp(0.35, 1.5, t);
     return {
-      d: `M ${fmt(-x)} ${fmt(yEnd)} Q 0 ${fmt(lerp(0.45, -4.6, t))} ${fmt(x)} ${fmt(yEnd)}`,
+      d: `M ${fmt(-x)} ${fmt(yEnd)} Q 0 ${fmt(lerp(0.35, -3.9, t))} ${fmt(x)} ${fmt(yEnd)}`,
       strokeWidth: lerp(EYE_STROKE * 0.49, EYE_CLOSED_STROKE, t),
     };
   }
@@ -200,38 +204,41 @@ export function buildEyePath(eye: EyeState, side: -1 | 1): EyePathSpec {
     const concernBlend = smoothstep(concern, 0, 1);
     const blinkScale = open > 0.2 ? (open - 0.2) / 0.8 : 0;
     const yScale = 0.35 + 0.65 * open;
-    const x0 = lerp(0, side === -1 ? -4.4 : -3.7, concernBlend);
-    const y0 = lerp(
-      -EYE_HALF * blinkScale,
-      (side === -1 ? 2.5 : -1.9) * yScale,
+    const openHalf = EYE_HALF * blinkScale;
+    const x0 = lerp(
+      openHalf * EYE_TILT_X,
+      side === -1 ? 3.2 : -3.2,
       concernBlend,
     );
-    const x1 = lerp(0, side === -1 ? 3.7 : 4.4, concernBlend);
-    const y1 = lerp(
-      EYE_HALF * blinkScale,
-      (side === -1 ? -1.9 : 2.5) * yScale,
+    const y0 = lerp(-openHalf * EYE_TILT_Y, -1.7 * yScale, concernBlend);
+    const x1 = lerp(
+      -openHalf * EYE_TILT_X,
+      side === -1 ? -3.8 : 3.8,
       concernBlend,
     );
+    const y1 = lerp(openHalf * EYE_TILT_Y, 2.1 * yScale, concernBlend);
     return {
-      d: `M ${fmt(x0)} ${fmt(y0)} Q 0 ${fmt(lerp(0, 0.18 * open, concernBlend))} ${fmt(x1)} ${fmt(y1)}`,
+      d: `M ${fmt(x0)} ${fmt(y0)} Q 0 ${fmt(lerp(0, 0.16 * open, concernBlend))} ${fmt(x1)} ${fmt(y1)}`,
       strokeWidth: lerp(
-        lerp(2.5, EYE_STROKE, blinkScale),
-        lerp(2.5, 3.7, open),
+        lerp(2.2, EYE_STROKE, blinkScale),
+        lerp(2.2, 3.2, open),
         concernBlend,
       ),
     };
   }
   if (open > 0.25) {
     const u = (open - 0.25) / 0.75;
+    const half = EYE_HALF * u;
+    const yMid = lerp(0.35, 0, u);
     return {
-      d: `M 0 ${fmt(-EYE_HALF * u)} Q 0 0 0 ${fmt(EYE_HALF * u)}`,
+      d: `M ${fmt(half * EYE_TILT_X)} ${fmt(yMid - half * EYE_TILT_Y)} Q 0 ${fmt(yMid)} ${fmt(-half * EYE_TILT_X)} ${fmt(yMid + half * EYE_TILT_Y)}`,
       strokeWidth: lerp(EYE_REST_STROKE, EYE_STROKE, u),
     };
   }
   const v = 1 - open / 0.25;
   const x = EYE_CLOSED_HALF * 0.78 * v;
   return {
-    d: `M ${fmt(-x)} 0.45 Q 0 ${fmt(0.45 + 0.8 * v)} ${fmt(x)} 0.45`,
+    d: `M ${fmt(-x)} 0.35 Q 0 ${fmt(0.35 + 0.75 * v)} ${fmt(x)} 0.35`,
     strokeWidth: lerp(EYE_REST_STROKE, EYE_CLOSED_STROKE, v),
   };
 }
