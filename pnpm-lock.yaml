@@ -201,9 +201,6 @@ importers:
       '@fontsource-variable/noto-sans-jp':
         specifier: 5.3.2
         version: 5.3.2
-      '@meowsora/bloub-svelte':
-        specifier: 3.0.0
-        version: 3.0.0(svelte@5.59.1)
       '@modelcontextprotocol/server':
         specifier: 2.4.0
         version: 2.4.0
@@ -1010,14 +1007,6 @@ packages:
     peerDependenciesMeta:
       svelte:
         optional: true
-
-  '@meowsora/bloub-core@3.0.0':
-    resolution: {integrity: sha512-TP3iEYQo9RI2lr8fhr98MeTf8/esjrrDtJeECtku4eJugrACChkrPBpryKbyCe85Y1r8r1CnwbeYorDwhNPm+g==}
-
-  '@meowsora/bloub-svelte@3.0.0':
-    resolution: {integrity: sha512-X51RpMHBUKqmSAF/UwecLuv4QsWjh02MJj9zp53GMZ/wFH8iuvpYZxxRvA/CGRtaxxh4hOEzCzzXmSeqdRQXCA==}
-    peerDependencies:
-      svelte: ^5.56.4
 
   '@modelcontextprotocol/client@2.4.0':
     resolution: {integrity: sha512-LgrD2OphHuG12vfKFKz6SOnq7bKHQmhGJIAYdD+MZBn2npHEyry6uD8zvktodtl5CQM85MO0anUyD9JwmUmxww==}
@@ -3549,13 +3538,6 @@ snapshots:
     dependencies:
       '@mdsvex/parse': 1.2.0
     optionalDependencies:
-      svelte: 5.59.1
-
-  '@meowsora/bloub-core@3.0.0': {}
-
-  '@meowsora/bloub-svelte@3.0.0(svelte@5.59.1)':
-    dependencies:
-      '@meowsora/bloub-core': 3.0.0
       svelte: 5.59.1
 
   '@modelcontextprotocol/client@2.4.0':
