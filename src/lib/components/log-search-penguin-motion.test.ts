@@ -119,22 +119,22 @@ describe("createPenguinMotion", () => {
     expect(settled.scaleX).toBeLessThan(1.05);
   });
 
-  it("returns symmetric unrotated face and static hat for sampleStatic", () => {
+  it("returns oblique face and left-tilted hat for sampleStatic", () => {
     const natural = sampleStaticPose("natural");
     const concern = sampleStaticPose("concern");
     expect(natural.scaleX).toBe(1);
     expect(natural.scaleY).toBe(1);
     expect(natural.bodyRotate).toBe(0);
     expect(natural.concern).toBe(0);
-    expect(formatFaceTransform(natural)).toBe("translate(60 77) rotate(0)");
+    expect(formatFaceTransform(natural)).toBe("translate(62.4 77) rotate(0)");
     expect(formatHatTransform(natural)).toBe(
-      "translate(60 47) rotate(0) scale(1 1) translate(-60 -47)",
+      "translate(60 47) rotate(-7) scale(1 1) translate(-60 -47)",
     );
     expect(concern.concern).toBe(1);
     expect(concern.gazeY).toBeGreaterThan(natural.gazeY);
   });
 
-  it("moves hat with body top and damps hat scale to 20-30% during squish and rebound", () => {
+  it("moves hat with body top, damps hat scale, and keeps orientation during squish and rebound", () => {
     const motion = createPenguinMotion("idle", "natural");
     const rest = parseTransform(
       formatHatTransform(sampleStaticPose("natural")),
@@ -147,6 +147,18 @@ describe("createPenguinMotion", () => {
 
     expect(press.y).toBeGreaterThan(rest.y + 8);
     expect(rebound.y).toBeLessThan(rest.y - 4);
+    expect(press.rotate).toBeCloseTo(rest.rotate + pressPose.bodyRotate, 3);
+    expect(rebound.rotate).toBeCloseTo(rest.rotate + reboundPose.bodyRotate, 3);
+    expect(press.rotate).toBeLessThan(-4);
+    expect(rebound.rotate).toBeLessThan(-4);
+    const pressFaceX = Number(
+      /^translate\(([-\d.]+) /.exec(formatFaceTransform(pressPose))?.[1],
+    );
+    const reboundFaceX = Number(
+      /^translate\(([-\d.]+) /.exec(formatFaceTransform(reboundPose))?.[1],
+    );
+    expect(pressFaceX).toBeGreaterThan(60);
+    expect(reboundFaceX).toBeGreaterThan(60);
 
     for (const [body, hat] of [
       [pressPose, press],

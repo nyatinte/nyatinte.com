@@ -10,12 +10,13 @@
   };
 
   const FACE_PATH =
-    "M 0 -17 C -4.2 -17 -5.5 -24.7 -12.1 -24.7 C -21.1 -24.7 -27.8 -13.9 -27.8 -0.7 C -27.8 15 -16.6 25.6 0 25.6 C 16.6 25.6 27.8 15 27.8 -0.7 C 27.8 -13.9 21.1 -24.7 12.1 -24.7 C 5.5 -24.7 4.2 -17 0 -17 Z";
-  const CROWN_PATH = "M 31 41 C 31 27 50 16.4 60 16.4 C 70 16.4 89 27 89 41 Z";
+    "M -0.4 -17 C -4.5 -17 -6.1 -24.2 -12.7 -24.2 C -21.6 -24.2 -27.8 -13.9 -27.8 -0.9 C -27.8 14.9 -16.6 25.6 0.4 25.6 C 17 25.6 27.7 15 27.7 -0.6 C 27.7 -14.1 21 -24.7 11.9 -24.7 C 5.3 -24.7 3.8 -17 -0.4 -17 Z";
+  const CROWN_PATH =
+    "M 27.6 41 C 28 26.2 45.2 15.8 55.6 15.8 C 66.2 15.8 83.4 26.2 84.4 41 Z";
   const BRIM_PATH =
-    "M 27 51.5 C 26.5 47.2 27.4 42 30 39.2 C 38.4 36.4 49 33.5 60 33.5 C 71 33.5 81.6 36.4 90 39.2 C 92.6 42 93.5 47.2 93 51.5 C 92.8 53.6 91.4 54.5 89.8 53.8 C 81 48.5 71 47 60 47 C 49 47 39 48.5 30.2 53.8 C 28.6 54.5 27.2 53.6 27 51.5 Z";
+    "M 23.3 51.5 C 22.8 47.2 23.7 42 26.3 39.2 C 34.7 36.4 45.3 33.5 56.3 33.5 C 67.3 33.5 77.9 36.4 86.3 39.2 C 88.9 42 89.8 47.2 89.3 51.5 C 89.1 53.6 87.7 54.5 86.1 53.8 C 77.3 48.5 67.3 47 56.3 47 C 45.3 47 35.3 48.5 26.5 53.8 C 24.9 54.5 23.5 53.6 23.3 51.5 Z";
   const BRIM_RIBS_PATH =
-    "M 34 39.7 L 34 50 M 42.5 37.4 L 42.5 47 M 51 35.9 L 51 45.6 M 60 35.3 L 60 45.2 M 69 35.9 L 69 45.6 M 77.5 37.4 L 77.5 47 M 86 39.7 L 86 50";
+    "M 30.3 39.7 L 30.3 50 M 38.8 37.4 L 38.8 47 M 47.3 35.9 L 47.3 45.6 M 56.3 35.3 L 56.3 45.2 M 65.3 35.9 L 65.3 45.6 M 73.8 37.4 L 73.8 47 M 82.3 39.7 L 82.3 50";
   const WINK_PATH = "M -3.2 1.2 Q 0 -3.4 3.2 1.2";
 </script>
 
@@ -66,13 +67,13 @@
     Math.max(0.16, pose.open * (1 - 0.32 * pose.concern)),
   );
   const leftEyeTransform = $derived(
-    `translate(-10.55 -6.8) rotate(${44 * pose.concern}) scale(1 ${eyeScaleY})`,
+    `translate(-9.65 -6.4) rotate(${44 * pose.concern}) scale(1 ${eyeScaleY})`,
   );
   const rightCapsuleScaleY = $derived(
     pose.wink > 0 ? Math.max(0.16, 1 - pose.wink / 0.35) : eyeScaleY,
   );
   const rightEyeTransform = $derived(
-    `translate(10.55 -6.8) rotate(${-44 * pose.concern}) scale(1 ${rightCapsuleScaleY})`,
+    `translate(11.45 -7.3) rotate(${-44 * pose.concern}) scale(1 ${rightCapsuleScaleY})`,
   );
 
   function stopLoop() {
@@ -199,8 +200,11 @@
     <circle cx="60" cy="75.5" fill="#2c2b30" r="38" />
     <g transform={faceTransform}>
       <path d={FACE_PATH} fill="#fffefc" />
-      <use href={`#${cheekId}`} x="-18.1" y="2.6" />
-      <use href={`#${cheekId}`} x="18.1" y="2.6" />
+      <use href={`#${cheekId}`} x="-16.9" y="3.5" />
+      <use
+        href={`#${cheekId}`}
+        transform="translate(19.2 1.9) scale(0.95 0.96)"
+      />
       <use href={`#${eyeId}`} transform={leftEyeTransform} />
       {#if pose.wink > 0.35}
         <path
@@ -209,7 +213,7 @@
           stroke="#1a1b1e"
           stroke-linecap="round"
           stroke-width="2.4"
-          transform="translate(10.55 -6.8)"
+          transform="translate(11.45 -7.3)"
         />
       {:else}
         <use href={`#${eyeId}`} transform={rightEyeTransform} />
@@ -217,7 +221,7 @@
     </g>
   </g>
   <g transform={hatTransform}>
-    <circle cx="60" cy="14.6" fill="#4172c2" r="9.5" />
+    <circle cx="54.4" cy="13.6" fill="#4172c2" r="9.5" />
     <path d={CROWN_PATH} fill="#3f70c1" />
     <path d={BRIM_PATH} fill="#3062b5" />
     <path

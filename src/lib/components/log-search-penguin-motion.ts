@@ -17,10 +17,11 @@ export type PenguinPose = {
 
 const PIVOT_X = 60;
 const PIVOT_Y = 114;
-const FACE_X = 60;
+const FACE_X = 62.4;
 const FACE_Y = 77;
 const HAT_ANCHOR_X = 60;
 const HAT_ANCHOR_Y = 47;
+const HAT_BASE_ROTATE = -7;
 const HAT_SCALE_FOLLOW = 0.25;
 
 const CYCLE_DURATION = 6;
@@ -117,7 +118,7 @@ export function formatHatTransform(pose: PenguinPose): string {
   const movedY = PIVOT_Y + pose.bodyY + dx * sin + dy * cos;
   const scaleX = 1 + (pose.scaleX - 1) * HAT_SCALE_FOLLOW;
   const scaleY = 1 + (pose.scaleY - 1) * HAT_SCALE_FOLLOW;
-  return `translate(${fmt(movedX)} ${fmt(movedY)}) rotate(${fmt(pose.bodyRotate)}) scale(${fmt(scaleX)} ${fmt(scaleY)}) translate(${-HAT_ANCHOR_X} ${-HAT_ANCHOR_Y})`;
+  return `translate(${fmt(movedX)} ${fmt(movedY)}) rotate(${fmt(pose.bodyRotate + HAT_BASE_ROTATE)}) scale(${fmt(scaleX)} ${fmt(scaleY)}) translate(${-HAT_ANCHOR_X} ${-HAT_ANCHOR_Y})`;
 }
 
 export function sampleStaticPose(expression: PenguinExpression): PenguinPose {
