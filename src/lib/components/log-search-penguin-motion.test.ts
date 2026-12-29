@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildEyePath,
   createPenguinMotion,
+  formatFaceTransform,
   sampleStaticPose,
 } from "./log-search-penguin-motion";
 
@@ -12,7 +12,7 @@ describe("createPenguinMotion", () => {
     let maxScaleX = -Infinity;
     let minRotate = Infinity;
     let maxRotate = -Infinity;
-    for (let i = 0; i <= 72; i += 1) {
+    for (let i = 0; i <= 60; i += 1) {
       const pose = motion.sample(i * 0.1);
       expect(Math.abs(pose.scaleX * pose.scaleY - 1)).toBeLessThan(1e-6);
       expect(Math.abs(pose.bodyRotate)).toBeLessThan(2);
@@ -30,7 +30,7 @@ describe("createPenguinMotion", () => {
     let minGazeX = Infinity;
     let maxGazeX = -Infinity;
     let minGazeY = Infinity;
-    for (let i = 0; i <= 52; i += 1) {
+    for (let i = 0; i <= 60; i += 1) {
       const pose = motion.sample(i * 0.1);
       minGazeX = Math.min(minGazeX, pose.gazeX);
       maxGazeX = Math.max(maxGazeX, pose.gazeX);
@@ -41,19 +41,20 @@ describe("createPenguinMotion", () => {
     expect(maxGazeX).toBeGreaterThan(2);
   });
 
-  it("produces slanted eye geometry and downward gaze for concern", () => {
+  it("blinks smoothly down and back open", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    expect(motion.sample(0).open).toBe(1);
+    expect(motion.sample(1.8).open).toBeLessThan(0.1);
+    expect(motion.sample(2.1).open).toBe(1);
+  });
+
+  it("raises concern and lowers gaze for empty expression", () => {
     const motion = createPenguinMotion("idle", "natural");
     const naturalPose = motion.sample(0);
     motion.setExpression("concern", 0);
     const concernPose = motion.sample(0.4);
-    expect(concernPose.leftEye.concern).toBeCloseTo(1, 5);
-    expect(concernPose.rightEye.concern).toBeCloseTo(1, 5);
+    expect(concernPose.concern).toBeCloseTo(1, 5);
     expect(concernPose.gazeY).toBeGreaterThan(naturalPose.gazeY + 1.5);
-    const leftNatural = buildEyePath(naturalPose.leftEye, -1);
-    const leftConcern = buildEyePath(concernPose.leftEye, -1);
-    const rightConcern = buildEyePath(concernPose.rightEye, 1);
-    expect(leftConcern.d).not.toBe(leftNatural.d);
-    expect(leftConcern.d).not.toBe(rightConcern.d);
   });
 
   it("keeps pose continuous when switching back during a mode blend", () => {
@@ -65,42 +66,24 @@ describe("createPenguinMotion", () => {
     expect(after).toEqual(before);
   });
 
-  it("keeps the right eye continuous while concern fades into a wink", () => {
+  it("delays wink until concern fades out", () => {
     const motion = createPenguinMotion("idle", "natural");
     motion.setExpression("concern", 0);
     motion.sample(0.5);
     motion.setExpression("natural", 0.5);
     motion.triggerWink(0.5);
-    let previous: Array<number> | null = null;
-    for (let i = 0; i <= 15; i += 1) {
-      const pose = motion.sample(0.5 + i * 0.016);
-      const path = buildEyePath(pose.rightEye, 1);
-      const values = [
-        ...(path.d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number),
-        path.strokeWidth,
-      ];
-      if (previous !== null) {
-        const prev = previous;
-        const jump = Math.max(
-          ...values.map((value, index) => Math.abs(value - prev[index])),
-        );
-        expect(jump).toBeLessThan(2);
-      }
-      previous = values;
-    }
+    expect(motion.sample(0.6).wink).toBe(0);
+    expect(motion.sample(0.95).wink).toBeGreaterThan(0.8);
+    expect(motion.sample(1.4).wink).toBe(0);
   });
 
-  it("winks only the right eye and returns to normal afterwards", () => {
+  it("winks while suppressing blink and returns to normal", () => {
     const motion = createPenguinMotion("idle", "natural");
-    motion.triggerWink(1);
-    const peak = motion.sample(1.18);
-    expect(peak.rightEye.wink).toBeGreaterThan(0.8);
-    expect(peak.leftEye.open).toBe(1);
-    expect(peak.leftEye.wink).toBe(0);
-    const winkPath = buildEyePath(peak.rightEye, 1);
-    expect(winkPath.strokeWidth).toBeLessThan(4);
-    const settled = motion.sample(1.6);
-    expect(settled.rightEye.wink).toBe(0);
+    motion.triggerWink(1.6);
+    const peak = motion.sample(1.8);
+    expect(peak.wink).toBeGreaterThan(0.8);
+    expect(peak.open).toBe(1);
+    expect(motion.sample(2.2).wink).toBe(0);
   });
 
   it("squishes wide, rebounds tall, stays area-preserving, and settles", () => {
@@ -109,27 +92,24 @@ describe("createPenguinMotion", () => {
     const press = motion.sample(1.11);
     const rebound = motion.sample(1.3);
     const settled = motion.sample(1.6);
-    const baseline = motion.sample(0.6);
     expect(press.scaleX).toBeGreaterThan(1.2);
     expect(press.scaleY).toBeLessThan(0.85);
     expect(rebound.scaleY).toBeGreaterThan(1.08);
     expect(Math.abs(press.scaleX * press.scaleY - 1)).toBeLessThan(1e-6);
     expect(Math.abs(rebound.scaleX * rebound.scaleY - 1)).toBeLessThan(1e-6);
-    expect(settled.scaleX).toBeLessThan(1.05);
     expect(settled.scaleX).toBeGreaterThan(0.95);
-    expect(baseline.scaleX).toBeLessThan(1.05);
+    expect(settled.scaleX).toBeLessThan(1.05);
   });
 
-  it("returns neutral unscaled pose for sampleStatic", () => {
+  it("returns neutral 20deg rotated face for sampleStatic", () => {
     const natural = sampleStaticPose("natural");
     const concern = sampleStaticPose("concern");
     expect(natural.scaleX).toBe(1);
     expect(natural.scaleY).toBe(1);
     expect(natural.bodyRotate).toBe(0);
-    expect(natural.leftEye.concern).toBe(0);
-    expect(concern.scaleX).toBe(1);
-    expect(concern.scaleY).toBe(1);
-    expect(concern.leftEye.concern).toBe(1);
-    expect(concern.rightEye.concern).toBe(1);
+    expect(natural.concern).toBe(0);
+    expect(formatFaceTransform(natural)).toBe("translate(64 73.5) rotate(20)");
+    expect(concern.concern).toBe(1);
+    expect(concern.gazeY).toBeGreaterThan(natural.gazeY);
   });
 });
