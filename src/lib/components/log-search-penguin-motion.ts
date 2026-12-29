@@ -24,13 +24,18 @@ const HAT_ANCHOR_Y = 47;
 const HAT_BASE_ROTATE = -7;
 const HAT_SCALE_FOLLOW = 0.25;
 const CYCLE_DURATION = 6;
-const BLINK_DURATION = 3.6;
+const BLINK_PERIOD = 3.6;
 const BLINK_PEAK = 1.8;
-const BLINK_WIDTH = 0.18;
+const BLINK_CLOSE_SECONDS = 0.06;
+const BLINK_SHUT_SECONDS = 0.02;
+const BLINK_OPEN_SECONDS = 0.1;
+const BLINK_START = BLINK_PEAK - BLINK_CLOSE_SECONDS;
+const BLINK_OPEN_START = BLINK_CLOSE_SECONDS + BLINK_SHUT_SECONDS;
+const BLINK_SPAN = BLINK_OPEN_START + BLINK_OPEN_SECONDS;
 const MODE_BLEND_DURATION = 0.3;
 const CONCERN_BLEND_DURATION = 0.28;
 const WINK_DURATION = 0.5;
-const WINK_BLINK_TAIL = 0.12;
+const WINK_BLINK_TAIL = 0.1;
 const SQUISH_DURATION = 0.56;
 const SQUISH_HANDOFF = 0.06;
 
@@ -43,11 +48,25 @@ const fmt = (value: number) => Number(value.toFixed(3)).toString();
 
 function smoothstep(value: number, start: number, end: number): number {
   const u = clamp((value - start) / (end - start));
-  return u * u * u * (10 + u * (6 * u - 15));
+  return 0.5 + 0.5 * Math.sin(Math.PI * (u - 0.5));
 }
 
 function bell(t: number, s: number, p: number, r: number, e: number): number {
-  return smoothstep(t, s, p) * (1 - smoothstep(t, r, e));
+  if (t <= s || t >= e) {
+    return 0;
+  }
+  if (t < p) {
+    return smoothstep(t, s, p);
+  }
+  if (t <= r) {
+    return 1;
+  }
+  return 1 - smoothstep(t, r, e);
+}
+
+function blinkAt(time: number): number {
+  const elapsed = (time % BLINK_PERIOD) - BLINK_START;
+  return bell(elapsed, 0, BLINK_CLOSE_SECONDS, BLINK_OPEN_START, BLINK_SPAN);
 }
 
 function createBlend(initial: number, duration: number) {
@@ -134,16 +153,10 @@ export function createPenguinMotion(
     const think = thinkBlend.value(time);
     const concern = concernBlend.value(time);
     const p = (time % CYCLE_DURATION) / CYCLE_DURATION;
-    const breath = (1 - Math.cos(Math.PI * 4 * p)) / 2;
+    const breath = Math.sin(2 * Math.PI * p) ** 2;
     const sway =
       bell(p, 0.12, 0.24, 0.38, 0.5) - bell(p, 0.62, 0.74, 0.86, 0.96);
-    const blink = bell(
-      time % BLINK_DURATION,
-      BLINK_PEAK - 0.36 * BLINK_WIDTH,
-      BLINK_PEAK,
-      BLINK_PEAK + 0.09 * BLINK_WIDTH,
-      BLINK_PEAK + 0.64 * BLINK_WIDTH,
-    );
+    const blink = blinkAt(time);
 
     let bodyX = lerp(0.8, 2.2, think) * sway;
     let bodyY = -1.4 * think * breath + 0.6 * concern;
@@ -161,11 +174,11 @@ export function createPenguinMotion(
       }
       if (elapsed < WINK_DURATION) {
         const wp = clamp(elapsed / WINK_DURATION);
-        wink = bell(wp, 0.06, 0.26, 0.46, 0.78);
-        const tilt = bell(wp, 0.02, 0.34, 0.48, 0.96);
+        wink = bell(wp, 0.05, 0.25, 0.45, 0.8);
+        const tilt = Math.sin(Math.PI * wp);
         bodyX += tilt;
         bodyY -= 0.9 * tilt;
-        bodyRotate += 3.8 * tilt - 0.6 * bell(wp, 0.7, 0.84, 0.84, 1);
+        bodyRotate += 3.8 * tilt - 0.6 * bell(wp, 0.65, 0.82, 0.82, 1);
         squash += 0.018 * wink;
       }
     }
