@@ -119,16 +119,16 @@ describe("createPenguinMotion", () => {
     expect(settled.scaleX).toBeLessThan(1.05);
   });
 
-  it("returns neutral 6deg rotated face and static hat for sampleStatic", () => {
+  it("returns symmetric unrotated face and static hat for sampleStatic", () => {
     const natural = sampleStaticPose("natural");
     const concern = sampleStaticPose("concern");
     expect(natural.scaleX).toBe(1);
     expect(natural.scaleY).toBe(1);
     expect(natural.bodyRotate).toBe(0);
     expect(natural.concern).toBe(0);
-    expect(formatFaceTransform(natural)).toBe("translate(57.4 78.5) rotate(6)");
+    expect(formatFaceTransform(natural)).toBe("translate(60 77) rotate(0)");
     expect(formatHatTransform(natural)).toBe(
-      "translate(60.5 47.4) rotate(0) scale(1 1) translate(-60.5 -47.4)",
+      "translate(60 47) rotate(0) scale(1 1) translate(-60 -47)",
     );
     expect(concern.concern).toBe(1);
     expect(concern.gazeY).toBeGreaterThan(natural.gazeY);

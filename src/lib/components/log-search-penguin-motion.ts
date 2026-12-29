@@ -16,12 +16,11 @@ export type PenguinPose = {
 };
 
 const PIVOT_X = 60;
-const PIVOT_Y = 112;
-const FACE_X = 57.4;
-const FACE_Y = 78.5;
-const FACE_REST_ROTATE = 6;
-const HAT_ANCHOR_X = 60.5;
-const HAT_ANCHOR_Y = 47.4;
+const PIVOT_Y = 114;
+const FACE_X = 60;
+const FACE_Y = 77;
+const HAT_ANCHOR_X = 60;
+const HAT_ANCHOR_Y = 47;
 const HAT_SCALE_FOLLOW = 0.25;
 
 const CYCLE_DURATION = 6;
@@ -105,7 +104,7 @@ export function formatBodyTransform(pose: PenguinPose): string {
 }
 
 export function formatFaceTransform(pose: PenguinPose): string {
-  return `translate(${fmt(FACE_X + pose.gazeX)} ${fmt(FACE_Y + pose.gazeY)}) rotate(${fmt(FACE_REST_ROTATE + pose.gazeRoll)})`;
+  return `translate(${fmt(FACE_X + pose.gazeX)} ${fmt(FACE_Y + pose.gazeY)}) rotate(${fmt(pose.gazeRoll)})`;
 }
 
 export function formatHatTransform(pose: PenguinPose): string {
