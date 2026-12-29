@@ -332,6 +332,11 @@
   }
 
   .log-search-avatar-fallback {
+    background: radial-gradient(
+      circle closest-side at 50% 62.9167%,
+      light-dark(transparent, #5c6876) 0 87.8652%,
+      transparent 87.8652%
+    );
     transform-origin: 50% 78%;
   }
 

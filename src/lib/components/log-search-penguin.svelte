@@ -197,7 +197,7 @@
     <ellipse id={cheekId} fill="#ffb8c6" rx="4.05" ry="3" />
   </defs>
   <g transform={bodyTransform}>
-    <circle cx="60" cy="75.5" fill="#2c2b30" r="38" />
+    <circle class="penguin-body" cx="60" cy="75.5" fill="#2c2b30" r="38" />
     <g transform={faceTransform}>
       <path d={FACE_PATH} fill="#fffefc" />
       <use href={`#${cheekId}`} x="-16.9" y="3.5" />
@@ -240,5 +240,11 @@
     inline-size: 100%;
     block-size: 100%;
     overflow: visible;
+  }
+
+  .penguin-body {
+    stroke: light-dark(rgb(92 104 118 / 0%), #5c6876);
+    stroke-width: 2.2;
+    transition: stroke var(--home-theme-duration) var(--home-theme-easing);
   }
 </style>
