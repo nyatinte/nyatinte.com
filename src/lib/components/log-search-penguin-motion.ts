@@ -1,5 +1,11 @@
+import type { SearchStatus } from "../search/types";
+
 type PenguinMode = "idle" | "think";
 type PenguinExpression = "natural" | "concern";
+type PendingStatus = {
+  commitAt: number;
+  status: SearchStatus;
+};
 
 export type PenguinPose = {
   bodyRotate: number;
@@ -33,9 +39,30 @@ const MODE_BLEND_DURATION = 0.3;
 const CONCERN_BLEND_DURATION = 0.28;
 const CONCERN_GAZE_Y = 2.2;
 const WINK_DURATION = 0.5;
+const WINK_COOLDOWN = 0.25;
 const WINK_BLINK_TAIL = 0.1;
+const LOADING_SETTLE_DELAY = 0.15;
+const EMPTY_SETTLE_DELAY = 0.25;
 const SQUISH_DURATION = 0.56;
 const SQUISH_HANDOFF = 0.06;
+
+function modeForStatus(status: SearchStatus): PenguinMode {
+  return status === "loading" ? "think" : "idle";
+}
+
+function expressionForStatus(status: SearchStatus): PenguinExpression {
+  return status === "empty" ? "concern" : "natural";
+}
+
+function settleDelayForStatus(status: SearchStatus): number {
+  if (status === "loading") {
+    return LOADING_SETTLE_DELAY;
+  }
+  if (status === "empty") {
+    return EMPTY_SETTLE_DELAY;
+  }
+  return 0;
+}
 
 const clamp = (value: number, min = 0, max = 1) =>
   Math.min(Math.max(value, min), max);
@@ -145,6 +172,74 @@ export function createPenguinMotion(
   let winkStart: number | null = null;
   let squishStart: number | null = null;
   let squishFrom = 0;
+  let committedStatus: SearchStatus =
+    initialMode === "think"
+      ? "loading"
+      : initialExpression === "concern"
+        ? "empty"
+        : "idle";
+  let pendingStatus: PendingStatus | null = null;
+
+  function setExpression(next: PenguinExpression, time: number) {
+    const target = next === "concern" ? 1 : 0;
+    if (target === concernBlend.target()) {
+      return;
+    }
+    if (target === 1 && winkStart !== null && time < winkStart) {
+      winkStart = null;
+    }
+    concernBlend.set(target, time);
+  }
+
+  function setMode(next: PenguinMode, time: number) {
+    thinkBlend.set(next === "think" ? 1 : 0, time);
+  }
+
+  function triggerWink(time: number) {
+    if (
+      winkStart !== null &&
+      time < winkStart + WINK_DURATION + WINK_COOLDOWN
+    ) {
+      return;
+    }
+    winkStart = Math.max(time, concernBlend.endTime(time));
+  }
+
+  function commitStatus(next: SearchStatus, time: number) {
+    const previous = committedStatus;
+    committedStatus = next;
+    setMode(modeForStatus(next), time);
+    setExpression(expressionForStatus(next), time);
+    if (next === "ready" && previous !== "ready") {
+      triggerWink(time);
+    }
+  }
+
+  function flushPendingStatus(time: number) {
+    if (pendingStatus !== null && time >= pendingStatus.commitAt) {
+      const next = pendingStatus;
+      pendingStatus = null;
+      commitStatus(next.status, next.commitAt);
+    }
+  }
+
+  function setStatus(next: SearchStatus, time: number) {
+    flushPendingStatus(time);
+    if (next === committedStatus) {
+      pendingStatus = null;
+      return;
+    }
+    if (pendingStatus !== null && pendingStatus.status === next) {
+      return;
+    }
+    const delay = settleDelayForStatus(next);
+    if (delay === 0) {
+      pendingStatus = null;
+      commitStatus(next, time);
+      return;
+    }
+    pendingStatus = { commitAt: time + delay, status: next };
+  }
 
   function squishAt(time: number): number {
     if (squishStart === null) {
@@ -165,6 +260,7 @@ export function createPenguinMotion(
   }
 
   function sample(time: number): PenguinPose {
+    flushPendingStatus(time);
     const think = thinkBlend.value(time);
     const concern = concernBlend.value(time);
     const p = (time % CYCLE_DURATION) / CYCLE_DURATION;
@@ -211,6 +307,14 @@ export function createPenguinMotion(
     };
   }
 
+  function syncStatus(next: SearchStatus, time: number) {
+    pendingStatus = null;
+    committedStatus = next;
+    winkStart = null;
+    setMode(modeForStatus(next), time);
+    setExpression(expressionForStatus(next), time);
+  }
+
   return {
     sample,
     sampleStatic(): PenguinPose {
@@ -229,25 +333,14 @@ export function createPenguinMotion(
         wink: 0,
       };
     },
-    setExpression(next: PenguinExpression, time: number) {
-      const target = next === "concern" ? 1 : 0;
-      if (target === concernBlend.target()) {
-        return;
-      }
-      if (target === 1 && winkStart !== null && time < winkStart) {
-        winkStart = null;
-      }
-      concernBlend.set(target, time);
-    },
-    setMode(next: PenguinMode, time: number) {
-      thinkBlend.set(next === "think" ? 1 : 0, time);
-    },
+    setExpression,
+    setMode,
+    setStatus,
+    syncStatus,
     triggerSquish(time: number) {
       squishFrom = squishAt(time);
       squishStart = time;
     },
-    triggerWink(time: number) {
-      winkStart = Math.max(time, concernBlend.endTime(time));
-    },
+    triggerWink,
   };
 }

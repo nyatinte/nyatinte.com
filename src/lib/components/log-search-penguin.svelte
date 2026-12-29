@@ -30,7 +30,6 @@
   let clock = 0;
   let lastTimestamp: number | null = null;
   let frameId = 0;
-  let previousStatus: SearchStatus | null = null;
 
   const eyes = $derived(formatEyes(pose));
 
@@ -75,6 +74,9 @@
   onMount(() => {
     const onMotionChange = () => {
       reducedMotion = reducedMotionQuery.matches;
+      if (reducedMotion) {
+        motion.syncStatus(status, clock);
+      }
       syncLoop();
     };
     reducedMotionQuery.addEventListener("change", onMotionChange);
@@ -97,15 +99,12 @@
   });
 
   $effect(() => {
-    motion.setMode(mode(), clock);
-    motion.setExpression(expression(), clock);
-    if (status === "ready" && previousStatus !== "ready" && !reducedMotion) {
-      motion.triggerWink(clock);
-    }
-    previousStatus = status;
     if (reducedMotion) {
+      motion.syncStatus(status, clock);
       pose = motion.sampleStatic();
+      return;
     }
+    motion.setStatus(status, clock);
   });
 
   export function squish() {

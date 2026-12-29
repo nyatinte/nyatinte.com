@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createPenguinMotion,
   formatBodyTransform,
+  formatEyes,
   formatHatTransform,
 } from "./log-search-penguin-motion";
 
@@ -178,5 +179,157 @@ describe("createPenguinMotion", () => {
       expect(hatScaleX - 1).toBeCloseTo((bodyScaleX - 1) * 0.25, 2);
       expect(hatScaleY - 1).toBeCloseTo((bodyScaleY - 1) * 0.25, 2);
     }
+  });
+
+  it("winks once and ignores transient loading blips across rapid keystrokes", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    const events: Array<{
+      status: "loading" | "ready";
+      time: number;
+    }> = [
+      { status: "loading", time: 0.0127 },
+      { status: "ready", time: 0.0159 },
+      { status: "loading", time: 0.2416 },
+      { status: "ready", time: 0.2437 },
+      { status: "loading", time: 0.4616 },
+      { status: "ready", time: 0.4637 },
+      { status: "loading", time: 0.6816 },
+      { status: "ready", time: 0.6837 },
+      { status: "loading", time: 0.9016 },
+      { status: "ready", time: 0.9037 },
+      { status: "loading", time: 1.1216 },
+      { status: "ready", time: 1.1237 },
+    ];
+
+    let eventIndex = 0;
+    let winkArcs = 0;
+    let prevWinkArc = false;
+    for (let step = 0; step <= 200; step++) {
+      const time = step * 0.01;
+      while (eventIndex < events.length && events[eventIndex].time <= time) {
+        motion.setStatus(events[eventIndex].status, events[eventIndex].time);
+        eventIndex++;
+      }
+      const pose = motion.sample(time);
+      const { winkArc } = formatEyes(pose);
+      if (winkArc && !prevWinkArc) {
+        winkArcs++;
+      }
+      prevWinkArc = winkArc;
+      expect(pose.concern).toBe(0);
+      expect(pose.gazeY).toBeGreaterThanOrEqual(-0.61);
+    }
+    expect(winkArcs).toBe(1);
+  });
+
+  it("ignores triggerWink while active or cooling down and allows it after cooldown", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    motion.triggerWink(0);
+    expect(motion.sample(0.2).wink).toBeGreaterThan(0.8);
+
+    motion.triggerWink(0.2);
+    expect(motion.sample(0.42).wink).toBe(0);
+    expect(motion.sample(0.55).wink).toBe(0);
+
+    motion.triggerWink(0.6);
+    expect(motion.sample(0.75).wink).toBe(0);
+
+    motion.triggerWink(0.85);
+    expect(motion.sample(1.05).wink).toBeGreaterThan(0.8);
+    expect(motion.sample(1.4).wink).toBe(0);
+  });
+
+  it("absorbs rapid ready/empty oscillation and reacts once settled", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    motion.setStatus("ready", 0);
+    motion.sample(1);
+
+    const events: Array<{
+      status: "empty" | "loading" | "ready";
+      time: number;
+    }> = [];
+    for (let i = 0; i < 6; i++) {
+      const base = 1 + i * 0.3;
+      events.push(
+        { status: "loading", time: base },
+        { status: "empty", time: base + 0.002 },
+        { status: "loading", time: base + 0.15 },
+        { status: "ready", time: base + 0.152 },
+      );
+    }
+
+    let eventIndex = 0;
+    for (let step = 100; step <= 275; step++) {
+      const time = step * 0.01;
+      while (eventIndex < events.length && events[eventIndex].time <= time) {
+        motion.setStatus(events[eventIndex].status, events[eventIndex].time);
+        eventIndex++;
+      }
+      const pose = motion.sample(time);
+      expect(pose.concern).toBe(0);
+      expect(pose.wink).toBe(0);
+      expect(pose.gazeY).toBeGreaterThanOrEqual(-0.61);
+    }
+
+    motion.setStatus("loading", 2.8);
+    motion.setStatus("empty", 2.802);
+    expect(motion.sample(2.95).concern).toBe(0);
+    expect(motion.sample(3.4).concern).toBeCloseTo(1, 5);
+
+    motion.setStatus("loading", 3.5);
+    motion.setStatus("ready", 3.502);
+    expect(motion.sample(3.65).wink).toBe(0);
+    expect(motion.sample(3.95).wink).toBeGreaterThan(0.8);
+    expect(motion.sample(4.35).wink).toBe(0);
+  });
+
+  it("enters think mode on slow loading and winks when ready arrives", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    motion.setStatus("loading", 0);
+    expect(motion.sample(0.1).gazeY).toBeGreaterThanOrEqual(-0.61);
+    expect(motion.sample(0.45).gazeY).toBeLessThan(-2);
+
+    motion.setStatus("ready", 0.5);
+    expect(motion.sample(0.7).wink).toBeGreaterThan(0.8);
+    expect(motion.sample(1).gazeY).toBeGreaterThanOrEqual(-0.61);
+  });
+
+  it("winks immediately on a single search without entering think mode", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    motion.setStatus("loading", 0.1);
+    motion.setStatus("ready", 0.102);
+    const pose = motion.sample(0.3);
+    expect(pose.wink).toBeGreaterThan(0.8);
+    expect(pose.gazeY).toBeGreaterThanOrEqual(-0.61);
+  });
+
+  it("commits elapsed pending loading on setStatus without intermediate samples", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    motion.setStatus("ready", 0);
+    motion.setStatus("loading", 0.8);
+    motion.setStatus("ready", 1.1);
+    expect(motion.sample(1.3).wink).toBeGreaterThan(0.8);
+  });
+
+  it("discards pending status on syncStatus and restores concern and think", () => {
+    const motion = createPenguinMotion("idle", "natural");
+    motion.setStatus("loading", 0);
+    motion.syncStatus("empty", 0.1);
+    const syncedEmpty = motion.sample(0.6);
+    expect(syncedEmpty.concern).toBeCloseTo(1, 5);
+    expect(syncedEmpty.gazeY).toBeGreaterThan(-0.61);
+
+    motion.setStatus("empty", 0.7);
+    motion.triggerWink(0.7);
+    motion.syncStatus("loading", 0.8);
+    expect(motion.sample(1).wink).toBe(0);
+    const syncedLoading = motion.sample(1.5);
+    expect(syncedLoading.concern).toBeCloseTo(0, 5);
+    expect(syncedLoading.gazeY).toBeLessThan(-2);
+
+    motion.setStatus("idle", 1.6);
+    const idle = motion.sample(2.1);
+    expect(idle.concern).toBeCloseTo(0, 5);
+    expect(idle.gazeY).toBeGreaterThan(-0.61);
   });
 });
