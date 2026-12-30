@@ -21,7 +21,7 @@
     <ol role="list">
       {#each data.decks as deck (deck.id)}
         <li>
-          <LogDate date={deck.date} showRelative />
+          <LogDate date={deck.date} />
           <a href={`/slides/${deck.id}`}>{deck.title}</a>
           <p>{deck.description}</p>
         </li>

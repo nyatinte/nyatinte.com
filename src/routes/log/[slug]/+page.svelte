@@ -47,12 +47,11 @@
           <LogDate
             date={data.article.date}
             transitionName={articleDateTransitionName(data.article.slug)}
-            showRelative
           />
           {#if data.article.updated}
             <p class="updated">
               更新
-              <LogDate date={data.article.updated} showRelative />
+              <LogDate date={data.article.updated} />
             </p>
           {/if}
         </div>
