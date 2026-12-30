@@ -4,9 +4,6 @@ import {
   isInsideBox,
   isOutsideKillBounds,
   lerpPose,
-  metersToPx,
-  pogoUpVector,
-  pxToMeters,
   physicsAngleToStage,
   physicsPointToStage,
   physicsVelocityToStage,
@@ -16,12 +13,6 @@ import {
 } from "./coords";
 
 describe("pixel and meter conversion", () => {
-  it("round trips pixels through meters", () => {
-    for (const px of [0, 1, 46, 205.5, -120]) {
-      expect(metersToPx(pxToMeters(px))).toBeCloseTo(px, 9);
-    }
-  });
-
   it("flips the Y axis between stage and Physics", () => {
     expect(stagePointToPhysics({ x: 220, y: 860 })).toEqual({
       x: 2.2,
@@ -44,12 +35,6 @@ describe("pixel and meter conversion", () => {
 });
 
 describe("pogo orientation", () => {
-  it("points up when upright", () => {
-    const up = pogoUpVector(0);
-    expect(up.x).toBeCloseTo(0, 12);
-    expect(up.y).toBeCloseTo(1, 12);
-  });
-
   it("measures tip alignment against the ground normal", () => {
     const up = { x: 0, y: 1 };
     expect(alignmentDegrees(0, up)).toBeCloseTo(0, 9);

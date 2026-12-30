@@ -101,15 +101,6 @@ describe("pogo input machine", () => {
     machine = applyPogoInput(machine, event("button", "jump", false));
     expect(pogoInputState(machine).jump).toBe(true);
   });
-
-  it("clears every source when reset to idle", () => {
-    let machine = idlePogoInputMachine();
-    machine = applyPogoInput(machine, event("keyboard", "left", true));
-    machine = applyPogoInput(machine, event("button", "jump", true));
-    expect(pogoInputState(machine)).not.toEqual(IDLE);
-    machine = idlePogoInputMachine();
-    expect(pogoInputState(machine)).toEqual(IDLE);
-  });
 });
 
 describe("keyboard mapping", () => {

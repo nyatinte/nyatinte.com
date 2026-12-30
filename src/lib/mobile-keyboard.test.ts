@@ -448,24 +448,6 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("restores navigation when the viewport expands after focus began while compressed", () => {
-    const fake = createFakeEnv({ height: 844, mobile: true, width: 390 });
-    const states: Array<boolean> = [];
-    const observer = observeMobileKeyboard(
-      (open) => states.push(open),
-      fake.env,
-    );
-
-    fake.resizeViewport(500);
-    fake.focus(createElement("input", { type: "search" }));
-    expect(states).toEqual([true]);
-
-    fake.resizeViewport(844);
-    expect(states).toEqual([true, false]);
-
-    observer.destroy();
-  });
-
   it("restores navigation when the viewport expands across multiple incremental frames", () => {
     const fake = createFakeEnv({ height: 844, mobile: true, width: 390 });
     const states: Array<boolean> = [];

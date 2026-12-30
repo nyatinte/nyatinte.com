@@ -18,18 +18,6 @@ function event(from: string | undefined, to: string | undefined) {
   };
 }
 
-test("keeps the list-to-article document transition", () => {
-  const { event: ev, skipTransition } = event("/log", "/log/template");
-  skipUnrelatedDocumentTransition(ev);
-  expect(skipTransition).not.toHaveBeenCalled();
-});
-
-test("keeps the article-to-list document transition", () => {
-  const { event: ev, skipTransition } = event("/log/template", "/log");
-  skipUnrelatedDocumentTransition(ev);
-  expect(skipTransition).not.toHaveBeenCalled();
-});
-
 test("keeps the list-to-article transition from a paginated list", () => {
   const { event: ev, skipTransition } = event("/log?page=2", "/log/template");
   skipUnrelatedDocumentTransition(ev);

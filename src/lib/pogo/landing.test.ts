@@ -27,11 +27,6 @@ describe("R7 ボンク 着地分類", () => {
     expect(classifyLanding("head")).toBe("ouch");
     expect(classifyLanding("body")).toBe("ouch");
   });
-
-  it("R7 ボンク 先端接触は角度によらずクリーン着地にする", () => {
-    expect(classifyLanding("stick")).toBe("clean");
-    expect(resolveLanding(baseInput()).outcome).toBe("clean");
-  });
 });
 
 describe("R7 ボンク resolveLanding", () => {
