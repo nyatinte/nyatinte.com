@@ -45,8 +45,8 @@ function edgesOf(points: ReadonlyArray<Point2D>, closed: boolean) {
   }));
 }
 
-describe("stage layout geometry", () => {
-  it("includes floating platforms inside the stage with valid non-intersecting geometry", () => {
+describe("ステージレイアウトの形状", () => {
+  it("浮遊足場をステージ内に交差しない有効な形状で含む", () => {
     expect(STAGE_PLATFORMS.length).toBeGreaterThanOrEqual(10);
     expect(SPAWN.x).toBeGreaterThan(0);
     expect(SPAWN.x).toBeLessThan(STAGE_WIDTH);
@@ -98,7 +98,7 @@ describe("stage layout geometry", () => {
     }
   });
 
-  it("keeps every terrain edge at or above the minimum sampling length", () => {
+  it("すべての地形の辺を最小サンプリング長以上に保つ", () => {
     for (const polyline of STAGE_TERRAINS) {
       for (const edge of edgesOf(polyline.points, polyline.closed)) {
         expect(

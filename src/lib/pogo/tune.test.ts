@@ -13,14 +13,14 @@ import {
 } from "./tune";
 
 describe("mergeTune", () => {
-  it("returns constants-module defaults when given no overrides", () => {
+  it("上書きなしでは定数モジュールの既定値を返す", () => {
     const merged = mergeTune();
     expect(merged).toEqual(defaultTunables());
     expect(merged.chargeFullMs).toBe(CHARGE_FULL_MS);
     expect(merged.unchargedCompressionPx).toBe(UNCHARGED_COMPRESSION_PX);
   });
 
-  it("overrides only the provided keys and rereads defaults each call", () => {
+  it("指定したキーだけを上書きし呼び出しごとに既定値を読み直す", () => {
     const first = mergeTune({ chargeFullMs: 90, rotationMaxDegPerSec: 240 });
     expect(first.chargeFullMs).toBe(90);
     expect(first.rotationMaxDegPerSec).toBe(240);
@@ -33,7 +33,7 @@ describe("mergeTune", () => {
 });
 
 describe("patchTuneOverrides", () => {
-  it("caps compression sliders at the safe joint limit", () => {
+  it("圧縮スライダーを安全な関節の上限で制限する", () => {
     for (const key of [
       "unchargedCompressionPx",
       "chargedCompressionPx",
@@ -44,7 +44,7 @@ describe("patchTuneOverrides", () => {
     }
   });
 
-  it("adds only the changed key to the overrides object", () => {
+  it("変更したキーだけを上書きオブジェクトに加える", () => {
     const once = patchTuneOverrides({}, "chargeFullMs", 90);
     expect(once).toEqual({ chargeFullMs: 90 });
     expect(Object.keys(once)).toEqual(["chargeFullMs"]);

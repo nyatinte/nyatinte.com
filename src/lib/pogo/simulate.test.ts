@@ -159,8 +159,8 @@ beforeAll(async () => {
   await loadPhysics();
 });
 
-describe("Physics pogo cycle", () => {
-  it("R3 非線形ブースト数式 auto-bounces to the uncharged height goal", async () => {
+describe("物理ポゴサイクル", () => {
+  it("R3 非線形ブースト数式 ノーチャージの到達高へ自動バウンスする", async () => {
     await withSim((sim) => {
       const flight = firstFlight(sim, INPUT_NONE);
       expect(flight.apexPx).toBeCloseTo(UNCHARGED_APEX_PX, -1);
@@ -169,7 +169,7 @@ describe("Physics pogo cycle", () => {
     });
   });
 
-  it("R3 非線形ブースト数式 hops higher when Space is held through the contact", async () => {
+  it("R3 非線形ブースト数式 接地中 Space を押し続けるとより高く跳ぶ", async () => {
     await withSim((sim) => {
       const flight = firstFlight(sim, INPUT_HOLD);
       expect(flight.apexPx).toBeGreaterThan(UNCHARGED_APEX_PX * 1.3);
@@ -178,7 +178,7 @@ describe("Physics pogo cycle", () => {
     });
   });
 
-  it("R5 接地圧縮フェーズ keeps the grounded tip pinned while rotating", async () => {
+  it("R5 接地圧縮フェーズ 回転中も接地した先端を固定する", async () => {
     await withSim((sim) => {
       const flight = firstFlight(sim, INPUT_HOLD_RIGHT);
       expect(flight.groundedSteps).toBeGreaterThan(4);
@@ -187,7 +187,7 @@ describe("Physics pogo cycle", () => {
     });
   });
 
-  it("R5 接地圧縮フェーズ releases the tip pivot after takeoff", async () => {
+  it("R5 接地圧縮フェーズ 離陸後に先端の支点を解放する", async () => {
     const sim = await createPogoSimulation(config());
     try {
       const flight = firstFlight(sim, INPUT_HOLD_RIGHT);
@@ -201,7 +201,7 @@ describe("Physics pogo cycle", () => {
     }
   });
 
-  it("keeps auto-bouncing after a manual respawn without counting a fall", async () => {
+  it("手動リスポーン後も落下として数えず自動バウンスを続ける", async () => {
     await withSim((sim) => {
       firstFlight(sim, INPUT_NONE);
       sim.respawn("manual");
@@ -212,7 +212,7 @@ describe("Physics pogo cycle", () => {
     });
   });
 
-  it("counts a kill-plane fall but not a manual reset", async () => {
+  it("キルプレーンへの落下は数え手動リセットは数えない", async () => {
     await withSim((sim) => {
       sim.respawn("manual");
       const manual = sim.step(FIXED_STEP_MS, INPUT_NONE);
@@ -223,7 +223,7 @@ describe("Physics pogo cycle", () => {
     });
   });
 
-  it("R5 接地圧縮フェーズ registers a Space press slightly before landing as a charged hop", async () => {
+  it("R5 接地圧縮フェーズ 着地直前に押した Space をチャージホップとして認識する", async () => {
     await withSim((sim) => {
       firstFlight(sim, INPUT_NONE);
       let holdLeft = 0;
@@ -274,7 +274,7 @@ describe("Physics pogo cycle", () => {
     });
   });
 
-  it("R7 ボンク clears the ouch flash without locking later simulation steps", async () => {
+  it("R7 ボンク 接触フラッシュを解除し以降のシミュレーションステップを止めない", async () => {
     const bar = [
       { x: 190, y: 245 },
       { x: 210, y: 245 },
@@ -311,7 +311,7 @@ describe("Physics pogo cycle", () => {
     }
   });
 
-  it("runs the fixed step at 120Hz and exposes the terrain polylines", async () => {
+  it("120Hz の固定ステップで実行し地形の折れ線を公開する", async () => {
     await withSim((sim) => {
       const start = sim.step(FIXED_STEP_MS, INPUT_NONE).physicsStepCount;
       for (let step = 0; step < FIXED_STEP_HZ; step += 1) {

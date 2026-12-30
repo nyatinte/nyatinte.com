@@ -6,7 +6,7 @@ import { loadPhysics } from "./physics-load";
 
 const directory = "src/lib/pogo/physics";
 
-test("pogo.wasm and its Rust source match the recorded hash", () => {
+test("pogo.wasm と Rust ソースが記録済みハッシュと一致する", () => {
   const hash = createHash("sha256");
   for (const file of [
     "rust/Cargo.toml",
@@ -20,15 +20,15 @@ test("pogo.wasm and its Rust source match the recorded hash", () => {
   }
   expect(
     readFileSync(`${directory}/pogo.wasm.sha256`, "utf8").trim(),
-    "run pnpm pogo:wasm",
+    "pnpm pogo:wasm を実行して再生成する",
   ).toBe(hash.digest("hex"));
 });
 
-test("pogo.wasm cannot reach anything outside its own memory", async () => {
+test("pogo.wasm が自身のメモリ外にアクセスできない", async () => {
   expect(WebAssembly.Module.imports(await loadPhysics())).toEqual([]);
 });
 
-test("a torso crossing a thin floor is pushed out the short way", async () => {
+test("薄い床を貫通した胴体は短い方向へ押し出される", async () => {
   const engine = createPhysicsEngine(await loadPhysics(), [
     {
       closed: false,

@@ -222,13 +222,13 @@ beforeAll(async () => {
   await loadPhysics();
 });
 
-describe("stage climbs", () => {
+describe("ステージの登り", () => {
   for (const climb of STAGE_CLIMBS) {
-    it(`reaches the upper pad of ${climb.name}`, async () => {
+    it(`${climb.name} の上の足場に到達する`, async () => {
       const snapshot = await reachUpperPad(climb);
       expect(
         snapshot,
-        `${climb.name}: did not land on pad ${climb.padMin}-${climb.padMax} at y≤${climb.to.y}`,
+        `${climb.name}: y≤${climb.to.y} の足場 ${climb.padMin}-${climb.padMax} に着地しなかった`,
       ).not.toBeNull();
       if (climb.name === "final-goal" && snapshot) {
         expect(snapshot.reachedGoal).toBe(true);
@@ -236,7 +236,7 @@ describe("stage climbs", () => {
     });
   }
 
-  it("settles on the production start pad after spawn", async () => {
+  it("スポーン後に本番のスタートパッドで静止する", async () => {
     const sim = await createPogoSimulation(config(SPAWN));
     try {
       let settled = false;
@@ -253,7 +253,7 @@ describe("stage climbs", () => {
     }
   });
 
-  it("lands on the lower floor instead of respawning", async () => {
+  it("リスポーンせず下の床に着地する", async () => {
     const sim = await createPogoSimulation(config({ x: 3000, y: 2300 }));
     try {
       let landed: PogoSnapshot | null = null;

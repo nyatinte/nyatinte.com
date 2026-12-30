@@ -11,7 +11,7 @@ const SQUARE: Array<Point2D> = [
 ];
 
 describe("filterPolylinePoints", () => {
-  it("drops consecutive edges shorter than the minimum", () => {
+  it("最小長より短い連続する辺を落とす", () => {
     const points = [
       { x: 0, y: 0 },
       { x: 0.5, y: 0 },
@@ -24,13 +24,13 @@ describe("filterPolylinePoints", () => {
     ]);
   });
 
-  it("removes the duplicated closing point of a closed path", () => {
+  it("閉じた経路の重複した終点を除く", () => {
     expect(filterPolylinePoints(SQUARE, 0.5, true)).toHaveLength(4);
   });
 });
 
 describe("buildPolylineGeometry", () => {
-  it("closes a closed path with a last-to-first segment", () => {
+  it("閉じた経路を最後から最初への線分で閉じる", () => {
     const geometry = buildPolylineGeometry(SQUARE, true, 0.5);
     expect(geometry).not.toBeNull();
     expect(Array.from(geometry!.vertices)).toEqual([
@@ -39,12 +39,12 @@ describe("buildPolylineGeometry", () => {
     expect(Array.from(geometry!.indices)).toEqual([0, 1, 1, 2, 2, 3, 3, 0]);
   });
 
-  it("keeps an open polyline open", () => {
+  it("開いた折れ線は開いたままにする", () => {
     const geometry = buildPolylineGeometry(SQUARE.slice(0, 3), false, 0.5);
     expect(Array.from(geometry!.indices)).toEqual([0, 1, 1, 2]);
   });
 
-  it("rejects paths without enough edges", () => {
+  it("辺が足りない経路を拒否する", () => {
     expect(buildPolylineGeometry([{ x: 0, y: 0 }], false, 0.5)).toBeNull();
     expect(
       buildPolylineGeometry(

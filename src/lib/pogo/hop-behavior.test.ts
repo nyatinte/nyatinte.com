@@ -148,8 +148,8 @@ beforeAll(async () => {
   await loadPhysics();
 });
 
-describe("R3 非線形ブースト数式 hop apex", () => {
-  it("R3 非線形ブースト数式 matches across 30, 60, 120 and 144 Hz frame times", async () => {
+describe("R3 非線形ブースト数式 ホップの到達高", () => {
+  it("R3 非線形ブースト数式 30, 60, 120, 144 Hz のフレーム時間で一致する", async () => {
     const all: Array<number> = [];
     for (const hz of [30, 60, 120, 144]) {
       const sim = await createPogoSimulation(config(flatPad()));
@@ -164,7 +164,7 @@ describe("R3 非線形ブースト数式 hop apex", () => {
     expectUnchargedFloor(all);
   });
 
-  it("R3 非線形ブースト数式 reaches a higher stable apex when jump is held", async () => {
+  it("R3 非線形ブースト数式 ジャンプを押し続けるとより高い安定した到達高になる", async () => {
     const sim = await createPogoSimulation(config(flatPad()));
     try {
       const hops = collectHops(sim, FIXED_STEP_MS, HOLD, 4, PAD_BODY_Y);
@@ -194,8 +194,8 @@ async function hopsAfterDrop(
   }
 }
 
-describe("R1 射出角 launch direction", () => {
-  it("R1 射出角 carries a held lean into horizontal travel", async () => {
+describe("R1 射出角 打ち出し方向", () => {
+  it("R1 射出角 傾け入力を水平方向の移動に引き継ぐ", async () => {
     const right = await leaningTravel(1);
     const left = await leaningTravel(-1);
     expect(right).toBeGreaterThan(20);
@@ -221,8 +221,8 @@ describe("R3 非線形ブースト数式 落下の引き継ぎ", () => {
   });
 });
 
-describe("manual respawn", () => {
-  it("restarts auto-bounce on the production start pad", async () => {
+describe("手動リスポーン", () => {
+  it("本番のスタートパッドで自動バウンスを再開する", async () => {
     await expectManualRespawnSettles(
       await createPogoSimulation(
         config(startPad(), { x: 220, y: START_PAD_Y }, true),
