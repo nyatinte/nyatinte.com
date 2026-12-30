@@ -20,7 +20,7 @@
   "scripts": {
     "build": "vp build && pnpm search:index",
     "build:preview": "NODE_ENV=development pnpm build",
-    "check": "node --test scripts/test-parse-wrangler-version-id.mjs scripts/test-parse-preview-url.mjs && wrangler types --include-main-module=false && svelte-kit sync && pnpm run fmt:svelte:check && pnpm run lint && vp check && svelte-check --tsconfig ./tsconfig.json",
+    "check": "node --test scripts/test-parse-wrangler-version-id.mjs scripts/test-parse-preview-url.mjs scripts/test-detect-changed-pages.mjs && wrangler types --include-main-module=false && svelte-kit sync && pnpm run fmt:svelte:check && pnpm run lint && vp check && svelte-check --tsconfig ./tsconfig.json",
     "check:ci": "APP_ENV=test CF_SEND_TELEMETRY=false sh -c 'pnpm check && pnpm build && pnpm test:http'",
     "deploy": "sh scripts/deploy-worker.sh",
     "dev": "vp dev",
@@ -65,6 +65,7 @@
     "@varlock/vite-integration": "1.5.7",
     "@vitejs/devtools": "0.8.3",
     "@vitejs/devtools-vite": "0.8.3",
+    "dependency-cruiser": "18.9.1",
     "mdsvex": "1.2.0",
     "postcss-html": "2.0.1",
     "remark-directive": "4.0.0",
