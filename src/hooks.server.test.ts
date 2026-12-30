@@ -77,7 +77,7 @@ function eventFor(url: string, accept = "text/html"): RequestEvent {
   return event as RequestEvent;
 }
 
-test("HTML responses use the production origin in the markdown Link header", async () => {
+test("HTML レスポンスの markdown Link ヘッダには本番のオリジンを使う", async () => {
   const response = await handle({
     event: eventFor("http://127.0.0.1:8787/"),
     resolve: async () =>
@@ -90,7 +90,7 @@ test("HTML responses use the production origin in the markdown Link header", asy
   expect(response.headers.get("link")).toContain("https://nyatinte.com/");
 });
 
-test("agent markdown for cua-computer-use drops svelte blocks but keeps html and prose", async () => {
+test("cua-computer-use の agent markdown は svelte ブロックを落とし、html と本文は残す", async () => {
   const response = await handle({
     event: eventFor(
       "http://127.0.0.1:8787/log/cua-computer-use",
@@ -117,7 +117,7 @@ test("agent markdown for cua-computer-use drops svelte blocks but keeps html and
   expect(body).not.toContain("\n\n\n");
 });
 
-test("agent markdown for stay-light-in-ai-era drops svelte blocks but keeps html and prose", async () => {
+test("stay-light-in-ai-era の agent markdown は svelte ブロックを落とし、html と本文は残す", async () => {
   const response = await handle({
     event: eventFor(
       "http://127.0.0.1:8787/log/stay-light-in-ai-era",
@@ -146,7 +146,7 @@ test("agent markdown for stay-light-in-ai-era drops svelte blocks but keeps html
   expect(body).not.toContain("\n\n\n");
 });
 
-test("HTML content-length matches the body after JSON-LD nonce injection", async () => {
+test("JSON-LD の nonce 注入後も HTML の content-length が本文と一致する", async () => {
   const html =
     '<html><head><script type="application/ld+json">{"@type":"Thing"}</script></head><body>日本語</body></html>';
   const response = await handle({
@@ -169,7 +169,7 @@ test("HTML content-length matches the body after JSON-LD nonce injection", async
   );
 });
 
-test("redirects former achievement paths before rendering", async () => {
+test("旧実績パスは描画前にリダイレクトする", async () => {
   const response = await handle({
     event: eventFor("http://127.0.0.1:8787/done/old"),
     resolve: () => {
@@ -181,7 +181,7 @@ test("redirects former achievement paths before rendering", async () => {
   expect(response.headers.get("location")).toBe("/log");
 });
 
-test("does not redirect /donor before rendering", async () => {
+test("/donor は描画前にリダイレクトしない", async () => {
   const response = await handle({
     event: eventFor("http://127.0.0.1:8787/donor"),
     resolve: async () =>
@@ -195,7 +195,7 @@ test("does not redirect /donor before rendering", async () => {
   expect(response.headers.get("location")).toBeNull();
 });
 
-test("agent markdown keeps style inside markdown code blocks and drops top-level style", async () => {
+test("agent markdown は markdown コードブロック内の style を残し、トップレベルの style を落とす", async () => {
   const response = await handle({
     event: eventFor(
       "http://127.0.0.1:8787/log/code-block-style",
@@ -228,7 +228,7 @@ function htmlWithCsp() {
   });
 }
 
-test("/pogo HTML CSP adds wasm-unsafe-eval and keeps the nonce", async () => {
+test("/pogo の HTML CSP は wasm-unsafe-eval を追加し nonce を保つ", async () => {
   const response = await handle({
     event: eventFor("http://127.0.0.1:8787/pogo"),
     resolve: async () => htmlWithCsp(),
@@ -242,7 +242,7 @@ test("/pogo HTML CSP adds wasm-unsafe-eval and keeps the nonce", async () => {
   expect(csp).toContain("object-src 'none'");
 });
 
-test("home and log HTML CSP stay without wasm-unsafe-eval", async () => {
+test("ホームとログの HTML CSP には wasm-unsafe-eval を付けない", async () => {
   for (const path of ["/", "/log/stay-light-in-ai-era"]) {
     const response = await handle({
       event: eventFor(`http://127.0.0.1:8787${path}`),

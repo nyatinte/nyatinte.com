@@ -2,14 +2,14 @@ import { expect, test } from "vite-plus/test";
 import { canonicalSiteUrl } from "./constants";
 import { renderAgentMarkdown } from "./markdown";
 
-test("renders markdown for the home page", () => {
+test("ホームページの markdown を描画する", () => {
   const rendered = renderAgentMarkdown({ canonicalPath: "/", kind: "home" });
   expect(rendered.status).toBe(200);
   expect(rendered.body).toContain("# nyatinte");
   expect(rendered.body).toContain(`[ログ](${canonicalSiteUrl("/log")})`);
 });
 
-test("renders markdown for unknown pages with a 404 status", () => {
+test("存在しないページは 404 ステータスで markdown を描画する", () => {
   const rendered = renderAgentMarkdown({
     canonicalPath: "/missing",
     kind: "not-found",
@@ -18,7 +18,7 @@ test("renders markdown for unknown pages with a 404 status", () => {
   expect(rendered.body).toContain("ページが見つかりません");
 });
 
-test("renders markdown for missing articles with a 404 status", () => {
+test("存在しない記事は 404 ステータスで markdown を描画する", () => {
   const rendered = renderAgentMarkdown({
     canonicalPath: "/log/missing",
     kind: "log-detail",
@@ -28,7 +28,7 @@ test("renders markdown for missing articles with a 404 status", () => {
   expect(rendered.body).toContain("記事が見つかりません");
 });
 
-test("renders the sample article as markdown", () => {
+test("サンプル記事を markdown として描画する", () => {
   const rendered = renderAgentMarkdown({
     canonicalPath: "/log/template",
     kind: "log-detail",

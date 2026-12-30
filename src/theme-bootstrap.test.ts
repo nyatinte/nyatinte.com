@@ -14,7 +14,7 @@ test.each([
   ["dark", "dark"],
   ["invalid", undefined],
   [null, undefined],
-])("restores only valid saved themes: %s", (saved, expected) => {
+])("保存された有効なテーマだけを復元する: %s", (saved, expected) => {
   expect(bootstrap).toBeDefined();
   const dataset: ThemeDataset = {};
   runInNewContext(bootstrap as string, {
@@ -34,7 +34,7 @@ test.each([
     },
   ],
   ["the storage getter", undefined],
-])("renders normally when %s is unavailable", (_name, storage) => {
+])("%s が使えないときも通常どおり描画する", (_name, storage) => {
   expect(bootstrap).toBeDefined();
   const context = { document: { documentElement: { dataset: {} } } };
   if (storage) {

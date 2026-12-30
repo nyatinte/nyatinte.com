@@ -56,7 +56,7 @@ function requestWithToken(token?: string) {
   });
 }
 
-test("rejects requests without an Access JWT", async () => {
+test("Access JWT のないリクエストを拒否する", async () => {
   const result = await authenticateAccessRequest(requestWithToken(), {
     ACCESS_AUDIENCE: AUDIENCE,
     ACCESS_TEAM_DOMAIN: "https://unit-test.cloudflareaccess.com",
@@ -73,7 +73,7 @@ test("rejects requests without an Access JWT", async () => {
   expect(result.response.headers.get("cache-control")).toBe("no-store");
 });
 
-test("accepts a signed Access JWT for the configured issuer and audience", async () => {
+test("設定された issuer と audience の署名済み Access JWT を受け付ける", async () => {
   const issuer = `https://valid-${crypto.randomUUID()}.cloudflareaccess.com`;
   const token = await signedToken({ issuer });
 
@@ -92,7 +92,7 @@ test("accepts a signed Access JWT for the configured issuer and audience", async
   });
 });
 
-test("accepts a signed service token with an empty subject and client ID", async () => {
+test("subject が空で client ID を持つ署名済みサービストークンを受け付ける", async () => {
   const issuer = `https://service-${crypto.randomUUID()}.cloudflareaccess.com`;
   const token = await signedToken({
     commonName: "service-client.access",
@@ -116,7 +116,7 @@ test.each([
   [123, "app"],
   ["service-client.access", "org"],
 ])(
-  "rejects a service token without a valid client ID and type",
+  "有効な client ID と type を持たないサービストークンを拒否する",
   async (commonName, type) => {
     const issuer = `https://invalid-service-${crypto.randomUUID()}.cloudflareaccess.com`;
     const token = await signedToken({ commonName, issuer, subject: "", type });
@@ -135,7 +135,7 @@ test.each([
 test.each([
   ["issuer", { issuer: "https://wrong-issuer.cloudflareaccess.com" }],
   ["audience", { audience: "wrong-audience" }],
-])("rejects a token with the wrong %s", async (_claim, wrongClaim) => {
+])("誤った %s のトークンを拒否する", async (_claim, wrongClaim) => {
   const teamDomain = `https://test-${crypto.randomUUID()}.cloudflareaccess.com`;
   const token = await signedToken({
     audience: AUDIENCE,
@@ -155,7 +155,7 @@ test.each([
   expect(result.response.status).toBe(401);
 });
 
-test("fails closed when Access configuration is missing", async () => {
+test("Access の設定が欠けているときは認証を通さない", async () => {
   const result = await authenticateAccessRequest(
     requestWithToken("not-a-jwt"),
     {},
@@ -168,7 +168,7 @@ test("fails closed when Access configuration is missing", async () => {
   expect(result.response.status).toBe(503);
 });
 
-test("rejects requests from untrusted hosts before authenticating", async () => {
+test("認証前に信頼できないホストからのリクエストを拒否する", async () => {
   const request = new Request("https://attacker.example/mcp", {
     headers: { Origin: "https://attacker.example" },
     method: "POST",
@@ -179,7 +179,7 @@ test("rejects requests from untrusted hosts before authenticating", async () => 
   expect(result.status).toBe(403);
 });
 
-test("rejects missing Access credentials at the endpoint", async () => {
+test("エンドポイントで Access の認証情報がないリクエストを拒否する", async () => {
   const result = await handleMcpRequest(requestWithToken(), {
     ACCESS_AUDIENCE: AUDIENCE,
     ACCESS_TEAM_DOMAIN: "https://unit-test.cloudflareaccess.com",
@@ -188,7 +188,7 @@ test("rejects missing Access credentials at the endpoint", async () => {
   expect(result.status).toBe(401);
 });
 
-test("does not require a GitHub token after Access authentication", async () => {
+test("Access 認証後に GitHub トークンを要求しない", async () => {
   const issuer = `https://database-${crypto.randomUUID()}.cloudflareaccess.com`;
   const token = await signedToken({ issuer });
 
