@@ -181,6 +181,20 @@ test("redirects former achievement paths before rendering", async () => {
   expect(response.headers.get("location")).toBe("/log");
 });
 
+test("does not redirect /donor before rendering", async () => {
+  const response = await handle({
+    event: eventFor("http://127.0.0.1:8787/donor"),
+    resolve: async () =>
+      new Response("<html><body>donor</body></html>", {
+        headers: { "content-type": "text/html; charset=utf-8" },
+        status: 200,
+      }),
+  });
+
+  expect(response.status).toBe(200);
+  expect(response.headers.get("location")).toBeNull();
+});
+
 test("agent markdown keeps style inside markdown code blocks and drops top-level style", async () => {
   const response = await handle({
     event: eventFor(
