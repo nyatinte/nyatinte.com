@@ -14,7 +14,7 @@ function article(overrides: Partial<Article> & { slug: string }): Article {
   };
 }
 
-test("produces a channel that feed readers can subscribe to", () => {
+test("フィードリーダーが購読できるチャネルを生成する", () => {
   const xml = buildRssXml([article({ slug: "a" })]);
 
   expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
@@ -33,7 +33,7 @@ test("produces a channel that feed readers can subscribe to", () => {
   );
 });
 
-test("emits one item per article with an RFC 822 date", () => {
+test("記事ごとに RFC 822 の日付付きで 1 件の item を出力する", () => {
   const xml = buildRssXml([
     article({ date: "2025-01-02", slug: "a", title: "タイトル A" }),
     article({ date: "2024-12-31", description: "説明 B", slug: "b" }),
@@ -50,7 +50,7 @@ test("emits one item per article with an RFC 822 date", () => {
   expect(xml).toContain("<description>説明 B</description>");
 });
 
-test("escapes XML special characters in item text", () => {
+test("item のテキスト内の XML 特殊文字をエスケープする", () => {
   const xml = buildRssXml([
     article({
       description: `A & B <tag> "q" 'p'`,
@@ -68,7 +68,7 @@ test("escapes XML special characters in item text", () => {
   expect(xml).not.toContain("<tag>");
 });
 
-test("uses the newest updated date for lastBuildDate", () => {
+test("lastBuildDate に最新の updated の日付を使う", () => {
   const xml = buildRssXml([
     article({ date: "2025-01-02", slug: "a" }),
     article({ date: "2024-12-31", slug: "b", updated: "2025-03-04" }),
@@ -80,7 +80,7 @@ test("uses the newest updated date for lastBuildDate", () => {
   expect(xml).toContain("<pubDate>Tue, 31 Dec 2024 00:00:00 GMT</pubDate>");
 });
 
-test("keeps the feed valid when there are no articles", () => {
+test("記事がないときもフィードを有効に保つ", () => {
   const xml = buildRssXml([]);
 
   expect(xml).not.toContain("<item>");

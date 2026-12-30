@@ -3,7 +3,7 @@ import { formatLogDate, formatRelativeDate } from "./format-date";
 
 const now = new Date(2026, 11, 26);
 
-test("formats a log date in Japanese long style", () => {
+test("ログの日付を日本語の長い形式でフォーマットする", () => {
   expect(formatLogDate("2026-12-23")).toBe("2026年12月23日");
 });
 
@@ -25,11 +25,11 @@ test.each([
   ["2027-03-26", "3か月後"],
   ["2027-12-26", "1年後"],
   ["2028-02-26", "1年2か月後"],
-])("formats %s as %s relative to 2026-12-26", (value, expected) => {
+])("%s を 2026-12-26 基準で %s とフォーマットする", (value, expected) => {
   expect(formatRelativeDate(value, now)).toBe(expected);
 });
 
-test("handles month-end and leap-day boundaries", () => {
+test("月末と閏日の境界を扱う", () => {
   expect(formatRelativeDate("2026-02-28", new Date(2026, 2, 31))).toBe(
     "1か月前",
   );

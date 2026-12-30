@@ -14,7 +14,7 @@ date: 2026-11-12
 本文
 `;
 
-test("reads required frontmatter and keeps the raw source", () => {
+test("必須の frontmatter を読み取り元のソースを保持する", () => {
   const article = parseArticleSource("template.md", valid);
   expect(article).toMatchObject({
     date: "2026-11-12",
@@ -26,7 +26,7 @@ test("reads required frontmatter and keeps the raw source", () => {
   expect(article.body.trim()).toBe("本文");
 });
 
-test("accepts optional updated and image fields", () => {
+test("任意の updated と image フィールドを受け付ける", () => {
   const article = parseArticleSource(
     "with-image.md",
     `---
@@ -65,11 +65,11 @@ test.each([
     "---\ntitle: 題\ndescription: 説明\ndate: 2026-11-12\nupdated: 2026-11-11\n---\n",
     "updated",
   ],
-])("rejects invalid article %s", (filename, source, expected) => {
+])("不正な記事 %s を拒否する", (filename, source, expected) => {
   expect(() => parseArticleSource(filename, source)).toThrow(expected);
 });
 
-test("sorts articles newest first", () => {
+test("記事を新しい順に並べる", () => {
   const older = parseArticleSource(
     "older.md",
     valid.replace("2026-11-12", "2026-01-01").replace("調べたこと", "古い"),
@@ -83,7 +83,7 @@ test("sorts articles newest first", () => {
   ).toEqual(["newer", "older"]);
 });
 
-test("a directory of invalid frontmatter fails validation", () => {
+test("不正な frontmatter を含むディレクトリは検証に失敗する", () => {
   const directory = mkdtempSync(join(tmpdir(), "log-"));
   mkdirSync(join(directory, "broken"));
   writeFileSync(
@@ -95,7 +95,7 @@ test("a directory of invalid frontmatter fails validation", () => {
   );
 });
 
-test("article directories use their directory name as the slug", () => {
+test("記事ディレクトリはディレクトリ名をスラッグとして使う", () => {
   const directory = mkdtempSync(join(tmpdir(), "log-"));
   mkdirSync(join(directory, "my-post"));
   writeFileSync(
@@ -110,7 +110,7 @@ test("article directories use their directory name as the slug", () => {
   });
 });
 
-test("articles must be Markdown files", () => {
+test("記事は Markdown ファイルでなければならない", () => {
   const directory = mkdtempSync(join(tmpdir(), "log-"));
   mkdirSync(join(directory, "my-post"));
   writeFileSync(join(directory, "my-post", "index.svx"), valid);
@@ -119,7 +119,7 @@ test("articles must be Markdown files", () => {
   );
 });
 
-test("the published log directory is valid", () => {
+test("公開中のログディレクトリは有効である", () => {
   const articles = loadArticlesFromDirectory(
     join(process.cwd(), "src/content/log"),
   );

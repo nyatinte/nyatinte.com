@@ -7,35 +7,35 @@ const articles = [
   { slug: "oldest", title: "古い記事" },
 ];
 
-test("returns the newer article as previous and the older article as next", () => {
+test("新しい記事を previous、古い記事を next として返す", () => {
   expect(adjacentArticles(articles, "middle")).toEqual({
     previous: { slug: "newest", title: "新しい記事" },
     next: { slug: "oldest", title: "古い記事" },
   });
 });
 
-test("omits previous for the newest article", () => {
+test("最新の記事では previous を省略する", () => {
   expect(adjacentArticles(articles, "newest")).toEqual({
     previous: undefined,
     next: { slug: "middle", title: "真ん中の記事" },
   });
 });
 
-test("omits next for the oldest article", () => {
+test("最古の記事では next を省略する", () => {
   expect(adjacentArticles(articles, "oldest")).toEqual({
     previous: { slug: "middle", title: "真ん中の記事" },
     next: undefined,
   });
 });
 
-test("returns neither neighbor for an unknown slug", () => {
+test("未知のスラッグでは前後の記事をどちらも返さない", () => {
   expect(adjacentArticles(articles, "unknown")).toEqual({
     previous: undefined,
     next: undefined,
   });
 });
 
-test("returns neither neighbor when there is a single article", () => {
+test("記事が 1 件だけのときは前後の記事をどちらも返さない", () => {
   expect(adjacentArticles([articles[0]], "newest")).toEqual({
     previous: undefined,
     next: undefined,

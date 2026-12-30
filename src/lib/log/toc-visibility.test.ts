@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { getActiveHeadingId } from "./toc-visibility";
 
 describe("getActiveHeadingId", () => {
-  it("returns an empty id when there are no headings", () => {
+  it("見出しがないときは空の id を返す", () => {
     expect(
       getActiveHeadingId({
         headingPositions: [],
@@ -11,7 +11,7 @@ describe("getActiveHeadingId", () => {
     ).toBe("");
   });
 
-  it("defaults to the first heading before it reaches the reading zone", () => {
+  it("読み取りゾーンに届く前は最初の見出しをデフォルトにする", () => {
     expect(
       getActiveHeadingId({
         headingPositions: [
@@ -23,7 +23,7 @@ describe("getActiveHeadingId", () => {
     ).toBe("one");
   });
 
-  it("activates the heading in the reading zone", () => {
+  it("読み取りゾーンにある見出しをアクティブにする", () => {
     expect(
       getActiveHeadingId({
         headingPositions: [
@@ -35,7 +35,7 @@ describe("getActiveHeadingId", () => {
     ).toBe("two");
   });
 
-  it("uses scroll margin as the minimum reading zone on short viewports", () => {
+  it("短いビューポートでは scroll margin を最小の読み取りゾーンとして使う", () => {
     expect(
       getActiveHeadingId({
         headingPositions: [
@@ -47,7 +47,7 @@ describe("getActiveHeadingId", () => {
     ).toBe("two");
   });
 
-  it("keeps the last heading active after it leaves the viewport", () => {
+  it("最後の見出しがビューポートから外れてもアクティブに保つ", () => {
     expect(
       getActiveHeadingId({
         headingPositions: [

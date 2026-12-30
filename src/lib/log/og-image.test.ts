@@ -3,7 +3,7 @@ import { resolveArticleImage } from "./og-image";
 
 const shared = "https://nyatinte.com/og.png";
 
-test("uses the shared image when an article has no image", () => {
+test("記事に画像がないときは共通画像を使う", () => {
   expect(resolveArticleImage({ sharedUrl: shared })).toMatchObject({
     height: "630",
     type: "image/png",
@@ -12,7 +12,7 @@ test("uses the shared image when an article has no image", () => {
   });
 });
 
-test("uses a root-relative frontmatter image as an absolute URL", () => {
+test("ルート相対の frontmatter 画像を絶対 URL として使う", () => {
   expect(
     resolveArticleImage({
       image: "/images/generated.png",

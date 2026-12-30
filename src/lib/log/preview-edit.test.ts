@@ -33,7 +33,7 @@ const a = 1;
 最後の段落。
 `;
 
-test("extracts editable and non-editable top-level blocks with source slices", () => {
+test("編集可能と編集不可能なトップレベルブロックをソーススライス付きで抽出する", () => {
   const blocks = extractBlocks(source);
   expect(blocks.map((block) => [block.text, block.editable])).toEqual([
     ["# 見出し", true],
@@ -53,7 +53,7 @@ test("extracts editable and non-editable top-level blocks with source slices", (
   }
 });
 
-test("excludes frontmatter from extracted blocks", () => {
+test("抽出するブロックから frontmatter を除外する", () => {
   const blocks = extractBlocks(source);
   expect(
     blocks.every((block) => block.start >= source.indexOf("# 見出し")),
@@ -61,7 +61,7 @@ test("excludes frontmatter from extracted blocks", () => {
   expect(blocks.map((block) => block.text).join("\n")).not.toContain("title:");
 });
 
-test("applies edits from the end and ignores non-editable blocks", () => {
+test("編集を後ろから適用し編集不可能なブロックを無視する", () => {
   const blocks = extractBlocks(source);
   const heading = blocks.findIndex((block) => block.text === "# 見出し");
   const paragraph = blocks.findIndex((block) => block.text === "段落。");
@@ -80,7 +80,7 @@ test("applies edits from the end and ignores non-editable blocks", () => {
   expect(after).not.toContain("変更できない");
 });
 
-test("creates a git-apply-able patch with preview headers", () => {
+test("preview ヘッダ付きの git apply 可能なパッチを作る", () => {
   const blocks = extractBlocks(source);
   const paragraph = blocks.findIndex((block) => block.text === "段落。");
   const after = applyEdits(source, new Map([[paragraph, "変更した段落。"]]));
@@ -103,7 +103,7 @@ test("creates a git-apply-able patch with preview headers", () => {
   expect(applyPatch(source, patch)).toBe(after);
 });
 
-test("omits an unchanged patch and missing header parts", () => {
+test("変更のないパッチと欠けたヘッダ部分を省略する", () => {
   expect(
     createArticlePatch({
       after: source,
@@ -126,7 +126,7 @@ test("omits an unchanged patch and missing header parts", () => {
   expect(patch?.startsWith("# PR #7\n--- a/")).toBe(true);
 });
 
-test("maps blocks correctly for CRLF sources", () => {
+test("CRLF のソースでもブロックを正しく対応付ける", () => {
   const crlf = source.replaceAll("\n", "\r\n");
   const blocks = extractBlocks(crlf);
   const paragraph = blocks.findIndex((block) => block.text === "段落。");

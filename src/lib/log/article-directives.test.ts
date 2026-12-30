@@ -23,14 +23,14 @@ date: 2026-11-24
 結び。
 `;
 
-test("transformArticleDirectives leaves files without directives unchanged", () => {
+test("transformArticleDirectives はディレクティブのないファイルを変更しない", () => {
   const source = "---\ntitle: 例\n---\n\n本文だけ。\n";
   expect(
     transformArticleDirectives(source, "src/content/log/example/index.md"),
   ).toBe(source);
 });
 
-test("transformArticleDirectives converts figure to a Svelte component and injects the import", () => {
+test("transformArticleDirectives は figure を Svelte コンポーネントに変換し import を挿入する", () => {
   const result = transformArticleDirectives(
     article,
     "src/content/log/example/index.md",
@@ -47,7 +47,7 @@ test("transformArticleDirectives converts figure to a Svelte component and injec
   expect(result.startsWith("---\ntitle: 例\n")).toBe(true);
 });
 
-test("transformArticleDirectives converts flow lists and nested figure children", () => {
+test("transformArticleDirectives はフローリストとネストした figure の子要素を変換する", () => {
   const source = `::::figure{title="流れ"}
 :::flow
 - 左 | 手元の PC<br />またはクラウド VM
@@ -72,7 +72,7 @@ test("transformArticleDirectives converts flow lists and nested figure children"
   expect(result).toContain("</ArticleFigure>");
 });
 
-test("transformArticleDirectives converts x-post to the official embed component", () => {
+test("transformArticleDirectives は x-post を公式の埋め込みコンポーネントに変換する", () => {
   const source = `:::x-post{href="https://x.com/nyatinte/status/1"}
 ポストの本文
 :::
@@ -92,13 +92,13 @@ test("transformArticleDirectives converts x-post to the official embed component
   expect(result).not.toContain(":::x-post");
 });
 
-test("transformArticleDirectives throws when x-post href is missing", () => {
+test("transformArticleDirectives は x-post の href がないとき例外を投げる", () => {
   expect(() =>
     transformArticleDirectives(":::x-post\n本文\n:::\n", "post.md"),
   ).toThrow("post.md: :::x-post is missing href");
 });
 
-test("transformArticleDirectives throws on an unknown x-post attribute", () => {
+test("transformArticleDirectives は未知の x-post 属性で例外を投げる", () => {
   expect(() =>
     transformArticleDirectives(
       ':::x-post{href="https://x.com/n/1" author=nyatinte}\n本文\n:::\n',
@@ -107,7 +107,7 @@ test("transformArticleDirectives throws on an unknown x-post attribute", () => {
   ).toThrow("post.md: :::x-post has an unknown attribute: author");
 });
 
-test("transformArticleDirectives merges imports into an existing script", () => {
+test("transformArticleDirectives は既存の script に import をマージする", () => {
   const source = `<script>
   const ready = true;
 </script>
@@ -127,7 +127,7 @@ test("transformArticleDirectives merges imports into an existing script", () => 
   expect(result).toContain("飛びつきます");
 });
 
-test("transformArticleDirectives throws on an unknown directive name", () => {
+test("transformArticleDirectives は未知のディレクティブ名で例外を投げる", () => {
   expect(() =>
     transformArticleDirectives(
       ":::unknown\n中身\n:::\n",
@@ -136,13 +136,13 @@ test("transformArticleDirectives throws on an unknown directive name", () => {
   ).toThrow("src/content/log/x/index.md: unknown directive :::unknown");
 });
 
-test("transformArticleDirectives throws on a leaf directive", () => {
+test("transformArticleDirectives はリーフディレクティブで例外を投げる", () => {
   expect(() =>
     transformArticleDirectives("::figure{title=図}\n", "post.md"),
   ).toThrow("post.md: :::figure must be a container block");
 });
 
-test("transformArticleDirectives keeps inline colons as text", () => {
+test("transformArticleDirectives はインラインのコロンをテキストとして残す", () => {
   const source =
     "会議は 12:30 から。比率は 16:9。localhost:3000 と foo:bar を開く。";
   const { code } = compile(transformArticleDirectives(source, "post.md"), {
@@ -151,18 +151,18 @@ test("transformArticleDirectives keeps inline colons as text", () => {
   expect(code).toContain(source);
 });
 
-test("transformArticleDirectives throws when a required figure title is missing", () => {
+test("transformArticleDirectives は必須の figure title がないとき例外を投げる", () => {
   expect(() =>
     transformArticleDirectives(":::figure\n中身\n:::\n", "post.md"),
   ).toThrow("post.md: :::figure is missing title");
 });
 
-test("transformArticleDirectives leaves a fenced ::: alone and does not inject imports", () => {
+test("transformArticleDirectives はフェンス内の ::: をそのままにし import を挿入しない", () => {
   const source = "例です。\n\n```md\n:::figure{title=図}\n中身\n:::\n```\n";
   expect(transformArticleDirectives(source, "post.md")).toBe(source);
 });
 
-test("mdsvex compiles a transformed figure into the Svelte component tag", () => {
+test("mdsvex は変換後の figure を Svelte コンポーネントタグにコンパイルする", () => {
   const transformed = transformArticleDirectives(article, "example.md");
   const compiled = compile(transformed, {
     filename: "example.md",
@@ -174,7 +174,7 @@ test("mdsvex compiles a transformed figure into the Svelte component tag", () =>
   expect(compiled.code).toContain('class="scene"');
 });
 
-test("mdsvex compiles directive text without an extra paragraph", () => {
+test("mdsvex はディレクティブのテキストを余分な段落なしでコンパイルする", () => {
   const source = `:::x-post{href="https://x.com/nyatinte/status/1"}
 ポストの本文
 :::
@@ -195,7 +195,7 @@ test("mdsvex compiles directive text without an extra paragraph", () => {
   );
 });
 
-test("stripSvelteBlocks keeps directive source and still drops style", () => {
+test("stripSvelteBlocks はディレクティブのソースを残し style は除去する", () => {
   const source = `${article}\n<style>\n  .scene { color: red; }\n</style>\n`;
   const result = stripSvelteBlocks(source);
   expect(result).toContain(
@@ -207,7 +207,7 @@ test("stripSvelteBlocks keeps directive source and still drops style", () => {
   expect(result).toContain("導入の文。");
 });
 
-test("stripDirectiveMarkers drops fence lines but keeps body text and visible attributes", () => {
+test("stripDirectiveMarkers はフェンス行を落とし本文と表示される属性を残す", () => {
   const result = stripDirectiveMarkers(article);
   expect(result).not.toContain(":::figure");
   expect(result).not.toMatch(/^:::$/mu);
@@ -218,7 +218,7 @@ test("stripDirectiveMarkers drops fence lines but keeps body text and visible at
   expect(result).toContain("導入の文。");
 });
 
-test("stripDirectiveMarkers does not strip ::: inside a code fence", () => {
+test("stripDirectiveMarkers はコードフェンス内の ::: を除去しない", () => {
   const source = "前\n\n```md\n:::figure{title=秘密}\n中身\n:::\n```\n\n後\n";
   const result = stripDirectiveMarkers(source);
   expect(result).toContain(":::figure{title=秘密}");
@@ -226,7 +226,7 @@ test("stripDirectiveMarkers does not strip ::: inside a code fence", () => {
   expect(result).toContain("```");
 });
 
-test("transformArticleDirectives imports LogDate for inline component usage", () => {
+test("transformArticleDirectives はインラインコンポーネント利用のため LogDate を import する", () => {
   const source = `---
 title: 例
 ---
@@ -243,7 +243,7 @@ title: 例
   expect(result).toContain('<LogDate date="2026-11-08" />');
 });
 
-test("extractPlainText keeps directive body and x-post text, and drops markers", () => {
+test("extractPlainText はディレクティブ本文と x-post のテキストを残しマーカーを落とす", () => {
   const source = `:::x-post{href="https://x.com/n/1"}
 Claude Code に Code Mode 来たんだ
 :::
@@ -255,7 +255,7 @@ Claude Code に Code Mode 来たんだ
   expect(text).not.toContain("x-post");
 });
 
-test("transformArticleDirectives converts nested timeline, timeline-item, and x-post", () => {
+test("transformArticleDirectives はネストした timeline、timeline-item、x-post を変換する", () => {
   const source = `:::::timeline
 ::::timeline-item{date="2026-11-08"}
 ### 最初の発表
@@ -295,7 +295,7 @@ first post
   expect(result).not.toContain(":::");
 });
 
-test("mdsvex with remarkHeadingIds keeps h3 ids and heading anchors inside timeline-item", () => {
+test("remarkHeadingIds 付きの mdsvex は timeline-item 内の h3 id と見出しアンカーを保つ", () => {
   const source = `:::::timeline
 ::::timeline-item{date="2026-11-08"}
 ### 最初の発表
@@ -322,7 +322,7 @@ first post
   expect(compiled.code).toContain("<XPostCard");
 });
 
-test("transformArticleDirectives rejects unknown nested directives and attributes in timeline", () => {
+test("transformArticleDirectives は timeline 内の未知のネストディレクティブと属性を拒否する", () => {
   expect(() =>
     transformArticleDirectives(
       ":::::timeline\n::::unknown\n中身\n::::\n:::::\n",
@@ -346,7 +346,7 @@ test("transformArticleDirectives rejects unknown nested directives and attribute
   ).toThrow("post.md: :::timeline-item is missing date");
 });
 
-test("extractPlainText keeps timeline headings and prose without leaking directive markers", () => {
+test("extractPlainText はディレクティブのマーカーを漏らさず timeline の見出しと本文を残す", () => {
   const source = `:::::timeline
 ::::timeline-item{date="2026-11-08"}
 ### 最初の発表
