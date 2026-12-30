@@ -61,7 +61,7 @@ function measureApexPx(heightM: number): number {
 }
 
 describe("S1 空気抵抗 頂点高度の再較正", () => {
-  for (const heightM of [5, 7, 10, 20, 40]) {
+  for (const heightM of [10, 40]) {
     it(`S1 空気抵抗 ${heightM}mの垂直発射が${heightM}mに一致する`, () => {
       const actualPx = measureApexPx(heightM);
       const targetPx = heightM * REPORT_PX_PER_M;

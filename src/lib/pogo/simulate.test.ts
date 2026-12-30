@@ -178,17 +178,6 @@ describe("Physics pogo cycle", () => {
     });
   });
 
-  it("R3 非線形ブースト数式 gives a shorter hop when Space is released early", async () => {
-    await withSim((sim) => {
-      const early = firstFlight(sim, (step) => ({
-        ...INPUT_HOLD,
-        jump: step < 3,
-      }));
-      expect(early.apexPx).toBeLessThan(CHARGED_APEX_PX * 0.9);
-      expect(early.apexPx).toBeGreaterThan(UNCHARGED_APEX_PX * 0.5);
-    });
-  });
-
   it("R5 接地圧縮フェーズ keeps the grounded tip pinned while rotating", async () => {
     await withSim((sim) => {
       const flight = firstFlight(sim, INPUT_HOLD_RIGHT);

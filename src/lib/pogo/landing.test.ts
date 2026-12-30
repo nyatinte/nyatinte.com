@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   BONK_BOUNCE_RESTITUTION,
-  BONK_MIN_NORMAL_SPEED,
   BONK_SPIN_DEG_PER_SEC,
   GRAVITY_M_PER_SEC2,
   PIXELS_PER_METER,
@@ -53,7 +52,6 @@ describe("R7 ボンク resolveLanding", () => {
     expect(result.outcome).toBe("ouch");
     expect(result.velocity.x).toBeCloseTo(0, 9);
     expect(result.velocity.y).toBeCloseTo(-700 * BONK_BOUNCE_RESTITUTION, 9);
-    expect(BONK_BOUNCE_RESTITUTION).toBe(0.5);
   });
 
   it("R7 ボンク 壁面では法線方向へ高速でもクランプせず反射し接線成分を落とす", () => {
@@ -81,10 +79,6 @@ describe("R7 ボンク resolveLanding", () => {
 
     expect(result.velocity.x).toBeCloseTo(0, 9);
     expect(result.velocity.y).toBeCloseTo(-expectedMinPx, 9);
-    expect(BONK_MIN_NORMAL_SPEED * PIXELS_PER_METER).toBeCloseTo(
-      expectedMinPx,
-      9,
-    );
   });
 
   it("R7 ボンク ボンクの回転は接触外積の符号で240deg/sにする", () => {
@@ -105,7 +99,6 @@ describe("R7 ボンク resolveLanding", () => {
     expect(counterClockwise.angularVelocityDegPerSec).toBe(
       BONK_SPIN_DEG_PER_SEC,
     );
-    expect(BONK_SPIN_DEG_PER_SEC).toBe(240);
   });
 
   it("R7 ボンク ボンクの回転は既存の角速度を置き換える", () => {

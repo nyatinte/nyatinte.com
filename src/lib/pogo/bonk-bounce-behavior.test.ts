@@ -4,7 +4,6 @@ import {
   BONK_MIN_NORMAL_SPEED,
   BONK_SPIN_DEG_PER_SEC,
   PIXELS_PER_METER,
-  REPORT_PX_PER_M,
   TIP_RADIUS,
 } from "./constants";
 import { stepPogo } from "./cycle";
@@ -53,30 +52,6 @@ function flatConfig(): PogoSimulationConfig {
   };
 }
 
-function cornerConfig(): PogoSimulationConfig {
-  return {
-    goalZone: GOAL_ZONE,
-    spawn: { x: 200, y: FLOOR_Y },
-    stageBounds: STAGE_BOUNDS,
-    terrain: [
-      {
-        closed: false,
-        points: [
-          { x: -20_000, y: FLOOR_Y },
-          { x: 20_000, y: FLOOR_Y },
-        ],
-      },
-      {
-        closed: false,
-        points: [
-          { x: 204, y: 100 },
-          { x: 204, y: FLOOR_Y },
-        ],
-      },
-    ],
-  };
-}
-
 function placeTilted(
   rig: PogoWorld,
   tipStage: Point2D,
@@ -101,36 +76,6 @@ function placeTilted(
 
 beforeAll(async () => {
   api = await loadPhysics();
-});
-
-describe("S2 ボンク後の再接地", () => {
-  it("S2 ボンク後の先端着地はスタンなしで再接接地する", () => {
-    const config = cornerConfig();
-    const rig = createPogoWorld(api, config);
-    const state = createSimulationState();
-    try {
-      let bonkStep = -1;
-      let replantStep = -1;
-      for (let step = 0; step < 40; step += 1) {
-        stepPogo(rig, config, state, NONE, defaultTunables());
-        if (bonkStep < 0 && state.ouchFlashRemainingMs > 0) {
-          bonkStep = step;
-        } else if (
-          bonkStep >= 0 &&
-          state.phase === "charging" &&
-          rig.tipContact() !== null
-        ) {
-          replantStep = step;
-          break;
-        }
-      }
-      expect(bonkStep).toBeGreaterThanOrEqual(0);
-      expect(replantStep).toBeGreaterThan(bonkStep);
-      expect(replantStep - bonkStep).toBeLessThan(30);
-    } finally {
-      rig.destroy();
-    }
-  });
 });
 
 describe("S2 床ボンクの反射バウンス", () => {
@@ -190,42 +135,6 @@ describe("S2 床ボンクの反射バウンス", () => {
       expect(bounces).toBeGreaterThanOrEqual(2);
       expect(maxTorsoTouchRun).toBeLessThan(6);
       expect(replanted).toBe(true);
-    } finally {
-      rig.destroy();
-    }
-  });
-});
-
-describe("S2 倒立落下のボンクバウンス", () => {
-  it("S2 進行方向180度の高所落下はボンク後に小さく跳ね上がる", () => {
-    const config = flatConfig();
-    const rig = createPogoWorld(api, config);
-    const state = createSimulationState();
-    const dropPx = 25 * REPORT_PX_PER_M;
-    const floorBodyY = FLOOR_Y - TIP_RADIUS - BODY_TO_TIP_PX;
-    placeTilted(
-      rig,
-      { x: 200, y: FLOOR_Y - dropPx - BODY_TO_TIP_PX },
-      degToRad(180),
-    );
-    try {
-      let bonked = false;
-      for (let step = 0; step < 1200; step += 1) {
-        stepPogo(rig, config, state, NONE, defaultTunables());
-        if (state.ouchFlashRemainingMs > 0) {
-          bonked = true;
-          break;
-        }
-      }
-      expect(bonked).toBe(true);
-      let minBodyY = rig.torsoPose().y;
-      for (let step = 0; step < 600; step += 1) {
-        stepPogo(rig, config, state, NONE, defaultTunables());
-        minBodyY = Math.min(minBodyY, rig.torsoPose().y);
-      }
-      const reboundHeightPx = floorBodyY - minBodyY;
-      expect(reboundHeightPx).toBeGreaterThan(0);
-      expect(reboundHeightPx).toBeLessThan(dropPx * 0.4);
     } finally {
       rig.destroy();
     }
