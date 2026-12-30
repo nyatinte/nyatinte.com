@@ -1,20 +1,18 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { cruise } from "dependency-cruiser";
 
 const root = resolve(import.meta.dirname, "..");
-const graphPath = join(root, ".svelte-kit/output/module-graph.json");
 const majorPages = ["/", "/favorites", "/log", "/pogo", "/slides"];
 const layoutChildren = {
   log: "log/[slug]",
   slides: "slides/[id]",
 };
+const excludedPath = String.raw`(node_modules|\.test\.)`;
+const regexSpecialCharacters = /[.*+?^${}()|[\]\\]/gu;
 
-export function loadModuleGraph(path = graphPath) {
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
-}
-
-export function detectChangedPages(changedFiles, graph = loadModuleGraph()) {
+export async function detectChangedPages(changedFiles) {
   const paths = new Set();
   const logSlugs = new Set();
   const slideIds = new Set();
@@ -24,15 +22,17 @@ export function detectChangedPages(changedFiles, graph = loadModuleGraph()) {
     if (logMatch) {
       logSlugs.add(logMatch[1]);
       paths.add("/log");
+      paths.add(`/log/${logMatch[1]}`);
     }
     const slideMatch = /^src\/content\/slides\/([^/]+)\//u.exec(file);
     if (slideMatch) {
       slideIds.add(slideMatch[1]);
       paths.add("/slides");
+      paths.add(`/slides/${slideMatch[1]}`);
     }
   }
 
-  for (const file of reverseReachable(changedFiles, graph)) {
+  for (const file of await reverseReachable(changedFiles)) {
     for (const page of routePages(file, logSlugs, slideIds)) {
       paths.add(page);
     }
@@ -57,18 +57,27 @@ export function formatPreviewPagesSection(paths, previewUrl) {
   return lines.join("\n");
 }
 
-function reverseReachable(changedFiles, graph) {
-  const visited = new Set(changedFiles.filter((file) => file in graph));
-  const queue = [...visited];
-  for (let index = 0; index < queue.length; index++) {
-    for (const importer of graph[queue[index]] ?? []) {
-      if (!visited.has(importer)) {
-        visited.add(importer);
-        queue.push(importer);
-      }
-    }
+async function reverseReachable(changedFiles) {
+  const sourceFiles = changedFiles.filter((file) => file.startsWith("src/"));
+  if (sourceFiles.length === 0) {
+    return [];
   }
-  return visited;
+  const reachesPattern = sourceFiles
+    .map(
+      (file) => `^${file.replaceAll(regexSpecialCharacters, String.raw`\$&`)}$`,
+    )
+    .join("|");
+  const { output } = await cruise(
+    ["src"],
+    {
+      baseDir: root,
+      exclude: { path: excludedPath },
+      reaches: { path: reachesPattern },
+    },
+    {},
+    { tsConfig: { fileName: join(root, "tsconfig.json") } },
+  );
+  return output.modules.map((module) => module.source);
 }
 
 function routePages(file, logSlugs, slideIds) {
@@ -127,7 +136,7 @@ if (
     .split(/\r?\n/u)
     .map((line) => line.trim())
     .filter(Boolean);
-  const paths = detectChangedPages(files);
+  const paths = await detectChangedPages(files);
   if (paths.length > 0) {
     if (!previewUrl) {
       console.error("--preview-url が必要です");

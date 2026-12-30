@@ -6,66 +6,58 @@ import {
 } from "./detect-changed-pages.mjs";
 
 const majorPages = ["/", "/favorites", "/log", "/pogo", "/slides"];
-const graph = {
-  "src/lib/components/pagination.svelte": ["src/routes/log/+page.svelte"],
-  "src/lib/pogo/charge.ts": ["src/routes/pogo/+page.svelte"],
-  "src/lib/styles/home-tokens.css": ["src/routes/+layout.svelte"],
-  "src/content/log/bloodlang-timeline/index.md": ["src/lib/log/articles.ts"],
-  "src/lib/log/articles.ts": [
-    "src/routes/log/+page.server.ts",
-    "src/routes/log/[slug]/+page.server.ts",
-  ],
-  "src/content/slides/pogostuck/index.md": [
-    "src/routes/slides/[id]/+page.svelte",
-  ],
-  "src/lib/server/mcp/access.ts": ["src/routes/mcp/+server.ts"],
-};
 
-test("共有コンポーネントの変更は /log を検出する", () => {
+test("共有コンポーネントの変更は /log を検出する", async () => {
   assert.deepEqual(
-    detectChangedPages(["src/lib/components/pagination.svelte"], graph),
+    await detectChangedPages(["src/lib/components/pagination.svelte"]),
     ["/log"],
   );
 });
 
-test("pogo ライブラリの変更は /pogo のみを検出する", () => {
-  assert.deepEqual(detectChangedPages(["src/lib/pogo/charge.ts"], graph), [
+test("pogo ライブラリの変更は /pogo のみを検出する", async () => {
+  assert.deepEqual(await detectChangedPages(["src/lib/pogo/charge.ts"]), [
     "/pogo",
   ]);
 });
 
-test("ルートレイアウトが読む共通 CSS の変更は主要ページ一式を検出する", () => {
+test("ルートレイアウトが読む共通 CSS の変更は主要ページ一式を検出する", async () => {
   assert.deepEqual(
-    detectChangedPages(["src/lib/styles/home-tokens.css"], graph),
+    await detectChangedPages(["src/lib/styles/home-tokens.css"]),
     majorPages,
   );
 });
 
-test("記事ファイルの変更は /log とその記事を検出する", () => {
+test("記事ページから動的 import されるコンポーネントの変更は /log を検出する", async () => {
   assert.deepEqual(
-    detectChangedPages(["src/content/log/bloodlang-timeline/index.md"], graph),
+    await detectChangedPages(["src/lib/components/preview-edit.svelte"]),
+    ["/log"],
+  );
+});
+
+test("wasm の変更は /pogo を検出する", async () => {
+  assert.deepEqual(
+    await detectChangedPages(["src/lib/pogo/physics/pogo.wasm"]),
+    ["/pogo"],
+  );
+});
+
+test("記事ファイルの変更は /log とその記事を検出する", async () => {
+  assert.deepEqual(
+    await detectChangedPages(["src/content/log/bloodlang-timeline/index.md"]),
     ["/log", "/log/bloodlang-timeline"],
   );
 });
 
-test("スライドファイルの変更は /slides とそのデッキを検出する", () => {
+test("スライドファイルの変更は /slides とそのデッキを検出する", async () => {
   assert.deepEqual(
-    detectChangedPages(["src/content/slides/pogostuck/index.md"], graph),
+    await detectChangedPages(["src/content/slides/pogostuck/index.md"]),
     ["/slides", "/slides/pogostuck"],
   );
 });
 
-test("UI に無関係なファイルだけでは空配列を返す", () => {
+test("テストのみ・ドキュメントのみの変更では空配列を返す", async () => {
   assert.deepEqual(
-    detectChangedPages(
-      [
-        "src/lib/server/mcp/access.ts",
-        "src/lib/log/pagination.test.ts",
-        "docs/adr/0001-ogp-image-generation.md",
-        ".github/workflows/preview.yml",
-      ],
-      graph,
-    ),
+    await detectChangedPages(["src/lib/pogo/charge.test.ts", "README.md"]),
     [],
   );
   assert.equal(formatPreviewPagesSection([], "https://pr-preview.dev/"), "");
