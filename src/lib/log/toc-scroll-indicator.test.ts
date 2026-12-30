@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { getTocScrollIndicator } from "./toc-scroll-indicator";
 
 describe("getTocScrollIndicator", () => {
-  it("hides the cue when the list does not overflow", () => {
+  it("リストがオーバーフローしないときはキューを隠す", () => {
     expect(
       getTocScrollIndicator({
         scrollTop: 0,
@@ -17,7 +17,7 @@ describe("getTocScrollIndicator", () => {
     });
   });
 
-  it("computes the thumb at the top of an overflowing list", () => {
+  it("オーバーフローするリストの先頭でのつまみを計算する", () => {
     expect(
       getTocScrollIndicator({
         scrollTop: 0,
@@ -32,7 +32,7 @@ describe("getTocScrollIndicator", () => {
     });
   });
 
-  it("centers the thumb proportionally in the middle of the list", () => {
+  it("リストの中間でつまみを比例して中央に置く", () => {
     expect(
       getTocScrollIndicator({
         scrollTop: 250,
@@ -47,7 +47,7 @@ describe("getTocScrollIndicator", () => {
     });
   });
 
-  it("stops the thumb at the bottom and hides the down cue", () => {
+  it("つまみを末尾で止め下方向のキューを隠す", () => {
     expect(
       getTocScrollIndicator({
         scrollTop: 500,
@@ -62,7 +62,7 @@ describe("getTocScrollIndicator", () => {
     });
   });
 
-  it("keeps a visible minimum thumb for very long lists", () => {
+  it("非常に長いリストでもつまみの最小サイズを確保して表示する", () => {
     expect(
       getTocScrollIndicator({
         scrollTop: 9900,

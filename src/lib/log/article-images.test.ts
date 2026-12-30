@@ -14,13 +14,13 @@ const validBody = `本文に図を置く。
 ![ターミナルの出力](./terminal-output.webp)
 `;
 
-test("accepts a markdown image with alt text in the article directory", () => {
+test("記事ディレクトリ内の alt テキスト付き Markdown 画像を許可する", () => {
   expect(articleBodyImageIssues(validBody)).toEqual([]);
   expect(localArticleImagePaths(validBody)).toEqual(["./terminal-output.webp"]);
   expect(() => assertArticleBodyImages("example.md", validBody)).not.toThrow();
 });
 
-test("rejects a markdown image without alternative text", () => {
+test("代替テキストのない Markdown 画像を拒否する", () => {
   const issues = articleBodyImageIssues("![](./terminal-output.webp)\n");
   expect(issues).toEqual([
     {
@@ -30,13 +30,13 @@ test("rejects a markdown image without alternative text", () => {
   ]);
 });
 
-test("rejects a body image that reuses the OGP filename", () => {
+test("OGP のファイル名を再利用した本文画像を拒否する", () => {
   expect(articleBodyImageIssues("![og](./og.png)\n")).toEqual([
     { message: "Article body must not reuse the OGP image: ./og.png" },
   ]);
 });
 
-test("rejects a remote or site-root markdown image", () => {
+test("リモートまたはサイトルートの Markdown 画像を拒否する", () => {
   const remote = articleBodyImageIssues(
     "![図](https://example.com/shot.webp)\n",
   );
@@ -49,7 +49,7 @@ test("rejects a remote or site-root markdown image", () => {
   );
 });
 
-test("ignores images inside fenced code", () => {
+test("フェンス内のコードの画像は無視する", () => {
   const body = `説明
 
 \`\`\`md
@@ -59,17 +59,17 @@ test("ignores images inside fenced code", () => {
   expect(articleBodyImageIssues(body)).toEqual([]);
 });
 
-test("accepts a decorative site-chrome img with dimensions", () => {
+test("寸法を持つ装飾用のサイトクローム img を許可する", () => {
   const body = `<img src="/images/chick-penguin.png" alt="" width="90" height="128" />\n`;
   expect(articleBodyImageIssues(body)).toEqual([]);
 });
 
-test("accepts an img that uses a Svelte src expression", () => {
+test("Svelte の src 式を使う img を許可する", () => {
   const body = `<img alt="投稿画像" src={photo} width="1200" height="630" />\n`;
   expect(articleBodyImageIssues(body)).toEqual([]);
 });
 
-test("rejects an img without alt, dimensions, or a local source", () => {
+test("alt、寸法、ローカルソースのいずれかがない img を拒否する", () => {
   expect(
     articleBodyImageIssues(
       '<img src="./shot.webp" width="800" height="400" />\n',
@@ -100,7 +100,7 @@ test("rejects an img without alt, dimensions, or a local source", () => {
   ]);
 });
 
-test("fails the article directory when a body image file is missing", () => {
+test("本文画像ファイルが存在しないとき記事ディレクトリの検証を失敗させる", () => {
   const directory = mkdtempSync(join(tmpdir(), "log-"));
   mkdirSync(join(directory, "my-post"));
   writeFileSync(
@@ -121,7 +121,7 @@ date: 2026-11-12
   expect(loadArticlesFromDirectory(directory)[0]?.slug).toBe("my-post");
 });
 
-test("the published log directory satisfies the body image rules", () => {
+test("公開中のログディレクトリは本文画像のルールを満たす", () => {
   expect(() =>
     loadArticlesFromDirectory(join(process.cwd(), "src/content/log")),
   ).not.toThrow();

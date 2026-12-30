@@ -58,7 +58,7 @@ function resultFor(slug: string) {
   return load({ params: { slug } } as Parameters<typeof load>[0]) as PageData;
 }
 
-test("copy markdown for cua-computer-use drops svelte blocks but keeps frontmatter, html and prose", async () => {
+test("cua-computer-use の Markdown コピーは svelte ブロックを落とし frontmatter、html、本文を残す", async () => {
   const result = resultFor("cua-computer-use");
 
   expect(result.copyMarkdown).not.toContain("<style");
@@ -76,7 +76,7 @@ test("copy markdown for cua-computer-use drops svelte blocks but keeps frontmatt
   expect(result.copyMarkdown).not.toContain("\n\n\n");
 });
 
-test("copy markdown for stay-light-in-ai-era keeps x-post and closing directives unexpanded", async () => {
+test("stay-light-in-ai-era の Markdown コピーは x-post と closing ディレクティブを展開せずに残す", async () => {
   const result = resultFor("stay-light-in-ai-era");
 
   expect(result.copyMarkdown).not.toContain("<XPostCard");
@@ -90,13 +90,13 @@ test("copy markdown for stay-light-in-ai-era keeps x-post and closing directives
   expect(result.copyMarkdown).not.toContain("\n\n\n");
 });
 
-test("copy markdown for markdown-only articles keeps the source unchanged", async () => {
+test("Markdown のみの記事の Markdown コピーはソースを変更しない", async () => {
   const result = resultFor("template");
 
   expect(result.copyMarkdown).toBe(result.article.source);
 });
 
-test("copy markdown keeps style inside markdown code blocks and drops top-level style", async () => {
+test("Markdown コピーは Markdown コードブロック内の style を残しトップレベルの style を落とす", async () => {
   const result = resultFor("code-block-style");
 
   expect(result.copyMarkdown).toContain(

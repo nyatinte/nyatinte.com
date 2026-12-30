@@ -5,7 +5,7 @@ import {
   shouldStartArticleTransition,
 } from "./view-transition";
 
-test("starts a view transition between the list and an article", () => {
+test("一覧と記事の間で view transition を開始する", () => {
   expect(shouldStartArticleTransition("/log", "/log/template")).toBe(true);
   expect(shouldStartArticleTransition("/log/", "/log/template/")).toBe(true);
   expect(shouldStartArticleTransition("/log/", "/log/template")).toBe(true);
@@ -16,7 +16,7 @@ test("starts a view transition between the list and an article", () => {
   expect(shouldStartArticleTransition("/log", "/log")).toBe(false);
 });
 
-test("prefixes slugs so the view transition name is a CSS identifier", () => {
+test("view transition 名が CSS 識別子になるようスラッグに接頭辞を付ける", () => {
   expect(articleTransitionName("2026-11-12-foo")).toBe(
     "log-title-2026-11-12-foo",
   );
