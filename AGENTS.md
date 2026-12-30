@@ -12,7 +12,7 @@
 
 `/mcp` と、Worker での Cloudflare Access JWT の検証は残す。ツールは登録しない。ブログ用のツールはあとから足す。GitHub トークンは実績の PR 作成にだけ使っていた。使う箇所がなくなったので、設定から外してある。Actions の Secret と Cloudflare のシークレットが残っていれば、運用で削除できる。
 
-開発・デプロイ方法は [README.md](README.md) を参照する。
+開発・デプロイ方法は [docs/development.md](docs/development.md) を参照する。
 
 ## 実装上の決定
 
