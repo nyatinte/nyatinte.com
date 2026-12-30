@@ -18,11 +18,19 @@ const codeBlockArticle = vi.hoisted(() => {
     "      .inside-indented-code { color: green; }",
     "    </style>",
     "",
-    "コードブロックの外の style は消えます。",
+    "コードブロックの外の style と script と Svelte コンポーネントは消えます。",
     "",
     "<style>",
     "  .outside-code { color: blue; }",
     "</style>",
+    "",
+    "<script>",
+    "  const outsideCode = true;",
+    "</script>",
+    "",
+    '<XPostCard url="https://x.com/example/status/1" />',
+    "",
+    "本文は残ります。",
   ].join("\n");
   return {
     body,
@@ -68,13 +76,9 @@ test("copy markdown for cua-computer-use drops svelte blocks but keeps frontmatt
   expect(result.copyMarkdown).not.toContain("\n\n\n");
 });
 
-test("copy markdown for stay-light-in-ai-era drops every svelte block but keeps html and prose", async () => {
+test("copy markdown for stay-light-in-ai-era keeps x-post and closing directives unexpanded", async () => {
   const result = resultFor("stay-light-in-ai-era");
 
-  expect(result.copyMarkdown).not.toContain("<style");
-  expect(result.copyMarkdown).not.toContain("</style>");
-  expect(result.copyMarkdown).not.toContain("<script");
-  expect(result.copyMarkdown).not.toContain("</script>");
   expect(result.copyMarkdown).not.toContain("<XPostCard");
   expect(result.copyMarkdown.startsWith("---\n")).toBe(true);
   expect(result.copyMarkdown).toContain(":::x-post");
@@ -102,4 +106,8 @@ test("copy markdown keeps style inside markdown code blocks and drops top-level 
     "    <style>\n      .inside-indented-code { color: green; }\n    </style>",
   );
   expect(result.copyMarkdown).not.toContain(".outside-code");
+  expect(result.copyMarkdown).not.toContain("const outsideCode");
+  expect(result.copyMarkdown).not.toContain("<XPostCard");
+  expect(result.copyMarkdown).toContain("本文は残ります。");
+  expect(result.copyMarkdown).not.toContain("\n\n\n");
 });

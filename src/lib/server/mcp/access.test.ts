@@ -133,11 +133,15 @@ test.each([
 );
 
 test.each([
-  ["issuer", "https://wrong-issuer.cloudflareaccess.com", AUDIENCE],
-  ["audience", "https://valid.cloudflareaccess.com", "wrong-audience"],
-])("rejects a token with the wrong %s", async (_claim, issuer, audience) => {
+  ["issuer", { issuer: "https://wrong-issuer.cloudflareaccess.com" }],
+  ["audience", { audience: "wrong-audience" }],
+])("rejects a token with the wrong %s", async (_claim, wrongClaim) => {
   const teamDomain = `https://test-${crypto.randomUUID()}.cloudflareaccess.com`;
-  const token = await signedToken({ audience, issuer });
+  const token = await signedToken({
+    audience: AUDIENCE,
+    issuer: teamDomain,
+    ...wrongClaim,
+  });
 
   const result = await authenticateAccessRequest(requestWithToken(token), {
     ACCESS_AUDIENCE: AUDIENCE,
