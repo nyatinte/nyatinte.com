@@ -38,6 +38,8 @@
     "search:index": "tsx scripts/build-zbsearch.ts",
     "test": "vp test --run",
     "test:http": "APP_ENV=test CF_SEND_TELEMETRY=false sh scripts/test-built-worker.sh",
+    "test:vrt": "vp test run --config vitest.vrt.config.ts",
+    "test:vrt:update": "vp test run --config vitest.vrt.config.ts -u",
     "vitals": "svelte-vitals --no-animation"
   },
   "dependencies": {
@@ -65,7 +67,9 @@
     "@varlock/vite-integration": "1.5.7",
     "@vitejs/devtools": "0.8.3",
     "@vitejs/devtools-vite": "0.8.3",
+    "@vitest/browser-playwright": "5.1.2",
     "mdsvex": "1.2.0",
+    "playwright": "^1.66.1",
     "postcss-html": "2.0.1",
     "remark-directive": "4.0.0",
     "remark-parse": "11.0.0",
