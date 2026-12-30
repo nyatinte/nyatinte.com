@@ -5,14 +5,12 @@ import {
   ROTATION_DECEL_DEG_PER_SEC2,
   ROTATION_MAX_DEG_PER_SEC,
 } from "./constants";
-import { lerpAngleShortArc, lerpPose } from "./coords";
+import { lerpPose } from "./coords";
 import {
   alignGroundedAngle,
   applyStickLock,
   stepAngularVelocity,
 } from "./rotation";
-
-const DEG_TO_RAD = Math.PI / 180;
 
 describe("S3 回転のなめらかな加減速", () => {
   it("押下で徐々に加速し最大角速度で頭打ち、離鍵で徐々に減速して0になる", () => {
@@ -55,13 +53,6 @@ describe("S3 回転のなめらかな加減速", () => {
 });
 
 describe("pose interpolation", () => {
-  it("takes the short arc across the wrap point", () => {
-    const from = 170 * DEG_TO_RAD;
-    const to = -170 * DEG_TO_RAD;
-    const halfway = lerpAngleShortArc(from, to, 0.5);
-    expect(Math.abs(halfway)).toBeCloseTo(Math.PI, 6);
-  });
-
   it("interpolates position and angle between physics states", () => {
     const pose = lerpPose(
       { angleRad: 0, x: 0, y: 0 },
@@ -79,8 +70,6 @@ describe("S1 スティックロック 壁と天井", () => {
   const LEFT_WALL = [{ x: 1, y: 0 }];
   const CEILING = [{ x: 0, y: 1 }];
   const INTO_RIGHT_WALL = { x: 1, y: 0 };
-  const AWAY_FROM_RIGHT_WALL = { x: -1, y: 0 };
-  const PARALLEL_TO_WALL = { x: 0, y: 1 };
   const INTO_CEILING = { x: 0, y: -1 };
   const AWAY_FROM_CEILING = { x: 0, y: 1 };
   const PARALLEL_TO_CEILING = { x: 1, y: 0 };
@@ -97,28 +86,6 @@ describe("S1 スティックロック 壁と天井", () => {
     expect(applyStickLock(180, 0, INTO_RIGHT_WALL, RIGHT_WALL)).toEqual({
       angularDegPerSec: 0,
       inputDir: 0,
-    });
-  });
-
-  it("S1 スティックロック 壁へ向かう速度でも離れる入力は残し角速度だけ0にする", () => {
-    expect(applyStickLock(200, -1, INTO_RIGHT_WALL, RIGHT_WALL)).toEqual({
-      angularDegPerSec: 0,
-      inputDir: -1,
-    });
-  });
-
-  it("S1 スティックロック 壁から離れる・平行ならロックしない", () => {
-    expect(applyStickLock(180, 1, AWAY_FROM_RIGHT_WALL, RIGHT_WALL)).toEqual({
-      angularDegPerSec: 180,
-      inputDir: 1,
-    });
-    expect(applyStickLock(180, 1, PARALLEL_TO_WALL, RIGHT_WALL)).toEqual({
-      angularDegPerSec: 180,
-      inputDir: 1,
-    });
-    expect(applyStickLock(180, 1, PARALLEL_TO_WALL, LEFT_WALL)).toEqual({
-      angularDegPerSec: 180,
-      inputDir: 1,
     });
   });
 

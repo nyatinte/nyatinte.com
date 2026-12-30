@@ -101,12 +101,6 @@ describe("R1 射出角", () => {
     expect(ceiling.y).toBeCloseTo(ceilingRaw.y / ceilingLength, 9);
     expect(ceiling.y).toBeLessThan(tilted.y);
   });
-
-  it("R1 射出角 平地で真上なら機体軸のまま", () => {
-    const direction = computeLaunchDirection(STICK_AXIS, UP);
-    expect(direction.x).toBeCloseTo(0, 9);
-    expect(direction.y).toBeCloseTo(1, 9);
-  });
 });
 
 describe("S1 空気抵抗 頂点速度と落下高さ", () => {

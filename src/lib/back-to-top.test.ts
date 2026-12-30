@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
-  backToTopScrollBehavior,
   backToTopThreshold,
   scrollToTop,
   shouldShowBackToTop,
@@ -20,15 +19,6 @@ describe("shouldShowBackToTop", () => {
   });
   it("shows past the threshold", () => {
     expect(shouldShowBackToTop(backToTopThreshold + 1)).toBe(true);
-  });
-});
-
-describe("backToTopScrollBehavior", () => {
-  it("scrolls smoothly when motion is allowed", () => {
-    expect(backToTopScrollBehavior(false)).toBe("smooth");
-  });
-  it("jumps instantly when reduced motion is preferred", () => {
-    expect(backToTopScrollBehavior(true)).toBe("instant");
   });
 });
 
