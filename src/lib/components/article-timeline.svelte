@@ -5,7 +5,7 @@
 </script>
 
 <div class="article-timeline">
-  <ol class="timeline-list">
+  <ol class="timeline-list" role="list">
     {@render children()}
   </ol>
 </div>
