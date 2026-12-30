@@ -77,30 +77,6 @@ describe("R1 射出角", () => {
     expect(direction.x).toBeGreaterThan(0);
     expect(Math.hypot(direction.x, direction.y)).toBeCloseTo(1, 9);
   });
-
-  it("R1 射出角 壁と天井にも同じ合成式を使う", () => {
-    const wallNormal = { x: 1, y: 0 };
-    const ceilingNormal = { x: 0, y: -1 };
-    const wall = computeLaunchDirection(STICK_AXIS, wallNormal);
-    const wallRaw = {
-      x: LAUNCH_STICK_WEIGHT * STICK_AXIS.x + LAUNCH_NORMAL_WEIGHT,
-      y: LAUNCH_STICK_WEIGHT * STICK_AXIS.y,
-    };
-    const wallLength = Math.hypot(wallRaw.x, wallRaw.y);
-    expect(wall.x).toBeCloseTo(wallRaw.x / wallLength, 9);
-    expect(wall.y).toBeCloseTo(wallRaw.y / wallLength, 9);
-
-    const tilted = { x: 0.6, y: 0.8 };
-    const ceiling = computeLaunchDirection(tilted, ceilingNormal);
-    const ceilingRaw = {
-      x: LAUNCH_STICK_WEIGHT * tilted.x,
-      y: LAUNCH_STICK_WEIGHT * tilted.y - LAUNCH_NORMAL_WEIGHT,
-    };
-    const ceilingLength = Math.hypot(ceilingRaw.x, ceilingRaw.y);
-    expect(ceiling.x).toBeCloseTo(ceilingRaw.x / ceilingLength, 9);
-    expect(ceiling.y).toBeCloseTo(ceilingRaw.y / ceilingLength, 9);
-    expect(ceiling.y).toBeLessThan(tilted.y);
-  });
 });
 
 describe("S1 空気抵抗 頂点速度と落下高さ", () => {

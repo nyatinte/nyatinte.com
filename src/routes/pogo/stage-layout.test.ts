@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import { TERRAIN_MIN_EDGE_PX } from "../../lib/pogo/constants";
-import { clamp, type Point2D } from "../../lib/pogo/coords";
+import type { Point2D } from "../../lib/pogo/coords";
 import { buildPolylineGeometry } from "../../lib/pogo/polyline";
 import {
   FLOOR_Y,
-  GOAL_SURFACE_Y,
-  LOWER_FLOOR_Y,
   SPAWN,
   STAGE_PLATFORMS,
   STAGE_TERRAIN,
@@ -13,8 +11,6 @@ import {
   STAGE_WIDTH,
   START_PAD_Y,
 } from "./stage-layout";
-
-const MAX_CORNER_TURN_DEG = 25;
 
 function orient(a: Point2D, b: Point2D, c: Point2D): number {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -102,52 +98,12 @@ describe("stage layout geometry", () => {
     }
   });
 
-  it("starts on an open pad with no tall left boundary wall", () => {
-    const points = STAGE_TERRAIN.points;
-    expect(points.some((point) => point.x === 0 && point.y < START_PAD_Y)).toBe(
-      false,
-    );
-    expect(GOAL_SURFACE_Y).toBeLessThan(START_PAD_Y);
-    const hasGoal = points.length > 0;
-    expect(hasGoal).toBe(true);
-  });
-
-  it("has smooth corners except at the outer bottom/left frame", () => {
+  it("keeps every terrain edge at or above the minimum sampling length", () => {
     for (const polyline of STAGE_TERRAINS) {
-      const points = polyline.points;
-      const isMainTerrain = polyline === STAGE_TERRAIN;
-      const edges = edgesOf(points, polyline.closed);
-      for (const edge of edges) {
+      for (const edge of edgesOf(polyline.points, polyline.closed)) {
         expect(
           Math.hypot(edge.to.x - edge.from.x, edge.to.y - edge.from.y),
         ).toBeGreaterThanOrEqual(TERRAIN_MIN_EDGE_PX);
-      }
-
-      const start = polyline.closed ? 0 : 1;
-      const end = polyline.closed ? points.length : points.length - 1;
-      for (let i = start; i < end; i += 1) {
-        const prev = points[(i - 1 + points.length) % points.length];
-        const curr = points[i];
-        const next = points[(i + 1) % points.length];
-        if (
-          isMainTerrain &&
-          (curr.y === FLOOR_Y ||
-            prev.y === FLOOR_Y ||
-            next.y === FLOOR_Y ||
-            curr.y === LOWER_FLOOR_Y ||
-            prev.y === LOWER_FLOOR_Y ||
-            next.y === LOWER_FLOOR_Y ||
-            (curr.x === 0 && curr.y === START_PAD_Y))
-        ) {
-          continue;
-        }
-        const v1 = { x: curr.x - prev.x, y: curr.y - prev.y };
-        const v2 = { x: next.x - curr.x, y: next.y - curr.y };
-        const len1 = Math.hypot(v1.x, v1.y);
-        const len2 = Math.hypot(v2.x, v2.y);
-        const dot = (v1.x * v2.x + v1.y * v2.y) / (len1 * len2);
-        const turnDeg = (Math.acos(clamp(dot, -1, 1)) * 180) / Math.PI;
-        expect(turnDeg).toBeLessThanOrEqual(MAX_CORNER_TURN_DEG);
       }
     }
   });

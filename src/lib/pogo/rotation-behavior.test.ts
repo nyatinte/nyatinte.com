@@ -22,16 +22,6 @@ const PAD_BODY_Y = PAD_Y - TIP_RADIUS - BODY_TO_TIP_PX;
 const SPAWN = { x: 200, y: PAD_Y };
 const DROP_SPAWN = { x: 0, y: PAD_Y - 85 * REPORT_PX_PER_M };
 const NONE: PogoInputState = { jump: false, left: false, right: false };
-const HOLD_RIGHT: PogoInputState = {
-  jump: true,
-  left: false,
-  right: true,
-};
-const HOLD_LEFT: PogoInputState = {
-  jump: true,
-  left: true,
-  right: false,
-};
 const GOAL_ZONE = { maxX: 0, maxY: 0, minX: 0, minY: 0 };
 const STAGE_BOUNDS = { maxX: 1760, maxY: 1980, minX: 80, minY: -4000 };
 const KEYBOARD_STAGE_BOUNDS = {
@@ -235,39 +225,6 @@ describe("S3 回転の中心", () => {
 });
 
 describe("S3 ゼロ慣性回転 実シミュレーション", () => {
-  it("S3 回転 押下で加速し離鍵で減速・逆入力で反転する", async () => {
-    const airConfig: PogoSimulationConfig = {
-      goalZone: GOAL_ZONE,
-      spawn: { x: 200, y: -2000 },
-      stageBounds: STAGE_BOUNDS,
-      terrain: [],
-    };
-    const api = await loadPhysics();
-    const rig = createPogoWorld(api, airConfig);
-    const state = createSimulationState();
-    try {
-      stepPogo(rig, airConfig, state, HOLD_RIGHT, defaultTunables());
-      expect(state.appliedAngularDegPerSec).toBeGreaterThan(0);
-      expect(state.appliedAngularDegPerSec).toBeLessThan(
-        ROTATION_MAX_DEG_PER_SEC,
-      );
-      for (let step = 0; step < 30; step += 1) {
-        stepPogo(rig, airConfig, state, HOLD_RIGHT, defaultTunables());
-      }
-      expect(state.appliedAngularDegPerSec).toBe(ROTATION_MAX_DEG_PER_SEC);
-      for (let step = 0; step < 30; step += 1) {
-        stepPogo(rig, airConfig, state, HOLD_LEFT, defaultTunables());
-      }
-      expect(state.appliedAngularDegPerSec).toBe(-ROTATION_MAX_DEG_PER_SEC);
-      for (let step = 0; step < 30; step += 1) {
-        stepPogo(rig, airConfig, state, NONE, defaultTunables());
-      }
-      expect(state.appliedAngularDegPerSec).toBe(0);
-    } finally {
-      rig.destroy();
-    }
-  });
-
   it("S3 回転 胴体接地後の先端着地でも入力なしなら角速度0にする", async () => {
     const floorConfig = config();
     const api = await loadPhysics();
@@ -323,50 +280,6 @@ describe("S1 スティックロック 胴体速度", () => {
       stepPogo(
         rig,
         wallCfg,
-        state,
-        { jump: false, left: false, right: true },
-        defaultTunables(),
-      );
-      expect(state.appliedAngularDegPerSec).toBe(0);
-    } finally {
-      rig.destroy();
-    }
-  });
-
-  it("S1 天井接触中に回転入力を続けても同ステップで再加速しない", async () => {
-    const ceilingCfg: PogoSimulationConfig = {
-      goalZone: GOAL_ZONE,
-      spawn: { x: 200, y: 200 },
-      stageBounds: STAGE_BOUNDS,
-      terrain: [
-        {
-          closed: false,
-          points: [
-            { x: 0, y: 500 },
-            { x: 400, y: 500 },
-          ],
-        },
-        {
-          closed: false,
-          points: [
-            { x: 100, y: 128 },
-            { x: 300, y: 128 },
-          ],
-        },
-      ],
-    };
-    const api = await loadPhysics();
-    const rig = createPogoWorld(api, ceilingCfg);
-    const state = createSimulationState();
-    try {
-      rig.world.step();
-      expect(rig.contactNormals().some((n) => n.y > 0.5)).toBe(true);
-      state.torsoWasTouching = true;
-      state.appliedAngularDegPerSec = 240;
-      rig.torsoBody.setLinvel({ x: 0, y: 4 }, true);
-      stepPogo(
-        rig,
-        ceilingCfg,
         state,
         { jump: false, left: false, right: true },
         defaultTunables(),

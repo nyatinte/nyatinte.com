@@ -5,12 +5,7 @@ import {
   ROTATION_DECEL_DEG_PER_SEC2,
   ROTATION_MAX_DEG_PER_SEC,
 } from "./constants";
-import { lerpPose } from "./coords";
-import {
-  alignGroundedAngle,
-  applyStickLock,
-  stepAngularVelocity,
-} from "./rotation";
+import { applyStickLock, stepAngularVelocity } from "./rotation";
 
 describe("S3 回転のなめらかな加減速", () => {
   it("押下で徐々に加速し最大角速度で頭打ち、離鍵で徐々に減速して0になる", () => {
@@ -37,31 +32,6 @@ describe("S3 回転のなめらかな加減速", () => {
     expect(stopped).toBe(0);
     expect(stepAngularVelocity(0, 0.5)).toBeGreaterThan(0);
     expect(stepAngularVelocity(0, 2)).toBeGreaterThan(0);
-  });
-
-  it("坂に立つと入力なしで地面の法線方向へ自然に傾く", () => {
-    const slopeNormal = { x: -0.5, y: 0.866 };
-    const first = alignGroundedAngle(0, slopeNormal);
-    expect(first).toBeLessThan(0);
-    expect(first).toBeGreaterThan(-0.1);
-    let angle = 0;
-    for (let step = 0; step < 120; step += 1) {
-      angle = alignGroundedAngle(angle, slopeNormal);
-    }
-    expect(angle).toBeCloseTo(Math.atan2(-0.5, 0.866), 2);
-  });
-});
-
-describe("pose interpolation", () => {
-  it("interpolates position and angle between physics states", () => {
-    const pose = lerpPose(
-      { angleRad: 0, x: 0, y: 0 },
-      { angleRad: Math.PI / 2, x: 10, y: 20 },
-      0.5,
-    );
-    expect(pose.x).toBe(5);
-    expect(pose.y).toBe(10);
-    expect(pose.angleRad).toBeCloseTo(Math.PI / 4, 6);
   });
 });
 

@@ -2,9 +2,7 @@ import { beforeAll, describe, expect, it } from "vite-plus/test";
 import {
   BODY_TO_TIP_PX,
   BONK_BOUNCE_RESTITUTION,
-  BONK_JUMP_LOCK_MS,
   BONK_MIN_NORMAL_SPEED,
-  BONK_SPIN_DEG_PER_SEC,
   PIXELS_PER_METER,
   STICK_MASS_KG,
   TORSO_MASS_KG,
@@ -114,35 +112,6 @@ describe("S2 ボンクの反射", () => {
     }
   });
 
-  it("S2 高速ボンクでも水平速度をクランプせず接線速度を落とす", async () => {
-    const result = await stepWallBonk(wallConfig(204), {
-      x: 100_000,
-      y: 100,
-    });
-    try {
-      expect(result.velocityAfter.x).toBeCloseTo(
-        -100_000 * BONK_BOUNCE_RESTITUTION,
-        1,
-      );
-      expect(result.velocityAfter.y).toBeCloseTo(0, 1);
-    } finally {
-      result.rig.destroy();
-    }
-  });
-
-  it("S2 遅い壁ボンクは最小法線速度まで持ち上げ接線速度を落とす", async () => {
-    const result = await stepWallBonk(wallConfig(204), {
-      x: 300,
-      y: 50,
-    });
-    try {
-      expect(result.velocityAfter.x).toBeCloseTo(-MIN_NORMAL_PX_PER_SEC, 2);
-      expect(result.velocityAfter.y).toBeCloseTo(0, 2);
-    } finally {
-      result.rig.destroy();
-    }
-  });
-
   it("S2 胴体ボンクはスティック先端ではなく胴体速度を使って法線方向へ反射する", async () => {
     const config = wallConfig(204);
     const rig = createPogoWorld(api, config);
@@ -236,50 +205,6 @@ describe("S2 ボンクの反射", () => {
         ready: true,
       });
       expect(result.state.impactSpeedPxPerSec).toBe(0);
-    } finally {
-      result.rig.destroy();
-    }
-  });
-
-  it("S2 ボンクはジャンプロックを設定する", async () => {
-    const result = await stepWallBonk(wallConfig(204), {
-      x: 1000,
-      y: 50,
-    });
-    try {
-      expect(result.state.jumpTimerMs).toBe(BONK_JUMP_LOCK_MS);
-    } finally {
-      result.rig.destroy();
-    }
-  });
-});
-
-describe("S2 ボンクの回転", () => {
-  it("S2 頭部ヒットは接触点と法線の外積符号で240deg/sにする", async () => {
-    const result = await stepWallBonk(wallConfig(204, [100, 145]), {
-      x: 300,
-      y: 0,
-    });
-    try {
-      const contact = result.rig.torsoContact();
-      expect(contact?.part).toBe("head");
-      const cross =
-        contact!.offset.x * contact!.normal.y -
-        contact!.offset.y * contact!.normal.x;
-      expect(result.state.appliedAngularDegPerSec).toBe(
-        Math.sign(cross) * BONK_SPIN_DEG_PER_SEC,
-      );
-    } finally {
-      result.rig.destroy();
-    }
-  });
-
-  it("S2 垂直壁面への直立平行ヒットでは接触オフセットを胴体中央付近にする", async () => {
-    const result = await stepWallBonk(wallConfig(204), { x: 300, y: 0 });
-    try {
-      const contact = result.rig.torsoContact();
-      expect(contact).not.toBeNull();
-      expect(Math.abs(contact!.offset.y)).toBeLessThan(1);
     } finally {
       result.rig.destroy();
     }

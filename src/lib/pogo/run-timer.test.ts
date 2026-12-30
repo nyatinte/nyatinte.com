@@ -138,7 +138,7 @@ describe("best time storage", () => {
     expect(storage.writes).toEqual(["4200", "3900"]);
   });
 
-  it("does not throw when browser storage is unavailable", () => {
+  it("does not throw when browser storage is unavailable and keeps the in-memory best", () => {
     const throwingGet: BestTimeStorage = {
       getItem: () => {
         throw new Error("storage denied");
@@ -157,9 +157,7 @@ describe("best time storage", () => {
     };
     expect(writeBestTimeIfBetter(1234, null, throwingSet)).toBe(1234);
     expect(writes).toEqual(["1234"]);
-  });
 
-  it("keeps the in-memory best when reads are denied or storage is missing", () => {
     const denied: BestTimeStorage = {
       getItem: () => {
         throw new Error("storage denied");

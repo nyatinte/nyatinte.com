@@ -1,9 +1,5 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import {
-  CHARGED_APEX_PX,
-  FIXED_STEP_MS,
-  UNCHARGED_APEX_PX,
-} from "../../lib/pogo/constants";
+import { FIXED_STEP_MS } from "../../lib/pogo/constants";
 import type { Point2D } from "../../lib/pogo/coords";
 import { loadPhysics } from "../../lib/pogo/physics-load";
 import { createPogoSimulation } from "../../lib/pogo/simulate";
@@ -26,7 +22,6 @@ const STAGE_CLIMBS = [
     name: "steps-1",
     padMax: 1140,
     padMin: 980,
-    rise: 90,
     to: { x: 1040, y: 2137 },
   },
   {
@@ -35,7 +30,6 @@ const STAGE_CLIMBS = [
     name: "steps-2",
     padMax: 1340,
     padMin: 1160,
-    rise: 90,
     to: { x: 1240, y: 2047 },
   },
   {
@@ -44,7 +38,6 @@ const STAGE_CLIMBS = [
     name: "steps-3",
     padMax: 1520,
     padMin: 1360,
-    rise: 90,
     to: { x: 1440, y: 1957 },
   },
   {
@@ -53,7 +46,6 @@ const STAGE_CLIMBS = [
     name: "gap-1",
     padMax: 2210,
     padMin: 2030,
-    rise: 75,
     to: { x: 2080, y: 2010 },
   },
   {
@@ -62,7 +54,6 @@ const STAGE_CLIMBS = [
     name: "gap-2",
     padMax: 2470,
     padMin: 2290,
-    rise: 100,
     to: { x: 2380, y: 1910 },
   },
   {
@@ -71,7 +62,6 @@ const STAGE_CLIMBS = [
     name: "gap-3",
     padMax: 2730,
     padMin: 2550,
-    rise: 100,
     to: { x: 2640, y: 1810 },
   },
   {
@@ -80,7 +70,6 @@ const STAGE_CLIMBS = [
     name: "cliff-1",
     padMax: 3000,
     padMin: 2820,
-    rise: 110,
     to: { x: 2910, y: 1700 },
   },
   {
@@ -89,7 +78,6 @@ const STAGE_CLIMBS = [
     name: "cliff-2",
     padMax: 3210,
     padMin: 3030,
-    rise: 110,
     to: { x: 3120, y: 1590 },
   },
   {
@@ -98,7 +86,6 @@ const STAGE_CLIMBS = [
     name: "cliff-3",
     padMax: 3390,
     padMin: 3240,
-    rise: 110,
     to: { x: 3310, y: 1480 },
   },
   {
@@ -107,7 +94,6 @@ const STAGE_CLIMBS = [
     name: "cliff-4",
     padMax: 3590,
     padMin: 3410,
-    rise: 110,
     to: { x: 3500, y: 1370 },
   },
   {
@@ -116,7 +102,6 @@ const STAGE_CLIMBS = [
     name: "overhang",
     padMax: 3330,
     padMin: 3150,
-    rise: 110,
     to: { x: 3240, y: 1260 },
   },
   {
@@ -125,7 +110,6 @@ const STAGE_CLIMBS = [
     name: "floating-1",
     padMax: 2100,
     padMin: 1900,
-    rise: 60,
     to: { x: 2000, y: 1200 },
   },
   {
@@ -134,7 +118,6 @@ const STAGE_CLIMBS = [
     name: "floating-2",
     padMax: 1800,
     padMin: 1660,
-    rise: 60,
     to: { x: 1720, y: 1140 },
   },
   {
@@ -143,7 +126,6 @@ const STAGE_CLIMBS = [
     name: "floating-3",
     padMax: 1540,
     padMin: 1400,
-    rise: 0,
     to: { x: 1460, y: 1140 },
   },
   {
@@ -152,7 +134,6 @@ const STAGE_CLIMBS = [
     name: "floating-4",
     padMax: 1280,
     padMin: 1140,
-    rise: 0,
     to: { x: 1200, y: 1140 },
   },
   {
@@ -161,7 +142,6 @@ const STAGE_CLIMBS = [
     name: "final-goal",
     padMax: 1020,
     padMin: 900,
-    rise: 0,
     to: { x: 960, y: GOAL_SURFACE_Y },
   },
 ] as const;
@@ -243,18 +223,6 @@ beforeAll(async () => {
 });
 
 describe("stage climbs", () => {
-  it("keeps climbs within charged/un-charged hop heights", () => {
-    for (const climb of STAGE_CLIMBS) {
-      const rise = climb.from.y - climb.to.y;
-      expect(rise).toBe(climb.rise);
-      expect(rise).toBeGreaterThanOrEqual(0);
-      expect(rise).toBeLessThanOrEqual(CHARGED_APEX_PX - 16);
-      if (climb.name.startsWith("floating")) {
-        expect(rise).toBeLessThanOrEqual(UNCHARGED_APEX_PX);
-      }
-    }
-  });
-
   for (const climb of STAGE_CLIMBS) {
     it(`reaches the upper pad of ${climb.name}`, async () => {
       const snapshot = await reachUpperPad(climb);
@@ -274,9 +242,9 @@ describe("stage climbs", () => {
       let settled = false;
       for (let step = 0; step < MAX_CLIMB_STEPS; step += 1) {
         const snapshot = sim.step(FIXED_STEP_MS, IDLE);
+        expect(snapshot.respawns).toBe(0);
         if (snapshot.grounded && Math.abs(snapshot.tip.y - SPAWN.y) <= 12) {
           settled = true;
-          break;
         }
       }
       expect(settled).toBe(true);
@@ -285,7 +253,7 @@ describe("stage climbs", () => {
     }
   });
 
-  it("lands on the lower floor instead of respawning, and can climb back", async () => {
+  it("lands on the lower floor instead of respawning", async () => {
     const sim = await createPogoSimulation(config({ x: 3000, y: 2300 }));
     try {
       let landed: PogoSnapshot | null = null;

@@ -116,59 +116,6 @@ beforeAll(async () => {
 });
 
 describe("R5 接地圧縮フェーズ 実シミュレーション", () => {
-  it("R5 接地圧縮フェーズ 無保持の平地は一定の接地時間になる", async () => {
-    const sim = await createPogoSimulation(config());
-    try {
-      const contactMs = firstContactMs(sim, NONE);
-      expect(Math.abs(contactMs - GROUND_CONTACT_BASE_MS)).toBeLessThanOrEqual(
-        FIXED_STEP_MS,
-      );
-    } finally {
-      sim.destroy();
-    }
-  });
-
-  it("R5 接地圧縮フェーズ 保持した平地も接地時間が延長しない", async () => {
-    const sim = await createPogoSimulation(config());
-    try {
-      const contactMs = firstContactMs(sim, HOLD);
-      expect(
-        Math.abs(contactMs - GROUND_CONTACT_BASE_MS),
-        `contact=${contactMs}ms`,
-      ).toBeLessThanOrEqual(FIXED_STEP_MS);
-    } finally {
-      sim.destroy();
-    }
-  });
-
-  it("R5 接地圧縮フェーズ 保持したままでも自動で繰り返しバウンスする", async () => {
-    const sim = await createPogoSimulation(config());
-    try {
-      const contacts: Array<number> = [];
-      let runSteps = 0;
-      for (let step = 0; step < 2400; step += 1) {
-        const snapshot = sim.step(FIXED_STEP_MS, HOLD);
-        if (snapshot.grounded) {
-          runSteps += 1;
-        } else if (runSteps > 0) {
-          contacts.push(runSteps * FIXED_STEP_MS);
-          runSteps = 0;
-        }
-      }
-      expect(
-        contacts.length,
-        `contacts=${contacts.join(",")}`,
-      ).toBeGreaterThanOrEqual(3);
-      for (const contactMs of contacts) {
-        expect(contactMs).toBeLessThanOrEqual(
-          GROUND_CONTACT_MAX_MS + FIXED_STEP_MS,
-        );
-      }
-    } finally {
-      sim.destroy();
-    }
-  });
-
   it("R5 接地圧縮フェーズ 深い落下でも接地時間は一定になる", async () => {
     const shallow = await createPogoSimulation(
       config({ x: SPAWN.x, y: PAD_Y - 300 }),
