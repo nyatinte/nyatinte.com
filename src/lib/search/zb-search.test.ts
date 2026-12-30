@@ -35,7 +35,7 @@ function articleBody(slug: string) {
   return articles.find((article) => article.slug === slug)?.body ?? "";
 }
 
-test("extracted article text drops Svelte blocks and CSS but keeps prose", () => {
+test("抽出した記事テキストは Svelte ブロックと CSS を落とし、本文は残す", () => {
   const stay = extractPlainText(articleBody("stay-light-in-ai-era"));
   const cua = extractPlainText(articleBody("cua-computer-use"));
 
@@ -52,7 +52,7 @@ test("extracted article text drops Svelte blocks and CSS but keeps prose", () =>
   expect(cua).toContain("デスクトップ操作");
 });
 
-test("the binary index round-trips and matches Latin terms case-insensitively", async () => {
+test("バイナリインデックスはラウンドトリップし、ラテン文字の語を大文字小文字を区別せずに一致させる", async () => {
   expect(index.recordCount).toBe(articles.length);
   expect(index.bytes.byteLength).toBeGreaterThan(0);
   expect(await slugs("Bot")).toEqual([
@@ -65,15 +65,15 @@ test("the binary index round-trips and matches Latin terms case-insensitively", 
   ]);
 });
 
-test("search results keep the original title casing", async () => {
+test("検索結果は元のタイトルの大文字小文字を保つ", async () => {
   const [hit] = await hits("Cua");
   expect(hit.document.title).toBe("Cua がなぜ流行っているのか？");
 });
 
-test("url-only slug terms do not match article text", async () => {
+test("URL のスラッグだけにある語は記事本文に一致しない", async () => {
   expect(await slugs("stay-light-in-ai-era")).toEqual([]);
 });
-test("letter-dot-letter and full-width queries match across runtimes", async () => {
+test("文字ドット文字や全角のクエリもランタイムをまたいで一致する", async () => {
   expect(await slugs("Next.js")).toEqual([
     "bloodlang-timeline",
     "stay-light-in-ai-era",
@@ -88,12 +88,12 @@ test("letter-dot-letter and full-width queries match across runtimes", async () 
   ]);
 });
 
-test("the template article is searchable through frontmatter and paths", async () => {
+test("template 記事は frontmatter やパスから検索できる", async () => {
   expect(await slugs("frontmatter")).toEqual(["template"]);
   expect(await slugs("src/content/log")).toEqual(["template"]);
 });
 
-test("negative, UI-chrome, SVX, and CSS queries return no hits", async () => {
+test("関係のない語、UI の文言、SVX、CSS のクエリはヒットしない", async () => {
   const queries = [
     "qwzx",
     "存在しない語",
@@ -110,7 +110,7 @@ test("negative, UI-chrome, SVX, and CSS queries return no hits", async () => {
   }
 });
 
-test("excerpts mark the matching term inside a short content window", () => {
+test("抜粋は短い本文ウィンドウ内で一致した語にマークを付ける", () => {
   const segments = excerptSegments(
     "Computer Use などは以前からある概念なので、Cua の何が差別化点なのか。",
     "Cua",

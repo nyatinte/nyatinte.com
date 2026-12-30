@@ -8,22 +8,22 @@ import {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("shouldShowBackToTop", () => {
-  it("hides at the top of the page", () => {
+  it("ページの先頭では表示しない", () => {
     expect(shouldShowBackToTop(0)).toBe(false);
   });
-  it("hides just above the threshold", () => {
+  it("しきい値の直前では表示しない", () => {
     expect(shouldShowBackToTop(backToTopThreshold - 1)).toBe(false);
   });
-  it("shows at the threshold", () => {
+  it("しきい値で表示する", () => {
     expect(shouldShowBackToTop(backToTopThreshold)).toBe(true);
   });
-  it("shows past the threshold", () => {
+  it("しきい値を超えると表示する", () => {
     expect(shouldShowBackToTop(backToTopThreshold + 1)).toBe(true);
   });
 });
 
 describe("scrollToTop", () => {
-  it("scrolls to the top and focuses the wordmark without scrolling", () => {
+  it("先頭へスクロールし、スクロールせずに wordmark へフォーカスする", () => {
     const scrollTo = vi.fn();
     const focus = vi.fn();
     const querySelector = vi.fn(() => ({ focus }));
@@ -40,7 +40,7 @@ describe("scrollToTop", () => {
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
-  it("jumps instantly when reduced motion is preferred", () => {
+  it("reduced motion が指定されているときは即座に移動する", () => {
     const scrollTo = vi.fn();
     vi.stubGlobal("window", { scrollTo });
     vi.stubGlobal("document", { querySelector: () => null });

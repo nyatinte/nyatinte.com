@@ -233,7 +233,7 @@ function createFakeEnv(options: {
 }
 
 describe("isEditableElement", () => {
-  it("treats text-like inputs, textarea, and contenteditable as editable", () => {
+  it("テキスト系の input、textarea、contenteditable を編集可能として扱う", () => {
     for (const type of [
       undefined,
       "text",
@@ -267,7 +267,7 @@ describe("isEditableElement", () => {
     ).toBe(true);
   });
 
-  it("excludes non-text inputs, disabled/readonly fields, inputmode=none, and contenteditable=false", () => {
+  it("非テキストの input、disabled/readonly のフィールド、inputmode=none、contenteditable=false を除外する", () => {
     for (const type of [
       "checkbox",
       "radio",
@@ -317,7 +317,7 @@ describe("isEditableElement", () => {
 });
 
 describe("observeMobileKeyboard", () => {
-  it("hides navigation on mobile when editable elements receive focus and restores on blur", () => {
+  it("モバイルでは編集可能要素にフォーカスするとナビゲーションを隠し、blur で戻す", () => {
     const fake = createFakeEnv({ mobile: true });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -346,7 +346,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("ignores non-editable elements on mobile", () => {
+  it("モバイルでは編集不可能な要素を無視する", () => {
     const fake = createFakeEnv({ mobile: true });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -365,7 +365,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("keeps navigation visible on desktop and restores when resizing from mobile to desktop", () => {
+  it("デスクトップではナビゲーションを表示したままにし、モバイルからデスクトップへのリサイズで戻す", () => {
     const desktop = createFakeEnv({ mobile: false });
     const desktopStates: Array<boolean> = [];
     const desktopObserver = observeMobileKeyboard(
@@ -389,7 +389,7 @@ describe("observeMobileKeyboard", () => {
     mobileObserver.destroy();
   });
 
-  it("does not emit false when focus moves directly between editable elements", () => {
+  it("編集可能要素間でフォーカスが直接移っても false を通知しない", () => {
     const fake = createFakeEnv({ mobile: true });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -407,7 +407,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("restores navigation when visualViewport restores while input stays focused and re-hides on shrink", () => {
+  it("入力のフォーカスが残ったまま visualViewport が戻るとナビゲーションを戻し、縮むと再び隠す", () => {
     const fake = createFakeEnv({ height: 844, mobile: true, width: 390 });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -428,7 +428,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("detects layout viewport shrink when visualViewport stays unchanged", () => {
+  it("visualViewport が変わらなくてもレイアウトビューポートの縮小を検出する", () => {
     const fake = createFakeEnv({ height: 844, mobile: true, width: 390 });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -448,7 +448,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("restores navigation when the viewport expands across multiple incremental frames", () => {
+  it("ビューポートが複数フレームにわたって段階的に広がるとナビゲーションを戻す", () => {
     const fake = createFakeEnv({ height: 844, mobile: true, width: 390 });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -471,7 +471,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("keeps navigation visible on landscape phones where it is not bottom-fixed", () => {
+  it("下部固定でない横向きスマホではナビゲーションを表示したままにする", () => {
     const fake = createFakeEnv({ height: 375, width: 667 });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -485,7 +485,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("restores navigation when rotating from portrait to landscape while focused", () => {
+  it("フォーカス中に縦向きから横向きへ回転するとナビゲーションを戻す", () => {
     const fake = createFakeEnv({ height: 667, width: 375 });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -502,7 +502,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("restores navigation after a temporary blur between editable fields", () => {
+  it("編集可能なフィールド間で一時的に blur してもナビゲーションを戻す", () => {
     const fake = createFakeEnv({ height: 844, mobile: true, width: 390 });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -520,7 +520,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("ignores small viewport height fluctuations such as address bar toggles", () => {
+  it("アドレスバーの開閉など小さなビューポート高の変動は無視する", () => {
     const fake = createFakeEnv({ height: 844, mobile: true, width: 390 });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(
@@ -536,7 +536,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("falls back to focus and blur when visualViewport is unavailable", () => {
+  it("visualViewport が使えないときは focus と blur にフォールバックする", () => {
     const fake = createFakeEnv({
       hasVisualViewport: false,
       height: 844,
@@ -557,7 +557,7 @@ describe("observeMobileKeyboard", () => {
     observer.destroy();
   });
 
-  it("restores navigation on sync after unmounting a focused element and stops after destroy", () => {
+  it("フォーカス中の要素がアンマウントされたあとの sync でナビゲーションを戻し、destroy 後は停止する", () => {
     const fake = createFakeEnv({ mobile: true });
     const states: Array<boolean> = [];
     const observer = observeMobileKeyboard(

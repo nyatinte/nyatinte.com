@@ -9,7 +9,7 @@ type AccessConfig = {
   ACCESS_TEAM_DOMAIN: string;
 };
 
-test("production deployment requires Access configuration", () => {
+test("本番デプロイには Access の設定が必要", () => {
   const cwd = mkdtempSync(join(tmpdir(), "dotcom-env-"));
   copyFileSync(resolve(".env.schema"), join(cwd, ".env.schema"));
   const executable = resolve("node_modules/.bin/varlock");

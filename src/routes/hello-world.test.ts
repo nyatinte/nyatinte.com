@@ -68,7 +68,7 @@ async function publishedArticleSlug() {
   return body.match(publishedArticleSlugPattern)?.[1] ?? null;
 }
 
-test("GET / serves the home page with an absolute canonical URL", async () => {
+test("GET / は絶対 URL の canonical を持つホームページを返す", async () => {
   const response = await fetch(new URL("/", targetUrl));
   const body = await response.text();
 
@@ -85,7 +85,7 @@ test("GET / serves the home page with an absolute canonical URL", async () => {
   }
 });
 
-test("the built Worker does not serve Vite DevTools", async () => {
+test("ビルド済み Worker は Vite DevTools を配信しない", async () => {
   const response = await fetch(new URL("/", targetUrl));
   expect(response.status).toBe(200);
   const body = await response.text();
@@ -97,7 +97,7 @@ test("the built Worker does not serve Vite DevTools", async () => {
   }
 });
 
-test("a colocated article OGP is served by the built Worker", async () => {
+test("記事と同じ場所の OGP 画像をビルド済み Worker が配信する", async () => {
   const page = await fetch(new URL("/log/cua-computer-use", targetUrl));
   expect(page.status).toBe(200);
   const imageUrl = (await page.text()).match(ogImagePattern)?.[1];
@@ -109,7 +109,7 @@ test("a colocated article OGP is served by the built Worker", async () => {
   expect(response.headers.get("content-type")).toContain("image/jpeg");
 });
 
-test("GET / sends fresh CSP nonces for every inline script", async () => {
+test("GET / はすべてのインラインスクリプトに新しい CSP nonce を付ける", async () => {
   const firstResponse = await fetch(new URL("/", targetUrl));
   const firstBody = await firstResponse.text();
   const secondResponse = await fetch(new URL("/", targetUrl));
@@ -135,7 +135,7 @@ test("GET / sends fresh CSP nonces for every inline script", async () => {
   }
 });
 
-test("only /pogo CSP allows wasm-unsafe-eval", async () => {
+test("/pogo の CSP だけが wasm-unsafe-eval を許可する", async () => {
   const pages = await Promise.all(
     ["/", "/log/stay-light-in-ai-era", "/pogo"].map(async (pathname) => {
       const response = await fetch(new URL(pathname, targetUrl));
@@ -157,7 +157,7 @@ test("only /pogo CSP allows wasm-unsafe-eval", async () => {
   }
 });
 
-test("home preloads self-hosted, immutable Latin fonts", async () => {
+test("ホームはセルフホストの immutable な Latin フォントをプリロードする", async () => {
   const page = await fetch(new URL("/", targetUrl));
   const fonts = [...(await page.text()).matchAll(latinFontPattern)];
   expect(fonts).toHaveLength(2);
@@ -171,14 +171,14 @@ test("home preloads self-hosted, immutable Latin fonts", async () => {
   }
 });
 
-test("HTML pages expose markdown alternates and Vary: Accept", async () => {
+test("HTML ページは markdown の alternate と Vary: Accept を返す", async () => {
   const response = await fetch(new URL("/", targetUrl));
   expect(response.status).toBe(200);
   expect(response.headers.get("vary")).toMatch(varyAcceptPattern);
   expectMarkdownAlternatePath(response.headers.get("link"), "/");
 });
 
-test("GET / returns markdown when Accept prefers text/markdown", async () => {
+test("Accept が text/markdown を優先するとき GET / は markdown を返す", async () => {
   const response = await fetch(new URL("/", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
@@ -190,7 +190,7 @@ test("GET / returns markdown when Accept prefers text/markdown", async () => {
   expect(body).toContain("# nyatinte");
 });
 
-test("HTML wins when its Accept q-value is higher than text/markdown", async () => {
+test("Accept の q-value が text/markdown より高ければ HTML を優先する", async () => {
   const response = await fetch(new URL("/", targetUrl), {
     headers: { Accept: "text/html, text/markdown;q=0.1" },
   });
@@ -200,7 +200,7 @@ test("HTML wins when its Accept q-value is higher than text/markdown", async () 
   expect(response.headers.get("vary")).toMatch(varyAcceptPattern);
 });
 
-test("HEAD / negotiates markdown and keeps agent-ready headers", async () => {
+test("HEAD / は markdown を交渉し agent-ready のヘッダを保つ", async () => {
   const response = await fetch(new URL("/", targetUrl), {
     headers: { Accept: "text/markdown" },
     method: "HEAD",
@@ -213,7 +213,7 @@ test("HEAD / negotiates markdown and keeps agent-ready headers", async () => {
   expect(body).toBe("");
 });
 
-test("HEAD / keeps Vary and Link for HTML", async () => {
+test("HEAD / は HTML の Vary と Link を保つ", async () => {
   const response = await fetch(new URL("/", targetUrl), { method: "HEAD" });
 
   expect(response.status).toBe(200);
@@ -222,7 +222,7 @@ test("HEAD / keeps Vary and Link for HTML", async () => {
   expectMarkdownAlternatePath(response.headers.get("link"), "/");
 });
 
-test("unknown pages return HTTP 404 markdown when requested", async () => {
+test("存在しないページは markdown を要求されると HTTP 404 の markdown を返す", async () => {
   const response = await fetch(new URL("/definitely-missing", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
@@ -233,7 +233,7 @@ test("unknown pages return HTTP 404 markdown when requested", async () => {
   expect(body).toContain("ページが見つかりません");
 });
 
-test("missing article slugs return 404 markdown", async () => {
+test("存在しない記事のスラッグは 404 の markdown を返す", async () => {
   const response = await fetch(new URL("/log/not-a-real-slug", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
@@ -244,7 +244,7 @@ test("missing article slugs return 404 markdown", async () => {
   expect(body).toContain("記事が見つかりません");
 });
 
-test("former achievement URLs redirect to the log", async () => {
+test("旧実績の URL はログへリダイレクトする", async () => {
   const responses = await Promise.all(
     ["/done", "/done/old-record"].map((path) =>
       fetch(new URL(path, targetUrl), { redirect: "manual" }),
@@ -256,7 +256,7 @@ test("former achievement URLs redirect to the log", async () => {
   }
 });
 
-test("GET /sitemap.xml lists core URLs", async () => {
+test("GET /sitemap.xml は主要な URL を列挙する", async () => {
   const response = await fetch(new URL("/sitemap.xml", targetUrl));
   const body = await response.text();
 
@@ -269,7 +269,7 @@ test("GET /sitemap.xml lists core URLs", async () => {
   expect(body).toContain("<lastmod>");
 });
 
-test("GET /log/rss.xml lists articles", async () => {
+test("GET /log/rss.xml は記事を列挙する", async () => {
   const response = await fetch(new URL("/log/rss.xml", targetUrl));
   const body = await response.text();
 
@@ -280,7 +280,7 @@ test("GET /log/rss.xml lists articles", async () => {
   expect(body).toContain("/log/template");
 });
 
-test("the first log page canonicalizes to /log", async () => {
+test("ログの 1 ページ目は /log に正規化する", async () => {
   const response = await fetch(new URL("/log?page=1", targetUrl), {
     redirect: "manual",
   });
@@ -289,7 +289,7 @@ test("the first log page canonicalizes to /log", async () => {
   expect(response.headers.get("location")).toBe("/log");
 });
 
-test("the first log page keeps other query parameters when redirecting", async () => {
+test("ログの 1 ページ目はリダイレクト時に他のクエリパラメータを保つ", async () => {
   const response = await fetch(new URL("/log?page=1&q=test", targetUrl), {
     redirect: "manual",
   });
@@ -299,7 +299,7 @@ test("the first log page keeps other query parameters when redirecting", async (
 });
 
 test.each(["0", "-1", "1.5", "abc", "999"])(
-  "invalid log page %s returns 404",
+  "不正なログページ %s は 404 を返す",
   async (page) => {
     const response = await fetch(
       new URL(`/log?page=${encodeURIComponent(page)}`, targetUrl),
@@ -311,7 +311,7 @@ test.each(["0", "-1", "1.5", "abc", "999"])(
   },
 );
 
-test("the log list still returns every article as markdown", async () => {
+test("ログ一覧は markdown でもすべての記事を返す", async () => {
   const response = await fetch(new URL("/log", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
@@ -322,7 +322,7 @@ test("the log list still returns every article as markdown", async () => {
   expect(body).toContain(canonicalSiteUrl("/log/template"));
 });
 
-test("robots.txt advertises the sitemap and content signals", async () => {
+test("robots.txt はサイトマップとコンテンツシグナルを示す", async () => {
   const response = await fetch(new URL("/robots.txt", targetUrl));
   const body = await response.text();
 
@@ -337,7 +337,7 @@ test("robots.txt advertises the sitemap and content signals", async () => {
   );
 });
 
-test("GET /llms.txt serves markdown with core page links", async () => {
+test("GET /llms.txt は主要ページへのリンク付きの markdown を返す", async () => {
   const response = await fetch(new URL("/llms.txt", targetUrl));
   const body = await response.text();
 
@@ -352,7 +352,7 @@ test("GET /llms.txt serves markdown with core page links", async () => {
   expect(body).toContain(`(${canonicalSiteUrl("/sitemap.xml")})`);
 });
 
-test("Accept: text/markdown still negotiates HTML on / without hitting /llms.txt", async () => {
+test("Accept: text/markdown は /llms.txt を経由せず / で markdown を交渉する", async () => {
   const response = await fetch(new URL("/", targetUrl), {
     headers: { Accept: "text/markdown" },
   });
@@ -361,7 +361,7 @@ test("Accept: text/markdown still negotiates HTML on / without hitting /llms.txt
   expect(await response.text()).toContain("# nyatinte");
 });
 
-test("home page JSON-LD parses into Person and WebSite graphs", async () => {
+test("ホームページの JSON-LD は Person と WebSite のグラフとして解釈できる", async () => {
   const body = await fetch(new URL("/", targetUrl)).then((response) =>
     response.text(),
   );
@@ -370,7 +370,7 @@ test("home page JSON-LD parses into Person and WebSite graphs", async () => {
   expect(types).toContain("WebSite");
 });
 
-test("home JSON-LD descriptions match the meta description", async () => {
+test("ホームの JSON-LD の description は meta description と一致する", async () => {
   const body = await fetch(new URL("/", targetUrl)).then((response) =>
     response.text(),
   );
@@ -383,7 +383,7 @@ test("home JSON-LD descriptions match the meta description", async () => {
   expect(website?.description).toBe(metaDescription);
 });
 
-test("published article pages expose BlogPosting JSON-LD", async () => {
+test("公開記事ページは BlogPosting の JSON-LD を出す", async () => {
   const slug = await publishedArticleSlug();
   expect(slug).toBeTruthy();
   const body = await fetch(new URL(`/log/${slug}`, targetUrl)).then(
@@ -397,7 +397,7 @@ test("published article pages expose BlogPosting JSON-LD", async () => {
   expect(body).toContain('href="https://nyatinte.com/log/rss.xml"');
 });
 
-test("published article pages return markdown when requested", async () => {
+test("公開記事ページは markdown を要求されると markdown を返す", async () => {
   const slug = await publishedArticleSlug();
   expect(slug).toBeTruthy();
   const response = await fetch(new URL(`/log/${slug}`, targetUrl), {
@@ -410,7 +410,7 @@ test("published article pages return markdown when requested", async () => {
   expect(body.startsWith("# ")).toBe(true);
 });
 
-test("markdown responses for articles omit svelte blocks but keep html and prose", async () => {
+test("記事の markdown レスポンスは svelte ブロックを省き、html と本文は残す", async () => {
   const cases = [
     {
       html: ':::figure{eyebrow=BEFORE title="デスクトップ操作の側面しか見えてなかった Cua" note="Codex Computer Use でよくないか？"}',
@@ -451,7 +451,7 @@ test("markdown responses for articles omit svelte blocks but keep html and prose
   }
 });
 
-test("home and the log share a 1200 × 630 OGP image", async () => {
+test("ホームとログは 1200 × 630 の OGP 画像を共有する", async () => {
   const home = await fetch(new URL("/", targetUrl));
   const log = await fetch(new URL("/log", targetUrl));
   const homeBody = await home.text();
@@ -582,7 +582,7 @@ test("HEAD /log/rss.xml はヘッダーだけを返す", async () => {
   expect(await response.text()).toBe("");
 });
 
-test("built Worker serves the ZBSearch binary index", async () => {
+test("ビルド済み Worker は ZBSearch のバイナリインデックスを配信する", async () => {
   const response = await fetch(new URL("/zbsearch/index.zbsb", targetUrl));
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain(
@@ -592,7 +592,7 @@ test("built Worker serves the ZBSearch binary index", async () => {
   expect((await response.arrayBuffer()).byteLength).toBeGreaterThan(1000);
 });
 
-test("the log list canonicalizes to /log even with a search query", async () => {
+test("ログ一覧は検索クエリがあっても /log に正規化する", async () => {
   const paths = ["/log?q=Cua", `/log?q=${encodeURIComponent("存在しない語")}`];
   for (const path of paths) {
     const response = await fetch(new URL(path, targetUrl));

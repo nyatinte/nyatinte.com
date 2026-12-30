@@ -5,7 +5,7 @@ import {
 import { expect, test } from "vite-plus/test";
 import { createSiteMcpHandler } from "./server";
 
-test("MCP starts without tools so blog tools can be added later", async () => {
+test("MCP はツールなしで起動し、ブログ用ツールは後から追加できる", async () => {
   const handler = createSiteMcpHandler();
   const transport = new StreamableHTTPClientTransport(
     new URL("https://nyatinte.com/mcp"),
