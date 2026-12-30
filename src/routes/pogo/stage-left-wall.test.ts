@@ -20,8 +20,8 @@ beforeAll(async () => {
   await loadPhysics();
 });
 
-describe("stage start without left wall", () => {
-  it("falls off the open left edge and respawns at the start", async () => {
+describe("左壁のないステージ開始地点", () => {
+  it("開いた左端から落下しスタート地点でリスポーンする", async () => {
     const sim = await createPogoSimulation(config());
     try {
       let respawned = false;

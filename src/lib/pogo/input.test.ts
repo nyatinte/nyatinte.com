@@ -50,14 +50,14 @@ function createPrng(seed: number): () => number {
   };
 }
 
-describe("pogo input machine", () => {
-  it("starts idle", () => {
+describe("ポゴ入力マシン", () => {
+  it("待機状態で始まる", () => {
     const machine = idlePogoInputMachine();
     expect(machine).toEqual({ button: IDLE, keyboard: IDLE });
     expect(pogoInputState(machine)).toEqual(IDLE);
   });
 
-  it("handles a single press and release", () => {
+  it("1 回の押下と解放を処理する", () => {
     let machine = idlePogoInputMachine();
     machine = applyPogoInput(machine, event("keyboard", "left", true));
     expect(pogoInputState(machine)).toEqual({
@@ -69,7 +69,7 @@ describe("pogo input machine", () => {
     expect(pogoInputState(machine)).toEqual(IDLE);
   });
 
-  it("keeps left and jump pressed together across sources", () => {
+  it("入力元をまたいで左とジャンプの押下を同時に保つ", () => {
     let machine = idlePogoInputMachine();
     machine = applyPogoInput(machine, event("keyboard", "left", true));
     machine = applyPogoInput(machine, event("button", "jump", true));
@@ -80,7 +80,7 @@ describe("pogo input machine", () => {
     });
   });
 
-  it("treats a repeated down as idempotent", () => {
+  it("同じ押下の繰り返しを冪等として扱う", () => {
     const once = applyPogoInput(
       idlePogoInputMachine(),
       event("keyboard", "jump", true),
@@ -94,7 +94,7 @@ describe("pogo input machine", () => {
     });
   });
 
-  it("keeps a keyboard hold after the button on the same control is released", () => {
+  it("同じ操作のボタン解放後もキーボードの押下を保つ", () => {
     let machine = idlePogoInputMachine();
     machine = applyPogoInput(machine, event("keyboard", "jump", true));
     machine = applyPogoInput(machine, event("button", "jump", true));
@@ -103,8 +103,8 @@ describe("pogo input machine", () => {
   });
 });
 
-describe("keyboard mapping", () => {
-  it("maps movement and jump keys only", () => {
+describe("キーボードの割り当て", () => {
+  it("移動とジャンプのキーだけを割り当てる", () => {
     expect(controlFromKeyboard("KeyA")).toBe("left");
     expect(controlFromKeyboard("KeyD")).toBe("right");
     expect(controlFromKeyboard("Space")).toBe("jump");
@@ -114,8 +114,8 @@ describe("keyboard mapping", () => {
   });
 });
 
-describe("pointer binds", () => {
-  it("keeps a control pressed until its last pointer is released", () => {
+describe("ポインタの紐付け", () => {
+  it("最後のポインタが離されるまで操作の押下を保つ", () => {
     let binds: PogoPointerBinds = new Map();
     const first = bindPointer(binds, 1, "jump");
     expect(first.event).toEqual(event("button", "jump", true));
@@ -134,7 +134,7 @@ describe("pointer binds", () => {
     expect(releasedLast.binds.size).toBe(0);
   });
 
-  it("ignores an unknown pointer", () => {
+  it("未知のポインタを無視する", () => {
     const binds: PogoPointerBinds = new Map([[1, "left"]]);
     const released = unbindPointer(binds, 99);
     expect(released.event).toBeNull();
@@ -142,8 +142,8 @@ describe("pointer binds", () => {
   });
 });
 
-describe("keyboard and button parity", () => {
-  it("produces the same state for the same event sequence", () => {
+describe("キーボードとボタンの一致", () => {
+  it("同じイベント列から同じ状態を生む", () => {
     const controls: ReadonlyArray<PogoControl> = ["left", "right", "jump"];
     const next = createPrng(PARITY_SEED);
     for (let sequence = 0; sequence < PARITY_SEQUENCES; sequence += 1) {

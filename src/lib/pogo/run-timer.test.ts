@@ -63,7 +63,7 @@ beforeAll(async () => {
 });
 
 describe("formatRunTime", () => {
-  it("formats milliseconds as mm:ss.xx", () => {
+  it("ミリ秒を mm:ss.xx 形式にする", () => {
     expect(formatRunTime(0)).toBe("00:00.00");
     expect(formatRunTime(59_999)).toBe("00:59.99");
     expect(formatRunTime(60_000)).toBe("01:00.00");
@@ -72,7 +72,7 @@ describe("formatRunTime", () => {
 });
 
 describe("stepRunTimer", () => {
-  it("does not start on idle ticks", () => {
+  it("待機中のティックでは開始しない", () => {
     let timer = idleRunTimer();
     for (let tick = 0; tick < 30; tick += 1) {
       timer = timerTick(timer, { reachedGoal: false }, false);
@@ -82,7 +82,7 @@ describe("stepRunTimer", () => {
     expect(timer.frozen).toBe(false);
   });
 
-  it("starts on the first active input and keeps running after input stops", () => {
+  it("最初の入力で開始し入力が止まっても動き続ける", () => {
     const started = timerTick(idleRunTimer(), { reachedGoal: false }, true);
     expect(started.started).toBe(true);
     expect(started.elapsedMs).toBe(FIXED_STEP_MS);
@@ -93,7 +93,7 @@ describe("stepRunTimer", () => {
     expect(continued.frozen).toBe(false);
   });
 
-  it("freezes on reaching the goal and ignores later ticks", () => {
+  it("ゴール到達で停止し以降のティックを無視する", () => {
     const running = timerTick(idleRunTimer(), { reachedGoal: false }, true);
     const frozen = timerTick(running, { reachedGoal: true }, true);
     expect(frozen.frozen).toBe(true);
@@ -104,7 +104,7 @@ describe("stepRunTimer", () => {
     expect(after.frozen).toBe(true);
   });
 
-  it("returns to idle when reset", () => {
+  it("リセットで待機状態に戻る", () => {
     const running = timerTick(idleRunTimer(), { reachedGoal: false }, true);
     const reset = stepRunTimer(running, {
       dtMs: FIXED_STEP_MS,
@@ -118,14 +118,14 @@ describe("stepRunTimer", () => {
   });
 });
 
-describe("best time storage", () => {
-  it("ignores missing, empty and invalid stored values", () => {
+describe("ベストタイムの保存", () => {
+  it("未保存・空・不正な保存値を無視する", () => {
     for (const stored of [null, "", "abc", "-5", "NaN", "Infinity"]) {
       expect(readBestTimeMs(memoryStorage(stored))).toBeNull();
     }
   });
 
-  it("saves a first best, replaces it with a smaller time and keeps larger times", () => {
+  it("最初のベストを保存しより短い記録で更新しより長い記録は保つ", () => {
     const storage = memoryStorage();
     expect(writeBestTimeIfBetter(4200, null, storage)).toBe(4200);
     expect(readBestTimeMs(storage)).toBe(4200);
@@ -138,7 +138,7 @@ describe("best time storage", () => {
     expect(storage.writes).toEqual(["4200", "3900"]);
   });
 
-  it("does not throw when browser storage is unavailable and keeps the in-memory best", () => {
+  it("ブラウザストレージが使えなくても例外を投げずメモリ上のベストを保つ", () => {
     const throwingGet: BestTimeStorage = {
       getItem: () => {
         throw new Error("storage denied");
@@ -176,8 +176,8 @@ describe("best time storage", () => {
   });
 });
 
-describe("run timer with simulation", () => {
-  it("ignores auto-bounce, starts on input and freezes at the goal", async () => {
+describe("シミュレーションでのタイマー", () => {
+  it("自動バウンスを無視し入力で開始しゴールで停止する", async () => {
     const sim = await createPogoSimulation({
       goalZone: GOAL_ZONE,
       spawn: SPAWN,
