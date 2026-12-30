@@ -1,10 +1,20 @@
 import { expect, test } from "vite-plus/test";
-import { formatLogDate, formatRelativeDate } from "./format-date";
+import {
+  formatLogDate,
+  formatRelativeDate,
+  millisecondsUntilNextLocalDay,
+} from "./format-date";
 
 const now = new Date(2026, 11, 26);
 
 test("formats a log date in Japanese long style", () => {
   expect(formatLogDate("2026-12-23")).toBe("2026年12月23日");
+});
+
+test("counts milliseconds until the next local day", () => {
+  expect(
+    millisecondsUntilNextLocalDay(new Date(2026, 11, 26, 23, 59, 30, 500)),
+  ).toBe(29_500);
 });
 
 test.each([
