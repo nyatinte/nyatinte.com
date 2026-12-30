@@ -31,7 +31,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -85,15 +85,29 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PREVIEW_URL: ${{ steps.create-preview.outputs.preview_url }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          # heredoc の中ではバッククォートがコマンド置換になるため使わない。
-          gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body "$(cat <<EOF
+          set -euo pipefail
+
+          pages_section="$(
+            git diff --name-only "origin/$BASE_REF...HEAD" |
+              node scripts/detect-changed-pages.mjs --preview-url "$PREVIEW_URL"
+          )"
+
+          body="$RUNNER_TEMP/preview-comment.md"
+          {
+            cat <<EOF
           ## プレビュー
 
           | 対象 | URL |
           | --- | --- |
           | PR #$PR_NUMBER の Preview | <$PREVIEW_URL> |
 
+          EOF
+            if [ -n "$pages_section" ]; then
+              printf '%s\n\n' "$pages_section"
+            fi
+            cat <<'EOF'
           > [!NOTE]
           > Cloudflare Access のログインが必要です。
 
@@ -107,7 +121,9 @@ jobs:
 
           </details>
           EOF
-          )"
+          } > "$body"
+
+          gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body-file "$body"
 
       - name: Delete Worker Preview
         if: github.event.action == 'closed'
