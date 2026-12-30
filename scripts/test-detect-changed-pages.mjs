@@ -34,6 +34,13 @@ test("記事ページから動的 import されるコンポーネントの変更
   );
 });
 
+test("記事のディレクティブ用コンポーネントの変更は /log を検出する", async () => {
+  assert.deepEqual(
+    await detectChangedPages(["src/lib/components/x-post-card.svelte"]),
+    ["/log"],
+  );
+});
+
 test("wasm の変更は /pogo を検出する", async () => {
   assert.deepEqual(
     await detectChangedPages(["src/lib/pogo/physics/pogo.wasm"]),

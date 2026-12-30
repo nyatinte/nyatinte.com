@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import { FIXED_STEP_MS } from "../../lib/pogo/constants";
+import { FIXED_STEP_MS, TIP_RADIUS } from "../../lib/pogo/constants";
 import { loadPhysics } from "../../lib/pogo/physics-load";
 import { createPogoSimulation } from "../../lib/pogo/simulate";
 import type { PogoInputState } from "../../lib/pogo/simulate-types";
@@ -25,14 +25,20 @@ describe("stage start without left wall", () => {
     const sim = await createPogoSimulation(config());
     try {
       let respawned = false;
+      let respawnTipX = Number.NaN;
+      let respawnTipY = Number.NaN;
       for (let step = 0; step < 2400; step += 1) {
         const snapshot = sim.step(FIXED_STEP_MS, LEFT_ESCAPE);
         if (snapshot.respawns > 0) {
           respawned = true;
+          respawnTipX = snapshot.tip.x;
+          respawnTipY = snapshot.tip.y;
           break;
         }
       }
       expect(respawned).toBe(true);
+      expect(respawnTipX).toBeCloseTo(SPAWN.x, 1);
+      expect(respawnTipY).toBeCloseTo(SPAWN.y - TIP_RADIUS, 1);
     } finally {
       sim.destroy();
     }

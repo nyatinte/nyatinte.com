@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { cruise } from "dependency-cruiser";
+import { ARTICLE_DIRECTIVES } from "../src/lib/log/article-directives.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const majorPages = ["/", "/favorites", "/log", "/pogo", "/slides"];
@@ -11,6 +12,9 @@ const layoutChildren = {
 };
 const excludedPath = String.raw`(node_modules|\.test\.)`;
 const regexSpecialCharacters = /[.*+?^${}()|[\]\\]/gu;
+const directiveComponents = new Set(
+  Object.values(ARTICLE_DIRECTIVES).map(({ fromLib }) => `src/lib/${fromLib}`),
+);
 
 export async function detectChangedPages(changedFiles) {
   const paths = new Set();
@@ -33,6 +37,9 @@ export async function detectChangedPages(changedFiles) {
   }
 
   for (const file of await reverseReachable(changedFiles)) {
+    if (directiveComponents.has(file)) {
+      paths.add("/log");
+    }
     for (const page of routePages(file, logSlugs, slideIds)) {
       paths.add(page);
     }
