@@ -12,13 +12,21 @@
   } = $props();
 
   let now = $state<Date | null>(null);
-  onMount(() => {
+
+  function updateNow() {
     now = new Date();
-  });
+  }
+
+  onMount(updateNow);
   const relative = $derived(now ? formatRelativeDate(date, now) : "");
 </script>
 
-<time class="date" datetime={date} style:view-transition-name={transitionName}>
+<time
+  class="date"
+  datetime={date}
+  style:view-transition-name={transitionName}
+  onpointerenter={updateNow}
+>
   <span
     aria-hidden="true"
     class="icon"
