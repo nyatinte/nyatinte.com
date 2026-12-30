@@ -2,7 +2,6 @@
   import calendarIcon from "@tabler/icons/outline/calendar.svg?url";
   import { onMount } from "svelte";
   import { formatLogDate, formatRelativeDate } from "../log/format-date";
-  import { localNow, subscribeToLocalClock } from "../log/local-clock.svelte";
 
   let {
     date,
@@ -12,12 +11,22 @@
     transitionName?: string;
   } = $props();
 
-  onMount(subscribeToLocalClock);
-  const now = $derived(localNow());
+  let now = $state<Date | null>(null);
+
+  function updateNow() {
+    now = new Date();
+  }
+
+  onMount(updateNow);
   const relative = $derived(now ? formatRelativeDate(date, now) : "");
 </script>
 
-<time class="date" datetime={date} style:view-transition-name={transitionName}>
+<time
+  class="date"
+  datetime={date}
+  style:view-transition-name={transitionName}
+  onpointerenter={updateNow}
+>
   <span
     aria-hidden="true"
     class="icon"

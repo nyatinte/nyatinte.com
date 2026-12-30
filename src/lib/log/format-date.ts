@@ -9,12 +9,6 @@ function isLastDayOfMonth(year: number, month: number, day: number) {
   return day === new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-export function millisecondsUntilNextLocalDay(now: Date) {
-  const next = new Date(now);
-  next.setHours(24, 0, 0, 0);
-  return next.getTime() - now.getTime();
-}
-
 export function formatLogDate(value: string) {
   return dateFormatter.format(new Date(`${value}T00:00:00.000Z`));
 }
