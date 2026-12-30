@@ -7,8 +7,6 @@ import type { Plugin } from "vite";
 import type { OxlintConfig } from "vite-plus/lint";
 import nkzw from "@nkzw/oxlint-config/vite-plus";
 import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
-import { existsSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { isMainThread } from "node:worker_threads";
 import { defineConfig } from "vite-plus";
 import { transformArticleDirectives } from "./src/lib/log/article-directives";
@@ -60,65 +58,6 @@ function zbSearchDevMiddleware(): Plugin {
       });
     },
     name: "zbsearch-dev",
-  };
-}
-
-const moduleGraphPath = ".svelte-kit/output/module-graph.json";
-const trackedModulePattern = /^(?:src|\.svelte-kit)\//u;
-
-function toSourcePath(root: string, id: string): string | undefined {
-  const clean = id.split("?")[0];
-  if (!clean.startsWith(`${root}/`)) {
-    return;
-  }
-  const sourcePath = clean.slice(root.length + 1);
-  return trackedModulePattern.test(sourcePath) ? sourcePath : undefined;
-}
-
-function moduleGraphOutput(): Plugin {
-  let root = process.cwd();
-  const graphs: Record<string, Record<string, Array<string>>> = {};
-  return {
-    buildEnd() {
-      const graph = new Map<string, Set<string>>();
-      for (const id of this.getModuleIds()) {
-        const importer = toSourcePath(root, id);
-        if (!importer) {
-          continue;
-        }
-        const info = this.getModuleInfo(id);
-        if (!info) {
-          continue;
-        }
-        for (const importedId of [
-          ...info.importedIds,
-          ...info.dynamicallyImportedIds,
-        ]) {
-          const imported = toSourcePath(root, importedId);
-          if (!imported || imported === importer) {
-            continue;
-          }
-          const importers = graph.get(imported) ?? new Set<string>();
-          importers.add(importer);
-          graph.set(imported, importers);
-        }
-      }
-      graphs[this.environment.name] = Object.fromEntries(
-        [...graph].map(([key, value]) => [key, [...value].sort()]),
-      );
-      const outputDir = join(root, ".svelte-kit/output");
-      if (!existsSync(outputDir)) {
-        return;
-      }
-      writeFileSync(
-        join(root, moduleGraphPath),
-        JSON.stringify({ ...graphs.ssr, ...graphs.client }),
-      );
-    },
-    configResolved(config) {
-      root = config.root;
-    },
-    name: "module-graph-output",
   };
 }
 
@@ -292,7 +231,6 @@ export default defineConfig(async ({ command, mode }) => ({
         ]
       : [
           zbSearchDevMiddleware(),
-          moduleGraphOutput(),
           logFrontmatterPlugin(),
           varlockVitePlugin(),
           markdownTransforms(),
