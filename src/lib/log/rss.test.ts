@@ -50,7 +50,7 @@ test("emits one item per article with an RFC 822 date", () => {
   expect(xml).toContain("<description>説明 B</description>");
 });
 
-test("escapes XML special characters in text and attributes", () => {
+test("escapes XML special characters in item text", () => {
   const xml = buildRssXml([
     article({
       description: `A & B <tag> "q" 'p'`,
