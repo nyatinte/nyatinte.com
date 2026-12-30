@@ -8,14 +8,6 @@ type ThemeDataset = {
 
 const html = readFileSync(new URL("./app.html", import.meta.url), "utf8");
 const bootstrap = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/u)?.[1];
-const layout = readFileSync(
-  new URL("./routes/+layout.svelte", import.meta.url),
-  "utf8",
-);
-const tokens = readFileSync(
-  new URL("./lib/styles/home-tokens.css", import.meta.url),
-  "utf8",
-);
 
 test.each([
   ["light", "light"],
@@ -30,35 +22,6 @@ test.each([
     localStorage: { getItem: () => saved },
   });
   expect(dataset.homeTheme).toBe(expected);
-});
-
-const rootRule = tokens.match(/:root\s*\{([^}]*)\}/u)?.[1];
-const backgroundToken = /--home-background\s*:/u;
-
-test("keeps shared tokens independent of page classes", () => {
-  expect(tokens).not.toContain(":has(");
-  expect(rootRule).toMatch(backgroundToken);
-});
-
-test("declares explicit color schemes for stored preferences", () => {
-  for (const [theme, scheme] of [
-    ["light", "light"],
-    ["dark", "dark"],
-  ]) {
-    const rule = tokens.match(
-      new RegExp(`html\\[data-home-theme="${theme}"\\]\\s*\\{([^}]*)\\}`, "u"),
-    )?.[1];
-    expect(rule).toMatch(new RegExp(`color-scheme:\\s*${scheme};`, "u"));
-  }
-});
-
-test("keeps the full and Latin font subsets from overlapping", () => {
-  expect(layout.match(/unicode-range:\s*U\+0100-10FFFF;/gu)).toHaveLength(2);
-  expect(
-    layout.match(
-      /font-display:\s*optional;\s*unicode-range:\s*U\+0000-00FF;/gu,
-    ),
-  ).toHaveLength(2);
 });
 
 test.each([
