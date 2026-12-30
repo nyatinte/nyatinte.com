@@ -9,6 +9,9 @@
     <a aria-current={navAriaCurrent(page.url.pathname, "/log")} href="/log"
       >ログ</a
     >
+    <a aria-current={navAriaCurrent(page.url.pathname, "/works")} href="/works"
+      >作ったもの</a
+    >
     <a
       aria-current={navAriaCurrent(page.url.pathname, "/favorites")}
       href="/favorites">好きなもの</a

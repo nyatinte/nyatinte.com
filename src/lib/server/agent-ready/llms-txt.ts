@@ -13,6 +13,7 @@ export function buildLlmsTxt() {
     "",
     `- [Home](${canonicalSiteUrl("/")}): ${siteIdentity.description}`,
     `- [${logTitle}](${canonicalSiteUrl("/log")}): ${logDescription}`,
+    `- [作ったもの](${canonicalSiteUrl("/works")}): これまでにつくったアプリ、ツール、実験の展示室。`,
     `- [Sitemap](${canonicalSiteUrl("/sitemap.xml")}): 公開 URL の一覧`,
     `- [RSS](${canonicalSiteUrl("/log/rss.xml")}): ログの更新フィード`,
     "",
