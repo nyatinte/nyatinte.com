@@ -161,8 +161,6 @@
         block-size: 100%;
       }
       .aurora {
-        view-transition-name: scene-aurora;
-
         --veil-base: var(--home-aurora-base);
         --veil-folds: linear-gradient(
           105deg,
@@ -223,21 +221,6 @@
           transform: translateY(-12%);
         }
       }
-      .scene-back {
-        view-transition-name: scene-back;
-      }
-      .cloud-left {
-        view-transition-name: cloud-left;
-      }
-      .cloud-right {
-        view-transition-name: cloud-right;
-      }
-      .scene-middle {
-        view-transition-name: scene-middle;
-      }
-      .scene-front {
-        view-transition-name: scene-front;
-      }
       .sky {
         position: absolute;
         inset-block-start: 10%;
@@ -246,7 +229,6 @@
         aspect-ratio: 1;
         overflow: visible;
         pointer-events: none;
-        view-transition-name: scene-sky;
       }
       .art path {
         transition:
