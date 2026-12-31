@@ -5,7 +5,7 @@
   import "../lib/styles/works-transition.css";
   import { onMount } from "svelte";
   import { SvelteGrab } from "svelte-grab";
-  import { onNavigate } from "$app/navigation";
+  import { beforeNavigate, onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
@@ -71,6 +71,19 @@
   }
 
   let activeViewTransition: ViewTransition | null = null;
+
+  beforeNavigate((navigation) => {
+    if (
+      navigation.willUnload ||
+      navigation.to?.url.pathname !== "/pogo" ||
+      navigation.from?.url.pathname === "/pogo"
+    ) {
+      return;
+    }
+    // /pogo needs the route-scoped 'wasm-unsafe-eval' CSP header from a full document load.
+    navigation.cancel();
+    location.assign(navigation.to.url.href);
+  });
 
   onNavigate((navigation) => {
     if (!navigation.to) {
