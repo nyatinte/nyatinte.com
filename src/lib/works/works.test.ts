@@ -1,6 +1,13 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { adjacentWorks, getWork, works } from "./works";
 import { worksTransitionSlug } from "./view-transition";
+import {
+  clearWorksTransitionSlug,
+  setWorksTransitionSlug,
+  worksTransitionSlugState,
+} from "./works-transition.svelte";
 
 test("contains six works in display order", () => {
   expect(works.map((work) => work.slug)).toEqual([
@@ -42,6 +49,17 @@ test("points every work image at its static webp with positive dimensions", () =
 test("gives Waddly its reading", () => {
   expect(getWork("waddly")?.reading).toBe("ワドリー");
   expect(works.filter((work) => work.reading !== undefined)).toHaveLength(1);
+});
+
+test("ships every work image from the static directory", () => {
+  const sources = works.flatMap((work) => [
+    work.image.src,
+    ...(work.image.animatedSrc ? [work.image.animatedSrc] : []),
+    ...(work.slide ? [work.slide.image.src] : []),
+  ]);
+  for (const source of sources) {
+    expect(existsSync(join("static", source)), source).toBe(true);
+  }
 });
 
 test("points animated work images at their animated webp", () => {
@@ -179,6 +197,16 @@ test("returns no adjacent works for an unknown slug", () => {
     previous: undefined,
     next: undefined,
   });
+});
+
+test("clears the works transition slug only for the latest token", () => {
+  const first = setWorksTransitionSlug("pogo");
+  expect(worksTransitionSlugState()).toBe("pogo");
+  const second = setWorksTransitionSlug("waddly");
+  expect(clearWorksTransitionSlug(first)).toBe(false);
+  expect(worksTransitionSlugState()).toBe("waddly");
+  expect(clearWorksTransitionSlug(second)).toBe(true);
+  expect(worksTransitionSlugState()).toBeNull();
 });
 
 test("resolves the transition slug between the list and a work", () => {

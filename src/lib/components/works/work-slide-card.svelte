@@ -95,6 +95,13 @@
       mask-size: contain;
     }
 
+    @media (forced-colors: active) {
+      .icon {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+    }
+
     .title {
       font-size: 0.95rem;
       font-weight: 600;

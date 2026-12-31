@@ -11,8 +11,10 @@ export function setWorksTransitionSlug(slug: string | null): number {
   return activeToken;
 }
 
-export function clearWorksTransitionSlug(token: number): void {
+export function clearWorksTransitionSlug(token: number): boolean {
   if (activeToken === token) {
     activeSlug = null;
+    return true;
   }
+  return false;
 }

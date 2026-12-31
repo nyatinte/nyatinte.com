@@ -1,5 +1,6 @@
 import { articles } from "../../log/articles";
 import { logDescription, logTitle } from "../../log/constants";
+import { worksDescription } from "../../works/works";
 import { canonicalSiteUrl, siteIdentity } from "./constants";
 import { markdownLabel } from "./markdown";
 
@@ -13,7 +14,7 @@ export function buildLlmsTxt() {
     "",
     `- [Home](${canonicalSiteUrl("/")}): ${siteIdentity.description}`,
     `- [${logTitle}](${canonicalSiteUrl("/log")}): ${logDescription}`,
-    `- [作ったもの](${canonicalSiteUrl("/works")}): これまで作ったアプリやツールを置いています。`,
+    `- [作ったもの](${canonicalSiteUrl("/works")}): ${worksDescription}`,
     `- [Sitemap](${canonicalSiteUrl("/sitemap.xml")}): 公開 URL の一覧`,
     `- [RSS](${canonicalSiteUrl("/log/rss.xml")}): ログの更新フィード`,
     "",

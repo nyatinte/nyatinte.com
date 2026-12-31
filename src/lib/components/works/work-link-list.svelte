@@ -82,5 +82,12 @@
       mask-position: center;
       mask-size: contain;
     }
+
+    @media (forced-colors: active) {
+      .icon {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+    }
   }
 </style>

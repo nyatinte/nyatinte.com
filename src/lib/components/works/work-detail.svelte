@@ -48,23 +48,29 @@
 
 <main class="detail">
   <a class="back" href="/works">← 作ったものへ</a>
-  <figure class="exhibit" style:view-transition-name={workFrameTransitionName}>
-    <picture>
-      {#if work.image.animatedSrc}
-        <source
-          media="(prefers-reduced-motion: no-preference)"
-          srcset={work.image.animatedSrc}
-          type="image/webp"
+  <figure
+    class="exhibit"
+    style:background-image={`url("${work.image.src}")`}
+    style:view-transition-name={workFrameTransitionName}
+  >
+    {#key work.slug}
+      <picture>
+        {#if work.image.animatedSrc}
+          <source
+            media="(prefers-reduced-motion: no-preference)"
+            srcset={work.image.animatedSrc}
+            type="image/webp"
+          />
+        {/if}
+        <img
+          alt={work.image.alt}
+          decoding="async"
+          height={work.image.height}
+          src={work.image.src}
+          width={work.image.width}
         />
-      {/if}
-      <img
-        alt={work.image.alt}
-        decoding="async"
-        height={work.image.height}
-        src={work.image.src}
-        width={work.image.width}
-      />
-    </picture>
+      </picture>
+    {/key}
   </figure>
   <div class="body">
     <p class="meta">
@@ -138,6 +144,8 @@
       margin: 1.25rem auto 0;
       overflow: clip;
       background: var(--works-mat);
+      background-position: center;
+      background-size: cover;
       border: 1px solid var(--home-nav-border);
       border-radius: 2px;
     }

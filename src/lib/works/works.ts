@@ -6,6 +6,8 @@ import { prw } from "./entries/prw";
 import { screamshot } from "./entries/screamshot";
 import { waddly } from "./entries/waddly";
 
+export const worksDescription = "これまで作ったアプリやツールを置いています。";
+
 export const workSlugSchema = z.enum([
   "nyatinte-com",
   "screamshot",
@@ -69,7 +71,7 @@ export const workSlideSchema = z.object({
 
 export const workSchema = z.object({
   categories: z.array(z.string().min(1)).min(1),
-  date: z.string().min(1),
+  date: z.iso.date(),
   description: z.array(descriptionParagraphSchema).min(1),
   image: workImageSchema,
   links: z.array(workLinkSchema),

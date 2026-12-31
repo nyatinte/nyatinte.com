@@ -111,9 +111,8 @@
         if (favoriteToken !== null) {
           clearOrbTransitionSlug(favoriteToken);
         }
-        if (worksToken !== null) {
+        if (worksToken !== null && clearWorksTransitionSlug(worksToken)) {
           delete document.documentElement.dataset.worksTransition;
-          clearWorksTransitionSlug(worksToken);
         }
       });
     });

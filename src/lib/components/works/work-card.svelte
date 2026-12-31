@@ -25,6 +25,13 @@
     }
   }
 
+  function handlePointerEnter(event: PointerEvent) {
+    if (event.pointerType === "touch") {
+      return;
+    }
+    startAnimation();
+  }
+
   function stopAnimation() {
     animating = false;
   }
@@ -35,7 +42,7 @@
   href={`/works/${work.slug}`}
   onfocusin={startAnimation}
   onfocusout={stopAnimation}
-  onpointerenter={startAnimation}
+  onpointerenter={handlePointerEnter}
   onpointerleave={stopAnimation}
 >
   <span
@@ -78,9 +85,6 @@
       color: inherit;
       text-decoration: none;
       border-radius: 2px;
-      outline: 1px solid transparent;
-      outline-offset: 6px;
-      transition: outline-color 420ms cubic-bezier(0.2, 0, 0, 1);
     }
 
     .work-card:focus-visible {
@@ -177,7 +181,8 @@
 
     @media (hover: hover) {
       .work-card:hover {
-        outline-color: var(--home-nav-border);
+        outline: 1px solid var(--home-nav-border);
+        outline-offset: 6px;
       }
 
       .work-card:hover .frame img {
@@ -194,7 +199,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .work-card,
       .title::after,
       .frame img {
         transition: none;

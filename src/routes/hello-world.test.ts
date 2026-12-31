@@ -728,3 +728,13 @@ test("GET /works/nandemo-eat は 404 を返す", async () => {
 
   expect(response.status).toBe(404);
 });
+
+test("GET /works と /works/ccexp は Accept: text/markdown でも HTML を返す", async () => {
+  for (const path of ["/works", "/works/ccexp"]) {
+    const response = await fetch(new URL(path, targetUrl), {
+      headers: { Accept: "text/markdown" },
+    });
+    expect(response.status, path).toBe(200);
+    expect(response.headers.get("content-type"), path).toContain("text/html");
+  }
+});

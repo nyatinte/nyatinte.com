@@ -28,6 +28,7 @@
     {#if repo.stars !== undefined}
       <span class="fact">
         <span aria-hidden="true" class="icon star"></span>
+        <span class="sr-only">スター</span>
         {repo.stars}
       </span>
     {/if}
@@ -119,6 +120,22 @@
       inline-size: 0.8rem;
       block-size: 0.8rem;
       mask-image: var(--star-icon);
+    }
+
+    .sr-only {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    @media (forced-colors: active) {
+      .icon {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
     }
   }
 </style>

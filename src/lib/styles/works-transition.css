@@ -45,17 +45,3 @@
     opacity: 1;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-works-transition]::view-transition-group(work-frame),
-  :root[data-works-transition]::view-transition-group(work-title) {
-    animation-duration: 0s;
-  }
-
-  :root[data-works-transition]::view-transition-old(work-frame),
-  :root[data-works-transition]::view-transition-new(work-frame),
-  :root[data-works-transition]::view-transition-old(work-title),
-  :root[data-works-transition]::view-transition-new(work-title) {
-    animation: none;
-  }
-}

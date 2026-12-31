@@ -8,7 +8,7 @@ export const nyatinteCom: Work = {
       "このサイトそのものです。ログ、検索、スライド、好きなもの、ポゴ、MCP を、ひとつの静かな世界観に収めています。",
     ],
     [
-      "SvelteKit 5 と Cloudflare Workers で構成し、記事は Markdown を mdsvex で変換しています。テーマはライトとダークを oklch のパレットで揃えました。",
+      "SvelteKit と Svelte 5、Cloudflare Workers で構成し、記事は Markdown を mdsvex で変換しています。テーマはライトとダークを oklch のパレットで揃えました。",
     ],
     [
       "作ったもの、書いたこと、遊べるものを、ひとつの場所から辿れるようにしています。",
@@ -37,7 +37,14 @@ export const nyatinteCom: Work = {
     url: "https://github.com/nyatinte/nyatinte.com",
   },
   slug: "nyatinte-com",
-  stack: ["SvelteKit 5", "TypeScript", "Vite+", "Cloudflare Workers", "mdsvex"],
+  stack: [
+    "SvelteKit",
+    "Svelte 5",
+    "TypeScript",
+    "Vite+",
+    "Cloudflare Workers",
+    "mdsvex",
+  ],
   status: "公開中",
   summary: "この個人サイト",
   title: "nyatinte.com",

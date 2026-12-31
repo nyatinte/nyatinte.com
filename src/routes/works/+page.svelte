@@ -19,11 +19,12 @@
     <h1>作ったもの</h1>
     <p class="lead">{data.description}</p>
   </header>
-  <div class="gallery">
+  <!-- Safari drops the list role when list-style is none. -->
+  <ul class="gallery" role="list">
     {#each data.works as work, index (work.slug)}
-      <WorkCard priority={index < 3} {work} />
+      <li><WorkCard priority={index < 3} {work} /></li>
     {/each}
-  </div>
+  </ul>
 </main>
 
 <style>
@@ -59,21 +60,24 @@
       gap: 3.5rem 2.25rem;
       align-items: flex-start;
       justify-content: flex-start;
+      padding: 0;
+      margin: 0;
+      list-style: none;
     }
 
-    .gallery > :global(.work-card) {
+    .gallery > li {
       flex: 0 1 calc((100% - 4.5rem) / 3);
       min-inline-size: 0;
     }
 
     @media (width <= 960px) {
-      .gallery > :global(.work-card) {
+      .gallery > li {
         flex-basis: calc((100% - 2.25rem) / 2);
       }
     }
 
     @media (width <= 600px) {
-      .gallery > :global(.work-card) {
+      .gallery > li {
         flex-basis: 100%;
       }
     }
