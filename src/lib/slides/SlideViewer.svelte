@@ -121,7 +121,9 @@
     const transition = document.startViewTransition(() => {
       flushSync(apply);
     });
-    // Firefox rejects ready/finished when a new ViewTransition skips the active one.
+    // W3C CSS View Transitions Level 1: 進行中の遷移が新しい開始で中断されると ready / finished が reject されるため、
+    // Firefox 等で未処理の Promise 拒否にならないよう受け止める。
+    // 参照: https://drafts.csswg.org/css-view-transitions-1/#skip-the-view-transition
     transition.ready.catch(() => undefined);
     transition.finished.catch(() => undefined);
   }
