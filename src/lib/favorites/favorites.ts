@@ -45,6 +45,7 @@ const favoriteSchema = z.object({
   record: favoriteRecordSchema.optional(),
   sections: z.array(favoriteSectionSchema).optional(),
   slug: z.string().min(1),
+  sticker: favoriteImageSchema.optional(),
   title: z.string().min(1),
 });
 
@@ -60,9 +61,9 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
   {
     date: "2026-12-02",
     image: {
-      alt: "Pogostuckのキャラクターアイコン",
+      alt: "Pogostuckのプレイ画面",
       height: 1280,
-      src: "/images/favorites/pogostuck-icon.webp",
+      src: "/images/favorites/pogostuck.webp",
       width: 1280,
     },
     lines: ["人間の成長を感じられました。今日も今日とてポゴの時間だ！"],
@@ -91,6 +92,12 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
       },
     },
     slug: "pogostuck",
+    sticker: {
+      alt: "Pogostuckのキャラクターアイコン",
+      height: 1280,
+      src: "/images/favorites/pogostuck-icon.webp",
+      width: 1280,
+    },
     title: "Pogostuck: Rage With Your Friends",
   },
   {
