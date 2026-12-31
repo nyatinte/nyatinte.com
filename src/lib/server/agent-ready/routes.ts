@@ -12,6 +12,8 @@ function shouldSkipAgentHandling(pathname: string): boolean {
     pathname.startsWith("/mcp") ||
     pathname === "/favorites" ||
     pathname.startsWith("/favorites/") ||
+    pathname === "/works" ||
+    pathname.startsWith("/works/") ||
     pathname === "/llms.txt" ||
     pathname === "/sitemap.xml" ||
     staticAssetPattern.test(pathname)

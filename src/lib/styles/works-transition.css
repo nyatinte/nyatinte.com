@@ -1,0 +1,47 @@
+:root[data-works-transition]::view-transition-group(work-frame) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-works-transition]::view-transition-old(work-frame),
+:root[data-works-transition]::view-transition-new(work-frame) {
+  animation: none;
+  block-size: 100%;
+  inline-size: 100%;
+  mix-blend-mode: normal;
+  object-fit: cover;
+  overflow: clip;
+}
+
+:root[data-works-transition]::view-transition-group(work-title) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-works-transition]::view-transition-old(work-title) {
+  animation: works-fade-out 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+:root[data-works-transition]::view-transition-new(work-title) {
+  animation: works-fade-in 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes works-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes works-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

@@ -265,6 +265,8 @@ test("GET /sitemap.xml は主要な URL を列挙する", async () => {
   expect(body).toContain("<urlset");
   expect(body).toContain("/log</loc>");
   expect(body).toContain("/log/template</loc>");
+  expect(body).toContain("/works</loc>");
+  expect(body).toContain("/works/ccexp</loc>");
   expect(body).not.toContain("/done</loc>");
   expect(body).toContain("<lastmod>");
 });
@@ -347,6 +349,7 @@ test("GET /llms.txt は主要ページへのリンク付きの markdown を返�
   expect(body).toContain(`> ${siteIdentity.description}`);
   expect(body).toContain(`(${canonicalSiteUrl("/")})`);
   expect(body).toContain(`(${canonicalSiteUrl("/log")})`);
+  expect(body).toContain(`(${canonicalSiteUrl("/works")})`);
   expect(body).toContain(`(${canonicalSiteUrl("/log/template")})`);
   expect(body).toContain(`(${canonicalSiteUrl("/log/rss.xml")})`);
   expect(body).toContain(`(${canonicalSiteUrl("/sitemap.xml")})`);
@@ -675,4 +678,63 @@ test("/pogo は専用の 1200 × 630 OGP 画像を出す", async () => {
   expect(image.getUint32(0)).toBe(0x89_50_4e_47);
   expect(image.getUint32(16)).toBe(1200);
   expect(image.getUint32(20)).toBe(630);
+});
+
+test("GET /works は作ったものの一覧を返す", async () => {
+  const response = await fetch(new URL("/works", targetUrl));
+  const body = await response.text();
+
+  expect(response.status).toBe(200);
+  expect(body).toContain("作ったもの");
+  expect(body).toContain("nyatinte.com");
+  expect(body).toContain("screamshot");
+  expect(body).toContain("よすぎて叫ぶ");
+  expect(body).toContain("Waddly");
+  expect(body).toContain("アーカイブ");
+  expect(body).not.toContain("なんでもEAT");
+});
+
+test("GET /works/ccexp は仕様項目を出して詳細を返す", async () => {
+  const response = await fetch(new URL("/works/ccexp", targetUrl));
+  const body = await response.text();
+
+  expect(response.status).toBe(200);
+  expect(body).toContain("アーカイブ");
+  expect(body).toContain("TypeScript");
+  expect(body).toContain("React Ink");
+  expect(body).toContain("Node.js");
+  expect(body).toContain("270");
+});
+
+test("GET /works の詳細ページは作品ごとの情報を返す", async () => {
+  const [screamshot, waddly, pogo] = await Promise.all(
+    ["/works/screamshot", "/works/waddly", "/works/pogo"].map(async (path) => {
+      const response = await fetch(new URL(path, targetUrl));
+      expect(response.status, path).toBe(200);
+      return await response.text();
+    }),
+  );
+
+  expect(screamshot).toContain("よすぎて叫ぶ");
+  expect(screamshot).toContain("Anomaly");
+  expect(screamshot).toContain("X のポスト");
+  expect(waddly).toContain("ワドリー");
+  expect(pogo).toContain("ポゴで遊ぼう");
+  expect(pogo).toContain("/slides/pogostuck");
+});
+
+test("GET /works/nandemo-eat は 404 を返す", async () => {
+  const response = await fetch(new URL("/works/nandemo-eat", targetUrl));
+
+  expect(response.status).toBe(404);
+});
+
+test("GET /works と /works/ccexp は Accept: text/markdown でも HTML を返す", async () => {
+  for (const path of ["/works", "/works/ccexp"]) {
+    const response = await fetch(new URL(path, targetUrl), {
+      headers: { Accept: "text/markdown" },
+    });
+    expect(response.status, path).toBe(200);
+    expect(response.headers.get("content-type"), path).toContain("text/html");
+  }
 });

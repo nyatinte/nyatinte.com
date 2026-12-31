@@ -2,6 +2,7 @@
   import "../lib/styles/theme-transition.css";
   import "../lib/styles/home-tokens.css";
   import "../lib/styles/share-action.css";
+  import "../lib/styles/works-transition.css";
   import { onMount } from "svelte";
   import { SvelteGrab } from "svelte-grab";
   import { onNavigate } from "$app/navigation";
@@ -26,6 +27,11 @@
   import { homeTransitionDirection } from "../lib/home-transition";
   import { logRssUrl, logTitle } from "../lib/log/constants";
   import { shouldStartArticleTransition } from "../lib/log/view-transition";
+  import { worksTransitionSlug } from "../lib/works/view-transition";
+  import {
+    clearWorksTransitionSlug,
+    setWorksTransitionSlug,
+  } from "../lib/works/works-transition.svelte";
 
   let { children } = $props();
   let theme = $state<HomeTheme | null>(null);
@@ -66,8 +72,14 @@
     const to = navigation.to.url.pathname;
     const direction = homeTransitionDirection(from, to);
     const favoriteSlug = favoriteTransitionSlug(from, to);
+    const worksSlug = worksTransitionSlug(from, to);
     if (
-      !(direction || shouldStartArticleTransition(from, to) || favoriteSlug) ||
+      !(
+        direction ||
+        shouldStartArticleTransition(from, to) ||
+        favoriteSlug ||
+        worksSlug
+      ) ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       typeof document.startViewTransition !== "function"
     ) {
@@ -81,6 +93,10 @@
       const favoriteToken = favoriteSlug
         ? setOrbTransitionSlug(favoriteSlug)
         : null;
+      if (worksSlug) {
+        document.documentElement.dataset.worksTransition = "";
+      }
+      const worksToken = worksSlug ? setWorksTransitionSlug(worksSlug) : null;
       const transition = document.startViewTransition(async () => {
         resolve();
         await navigation.complete;
@@ -94,6 +110,9 @@
         }
         if (favoriteToken !== null) {
           clearOrbTransitionSlug(favoriteToken);
+        }
+        if (worksToken !== null && clearWorksTransitionSlug(worksToken)) {
+          delete document.documentElement.dataset.worksTransition;
         }
       });
     });

@@ -3,6 +3,7 @@
   import x from "@tabler/icons/outline/brand-x.svg?url";
   import heart from "@tabler/icons/outline/heart.svg?url";
   import house from "@tabler/icons/outline/home.svg?url";
+  import layoutGrid from "@tabler/icons/outline/layout-grid.svg?url";
   import moonIcon from "@tabler/icons/outline/moon.svg?url";
   import notebook from "@tabler/icons/outline/notebook.svg?url";
   import sunIcon from "@tabler/icons/outline/sun.svg?url";
@@ -41,6 +42,10 @@
   const isHome = $derived(page.url.pathname === "/");
   const logAriaCurrent = $derived(navAriaCurrent(page.url.pathname, "/log"));
   const isLog = $derived(logAriaCurrent !== undefined);
+  const worksAriaCurrent = $derived(
+    navAriaCurrent(page.url.pathname, "/works"),
+  );
+  const isWorks = $derived(worksAriaCurrent !== undefined);
   const favoritesAriaCurrent = $derived(
     navAriaCurrent(page.url.pathname, "/favorites"),
   );
@@ -127,6 +132,19 @@
           style:mask-image={`url("${notebook}")`}
         ></span>
         <span class="nav-label">ログ</span>
+      </a>
+      <a
+        aria-current={worksAriaCurrent}
+        class="nav-item nav-works"
+        class:current={isWorks}
+        href="/works"
+      >
+        <span
+          aria-hidden="true"
+          class="icon"
+          style:mask-image={`url("${layoutGrid}")`}
+        ></span>
+        <span class="nav-label">作ったもの</span>
       </a>
       <a
         aria-current={favoritesAriaCurrent}
@@ -265,6 +283,18 @@
           background: var(--home-nav-border);
         }
       }
+      @media (700px < width <= 880px) {
+        .nav-item {
+          padding-inline: 0;
+        }
+        .nav-label {
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+      }
       @media (height <= 420px) and (width >= 500px) {
         :scope {
           position: relative;
@@ -288,9 +318,9 @@
           inset-block-end: max(1rem, env(safe-area-inset-bottom));
           inset-inline-start: 50%;
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-columns: repeat(4, minmax(0, 1fr));
           gap: 0.125rem;
-          inline-size: min(16.875rem, calc(100vw - 1.5rem));
+          inline-size: min(22.5rem, calc(100vw - 1.5rem));
           padding: 0.375rem;
           background: var(--home-nav-background);
           border: 1px solid var(--home-nav-border);
@@ -328,6 +358,11 @@
       @media (width <= 380px) {
         .nav-item {
           font-size: 0.6875rem;
+        }
+      }
+      @media (width <= 340px) {
+        .nav-item {
+          font-size: 0.625rem;
         }
       }
       @media (forced-colors: active) {

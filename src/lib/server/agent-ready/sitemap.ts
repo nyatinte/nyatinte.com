@@ -1,5 +1,6 @@
 import { favorites } from "../../favorites/favorites";
 import { articles } from "../../log/articles";
+import { works } from "../../works/works";
 import { escapeXml } from "../../xml";
 import { canonicalSiteUrl } from "./constants";
 
@@ -21,13 +22,20 @@ export function buildSitemapXml(): string {
       .map((favorite) => favorite.date)
       .sort()
       .at(-1) ?? siteLastmod;
+  const worksLastmod =
+    works
+      .map((work) => work.date)
+      .sort()
+      .at(-1) ?? siteLastmod;
   const urls = [
     urlEntry("/", siteLastmod),
     urlEntry("/log", siteLastmod),
     urlEntry("/favorites", favoritesLastmod),
+    urlEntry("/works", worksLastmod),
     ...favorites.map((favorite) =>
       urlEntry(`/favorites/${favorite.slug}`, favorite.date),
     ),
+    ...works.map((work) => urlEntry(`/works/${work.slug}`, work.date)),
     ...articles.map((article) =>
       urlEntry(`/log/${article.slug}`, article.updated ?? article.date),
     ),
