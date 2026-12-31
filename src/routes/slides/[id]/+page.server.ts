@@ -2,7 +2,7 @@ import { error } from "@sveltejs/kit";
 import { resolveArticleImage } from "../../../lib/log/og-image";
 import { canonicalSiteUrl } from "../../../lib/server/agent-ready/constants";
 import { resolvePageOgImage } from "../../../lib/server/og-image";
-import { getDeck } from "../../../lib/slides/decks";
+import { getDeck } from "../../../lib/slides/decks.server";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = ({ params }) => {
