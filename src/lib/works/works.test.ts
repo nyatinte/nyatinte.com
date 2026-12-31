@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { adjacentWorks, getWork, works } from "./works";
 import { worksTransitionSlug } from "./view-transition";
 
-test("contains six works in catalog order", () => {
+test("contains six works in display order", () => {
   expect(works.map((work) => work.slug)).toEqual([
     "nyatinte-com",
     "screamshot",
@@ -11,14 +11,13 @@ test("contains six works in catalog order", () => {
     "prw",
     "ccexp",
   ]);
-  expect(works.map((work) => work.catalogNo)).toEqual([
-    "01",
-    "02",
-    "03",
-    "04",
-    "05",
-    "06",
-  ]);
+});
+
+test("uses short summaries for nyatinte.com and Waddly", () => {
+  expect(getWork("nyatinte-com")?.summary).toBe("この個人サイト");
+  expect(getWork("waddly")?.summary).toBe(
+    "キーボード入力に反応する macOS デスクトップペット",
+  );
 });
 
 test("marks ccexp as archived", () => {

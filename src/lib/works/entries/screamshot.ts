@@ -1,6 +1,6 @@
-import type { WorkInput } from "../works";
+import type { Work } from "../works";
 
-export const screamshot: WorkInput = {
+export const screamshot: Work = {
   categories: ["macOS App"],
   date: "2026-12-30",
   description: [

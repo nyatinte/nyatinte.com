@@ -5,9 +5,6 @@
 
   let { data }: PageProps = $props();
   const title = "作ったもの | nyatinte.com";
-  const exhibitCount = $derived(
-    `${String(data.works.length).padStart(2, "0")} EXHIBITS`,
-  );
 </script>
 
 <PageMeta
@@ -19,11 +16,8 @@
 
 <main class="works">
   <header class="head">
-    <div>
-      <h1>作ったもの</h1>
-      <p class="lead">{data.description}</p>
-    </div>
-    <span class="count">{exhibitCount}</span>
+    <h1>作ったもの</h1>
+    <p class="lead">{data.description}</p>
   </header>
   <div class="gallery">
     {#each data.works as work, index (work.slug)}
@@ -41,11 +35,6 @@
     }
 
     .head {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.5rem 2rem;
-      align-items: flex-end;
-      justify-content: space-between;
       margin-block-end: 3.5rem;
     }
 
@@ -62,14 +51,6 @@
       font-size: 0.95rem;
       line-height: 1.7;
       color: var(--works-muted);
-    }
-
-    .count {
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      color: var(--works-muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
     }
 
     .gallery {

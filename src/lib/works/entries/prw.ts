@@ -1,6 +1,6 @@
-import type { WorkInput } from "../works";
+import type { Work } from "../works";
 
-export const prw: WorkInput = {
+export const prw: Work = {
   categories: ["CLI", "OSS"],
   date: "2026-03-04",
   description: [

@@ -1,6 +1,6 @@
-import type { WorkInput } from "../works";
+import type { Work } from "../works";
 
-export const waddly: WorkInput = {
+export const waddly: Work = {
   categories: ["macOS App"],
   date: "2026-09-29",
   description: [
@@ -45,8 +45,7 @@ export const waddly: WorkInput = {
   slug: "waddly",
   stack: ["Swift", "AppKit", "macOS 14+"],
   status: "公開中",
-  summary:
-    "写真から作ったペットがキーボード入力に反応する macOS デスクトップペット",
+  summary: "キーボード入力に反応する macOS デスクトップペット",
   title: "Waddly",
   year: "2026",
 };

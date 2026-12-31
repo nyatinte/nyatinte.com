@@ -1,6 +1,6 @@
-import type { WorkInput } from "../works";
+import type { Work } from "../works";
 
-export const nyatinteCom: WorkInput = {
+export const nyatinteCom: Work = {
   categories: ["Site"],
   date: "2026-12-30",
   description: [
@@ -39,7 +39,7 @@ export const nyatinteCom: WorkInput = {
   slug: "nyatinte-com",
   stack: ["SvelteKit 5", "TypeScript", "Vite+", "Cloudflare Workers", "mdsvex"],
   status: "公開中",
-  summary: "ログ・スライド・ゲーム・好きなものを載せる SvelteKit 個人サイト",
+  summary: "この個人サイト",
   title: "nyatinte.com",
   year: "2025–2026",
 };

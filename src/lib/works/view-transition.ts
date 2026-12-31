@@ -4,7 +4,6 @@ const workPath = /^\/works\/([a-z0-9]+(?:-[a-z0-9]+)*)$/u;
 
 export const workFrameTransitionName = "work-frame";
 export const workTitleTransitionName = "work-title";
-export const workCatalogTransitionName = "work-catalog";
 
 function normalizePath(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(trailingSlash, "") : pathname;

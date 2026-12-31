@@ -1,6 +1,6 @@
-import type { WorkInput } from "../works";
+import type { Work } from "../works";
 
-export const pogo: WorkInput = {
+export const pogo: Work = {
   categories: ["Web Game"],
   date: "2026-11-01",
   description: [

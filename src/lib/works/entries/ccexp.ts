@@ -1,6 +1,6 @@
-import type { WorkInput } from "../works";
+import type { Work } from "../works";
 
-export const ccexp: WorkInput = {
+export const ccexp: Work = {
   categories: ["CLI", "OSS"],
   date: "2025-06-30",
   description: [

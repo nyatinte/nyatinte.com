@@ -67,7 +67,7 @@ export const workSlideSchema = z.object({
   title: z.string().min(1),
 });
 
-export const workInputSchema = z.object({
+export const workSchema = z.object({
   categories: z.array(z.string().min(1)).min(1),
   date: z.string().min(1),
   description: z.array(descriptionParagraphSchema).min(1),
@@ -84,10 +84,6 @@ export const workInputSchema = z.object({
   year: z.string().min(1),
 });
 
-export const workSchema = workInputSchema.extend({
-  catalogNo: z.string().regex(/^\d{2}$/),
-});
-
 export type WorkSlug = z.infer<typeof workSlugSchema>;
 export type WorkStatus = z.infer<typeof workStatusSchema>;
 export type WorkLinkIcon = z.infer<typeof workLinkIconSchema>;
@@ -96,7 +92,6 @@ export type WorkImage = z.infer<typeof workImageSchema>;
 export type DescriptionPart = z.infer<typeof descriptionPartSchema>;
 export type WorkRepo = z.infer<typeof workRepoSchema>;
 export type WorkSlide = z.infer<typeof workSlideSchema>;
-export type WorkInput = z.infer<typeof workInputSchema>;
 export type Work = z.infer<typeof workSchema>;
 
 export type AdjacentWork = Pick<Work, "slug" | "title">;
@@ -106,14 +101,9 @@ export interface AdjacentWorks {
   next: AdjacentWork | undefined;
 }
 
-const entries = z
-  .array(workInputSchema)
+export const works: Array<Work> = z
+  .array(workSchema)
   .parse([nyatinteCom, screamshot, waddly, pogo, prw, ccexp]);
-
-export const works: Array<Work> = entries.map((work, index) => ({
-  ...work,
-  catalogNo: String(index + 1).padStart(2, "0"),
-}));
 
 export function getWork(slug: string): Work | undefined {
   return works.find((work) => work.slug === slug);

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import {
-    workCatalogTransitionName,
     workFrameTransitionName,
     workTitleTransitionName,
   } from "../../works/view-transition";
@@ -69,12 +68,6 @@
   </figure>
   <div class="body">
     <p class="meta">
-      <span
-        class="catalog"
-        style:view-transition-name={workCatalogTransitionName}
-      >
-        No. {work.catalogNo}
-      </span>
       <span class="year">{work.year}</span>
       {#if work.status === "アーカイブ"}
         <span class="archive-label">アーカイブ</span>
@@ -180,13 +173,19 @@
     }
 
     .archive-label {
-      padding: 0.1em 0.45em;
+      padding: 0.15em 0.6em;
       margin-inline-start: auto;
-      font-size: 0.7rem;
-      letter-spacing: 0.06em;
-      color: var(--works-muted);
-      border: 1px solid var(--home-nav-border);
-      border-radius: 2px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--home-accent);
+      background: color-mix(
+        in oklch,
+        var(--home-accent) 14%,
+        var(--home-nav-background)
+      );
+      border: 1px solid color-mix(in oklch, var(--home-accent) 42%, transparent);
+      border-radius: 999px;
     }
 
     .title {

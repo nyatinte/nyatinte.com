@@ -4,7 +4,7 @@ import { resolvePageOgImage } from "../../lib/server/og-image";
 import { works } from "../../lib/works/works";
 import type { PageServerLoad } from "./$types";
 
-const worksDescription = "これまでにつくったアプリ、ツール、実験の展示室。";
+const worksDescription = "これまで作ったアプリやツールを置いています。";
 
 export const load: PageServerLoad = () => ({
   canonicalUrl: canonicalSiteUrl("/works"),
