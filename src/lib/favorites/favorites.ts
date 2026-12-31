@@ -60,9 +60,9 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
   {
     date: "2026-12-02",
     image: {
-      alt: "Pogostuckのプレイ画面",
+      alt: "Pogostuckのキャラクターアイコン",
       height: 1280,
-      src: "/images/favorites/pogostuck.webp",
+      src: "/images/favorites/pogostuck-icon.webp",
       width: 1280,
     },
     lines: ["人間の成長を感じられました。今日も今日とてポゴの時間だ！"],
