@@ -111,9 +111,6 @@
         await navigation.complete;
       });
       activeViewTransition = transition;
-      // W3C CSS View Transitions Level 1: skipTransition() で中断すると ready / finished が reject されるため、
-      // Firefox 等で未処理の Promise 拒否にならないよう受け止める。
-      // 参照: https://drafts.csswg.org/css-view-transitions-1/#skip-the-view-transition
       transition.ready.catch(() => undefined);
       transition.finished
         .catch(() => undefined)
