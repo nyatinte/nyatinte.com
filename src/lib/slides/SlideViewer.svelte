@@ -118,9 +118,11 @@
       }
       return;
     }
-    document.startViewTransition(() => {
+    const transition = document.startViewTransition(() => {
       flushSync(apply);
     });
+    transition.ready.catch(() => undefined);
+    transition.finished.catch(() => undefined);
   }
 
   function updateFlow(slide: HTMLElement, activeStep: number | null) {

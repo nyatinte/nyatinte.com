@@ -111,17 +111,20 @@
         await navigation.complete;
       });
       activeViewTransition = transition;
-      transition.finished.finally(() => {
-        if (activeViewTransition === transition) {
-          activeViewTransition = null;
-        }
-        if (favoriteToken !== null) {
-          clearOrbTransitionSlug(favoriteToken);
-        }
-        if (worksToken !== null && clearWorksTransitionSlug(worksToken)) {
-          delete document.documentElement.dataset.worksTransition;
-        }
-      });
+      transition.ready.catch(() => undefined);
+      transition.finished
+        .catch(() => undefined)
+        .finally(() => {
+          if (activeViewTransition === transition) {
+            activeViewTransition = null;
+          }
+          if (favoriteToken !== null) {
+            clearOrbTransitionSlug(favoriteToken);
+          }
+          if (worksToken !== null && clearWorksTransitionSlug(worksToken)) {
+            delete document.documentElement.dataset.worksTransition;
+          }
+        });
     });
   });
 </script>
