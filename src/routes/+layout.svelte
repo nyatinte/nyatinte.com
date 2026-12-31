@@ -80,7 +80,10 @@
     ) {
       return;
     }
-    // /pogo needs the route-scoped 'wasm-unsafe-eval' CSP header from a full document load.
+    // CSP3 の HTTP ヘッダはドキュメント単位で固定され、SvelteKit の SPA 遷移では再取得されないため、
+    // /pogo 限定の 'wasm-unsafe-eval' を受け取るようフルリロードに切り替える。
+    // 参照: https://w3c.github.io/webappsec-csp/#grammardef-wasm-unsafe-eval
+    // 参照: https://svelte.dev/docs/kit/link-options#data-sveltekit-reload
     navigation.cancel();
     location.assign(navigation.to.url.href);
   });
