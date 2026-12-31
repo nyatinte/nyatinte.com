@@ -118,9 +118,12 @@
       }
       return;
     }
-    document.startViewTransition(() => {
+    const transition = document.startViewTransition(() => {
       flushSync(apply);
     });
+    // Firefox rejects ready/finished when a new ViewTransition skips the active one.
+    transition.ready.catch(() => undefined);
+    transition.finished.catch(() => undefined);
   }
 
   function updateFlow(slide: HTMLElement, activeStep: number | null) {
