@@ -240,7 +240,6 @@
     block-size: auto;
     pointer-events: none;
     user-select: none;
-    filter: drop-shadow(0 0.35rem 0.5rem rgb(0 0 0 / 35%));
     transform: rotate(8deg);
   }
 
