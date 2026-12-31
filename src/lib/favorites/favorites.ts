@@ -45,6 +45,7 @@ const favoriteSchema = z.object({
   record: favoriteRecordSchema.optional(),
   sections: z.array(favoriteSectionSchema).optional(),
   slug: z.string().min(1),
+  sticker: favoriteImageSchema.optional(),
   title: z.string().min(1),
 });
 
@@ -91,6 +92,12 @@ export const favorites: Array<Favorite> = favoritesSchema.parse([
       },
     },
     slug: "pogostuck",
+    sticker: {
+      alt: "Pogostuckのキャラクターアイコン",
+      height: 1280,
+      src: "/images/favorites/pogostuck-icon.webp",
+      width: 1280,
+    },
     title: "Pogostuck: Rage With Your Friends",
   },
   {

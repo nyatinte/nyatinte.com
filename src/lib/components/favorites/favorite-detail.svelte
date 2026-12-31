@@ -106,16 +106,27 @@
   <p class="back">
     <a href="/favorites">好きなものへ</a>
   </p>
-  <div
-    class="orb"
-    style:view-transition-name={favoriteOrbTransitionName(favorite.slug)}
-  >
-    <img
-      alt={favorite.image.alt}
-      height={favorite.image.height}
-      src={favorite.image.src}
-      width={favorite.image.width}
-    />
+  <div class="orb-stage">
+    <div
+      class="orb"
+      style:view-transition-name={favoriteOrbTransitionName(favorite.slug)}
+    >
+      <img
+        alt={favorite.image.alt}
+        height={favorite.image.height}
+        src={favorite.image.src}
+        width={favorite.image.width}
+      />
+    </div>
+    {#if favorite.sticker}
+      <img
+        alt={favorite.sticker.alt}
+        class="sticker"
+        height={favorite.sticker.height}
+        src={favorite.sticker.src}
+        width={favorite.sticker.width}
+      />
+    {/if}
   </div>
   <h1>{favorite.title}</h1>
   {#if favorite.lines?.length}
@@ -190,13 +201,18 @@
     color: inherit;
   }
 
+  .orb-stage {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 16rem;
+    margin-inline: auto;
+  }
+
   .orb {
     display: grid;
     place-items: center;
     inline-size: 100%;
-    max-inline-size: 16rem;
     aspect-ratio: 1;
-    margin-inline: auto;
     overflow: hidden;
     background:
       radial-gradient(
@@ -214,6 +230,18 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+  }
+
+  .sticker {
+    position: absolute;
+    inset-block-end: -0.75rem;
+    inset-inline-end: -1.5rem;
+    inline-size: clamp(4.5rem, 30%, 7rem);
+    block-size: auto;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 0.35rem 0.5rem rgb(0 0 0 / 35%));
+    transform: rotate(8deg);
   }
 
   h1 {
