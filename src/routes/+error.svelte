@@ -59,7 +59,6 @@
     text-decoration: none;
     border: 1px solid var(--home-nav-border, oklch(37% 0.05 232deg / 14%));
     border-radius: 999px;
-    transition: none;
   }
 
   .back-link:hover {

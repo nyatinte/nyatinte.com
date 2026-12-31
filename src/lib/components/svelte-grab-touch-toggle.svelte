@@ -78,7 +78,6 @@
       border: 1px solid var(--home-nav-border);
       border-radius: 9999px;
       transform: translateY(-50%);
-      transition: none;
     }
 
     .svelte-grab-touch-toggle[aria-pressed="true"] {

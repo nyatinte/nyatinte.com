@@ -20,7 +20,7 @@
 - TypeScript は関数と値で構成し、class 宣言は使わない。
 - Valibot の各項目に `description` と `examples` を付ける。
 - 300 行を超えるファイルは役割に沿って分割を検討する。
-- 全ページに共通する処理・スタイル（テーマのトークンと切り替えの transition、Reduce Motion の扱い、ヘッダー・ナビ、`theme-color` などの head、View Transition の設定）は、ルートレイアウトか共有の場所（`src/lib/styles/`、`src/lib/components/` など）に置き、ページやレイアウトごとにコピーしない。テーマ切り替えのフェードは `src/lib/styles/theme-transition.css` が `.site` 配下の背景色・枠線色と、`.site` 直下の要素（ページの面とヘッダー）の文字色に自動で付ける。ページやコンポーネントでテーマ色の transition を書かない。グローバル CSS が届かないところだけ例外として個別に書く。`.site` の外にある `html`/`body` の背景（ログレイアウト）と、継承されるため全要素には付けられない `fill`/`stroke`、シーン固有の回転や透明度（氷山シーン）がそれにあたる。例外でも長さとイージングは `--home-theme-duration` と `--home-theme-easing` を使う。逆に、グローバルのフェードを付けたくない要素（テーマ切り替えボタンのないエラーページの戻るリンクなど）は、その要素に `transition: none` を明示する。`color` の transition は入れ子にしない（Chrome で子孫側の変化が遅れる）。
+- 全ページに共通する処理・スタイル（テーマのトークンと切り替えの transition、Reduce Motion の扱い、ヘッダー・ナビ、`theme-color` などの head、View Transition の設定）は、ルートレイアウトか共有の場所（`src/lib/styles/`、`src/lib/components/` など）に置き、ページやレイアウトごとにコピーしない。テーマ切り替えのフェードは `src/lib/styles/theme-transition.css` が、切り替え中（`:root` に `data-theme-transition` が付いている間）だけ、`html`/`body` の背景色と、`.site` 配下の背景色・枠線色、`.site` 直下の要素（ページの面とヘッダー）の文字色に自動で付ける。ページやコンポーネントでテーマ色の transition を書かない。グローバル CSS が届かないところだけ例外として個別に書く。継承されるため全要素には付けられない `fill`/`stroke` と、シーン固有の回転や透明度（氷山シーン）がそれにあたる。例外でも長さとイージングは `--home-theme-duration` と `--home-theme-easing` を使う。`color` の transition は入れ子にしない（Chrome で子孫側の変化が遅れる）。
 
 ## 記事の部品
 

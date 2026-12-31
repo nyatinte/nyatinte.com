@@ -18,10 +18,12 @@
   import { favoriteTransitionSlug } from "../lib/favorites/view-transition";
   import {
     type HomeTheme,
+    clearThemeTransition,
     homeThemeMessage,
     nextHomeTheme,
     persistHomeTheme,
     readAppliedHomeTheme,
+    startThemeTransition,
   } from "../lib/home-theme";
   import { HOME_THEME_COLOR } from "../lib/home-theme-color";
   import { logRssUrl, logTitle } from "../lib/log/constants";
@@ -53,14 +55,19 @@
     };
     updateSystemTheme();
     colorScheme.addEventListener("change", updateSystemTheme);
-    return () => colorScheme.removeEventListener("change", updateSystemTheme);
+    return () => {
+      colorScheme.removeEventListener("change", updateSystemTheme);
+      clearThemeTransition();
+    };
   });
 
   function toggleTheme() {
-    theme = nextHomeTheme(theme);
-    orbitTurn = (orbitTurn ?? (theme === "light" ? 180 : 0)) + 180;
-    themeMessage = homeThemeMessage(theme);
-    persistHomeTheme(theme);
+    const next = nextHomeTheme(theme);
+    startThemeTransition();
+    theme = next;
+    orbitTurn = (orbitTurn ?? (next === "light" ? 180 : 0)) + 180;
+    themeMessage = homeThemeMessage(next);
+    persistHomeTheme(next);
   }
 
   let activeViewTransition: ViewTransition | null = null;
@@ -69,6 +76,7 @@
     if (!navigation.to) {
       return;
     }
+    clearThemeTransition();
     const from = navigation.from?.url.pathname ?? "";
     const to = navigation.to.url.pathname;
     const favoriteSlug = favoriteTransitionSlug(from, to);
