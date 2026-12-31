@@ -1,5 +1,27 @@
 export type HomeTheme = "light" | "dark";
 
+const THEME_TRANSITION_TIMEOUT = 1600;
+
+let themeTransitionTimer: number | undefined;
+
+export function clearThemeTransition() {
+  clearTimeout(themeTransitionTimer);
+  themeTransitionTimer = undefined;
+  delete document.documentElement.dataset.themeTransition;
+}
+
+export function startThemeTransition() {
+  clearThemeTransition();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+  document.documentElement.dataset.themeTransition = "";
+  themeTransitionTimer = window.setTimeout(
+    clearThemeTransition,
+    THEME_TRANSITION_TIMEOUT,
+  );
+}
+
 export function readAppliedHomeTheme(): HomeTheme | null {
   const saved = document.documentElement.dataset.homeTheme;
   if (saved === "light" || saved === "dark") {

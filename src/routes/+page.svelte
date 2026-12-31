@@ -107,12 +107,6 @@
     :global(.home[data-transition="out"] .stage) {
       background: transparent;
     }
-    :global(.home[data-transition]) {
-      transition: none;
-    }
-    :global(.home[data-transition] .stage) {
-      transition: none;
-    }
     :global(.home[data-transition] h1),
     :global(.home[data-transition] .cloud-left) {
       --travel-x: -100vw;
