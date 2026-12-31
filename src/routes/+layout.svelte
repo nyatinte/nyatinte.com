@@ -24,12 +24,6 @@
     readAppliedHomeTheme,
   } from "../lib/home-theme";
   import { HOME_THEME_COLOR } from "../lib/home-theme-color";
-  import {
-    beginHomeTransition,
-    homeTransitionDirection,
-    isLatestHomeTransition,
-    waitForHomeEnterAnimations,
-  } from "../lib/home-transition";
   import { logRssUrl, logTitle } from "../lib/log/constants";
   import { shouldStartArticleTransition } from "../lib/log/view-transition";
   import { worksTransitionSlug } from "../lib/works/view-transition";
@@ -77,49 +71,26 @@
     }
     const from = navigation.from?.url.pathname ?? "";
     const to = navigation.to.url.pathname;
-    const direction = homeTransitionDirection(from, to);
     const favoriteSlug = favoriteTransitionSlug(from, to);
     const worksSlug = worksTransitionSlug(from, to);
-    const hasTransition =
-      direction !== null ||
+    const usesViewTransition =
       shouldStartArticleTransition(from, to) ||
       favoriteSlug !== null ||
       worksSlug !== null;
+
+    if (!usesViewTransition) {
+      activeViewTransition?.skipTransition();
+      return;
+    }
+
     if (
-      !hasTransition ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      typeof document.startViewTransition !== "function"
     ) {
       return;
     }
 
-    if (direction === "in") {
-      activeViewTransition?.skipTransition();
-      const homeToken = beginHomeTransition();
-      document.documentElement.dataset.homeTransition = "in";
-      void navigation.complete
-        .then(async () => {
-          await waitForHomeEnterAnimations(document.documentElement);
-        })
-        .catch(() => {})
-        .finally(() => {
-          if (isLatestHomeTransition(homeToken)) {
-            delete document.documentElement.dataset.homeTransition;
-          }
-        });
-      return;
-    }
-
-    if (typeof document.startViewTransition !== "function") {
-      return;
-    }
-
     return new Promise<void>((resolve) => {
-      const homeToken = direction ? beginHomeTransition() : null;
-      if (direction) {
-        document.documentElement.dataset.homeTransition = direction;
-      } else {
-        delete document.documentElement.dataset.homeTransition;
-      }
       const favoriteToken = favoriteSlug
         ? setOrbTransitionSlug(favoriteSlug)
         : null;
@@ -135,9 +106,6 @@
       transition.finished.finally(() => {
         if (activeViewTransition === transition) {
           activeViewTransition = null;
-        }
-        if (homeToken !== null && isLatestHomeTransition(homeToken)) {
-          delete document.documentElement.dataset.homeTransition;
         }
         if (favoriteToken !== null) {
           clearOrbTransitionSlug(favoriteToken);
@@ -273,19 +241,6 @@
     background-color: var(--home-background);
   }
 
-  :global(:root[data-home-transition="out"]) {
-    view-transition-name: none;
-  }
-
-  :global(:root[data-home-transition="out"] .header) {
-    view-transition-name: none;
-  }
-
-  :global(:root[data-home-transition="out"]::view-transition) {
-    background-color: transparent;
-    pointer-events: none;
-  }
-
   :global(:root::view-transition-group(*)) {
     animation-duration: 240ms;
   }
@@ -297,101 +252,8 @@
     }
   }
 
-  :global(:root[data-home-transition="out"]::view-transition-group(*)) {
-    animation-duration: 670ms;
-  }
-
   :global(:root::view-transition-group(site-header)) {
     z-index: 10;
-  }
-
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-back)),
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-middle)),
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-front)) {
-    animation: scene-out 600ms both cubic-bezier(0.4, 0, 1, 1);
-  }
-  :global(
-    :root[data-home-transition="out"]::view-transition-old(scene-middle)
-  ) {
-    animation-delay: 35ms;
-  }
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-front)) {
-    animation-delay: 70ms;
-  }
-  :global(:root[data-home-transition="out"]::view-transition-old(home-title)),
-  :global(:root[data-home-transition="out"]::view-transition-old(cloud-left)) {
-    --travel-x: -100vw;
-  }
-  :global(:root[data-home-transition="out"]::view-transition-old(cloud-right)) {
-    --travel-x: 100vw;
-  }
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-aurora)),
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-sky)) {
-    --travel-y: -100vh;
-  }
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-sky)) {
-    clip-path: inset(0 0 45% 0);
-  }
-  :global(:root[data-home-transition="out"]::view-transition-old(home-title)),
-  :global(:root[data-home-transition="out"]::view-transition-old(cloud-left)),
-  :global(:root[data-home-transition="out"]::view-transition-old(cloud-right)),
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-aurora)),
-  :global(:root[data-home-transition="out"]::view-transition-old(scene-sky)) {
-    animation: detail-out 600ms both cubic-bezier(0.4, 0, 1, 1);
-  }
-
-  :global(:root[data-home-transition="in"] .scene-back),
-  :global(:root[data-home-transition="in"] .scene-middle),
-  :global(:root[data-home-transition="in"] .scene-front) {
-    animation: scene-in 600ms both cubic-bezier(0, 0, 0.2, 1);
-  }
-  :global(:root[data-home-transition="in"] .scene-middle) {
-    animation-delay: 35ms;
-  }
-  :global(:root[data-home-transition="in"] .scene-front) {
-    animation-delay: 70ms;
-  }
-  :global(:root[data-home-transition="in"] .home h1),
-  :global(:root[data-home-transition="in"] .cloud-left) {
-    --travel-x: -100vw;
-  }
-  :global(:root[data-home-transition="in"] .cloud-right) {
-    --travel-x: 100vw;
-  }
-  :global(:root[data-home-transition="in"] .aurora),
-  :global(:root[data-home-transition="in"] .sky) {
-    --travel-y: -100vh;
-  }
-  :global(:root[data-home-transition="in"] .sky) {
-    clip-path: inset(0 0 45% 0);
-  }
-  :global(:root[data-home-transition="in"] .home h1),
-  :global(:root[data-home-transition="in"] .cloud-left),
-  :global(:root[data-home-transition="in"] .cloud-right),
-  :global(:root[data-home-transition="in"] .aurora),
-  :global(:root[data-home-transition="in"] .sky) {
-    animation: detail-in 600ms both cubic-bezier(0, 0, 0.2, 1);
-  }
-
-  @keyframes detail-out {
-    to {
-      transform: translate(var(--travel-x, 0), var(--travel-y, 0));
-    }
-  }
-  @keyframes detail-in {
-    from {
-      transform: translate(var(--travel-x, 0), var(--travel-y, 0));
-    }
-  }
-  @keyframes scene-out {
-    to {
-      transform: translateY(100vh);
-    }
-  }
-  @keyframes scene-in {
-    from {
-      transform: translateY(100vh);
-    }
   }
 
   @layer base {
