@@ -12,10 +12,14 @@ export const load: PageServerLoad = ({ params }) => {
   }
   return {
     canonicalUrl: canonicalSiteUrl(`/slides/${deck.id}`),
+    date: deck.date,
+    description: deck.description,
+    id: deck.id,
     image: resolveArticleImage({
       image: deck.image,
       sharedUrl: resolvePageOgImage(),
       title: deck.title,
     }),
+    title: deck.title,
   };
 };

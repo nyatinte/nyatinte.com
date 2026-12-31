@@ -1,7 +1,7 @@
-import type { Component } from "svelte";
 import { parse } from "yaml";
 import z from "zod/v4";
 import { splitFrontmatter } from "../log/frontmatter";
+import { deckIdFromPath, getDeckComponent } from "./deck-components";
 
 export interface DeckMeta {
   date: string;
@@ -13,7 +13,6 @@ export interface DeckMeta {
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const lineBreakPattern = /[\r\n]/u;
-const deckPathPattern = /(?:^|\/)([^/]+)\/index\.md$/u;
 
 function isRealDate(value: string) {
   const [year, month, day] = value.split("-").map(Number);
@@ -56,21 +55,6 @@ const rawSources = import.meta.glob<string>("../../content/slides/*/index.md", {
   query: "?raw",
 });
 
-const deckModules = import.meta.glob<{ default: Component }>(
-  "../../content/slides/*/index.md",
-  { eager: true },
-);
-
-function deckId(path: string) {
-  const id = path.match(deckPathPattern)?.[1];
-  if (!id) {
-    throw new Error(
-      `${path}: deck must be at src/content/slides/<id>/index.md`,
-    );
-  }
-  return id;
-}
-
 function parseDeckSource(path: string, source: string): DeckMeta {
   const split = splitFrontmatter(source);
   if (!split) {
@@ -95,7 +79,7 @@ function parseDeckSource(path: string, source: string): DeckMeta {
       .join("; ");
     throw new Error(`${path}: invalid frontmatter (${details})`);
   }
-  return { id: deckId(path), ...parsed.data };
+  return { id: deckIdFromPath(path), ...parsed.data };
 }
 
 const decks = Object.entries(rawSources)
@@ -104,13 +88,6 @@ const decks = Object.entries(rawSources)
     const byDate = right.date.localeCompare(left.date);
     return byDate === 0 ? left.id.localeCompare(right.id) : byDate;
   });
-
-const deckComponents = new Map(
-  Object.entries(deckModules).map(([path, module]) => [
-    deckId(path),
-    module.default,
-  ]),
-);
 
 export function getAllDecks() {
   return decks;
@@ -121,7 +98,7 @@ export function getDeck(id: string) {
   if (!meta) {
     return undefined;
   }
-  const component = deckComponents.get(id);
+  const component = getDeckComponent(id);
   if (!component) {
     throw new Error(`Slide deck component not found: ${id}`);
   }
