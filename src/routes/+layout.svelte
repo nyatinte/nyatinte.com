@@ -193,7 +193,7 @@
 <style>
   @font-face {
     font-family: "M PLUS 1p";
-    src: url("../lib/assets/fonts/mplus1p-regular.woff2") format("woff2");
+    src: url("../lib/assets/fonts/mplus1p-regular-subset.woff2") format("woff2");
     font-style: normal;
     font-weight: 400 500;
     font-display: swap;
@@ -201,7 +201,7 @@
   }
   @font-face {
     font-family: "M PLUS 1p";
-    src: url("../lib/assets/fonts/mplus1p-bold.woff2") format("woff2");
+    src: url("../lib/assets/fonts/mplus1p-bold-subset.woff2") format("woff2");
     font-style: normal;
     font-weight: 600 900;
     font-display: swap;
