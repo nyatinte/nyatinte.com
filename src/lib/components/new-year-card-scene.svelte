@@ -162,7 +162,7 @@
     );
   }
   .sky {
-    fill: var(--home-sky);
+    fill: var(--card-sky);
   }
   .aurora {
     fill: var(--home-aurora-mint);
@@ -178,19 +178,19 @@
     fill: oklch(99% 0.005 220deg);
   }
   .sea {
-    fill: var(--home-sea);
+    fill: var(--card-sea);
   }
   .distant-ice {
-    fill: var(--home-distant-ice);
+    fill: var(--card-distant-ice);
   }
   .glacier {
-    fill: var(--home-glacier);
+    fill: var(--card-glacier);
   }
   .ice-depth {
-    fill: var(--home-glacier-depth);
+    fill: var(--card-ice-depth);
   }
   .ice-facet {
-    fill: var(--home-glacier-highlight);
+    fill: var(--card-ice-facet);
   }
   .ground-shadow {
     fill: oklch(45% 0.05 233deg / 22%);
@@ -233,7 +233,7 @@
   }
   text {
     font-family: "New Year Card", serif;
-    fill: var(--home-foreground);
+    fill: var(--card-ink);
     text-anchor: middle;
   }
   .greeting {
