@@ -141,8 +141,7 @@
     transform-style: preserve-3d;
   }
   .pose {
-    transform: rotateX(calc(2deg + var(--tilt-x)))
-      rotateY(calc(-5deg + var(--tilt-y)));
+    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   }
   .card {
     position: relative;
