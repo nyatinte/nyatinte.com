@@ -6,10 +6,12 @@
   let {
     icon,
     label,
+    oncopied,
     ...source
   }: {
     icon: string;
     label: string;
+    oncopied?: () => void;
   } & (
     | { image: string }
     | { text: string | (() => Promise<string | undefined>) }
@@ -65,6 +67,9 @@
     result = null;
     await tick();
     result = { key: requestedKey, message: next };
+    if (next === copyFeedback.success) {
+      oncopied?.();
+    }
   }
 </script>
 

@@ -1,11 +1,18 @@
 import { mount, unmount } from "svelte";
-import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 import ImageCopyMenu from "./image-copy-menu.svelte";
 
 const props = {
   name: "happy-new-year-2027",
-  png: "/new-year-card.png",
+  png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
   webp: "/new-year-card.webp",
   jpeg: "/new-year-card.jpg",
 };
@@ -29,6 +36,7 @@ describe("画像コピーメニュー", () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     await unmount(component);
   });
 
@@ -60,6 +68,51 @@ describe("画像コピーメニュー", () => {
       links.map((link) => link.getAttribute("href")),
       "各形式の画像を指す",
     ).toEqual(["/new-year-card.webp", "/new-year-card.jpg"]);
+  });
+
+  test("保存を選ぶと閉じる", async () => {
+    await userEvent.click(trigger());
+    await expect.poll(() => menu().matches(":popover-open")).toBe(true);
+    const link = find<HTMLAnchorElement>("[popover] a");
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+    });
+
+    await userEvent.click(link);
+
+    await expect.poll(() => menu().matches(":popover-open")).toBe(false);
+  });
+
+  test("PNG をコピーできたら知らせてから閉じる", async () => {
+    vi.spyOn(navigator.clipboard, "write").mockResolvedValue();
+    await userEvent.click(trigger());
+
+    await userEvent.click(find("[popover] button"));
+
+    await expect
+      .poll(() => find("[popover] .is-current").textContent)
+      .toBe("コピーしました");
+    expect(menu().matches(":popover-open"), "知らせる間は開いている").toBe(
+      true,
+    );
+    await expect.poll(() => menu().matches(":popover-open")).toBe(false);
+  });
+
+  test("コピーに失敗したら開いたままにする", async () => {
+    vi.spyOn(navigator.clipboard, "write").mockRejectedValue(
+      new Error("permission denied"),
+    );
+    await userEvent.click(trigger());
+
+    await userEvent.click(find("[popover] button"));
+
+    await expect
+      .poll(() => find("[popover] .is-current").textContent)
+      .toBe("コピーできませんでした");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1000);
+    });
+    expect(menu().matches(":popover-open"), "失敗を読める").toBe(true);
   });
 
   test("Esc で閉じる", async () => {

@@ -11,30 +11,35 @@
     jpeg,
   }: { name: string; png: string; webp: string; jpeg: string } = $props();
 
+  const FEEDBACK_DURATION = 800;
   const menuId = $props.id();
+  let menu = $state<HTMLElement>();
+
+  function close() {
+    menu?.hidePopover();
+  }
+
+  function closeAfterFeedback() {
+    setTimeout(close, FEEDBACK_DURATION);
+  }
 </script>
 
-<button
-  class="share-action"
-  popovertarget={menuId}
-  style:anchor-name={`--${menuId}`}
-  type="button"
->
+<button class="share-action" popovertarget={menuId} type="button">
   <span
     aria-hidden="true"
     class="share-action-icon"
     style:mask-image={`url("${photoIcon}")`}
   ></span>
-  <span>画像としてコピー</span>
+  <span>画像をコピー・保存</span>
 </button>
-<div
-  class="menu"
-  id={menuId}
-  popover="auto"
-  style:position-anchor={`--${menuId}`}
->
-  <CopyButton icon={clipboardIcon} image={png} label="PNG をコピー" />
-  <a class="share-action" download={`${name}.webp`} href={webp}>
+<div bind:this={menu} class="menu" id={menuId} popover="auto">
+  <CopyButton
+    icon={clipboardIcon}
+    image={png}
+    label="PNG をコピー"
+    oncopied={closeAfterFeedback}
+  />
+  <a class="share-action" download={`${name}.webp`} href={webp} onclick={close}>
     <span
       aria-hidden="true"
       class="share-action-icon"
@@ -42,7 +47,7 @@
     ></span>
     <span>WebP を保存</span>
   </a>
-  <a class="share-action" download={`${name}.jpg`} href={jpeg}>
+  <a class="share-action" download={`${name}.jpg`} href={jpeg} onclick={close}>
     <span
       aria-hidden="true"
       class="share-action-icon"
@@ -54,14 +59,12 @@
 
 <style>
   .menu {
-    position: fixed;
     inset: auto;
-    top: anchor(bottom);
-    justify-self: anchor-center;
+    position-area: block-end;
+    position-try-fallbacks: flip-block;
     min-inline-size: anchor-size(width);
     padding: 0.25rem;
-    margin: 0;
-    margin-block-start: 0.4rem;
+    margin: 0.4rem 0;
     color: var(--home-foreground);
     background-color: var(--home-background);
     background-image: linear-gradient(
@@ -70,7 +73,6 @@
     );
     border: 1px solid var(--home-nav-border);
     border-radius: 0.35rem;
-    position-try-fallbacks: flip-block;
   }
 
   .menu:popover-open {
