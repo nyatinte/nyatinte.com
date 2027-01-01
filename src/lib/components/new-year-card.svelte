@@ -6,7 +6,6 @@
 
   const HOVER_ANGLE = 8;
   const DRAG_ANGLE = 20;
-  const TOUCH_SLOP = 4;
   const EDGE_DEPTHS = [-19, -17, -15, -13, -11, -9, -7, -5, -3, -1, 1];
   const FOLLOW = { damping: 0.9, stiffness: 0.4 };
   const SETTLE = { damping: 0.42, stiffness: 0.09 };
@@ -23,26 +22,23 @@
     tilt.target = { x, y };
   }
 
-  function hold(event: StageEvent) {
+  function grab(event: StageEvent) {
+    if (
+      prefersReducedMotion.current ||
+      event.button !== 0 ||
+      !event.isPrimary ||
+      event.target === event.currentTarget
+    ) {
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
     grip = {
       clientX: event.clientX,
       clientY: event.clientY,
       x: tilt.current.x,
       y: tilt.current.y,
     };
-  }
-
-  function grab(event: StageEvent) {
-    if (
-      prefersReducedMotion.current ||
-      event.button !== 0 ||
-      !event.isPrimary
-    ) {
-      return;
-    }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    hold(event);
-    dragging = event.pointerType === "mouse";
+    dragging = true;
   }
 
   function follow(event: StageEvent) {
@@ -64,14 +60,6 @@
     }
     const moveX = event.clientX - grip.clientX;
     const moveY = event.clientY - grip.clientY;
-    if (!dragging) {
-      if (Math.abs(moveX) < TOUCH_SLOP || Math.abs(moveX) < Math.abs(moveY)) {
-        return;
-      }
-      dragging = true;
-      hold(event);
-      return;
-    }
     const reach = box.width / 2;
     steer(
       grip.x - Math.tanh(moveY / reach) * DRAG_ANGLE,
@@ -128,13 +116,8 @@
     display: grid;
     place-items: center;
     padding-block: 1.5rem 4rem;
-    cursor: grab;
     user-select: none;
-    touch-action: pan-y pinch-zoom;
     perspective: calc(1000 * var(--u));
-  }
-  .stage.dragging {
-    cursor: grabbing;
   }
   .pose,
   .card {
@@ -147,7 +130,12 @@
     position: relative;
     inline-size: var(--card-width);
     aspect-ratio: 330 / 488;
+    cursor: grab;
     color-scheme: light;
+    touch-action: pinch-zoom;
+  }
+  .dragging .card {
+    cursor: grabbing;
   }
   .edge,
   .shine {
@@ -176,6 +164,7 @@
   }
   .shadow {
     position: absolute;
+    pointer-events: none;
     inset: calc(8 * var(--u));
     border-radius: calc(8 * var(--u));
     box-shadow:
@@ -186,8 +175,9 @@
     transform: translateZ(calc(-45 * var(--u)));
   }
   @media (prefers-reduced-motion: reduce) {
-    .stage {
+    .card {
       cursor: default;
+      touch-action: auto;
     }
   }
 </style>
