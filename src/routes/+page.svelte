@@ -46,10 +46,10 @@
   <link
     as="image"
     fetchpriority="high"
-    href="/images/adult-penguin.png"
+    href="/images/adult-penguin.webp"
     rel="preload"
   />
-  <link as="image" href="/images/chick-penguin.png" rel="preload" />
+  <link as="image" href="/images/chick-penguin.webp" rel="preload" />
   <link
     as="font"
     crossorigin="anonymous"

@@ -2,7 +2,7 @@
   import type { Snippet } from "svelte";
 
   let {
-    image = "/images/chick-penguin.png",
+    image = "/images/chick-penguin.webp",
     children,
   }: {
     image?: string;

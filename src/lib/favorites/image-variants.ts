@@ -8,5 +8,5 @@ export function favoriteImageSrcSet(image: FavoriteImage) {
     return;
   }
   const base = `/images/favorites/${match[1]}`;
-  return `${base}-480.webp 480w, ${base}-800.webp 800w, ${image.src} ${image.width}w`;
+  return `${base}-480.webp 480w, ${base}-640.webp 640w, ${base}-800.webp 800w, ${base}-960.webp 960w, ${base}-1080.webp 1080w, ${image.src} ${image.width}w`;
 }

@@ -60,7 +60,7 @@ test("フェンス内のコードの画像は無視する", () => {
 });
 
 test("寸法を持つ装飾用のサイトクローム img を許可する", () => {
-  const body = `<img src="/images/chick-penguin.png" alt="" width="90" height="128" />\n`;
+  const body = `<img src="/images/chick-penguin.webp" alt="" width="90" height="128" />\n`;
   expect(articleBodyImageIssues(body)).toEqual([]);
 });
 
