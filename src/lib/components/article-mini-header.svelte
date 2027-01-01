@@ -9,8 +9,12 @@
     if (!heading) {
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries.at(-1);
+      visible =
+        entry !== undefined &&
+        !entry.isIntersecting &&
+        entry.boundingClientRect.top < 0;
     });
     observer.observe(heading);
     return () => {
@@ -20,7 +24,8 @@
   });
 </script>
 
-<div
+<nav
+  aria-label="一覧に戻る"
   class="mini-header"
   data-visible={visible ? "" : undefined}
   inert={!visible || undefined}
@@ -38,10 +43,13 @@
       <span class="title">{title}</span>
     </div>
   </div>
-</div>
+</nav>
 
 <style>
   @layer components {
+    :global(html:has(.mini-header)) {
+      scroll-padding-block-start: 3rem;
+    }
     .mini-header {
       position: fixed;
       inset: 0 0 auto;
@@ -97,7 +105,7 @@
     }
     .back:focus-visible {
       outline: 2px solid currentcolor;
-      outline-offset: 2px;
+      outline-offset: -2px;
     }
     .icon {
       flex: none;

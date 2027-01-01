@@ -63,6 +63,9 @@ describe("記事のミニヘッダー", () => {
       })
       .toBe("visible");
 
+    expect(find(".mini-header a").getAttribute("href")).toBe("/log");
+    expect(find(".mini-header .title").textContent).toBe(title);
+
     window.scrollTo({ behavior: "instant", top: 0 });
 
     await expect

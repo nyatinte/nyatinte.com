@@ -122,16 +122,13 @@
     position: relative;
   }
   .article {
-    width: min(40rem, calc(100vw - 2.5rem));
     padding-block: 0.5rem 4rem;
-    margin-inline: auto;
   }
 
   .article-header,
   .article-body {
     grid-column: 2;
-    width: min(40rem, calc(100vw - 2.5rem));
-    margin-inline: auto;
+    min-inline-size: 0;
   }
 
   .breadcrumb {
@@ -300,7 +297,7 @@
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.03em;
-    scroll-margin-block-start: 6rem;
+    scroll-margin-block-start: 3rem;
   }
 
   .prose :global(h2) {
