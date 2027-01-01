@@ -9,7 +9,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm install` は SvelteKit の同期と Vite+ の Git hook の設定も行い、pre-commit hook は format と lint を検査します。pre-push hook は `pnpm check:ci` を実行します。これは check、build、ビルド済み Worker への HTTP テストを行います。変更がルートの `README.md`・`AGENTS.md`・`CLAUDE.md` と `docs/**`・`.agents/**` だけなら、hook は `pnpm check:ci` をスキップします。GitHub Actions の Verify をこの処理にそろえることは Issue #114 です。修正は `pnpm run fix` で行えます。一時的に pre-push を飛ばす方法は `git push --no-verify` です。hook 自体を無効にする場合は `pnpm exec vp hooks disable` を実行してください。
+`pnpm install` は SvelteKit の同期と Vite+ の Git hook の設定も行い、pre-commit hook は format と lint を検査します。pre-push hook は `pnpm check:ci` を実行します。これは check、ブラウザのテスト、build、ビルド済み Worker への HTTP テストを行います。変更がルートの `README.md`・`AGENTS.md`・`CLAUDE.md` と `docs/**`・`.agents/**` だけなら、hook は `pnpm check:ci` をスキップします。GitHub Actions の Verify をこの処理にそろえることは Issue #114 です。修正は `pnpm run fix` で行えます。一時的に pre-push を飛ばす方法は `git push --no-verify` です。hook 自体を無効にする場合は `pnpm exec vp hooks disable` を実行してください。
 
 ## コマンド
 
@@ -17,7 +17,8 @@ pnpm dev
 | ----------------------- | --------------------------------------------------------------------------------------------------------- |
 | `pnpm check`            | 型生成、format・lint・型チェック                                                                          |
 | `pnpm vitals`           | Svelte の静的コード健全性を確認                                                                           |
-| `pnpm check:ci`         | check、build、HTTP テストを実行（pre-push hook が実行）                                                   |
+| `pnpm check:ci`         | check、ブラウザ、build、HTTP テストを実行（pre-push hook が実行）                                         |
+| `pnpm test:browser`     | 手元の Chrome で、演出中のクリックをルートレイアウトごとテスト（Vitest Browser Mode）                     |
 | `pnpm test:http`        | ビルド済み Worker を起動して HTTP テストを実行（デフォルト `:8788`）                                      |
 | `pnpm run fix`          | vp lint による修正                                                                                        |
 | `pnpm run lint`         | vp lint と Stylelint を実行                                                                               |

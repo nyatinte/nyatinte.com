@@ -270,6 +270,7 @@ export default defineConfig(async ({ command, mode }) => ({
         ],
   test: {
     environment: "node",
+    exclude: ["src/**/*.browser.test.ts"],
     include: ["src/**/*.test.ts"],
   },
 }));
