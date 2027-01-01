@@ -1,16 +1,25 @@
 <script lang="ts">
   import arrowLeft from "@tabler/icons/outline/arrow-left.svg?url";
+  import { afterNavigate } from "$app/navigation";
 
   let { heading, title }: { heading?: HTMLElement; title: string } = $props();
 
   let visible = $state(false);
+  let intersecting = false;
+  let above = false;
+  let suppressed = false;
 
   $effect(() => {
     if (!heading) {
       return;
     }
     const observer = new IntersectionObserver(([entry]) => {
-      visible = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      intersecting = entry.isIntersecting;
+      above = entry.boundingClientRect.top < 0;
+      if (intersecting) {
+        suppressed = false;
+      }
+      visible = !suppressed && !intersecting && above;
     });
     observer.observe(heading);
     return () => {
@@ -18,23 +27,40 @@
       visible = false;
     };
   });
+
+  afterNavigate((navigation) => {
+    if (navigation.type === "enter") {
+      return;
+    }
+    suppressed = true;
+    visible = false;
+  });
+
+  function settle() {
+    suppressed = false;
+    visible = !intersecting && above;
+  }
 </script>
+
+<svelte:window onscrollend={settle} />
 
 <div
   class="mini-header"
   data-visible={visible ? "" : undefined}
   inert={!visible || undefined}
 >
-  <div class="inner">
-    <a class="back" href="/log">
-      <span
-        aria-hidden="true"
-        class="icon"
-        style:mask-image={`url("${arrowLeft}")`}
-      ></span>
-      <span>ログ</span>
-    </a>
-    <span class="title">{title}</span>
+  <div class="article-columns">
+    <div class="inner">
+      <a class="back" href="/log">
+        <span
+          aria-hidden="true"
+          class="icon"
+          style:mask-image={`url("${arrowLeft}")`}
+        ></span>
+        <span>ログ</span>
+      </a>
+      <span class="title">{title}</span>
+    </div>
   </div>
 </div>
 
@@ -44,9 +70,8 @@
       position: fixed;
       inset: 0 0 auto;
       z-index: 3;
-      display: flex;
-      align-items: center;
       block-size: 3rem;
+      view-transition-name: article-mini-header;
       color: var(--home-foreground);
       background: color-mix(in oklch, var(--home-background) 82%, transparent);
       border-block-end: 1px solid var(--home-nav-border);
@@ -71,9 +96,9 @@
       display: flex;
       gap: 0.5rem;
       align-items: center;
-      inline-size: min(40rem, calc(100% - 2.5rem));
+      grid-column: 2;
+      block-size: 3rem;
       min-inline-size: 0;
-      margin-inline: auto;
     }
     .back {
       display: inline-flex;
@@ -84,6 +109,7 @@
       min-inline-size: 2.75rem;
       min-block-size: 2.75rem;
       padding-inline: 0.5rem;
+      margin-inline-start: -0.5rem;
       font-size: 0.82rem;
       color: inherit;
       text-decoration: none;

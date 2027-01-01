@@ -1,5 +1,6 @@
 import { mount, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
+import { fireAfterNavigate } from "../../routes/layout.browser.stub";
 import ArticleMiniHeader from "./article-mini-header.svelte";
 
 const title = "記事のタイトル";
@@ -75,5 +76,28 @@ describe("記事のミニヘッダー", () => {
         message: "隠れたら見えない",
       })
       .toBe("hidden");
+  });
+
+  test("遷移中はタイトルが画面外でも隠し、スクロールが止まったら表示する", async () => {
+    window.scrollTo({ behavior: "instant", top: 2000 });
+    await expect
+      .poll(() => bar().hasAttribute("inert"), {
+        message: "画面外に出たら表示する",
+      })
+      .toBe(false);
+
+    fireAfterNavigate("link");
+    await expect
+      .poll(() => bar().hasAttribute("inert"), {
+        message: "遷移中は隠す",
+      })
+      .toBe(true);
+
+    window.dispatchEvent(new Event("scrollend"));
+    await expect
+      .poll(() => bar().hasAttribute("inert"), {
+        message: "スクロールが止まったら表示する",
+      })
+      .toBe(false);
   });
 });

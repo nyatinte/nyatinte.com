@@ -31,9 +31,11 @@
   {title}
 />
 
-<ArticleMiniHeader heading={headingEl} title={data.article.title} />
+{#key data.article.slug}
+  <ArticleMiniHeader heading={headingEl} title={data.article.title} />
+{/key}
 
-<div class="layout">
+<div class="article-columns layout">
   <main class="article">
     <div class="article-header">
       <nav aria-label="パンくずリスト" class="breadcrumb">
@@ -393,15 +395,6 @@
   }
 
   @media (width >= 1150px) {
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(1rem, 1fr) minmax(0, 40rem) minmax(
-          10rem,
-          14rem
-        ) minmax(1rem, 1fr);
-      column-gap: 2rem;
-    }
-
     .article {
       display: contents;
     }
