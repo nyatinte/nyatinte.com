@@ -92,6 +92,17 @@ test("transformArticleDirectives は x-post を公式の埋め込みコンポー
   expect(result).not.toContain(":::x-post");
 });
 
+test("transformArticleDirectives は中身のない new-year-card を変換する", () => {
+  const result = transformArticleDirectives(
+    ':::new-year-card{label="年賀状"}\n:::\n',
+    "src/content/log/example/index.md",
+  );
+  expect(result).toContain(
+    'import NewYearCard from "../../../lib/components/new-year-card.svelte";',
+  );
+  expect(result).toContain('<NewYearCard label={"年賀状"}></NewYearCard>');
+});
+
 test("transformArticleDirectives は x-post の href がないとき例外を投げる", () => {
   expect(() =>
     transformArticleDirectives(":::x-post\n本文\n:::\n", "post.md"),
