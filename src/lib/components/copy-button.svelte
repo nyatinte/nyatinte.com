@@ -3,12 +3,20 @@
   import { tick } from "svelte";
   import { copyFeedback, copyText } from "../clipboard";
 
-  let { icon, label, text }: { icon: string; label: string; text: string } =
-    $props();
+  let {
+    icon,
+    label,
+    text,
+  }: {
+    icon: string;
+    label: string;
+    text: string | (() => Promise<string | undefined>);
+  } = $props();
 
   const resetDelay = 2000;
-  let result = $state<{ message: string; text: string } | null>(null);
-  const message = $derived(result?.text === text ? result.message : "");
+  let result = $state<{ key: string; message: string } | null>(null);
+  const key = $derived(typeof text === "string" ? text : "");
+  const message = $derived(result?.key === key ? result.message : "");
   const currentIcon = $derived(message === copyFeedback.success ? check : icon);
   const currentLabel = $derived(message || label);
   const labels = $derived([
@@ -18,7 +26,7 @@
   ]);
 
   $effect(() => {
-    if (result && result.text !== text) {
+    if (result && result.key !== key) {
       result = null;
       return;
     }
@@ -34,14 +42,15 @@
   });
 
   async function copy() {
-    const target = text;
+    const requestedKey = key;
+    const target = typeof text === "function" ? text() : text;
     const next = await copyText(target);
-    if (text !== target) {
+    if (key !== requestedKey) {
       return;
     }
     result = null;
     await tick();
-    result = { message: next, text: target };
+    result = { key: requestedKey, message: next };
   }
 </script>
 

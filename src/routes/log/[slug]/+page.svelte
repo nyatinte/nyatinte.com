@@ -55,7 +55,7 @@
             </p>
           {/if}
         </div>
-        <CopyMdxButton source={data.copyMarkdown} />
+        <CopyMdxButton slug={data.article.slug} />
       </div>
     </div>
     <div class="article-body">
