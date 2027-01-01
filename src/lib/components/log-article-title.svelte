@@ -17,12 +17,15 @@
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.03em;
+    word-break: auto-phrase;
+    text-wrap: balance;
   }
 
   h2 a {
     display: inline-flex;
     align-items: center;
     min-block-size: 2.75rem;
+    overflow-wrap: anywhere;
     color: inherit;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;

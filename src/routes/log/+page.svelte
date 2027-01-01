@@ -84,6 +84,8 @@
   .lead {
     margin: 0.8rem 0 1rem;
     font-size: 1.05rem;
+    word-break: auto-phrase;
+    text-wrap: pretty;
   }
 
   .subscribe {
@@ -100,5 +102,7 @@
 
   li p {
     margin: 0;
+    word-break: auto-phrase;
+    text-wrap: pretty;
   }
 </style>
