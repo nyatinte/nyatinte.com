@@ -2,6 +2,10 @@ import { mount, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 import LogSearch from "./log-search.svelte";
+import {
+  createPenguinMotion,
+  formatBodyTransform,
+} from "./log-search-penguin-motion";
 
 function find<T extends Element>(selector: string) {
   const element = document.querySelector<T>(selector);
@@ -11,10 +15,11 @@ function find<T extends Element>(selector: string) {
   return element;
 }
 
-const pauseButton = () =>
-  find<HTMLButtonElement>('button[aria-label="ペンギンの動きをとめる"]');
-const resumeButton = () =>
-  find<HTMLButtonElement>('button[aria-label="ペンギンの動きを再開する"]');
+const pauseLabel = 'button[aria-label="ペンギンの動きをとめる"]';
+const resumeLabel = 'button[aria-label="ペンギンの動きを再開する"]';
+const staticTransform = formatBodyTransform(
+  createPenguinMotion("idle", "natural").sampleStatic(),
+);
 const bodyTransform = () =>
   find<SVGGElement>(".penguin-svg > g").getAttribute("transform");
 
@@ -34,20 +39,23 @@ describe("検索のペンギンの動き", () => {
       .poll(() => document.querySelector(".penguin-svg"), { timeout: 5000 })
       .not.toBeNull();
 
-    const moving = bodyTransform();
-    await expect.poll(bodyTransform, { timeout: 5000 }).not.toBe(moving);
-
-    await userEvent.click(pauseButton());
     await expect
-      .poll(() => resumeButton().getAttribute("aria-label"))
-      .toBe("ペンギンの動きを再開する");
+      .poll(bodyTransform, { timeout: 5000 })
+      .not.toBe(staticTransform);
+
+    await userEvent.click(find(pauseLabel));
+    await expect.poll(() => document.querySelector(resumeLabel)).not.toBeNull();
     const paused = bodyTransform();
+    expect(paused, "止めた瞬間の姿勢を保つ").not.toBe(staticTransform);
+
+    await userEvent.click(find(".log-search-avatar"));
     await new Promise((resolve) => {
       setTimeout(resolve, 500);
     });
-    expect(bodyTransform(), "一時停止中は姿勢が変わらない").toBe(paused);
+    expect(bodyTransform(), "一時停止中は押しても動かない").toBe(paused);
 
-    await userEvent.click(resumeButton());
+    await userEvent.click(find(resumeLabel));
     await expect.poll(bodyTransform, { timeout: 5000 }).not.toBe(paused);
+    expect(document.querySelector(pauseLabel)).not.toBeNull();
   });
 });

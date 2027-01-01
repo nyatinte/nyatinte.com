@@ -394,6 +394,13 @@
     }
   }
 
+  @media (forced-colors: active) {
+    .log-search-motion-icon {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+  }
+
   @keyframes log-search-avatar-squish {
     0% {
       transform: scale(1, 1);
