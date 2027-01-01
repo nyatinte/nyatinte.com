@@ -20,6 +20,7 @@
   let theme = $state<HomeTheme | null>(null);
   let wrapper = $state<HTMLDivElement>();
   let minBlockSize = $state<string>();
+  let visible = $state(false);
   let eventsBound = false;
 
   function readTwitterWidgets() {
@@ -89,25 +90,43 @@
       if (next === theme) {
         return;
       }
-      if (wrapper) {
+      if (wrapper && visible) {
         minBlockSize = `${wrapper.offsetHeight}px`;
       }
       theme = next;
-      void tick().then(() => loadWidgets(wrapper));
+      if (visible) {
+        void tick().then(() => loadWidgets(wrapper));
+      }
     });
     observer.observe(document.documentElement, {
       attributeFilter: ["data-home-theme"],
       attributes: true,
     });
-    void tick().then(() => loadWidgets(wrapper));
-    return () => observer.disconnect();
+    const intersection = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          return;
+        }
+        visible = true;
+        intersection.disconnect();
+        void tick().then(() => loadWidgets(wrapper));
+      },
+      { rootMargin: "400px 0px" },
+    );
+    if (wrapper) {
+      intersection.observe(wrapper);
+    }
+    return () => {
+      observer.disconnect();
+      intersection.disconnect();
+    };
   });
 </script>
 
 <div bind:this={wrapper} class="x-post" style:min-block-size={minBlockSize}>
   {#key theme}
     <div>
-      <blockquote class="twitter-tweet" data-theme={theme ?? undefined}>
+      <blockquote class:twitter-tweet={visible} data-theme={theme ?? undefined}>
         {@render children?.()}
         <a {href}>{href}</a>
       </blockquote>
@@ -119,9 +138,12 @@
   .x-post {
     min-block-size: 453px;
     min-inline-size: 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 453px;
   }
 
-  .x-post :global(.twitter-tweet) {
+  .x-post :global(blockquote) {
+    margin: 0;
     max-inline-size: 100%;
     min-inline-size: 0;
     overflow-wrap: anywhere;
@@ -130,6 +152,7 @@
   @media (width >= 700px) {
     .x-post {
       min-block-size: 625px;
+      contain-intrinsic-size: auto 625px;
     }
   }
 
