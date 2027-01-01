@@ -86,6 +86,7 @@
     font-size: 1.05rem;
     word-break: auto-phrase;
     text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 
   .subscribe {
@@ -104,5 +105,6 @@
     margin: 0;
     word-break: auto-phrase;
     text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 </style>
