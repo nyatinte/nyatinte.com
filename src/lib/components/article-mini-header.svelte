@@ -1,25 +1,16 @@
 <script lang="ts">
   import arrowLeft from "@tabler/icons/outline/arrow-left.svg?url";
-  import { afterNavigate } from "$app/navigation";
 
   let { heading, title }: { heading?: HTMLElement; title: string } = $props();
 
   let visible = $state(false);
-  let intersecting = false;
-  let above = false;
-  let suppressed = false;
 
   $effect(() => {
     if (!heading) {
       return;
     }
     const observer = new IntersectionObserver(([entry]) => {
-      intersecting = entry.isIntersecting;
-      above = entry.boundingClientRect.top < 0;
-      if (intersecting) {
-        suppressed = false;
-      }
-      visible = !suppressed && !intersecting && above;
+      visible = !entry.isIntersecting && entry.boundingClientRect.top < 0;
     });
     observer.observe(heading);
     return () => {
@@ -27,22 +18,7 @@
       visible = false;
     };
   });
-
-  afterNavigate((navigation) => {
-    if (navigation.type === "enter") {
-      return;
-    }
-    suppressed = true;
-    visible = false;
-  });
-
-  function settle() {
-    suppressed = false;
-    visible = !intersecting && above;
-  }
 </script>
-
-<svelte:window onscrollend={settle} />
 
 <div
   class="mini-header"

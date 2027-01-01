@@ -31,9 +31,7 @@
   {title}
 />
 
-{#key data.article.slug}
-  <ArticleMiniHeader heading={headingEl} title={data.article.title} />
-{/key}
+<ArticleMiniHeader heading={headingEl} title={data.article.title} />
 
 <div class="article-columns layout">
   <main class="article">

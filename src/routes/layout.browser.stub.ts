@@ -1,24 +1,11 @@
-import type {
-  AfterNavigate,
-  onNavigate as registerOnNavigate,
-} from "$app/navigation";
+import type { onNavigate as registerOnNavigate } from "$app/navigation";
 
 type NavigateCallback = Parameters<typeof registerOnNavigate>[0];
-type AfterNavigateCallback = (navigation: AfterNavigate) => void;
 
 let navigateCallback: NavigateCallback | undefined;
-let afterNavigateCallback: AfterNavigateCallback | undefined;
 
 export function onNavigate(callback: NavigateCallback) {
   navigateCallback = callback;
-}
-
-export function afterNavigate(callback: AfterNavigateCallback) {
-  afterNavigateCallback = callback;
-}
-
-export function fireAfterNavigate(type: AfterNavigate["type"] = "link") {
-  afterNavigateCallback?.({ type } as AfterNavigate);
 }
 
 export function navigate(from: string, to: string) {
@@ -29,6 +16,7 @@ export function navigate(from: string, to: string) {
   } as Parameters<NavigateCallback>[0]);
 }
 
+export function afterNavigate() {}
 export function beforeNavigate() {}
 export function goto() {}
 
