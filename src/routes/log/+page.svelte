@@ -43,13 +43,14 @@
       <ol role="list">
         {#each data.articles as article, index (article.slug)}
           {@const featured = data.currentPage === 1 && index === 0}
-          <li class:featured class:has-thumb={Boolean(article.image)}>
+          <li class:compact={article.image && !featured}>
             {#if article.image}
               <div class="thumb">
                 <img
                   alt=""
+                  fetchpriority={featured ? "high" : undefined}
                   height="630"
-                  loading={featured ? "eager" : "lazy"}
+                  loading={index === 0 ? "eager" : "lazy"}
                   src={article.image}
                   width="1200"
                 />
@@ -120,7 +121,7 @@
     min-inline-size: 0;
   }
 
-  li.has-thumb:not(.featured) {
+  li.compact {
     grid-template-columns: clamp(5.5rem, 20vw, 10rem) minmax(0, 1fr);
   }
 

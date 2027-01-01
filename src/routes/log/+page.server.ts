@@ -34,7 +34,7 @@ export const load: PageServerLoad = ({ url }) => {
     articles: paginateArticles(articles, currentPage).map((article) => ({
       date: article.date,
       description: article.description,
-      ...(article.image ? { image: article.image } : null),
+      image: article.image,
       slug: article.slug,
       title: article.title,
     })),
