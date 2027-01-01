@@ -12,6 +12,9 @@ slowTransition.replaceSync(
 const isTransitioning = () =>
   document.documentElement.matches(":active-view-transition");
 
+const scrollBehavior = () =>
+  getComputedStyle(document.documentElement).scrollBehavior;
+
 function visible(selector: string) {
   const element = [...document.querySelectorAll(selector)].find(
     (candidate) => candidate.getBoundingClientRect().width > 0,
@@ -81,4 +84,23 @@ describe("ホームの退場中のクリック", () => {
       .poll(() => document.documentElement.dataset.homeTheme)
       .toMatch(/^(?:light|dark)$/u);
   });
+});
+
+test("ページを移動する間だけ、なめらかなスクロールを切る", async () => {
+  const smooth = new CSSStyleSheet();
+  smooth.replaceSync("html { scroll-behavior: smooth; }");
+  document.adoptedStyleSheets = [smooth];
+  const layout = mount(Layout, {
+    props: {
+      children: createRawSnippet(() => ({ render: () => "<main></main>" })),
+    },
+    target: document.body,
+  });
+
+  navigate("/log", "/works");
+  expect(scrollBehavior(), "移動中").toBe("auto");
+  await expect.poll(scrollBehavior, { message: "移動後" }).toBe("smooth");
+
+  await unmount(layout);
+  document.adoptedStyleSheets = [];
 });
