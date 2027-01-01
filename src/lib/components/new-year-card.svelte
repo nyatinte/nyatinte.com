@@ -127,11 +127,17 @@
     transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   }
   .card {
+    --card-sky: oklch(88.02% 0.036 216.59deg);
+    --card-sea: oklch(74.89% 0.0597 220.17deg);
+    --card-distant-ice: oklch(90.95% 0.029 207.44deg);
+    --card-glacier: oklch(95.48% 0.0138 202.46deg);
+    --card-ice-depth: oklch(91.9% 0.0239 209.8deg);
+    --card-ice-facet: oklch(98.45% 0.005 165.01deg);
+    --card-ink: oklch(34.54% 0.0403 233.17deg);
     position: relative;
     inline-size: var(--card-width);
     aspect-ratio: 330 / 488;
     cursor: grab;
-    color-scheme: light;
     touch-action: pinch-zoom;
   }
   .dragging .card {
@@ -168,10 +174,8 @@
     inset: calc(8 * var(--u));
     border-radius: calc(8 * var(--u));
     box-shadow:
-      0 calc(10 * var(--u)) calc(14 * var(--u))
-        light-dark(oklch(30% 0.05 240deg / 30%), oklch(5% 0.02 240deg / 60%)),
-      0 calc(26 * var(--u)) calc(44 * var(--u))
-        light-dark(oklch(30% 0.05 240deg / 32%), oklch(5% 0.02 240deg / 70%));
+      0 calc(10 * var(--u)) calc(14 * var(--u)) oklch(20% 0.05 240deg / 30%),
+      0 calc(26 * var(--u)) calc(44 * var(--u)) oklch(20% 0.05 240deg / 32%);
     transform: translateZ(calc(-45 * var(--u)));
   }
   @media (prefers-reduced-motion: reduce) {
