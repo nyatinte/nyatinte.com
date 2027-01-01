@@ -125,6 +125,10 @@ jobs:
         if: steps.decide.outputs.full == 'true'
         run: pnpm check
 
+      - name: Test in browser
+        if: steps.decide.outputs.full == 'true'
+        run: pnpm test:browser
+
       - name: Build Worker
         if: steps.decide.outputs.full == 'true'
         run: pnpm build
