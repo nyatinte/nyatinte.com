@@ -28,6 +28,7 @@
   import { HOME_THEME_COLOR } from "../lib/home-theme-color";
   import { logRssUrl, logTitle } from "../lib/log/constants";
   import { shouldStartArticleTransition } from "../lib/log/view-transition";
+  import { replayBlockedClick } from "../lib/view-transition-click";
   import { worksTransitionSlug } from "../lib/works/view-transition";
   import {
     clearWorksTransitionSlug,
@@ -71,63 +72,12 @@
   }
 
   let activeViewTransition: ViewTransition | null = null;
-  let replayingBlockedClick = false;
 
-  function anchorAtPoint(x: number, y: number) {
-    let closest: HTMLAnchorElement | null = null;
-    let closestArea = Infinity;
-    for (const anchor of document.querySelectorAll<HTMLAnchorElement>(
-      "a[href]",
-    )) {
-      const rect = anchor.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) {
-        continue;
-      }
-      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
-        continue;
-      }
-      const area = rect.width * rect.height;
-      if (area < closestArea) {
-        closest = anchor;
-        closestArea = area;
-      }
-    }
-    return closest;
-  }
-
-  // View Transition 中はブラウザがクリックのヒットテストを HTML に丸めるため、座標からリンクを拾って遷移する。
   function handleBlockedClick(event: MouseEvent) {
-    if (replayingBlockedClick || !activeViewTransition) {
-      return;
-    }
-    const target = event.target as {
-      closest?: (selector: string) => Element | null;
-    } | null;
-    const link =
-      typeof target?.closest === "function" ? target.closest("a[href]") : null;
-    const anchor = link?.matches("a[href]")
-      ? (link as HTMLAnchorElement)
-      : anchorAtPoint(event.clientX, event.clientY);
-    if (!anchor) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    activeViewTransition.skipTransition();
-    replayingBlockedClick = true;
-    try {
-      anchor.click();
-    } finally {
-      replayingBlockedClick = false;
+    if (activeViewTransition) {
+      void replayBlockedClick(event, activeViewTransition);
     }
   }
-
-  onMount(() => {
-    window.addEventListener("click", handleBlockedClick, true);
-    return () => {
-      window.removeEventListener("click", handleBlockedClick, true);
-    };
-  });
 
   beforeNavigate((navigation) => {
     if (
@@ -225,6 +175,8 @@
     />
   {/if}
 </svelte:head>
+
+<svelte:window onclickcapture={handleBlockedClick} />
 
 {#if isDeckPage}
   {@render children()}
