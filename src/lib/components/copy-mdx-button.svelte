@@ -2,7 +2,16 @@
   import clipboard from "@tabler/icons/outline/clipboard.svg?url";
   import CopyButton from "./copy-button.svelte";
 
-  let { source }: { source: string } = $props();
+  let { slug }: { slug: string } = $props();
 </script>
 
-<CopyButton icon={clipboard} label="Markdown をコピー" text={source} />
+{#key slug}
+  <CopyButton
+    icon={clipboard}
+    label="Markdown をコピー"
+    text={() =>
+      import("../log/article-source").then((module) =>
+        module.loadCopyMarkdown(slug),
+      )}
+  />
+{/key}
