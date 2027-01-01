@@ -100,6 +100,21 @@
     :global(.home[data-transition="in"] .sky) {
       clip-path: inset(0 0 45% 0);
     }
+    :global(.home h1),
+    :global(
+      .home
+        :is(
+          .scene-back,
+          .scene-middle,
+          .scene-front,
+          .aurora,
+          .sky,
+          .cloud-left,
+          .cloud-right
+        )
+    ) {
+      view-transition-class: home-layer;
+    }
     :global(.home .scene-back) {
       view-transition-name: home-scene-back;
     }
