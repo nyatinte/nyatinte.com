@@ -143,7 +143,6 @@
     min-inline-size: 0;
   }
 
-  /* カード全体をタイトルリンクのクリック領域にしつつ、日付のホバー表示を前面に残す。 */
   li :global(h2 a)::after {
     position: absolute;
     inset: 0;
