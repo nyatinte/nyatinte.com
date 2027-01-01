@@ -1,8 +1,9 @@
 <script lang="ts">
-  import photo from "@tabler/icons/outline/photo.svg?url";
   import { Spring, prefersReducedMotion } from "svelte/motion";
-  import cardImage from "../assets/new-year-card.png";
-  import CopyButton from "./copy-button.svelte";
+  import cardJpeg from "../assets/new-year-card.jpg";
+  import cardPng from "../assets/new-year-card.png";
+  import cardWebp from "../assets/new-year-card.webp";
+  import ImageCopyMenu from "./image-copy-menu.svelte";
   import NewYearCardScene from "./new-year-card-scene.svelte";
 
   let { label }: { label: string } = $props();
@@ -107,7 +108,12 @@
     </div>
   </div>
   <div class="actions">
-    <CopyButton icon={photo} image={cardImage} label="画像としてコピー" />
+    <ImageCopyMenu
+      jpeg={cardJpeg}
+      name="happy-new-year-2027"
+      png={cardPng}
+      webp={cardWebp}
+    />
   </div>
 </div>
 
