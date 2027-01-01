@@ -1,4 +1,6 @@
 <script lang="ts">
+  import pauseIcon from "@tabler/icons/outline/player-pause.svg?url";
+  import playIcon from "@tabler/icons/outline/player-play.svg?url";
   import { onMount, type Component } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
@@ -10,7 +12,10 @@
   import LogArticleTitle from "./log-article-title.svelte";
 
   type AvatarExports = { squish: () => void };
-  type AvatarComponent = Component<{ status: SearchStatus }, AvatarExports>;
+  type AvatarComponent = Component<
+    { paused: boolean; status: SearchStatus },
+    AvatarExports
+  >;
 
   const engineLabel = "zbsearch";
   const loadEngine = () =>
@@ -20,6 +25,7 @@
   let AvatarCanvas = $state.raw<AvatarComponent | null>(null);
   let avatarInstance = $state<AvatarExports>();
   const avatarReady = $derived(AvatarCanvas !== null);
+  let paused = $state(false);
   let fallbackSquishing = $state(false);
   let fallbackSquishFrame = 0;
   let settledQuery = $state("");
@@ -199,10 +205,28 @@
       />
       {#if AvatarCanvas}
         <span aria-hidden="true" class="log-search-avatar-canvas">
-          <AvatarCanvas {status} bind:this={avatarInstance} />
+          <AvatarCanvas {paused} {status} bind:this={avatarInstance} />
         </span>
       {/if}
     </button>
+    {#if avatarReady}
+      <button
+        aria-label={paused
+          ? "ペンギンの動きを再開する"
+          : "ペンギンの動きをとめる"}
+        class="log-search-motion"
+        onclick={() => {
+          paused = !paused;
+        }}
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="log-search-motion-icon"
+          style:mask-image={`url("${paused ? playIcon : pauseIcon}")`}
+        ></span>
+      </button>
+    {/if}
     <div class="log-search-main">
       <div class="log-search-field">
         <input
@@ -272,6 +296,7 @@
   }
 
   .log-search-controls {
+    position: relative;
     display: flex;
     gap: 0.75rem;
     align-items: flex-start;
@@ -327,6 +352,47 @@
 
   .log-search-avatar[data-ready] .log-search-avatar-fallback {
     display: none;
+  }
+
+  .log-search-motion {
+    /* ペンギンの押す領域を覆わず、行の高さも変えないよう絶対配置で真下に置く。 */
+    position: absolute;
+    inset-block-start: 3.5rem;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+  }
+
+  .log-search-motion-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    background: currentcolor;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+  }
+
+  .log-search-motion:hover {
+    color: var(--home-accent);
+  }
+
+  .log-search-motion:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .log-search-motion {
+      display: none;
+    }
   }
 
   @keyframes log-search-avatar-squish {

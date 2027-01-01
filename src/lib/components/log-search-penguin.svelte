@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import type { SearchStatus } from "../search/types";
   import {
     createPenguinMotion,
@@ -10,7 +10,7 @@
     type PenguinPose,
   } from "./log-search-penguin-motion";
 
-  let { status }: { status: SearchStatus } = $props();
+  let { status, paused }: { paused: boolean; status: SearchStatus } = $props();
 
   const idPrefix = $props.id();
   const eyeId = `${idPrefix}-eye`;
@@ -34,7 +34,7 @@
   const eyes = $derived(formatEyes(pose));
 
   function canAnimate() {
-    return !reducedMotion && !document.hidden && inView;
+    return !reducedMotion && !paused && !document.hidden && inView;
   }
 
   function stopLoop() {
@@ -99,7 +99,16 @@
   });
 
   $effect(() => {
-    if (reducedMotion) {
+    if (paused) {
+      stopLoop();
+      return;
+    }
+    syncLoop();
+  });
+
+  $effect(() => {
+    // 一時停止した瞬間に姿勢が飛ばないよう、paused の変化ではこの effect を再実行しない。
+    if (reducedMotion || untrack(() => paused)) {
       motion.syncStatus(status, clock);
       pose = motion.sampleStatic();
       return;
@@ -108,7 +117,7 @@
   });
 
   export function squish() {
-    if (reducedMotion) {
+    if (reducedMotion || paused) {
       return;
     }
     motion.triggerSquish(clock);
