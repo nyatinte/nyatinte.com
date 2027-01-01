@@ -7,6 +7,25 @@ export type ClipboardWriter = (text: string) => Promise<void>;
 
 export type ClipboardSource = string | Promise<string | undefined>;
 
+async function fetchPng(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`image request failed: ${response.status}`);
+  }
+  return response.blob();
+}
+
+export async function copyPng(url: string) {
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({ "image/png": fetchPng(url) }),
+    ]);
+    return copyFeedback.success;
+  } catch {
+    return copyFeedback.failure;
+  }
+}
+
 export async function copyText(text: ClipboardSource, write?: ClipboardWriter) {
   try {
     if (write) {

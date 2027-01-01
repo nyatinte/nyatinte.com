@@ -1,5 +1,8 @@
 <script lang="ts">
+  import photo from "@tabler/icons/outline/photo.svg?url";
   import { Spring, prefersReducedMotion } from "svelte/motion";
+  import cardImage from "../assets/new-year-card.png";
+  import CopyButton from "./copy-button.svelte";
   import NewYearCardScene from "./new-year-card-scene.svelte";
 
   let { label }: { label: string } = $props();
@@ -103,6 +106,9 @@
       </div>
     </div>
   </div>
+  <div class="actions">
+    <CopyButton icon={photo} image={cardImage} label="画像としてコピー" />
+  </div>
 </div>
 
 <style>
@@ -118,6 +124,10 @@
     padding-block: 1.5rem 4rem;
     user-select: none;
     perspective: calc(1000 * var(--u));
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
   }
   .pose,
   .card {
