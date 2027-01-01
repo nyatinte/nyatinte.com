@@ -107,7 +107,6 @@
   });
 
   $effect(() => {
-    // 一時停止した瞬間に姿勢が飛ばないよう、paused の変化ではこの effect を再実行しない。
     if (reducedMotion || untrack(() => paused)) {
       motion.syncStatus(status, clock);
       pose = motion.sampleStatic();

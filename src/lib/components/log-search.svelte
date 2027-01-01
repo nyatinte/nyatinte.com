@@ -355,7 +355,6 @@
   }
 
   .log-search-motion {
-    /* ペンギンの押す領域を覆わず、行の高さも変えないよう絶対配置で真下に置く。 */
     position: absolute;
     inset-block-start: 3.5rem;
     inset-inline-start: 0;
