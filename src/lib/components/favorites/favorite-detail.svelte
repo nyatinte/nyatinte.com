@@ -6,6 +6,7 @@
     GalleryImage,
   } from "../../favorites/favorites";
   import { favoriteOrbTransitionName } from "../../favorites/view-transition";
+  import { favoriteImageSrcSet } from "../../favorites/image-variants";
 
   let { favorite }: { favorite: Favorite } = $props();
 </script>
@@ -113,8 +114,11 @@
     >
       <img
         alt={favorite.image.alt}
+        decoding="async"
         height={favorite.image.height}
+        sizes="256px"
         src={favorite.image.src}
+        srcset={favoriteImageSrcSet(favorite.image)}
         width={favorite.image.width}
       />
     </div>
@@ -122,8 +126,11 @@
       <img
         alt={favorite.sticker.alt}
         class="sticker"
+        decoding="async"
         height={favorite.sticker.height}
+        sizes="112px"
         src={favorite.sticker.src}
+        srcset={favoriteImageSrcSet(favorite.sticker)}
         width={favorite.sticker.width}
       />
     {/if}
