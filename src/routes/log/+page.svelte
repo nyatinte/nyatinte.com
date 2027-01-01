@@ -41,18 +41,32 @@
     {:else}
       <!-- Safari drops the list role when list-style is none. -->
       <ol role="list">
-        {#each data.articles as article (article.slug)}
-          <li>
-            <LogDate
-              date={article.date}
-              transitionName={articleDateTransitionName(article.slug)}
-            />
-            <LogArticleTitle
-              href={`/log/${article.slug}`}
-              title={article.title}
-              transitionName={articleTransitionName(article.slug)}
-            />
-            <p>{article.description}</p>
+        {#each data.articles as article, index (article.slug)}
+          {@const featured = data.currentPage === 1 && index === 0}
+          <li class:featured class:has-thumb={Boolean(article.image)}>
+            {#if article.image}
+              <div class="thumb">
+                <img
+                  alt=""
+                  height="630"
+                  loading={featured ? "eager" : "lazy"}
+                  src={article.image}
+                  width="1200"
+                />
+              </div>
+            {/if}
+            <div class="summary">
+              <LogDate
+                date={article.date}
+                transitionName={articleDateTransitionName(article.slug)}
+              />
+              <LogArticleTitle
+                href={`/log/${article.slug}`}
+                title={article.title}
+                transitionName={articleTransitionName(article.slug)}
+              />
+              <p>{article.description}</p>
+            </div>
           </li>
         {/each}
       </ol>
@@ -96,6 +110,48 @@
     padding: 0;
     margin: 0;
     list-style: none;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: 0.9rem 1rem;
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  li.has-thumb:not(.featured) {
+    grid-template-columns: clamp(5.5rem, 20vw, 10rem) minmax(0, 1fr);
+  }
+
+  .thumb {
+    overflow: clip;
+    background: var(--home-nav-background);
+    border: 1px solid var(--home-nav-border);
+    border-radius: 0.5rem;
+    aspect-ratio: 1200 / 630;
+  }
+
+  .thumb img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .summary {
+    min-inline-size: 0;
+  }
+
+  /* カード全体をタイトルリンクのクリック領域にしつつ、日付のホバー表示を前面に残す。 */
+  li :global(h2 a)::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  li :global(.date) {
+    z-index: 1;
   }
 
   li p {
