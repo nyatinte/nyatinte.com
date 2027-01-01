@@ -1,8 +1,55 @@
-import { expect, test } from "vite-plus/test";
-import { type ClipboardWriter, copyFeedback, copyText } from "./clipboard";
+import { afterEach, expect, test, vi } from "vite-plus/test";
+import {
+  type ClipboardWriter,
+  copyFeedback,
+  copyPng,
+  copyText,
+} from "./clipboard";
 
 const write: ClipboardWriter = () =>
   Promise.reject(new Error("permission denied"));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function stubImageClipboard(response: Response) {
+  const written: Array<Blob> = [];
+  vi.stubGlobal(
+    "ClipboardItem",
+    function ClipboardItem(data: Record<string, Promise<Blob>>) {
+      return { data };
+    },
+  );
+  vi.stubGlobal("navigator", {
+    clipboard: {
+      write: async ([item]: [{ data: Record<string, Promise<Blob>> }]) => {
+        const blob = await item.data["image/png"];
+        if (blob) {
+          written.push(blob);
+        }
+      },
+    },
+  });
+  vi.stubGlobal("fetch", () => Promise.resolve(response));
+  return written;
+}
+
+test("PNG 画像をクリップボードへ書き込める", async () => {
+  const written = stubImageClipboard(
+    new Response("png", { headers: { "Content-Type": "image/png" } }),
+  );
+
+  await expect(copyPng("/card.png")).resolves.toBe(copyFeedback.success);
+  expect(written.map((blob) => blob.type)).toEqual(["image/png"]);
+});
+
+test("画像を取得できなければ失敗を知らせる", async () => {
+  const written = stubImageClipboard(new Response(null, { status: 404 }));
+
+  await expect(copyPng("/card.png")).resolves.toBe(copyFeedback.failure);
+  expect(written).toEqual([]);
+});
 
 test("クリップボードへ書き込めたら成功を知らせる", async () => {
   const written: Array<string> = [];

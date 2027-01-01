@@ -1,5 +1,9 @@
 <script lang="ts">
   import { Spring, prefersReducedMotion } from "svelte/motion";
+  import cardJpeg from "../assets/new-year-card.jpg";
+  import cardPng from "../assets/new-year-card.png";
+  import cardWebp from "../assets/new-year-card.webp";
+  import ImageCopyMenu from "./image-copy-menu.svelte";
   import NewYearCardScene from "./new-year-card-scene.svelte";
 
   let { label }: { label: string } = $props();
@@ -103,6 +107,14 @@
       </div>
     </div>
   </div>
+  <div class="actions">
+    <ImageCopyMenu
+      jpeg={cardJpeg}
+      name="happy-new-year-2027"
+      png={cardPng}
+      webp={cardWebp}
+    />
+  </div>
 </div>
 
 <style>
@@ -118,6 +130,10 @@
     padding-block: 1.5rem 4rem;
     user-select: none;
     perspective: calc(1000 * var(--u));
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
   }
   .pose,
   .card {

@@ -1,21 +1,30 @@
 <script lang="ts">
   import check from "@tabler/icons/outline/check.svg?url";
   import { tick } from "svelte";
-  import { copyFeedback, copyText } from "../clipboard";
+  import { copyFeedback, copyPng, copyText } from "../clipboard";
 
   let {
     icon,
     label,
-    text,
+    oncopied,
+    ...source
   }: {
     icon: string;
     label: string;
-    text: string | (() => Promise<string | undefined>);
-  } = $props();
+    oncopied?: () => void;
+  } & (
+    | { image: string }
+    | { text: string | (() => Promise<string | undefined>) }
+  ) = $props();
 
   const resetDelay = 2000;
   let result = $state<{ key: string; message: string } | null>(null);
-  const key = $derived(typeof text === "string" ? text : "");
+  const key = $derived.by(() => {
+    if ("image" in source) {
+      return source.image;
+    }
+    return typeof source.text === "string" ? source.text : "";
+  });
   const message = $derived(result?.key === key ? result.message : "");
   const currentIcon = $derived(message === copyFeedback.success ? check : icon);
   const currentLabel = $derived(message || label);
@@ -41,16 +50,26 @@
     };
   });
 
+  function write() {
+    if ("image" in source) {
+      return copyPng(source.image);
+    }
+    const { text } = source;
+    return copyText(typeof text === "function" ? text() : text);
+  }
+
   async function copy() {
     const requestedKey = key;
-    const target = typeof text === "function" ? text() : text;
-    const next = await copyText(target);
+    const next = await write();
     if (key !== requestedKey) {
       return;
     }
     result = null;
     await tick();
     result = { key: requestedKey, message: next };
+    if (next === copyFeedback.success) {
+      oncopied?.();
+    }
   }
 </script>
 
