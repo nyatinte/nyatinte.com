@@ -13,6 +13,7 @@
   import type { MotionState, Point } from "../../favorites/bubble-motion";
   import { orbTransitionSlug } from "../../favorites/orb-transition.svelte";
   import { bubbleOrbTransitionName } from "../../favorites/view-transition";
+  import { favoriteImageSrcSet } from "../../favorites/image-variants";
 
   let { favorites }: { favorites: Array<Favorite> } = $props();
 
@@ -267,9 +268,12 @@
       >
         <img
           alt={favorite.image.alt}
+          decoding="async"
           draggable="false"
           height={favorite.image.height}
+          sizes={`(min-width: 872px) ${Math.round((bubble.size / 100) * 832)}px, ${bubble.size}vw`}
           src={favorite.image.src}
+          srcset={favoriteImageSrcSet(favorite.image)}
           width={favorite.image.width}
         />
       </span>
