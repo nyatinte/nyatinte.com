@@ -5,60 +5,89 @@
   let { label }: { label: string } = $props();
 
   const HOVER_ANGLE = 8;
-  const DRAG_ANGLE = 18;
+  const DRAG_ANGLE = 20;
+  const TOUCH_SLOP = 4;
   const EDGE_DEPTHS = [-19, -17, -15, -13, -11, -9, -7, -5, -3, -1, 1];
+  const FOLLOW = { damping: 0.9, stiffness: 0.4 };
+  const SETTLE = { damping: 0.42, stiffness: 0.09 };
 
-  const tilt = new Spring({ x: 0, y: 0 }, { damping: 0.42, stiffness: 0.09 });
+  const tilt = new Spring({ x: 0, y: 0 }, SETTLE);
+  let grip: { clientX: number; clientY: number; x: number; y: number } | null =
+    null;
   let dragging = $state(false);
-  let paused = $state(false);
 
-  function ratio(position: number, start: number, size: number) {
-    return Math.tanh(((position - start) / size) * 2 - 1);
+  type StageEvent = PointerEvent & { currentTarget: HTMLElement };
+
+  function steer(x: number, y: number, feel: typeof FOLLOW) {
+    Object.assign(tilt, feel);
+    tilt.target = { x, y };
   }
 
-  function follow(event: PointerEvent & { currentTarget: HTMLElement }) {
-    if (paused || prefersReducedMotion.current) {
-      return;
-    }
-    const box = event.currentTarget.getBoundingClientRect();
-    const limit = dragging ? DRAG_ANGLE : HOVER_ANGLE;
-    tilt.target = {
-      x: -ratio(event.clientY, box.top, box.height) * limit,
-      y: ratio(event.clientX, box.left, box.width) * limit,
+  function hold(event: StageEvent) {
+    grip = {
+      clientX: event.clientX,
+      clientY: event.clientY,
+      x: tilt.current.x,
+      y: tilt.current.y,
     };
   }
 
-  function grab(event: PointerEvent & { currentTarget: HTMLElement }) {
+  function grab(event: StageEvent) {
     if (
-      paused ||
       prefersReducedMotion.current ||
       event.button !== 0 ||
       !event.isPrimary
     ) {
       return;
     }
-    dragging = true;
     event.currentTarget.setPointerCapture(event.pointerId);
-    follow(event);
+    hold(event);
+    dragging = event.pointerType === "mouse";
+  }
+
+  function follow(event: StageEvent) {
+    if (prefersReducedMotion.current || !event.isPrimary) {
+      return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    if (!grip) {
+      if (event.pointerType === "mouse") {
+        const offset = (position: number, start: number, size: number) =>
+          Math.tanh(((position - start) / size) * 2 - 1) * HOVER_ANGLE;
+        steer(
+          -offset(event.clientY, box.top, box.height),
+          offset(event.clientX, box.left, box.width),
+          SETTLE,
+        );
+      }
+      return;
+    }
+    const moveX = event.clientX - grip.clientX;
+    const moveY = event.clientY - grip.clientY;
+    if (!dragging) {
+      if (Math.abs(moveX) < TOUCH_SLOP || Math.abs(moveX) < Math.abs(moveY)) {
+        return;
+      }
+      dragging = true;
+      hold(event);
+      return;
+    }
+    const reach = box.width / 2;
+    steer(
+      grip.x - Math.tanh(moveY / reach) * DRAG_ANGLE,
+      grip.y + Math.tanh(moveX / reach) * DRAG_ANGLE,
+      FOLLOW,
+    );
   }
 
   function release() {
+    grip = null;
     dragging = false;
-    if (paused) {
-      return;
-    }
-    tilt.target = { x: 0, y: 0 };
-  }
-
-  function togglePause() {
-    paused = !paused;
-    if (paused) {
-      void tilt.set(tilt.current, { instant: true });
-    }
+    steer(0, 0, SETTLE);
   }
 </script>
 
-<div class="new-year" class:paused>
+<div class="new-year">
   <div
     aria-label={label}
     class="stage"
@@ -71,7 +100,7 @@
   >
     <div
       aria-hidden="true"
-      class="float"
+      class="pose"
       style:--tilt-x={`${tilt.current.x}deg`}
       style:--tilt-y={`${tilt.current.y}deg`}
       style:--shine={`${50 + tilt.current.y * 2.5}%`}
@@ -86,9 +115,6 @@
       </div>
     </div>
   </div>
-  <button aria-pressed={paused} onclick={togglePause} type="button"
-    >動きを止める</button
-  >
 </div>
 
 <style>
@@ -96,7 +122,6 @@
     --card-width: min(92cqi, 32rem, 60svh);
     --u: calc(var(--card-width) / 330);
     margin-block: 1rem 2rem;
-    text-align: center;
     container-type: inline-size;
   }
   .stage {
@@ -111,22 +136,19 @@
   .stage.dragging {
     cursor: grabbing;
   }
-  .paused .stage {
-    cursor: default;
-  }
-  .float,
+  .pose,
   .card {
     transform-style: preserve-3d;
   }
-  .float {
-    transform: rotateX(2deg) rotateY(-5deg);
+  .pose {
+    transform: rotateX(calc(2deg + var(--tilt-x)))
+      rotateY(calc(-5deg + var(--tilt-y)));
   }
   .card {
     position: relative;
     inline-size: var(--card-width);
     aspect-ratio: 330 / 488;
     color-scheme: light;
-    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   }
   .edge,
   .shine {
@@ -162,49 +184,11 @@
         light-dark(oklch(30% 0.05 240deg / 30%), oklch(5% 0.02 240deg / 60%)),
       0 calc(26 * var(--u)) calc(44 * var(--u))
         light-dark(oklch(30% 0.05 240deg / 32%), oklch(5% 0.02 240deg / 70%));
-    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
-      translateZ(calc(-45 * var(--u)));
-  }
-  button {
-    min-block-size: 2.75rem;
-    padding-inline: 1rem;
-    font: inherit;
-    font-size: 0.82rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--home-nav-border);
-    border-radius: 999px;
-  }
-  button[aria-pressed="true"] {
-    background: var(--home-nav-current);
-  }
-  button:focus-visible {
-    outline: 2px solid currentcolor;
-    outline-offset: 4px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .float {
-      animation: float 9s ease-in-out infinite alternate;
-    }
-    .paused .float {
-      animation-play-state: paused;
-    }
+    transform: translateZ(calc(-45 * var(--u)));
   }
   @media (prefers-reduced-motion: reduce) {
     .stage {
       cursor: default;
-    }
-    button {
-      display: none;
-    }
-  }
-  @keyframes float {
-    from {
-      transform: translateY(3px) rotateX(1deg) rotateY(-5deg);
-    }
-    to {
-      transform: translateY(-5px) rotateX(-1deg) rotateY(3deg);
     }
   }
 </style>
