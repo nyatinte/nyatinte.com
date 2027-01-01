@@ -1,5 +1,6 @@
 <script lang="ts">
   import linkIcon from "@tabler/icons/outline/link.svg?url";
+  import ArticleMiniHeader from "../../../lib/components/article-mini-header.svelte";
   import ArticleShare from "../../../lib/components/article-share.svelte";
   import ArticleToc from "../../../lib/components/article-toc.svelte";
   import CopyMdxButton from "../../../lib/components/copy-mdx-button.svelte";
@@ -18,6 +19,7 @@
   const previewEdit = __PREVIEW_EDIT__;
   const title = $derived(`${data.article.title} | nyatinte.com`);
   const Body = $derived(articleComponent(data.article.slug));
+  let headingEl = $state<HTMLElement>();
 </script>
 
 <JsonLd graphs={data.jsonLd} />
@@ -29,6 +31,8 @@
   {title}
 />
 
+<ArticleMiniHeader heading={headingEl} title={data.article.title} />
+
 <div class="layout">
   <main class="article">
     <div class="article-header">
@@ -39,7 +43,10 @@
           <li><a aria-current="location" href="/log">ログ</a></li>
         </ol>
       </nav>
-      <h1 style:view-transition-name={articleTransitionName(data.article.slug)}>
+      <h1
+        bind:this={headingEl}
+        style:view-transition-name={articleTransitionName(data.article.slug)}
+      >
         {data.article.title}
       </h1>
       <div class="article-meta">

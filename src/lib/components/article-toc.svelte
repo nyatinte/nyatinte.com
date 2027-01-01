@@ -76,12 +76,12 @@
   @media (width >= 1150px) {
     .toc {
       position: sticky;
-      top: 2rem;
+      top: 4rem;
       display: block;
       grid-row: 2;
       grid-column: 3;
       align-self: start;
-      max-height: calc(100vh - 4rem);
+      max-height: calc(100vh - 6rem);
       padding-inline-start: 1rem;
       overflow: auto;
       border-inline-start: 1px solid var(--home-nav-border);

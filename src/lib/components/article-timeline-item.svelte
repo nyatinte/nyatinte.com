@@ -138,7 +138,7 @@
     }
     .timeline-date {
       position: sticky;
-      inset-block-start: 1.5rem;
+      inset-block-start: 4rem;
       align-self: start;
       justify-content: flex-end;
       margin-block-end: 0;
