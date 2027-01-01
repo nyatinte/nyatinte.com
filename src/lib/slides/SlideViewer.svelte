@@ -7,6 +7,7 @@
   import "./nextjs-mcp-debug.css";
   import "./llm-type-safe-tips.css";
   import { flushSync, onMount, type Component } from "svelte";
+  import { prefersReducedMotion } from "svelte/motion";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { moveSlidePosition, type SlideDirection } from "./navigation";
@@ -80,8 +81,14 @@
     }
   }
 
-  function prefersReducedMotion() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function startVideo(video: HTMLVideoElement) {
+    video.controls = prefersReducedMotion.current;
+    if (prefersReducedMotion.current) {
+      video.pause();
+      return;
+    }
+    video.currentTime = 0;
+    void video.play().catch(() => {});
   }
 
   function go(direction: SlideDirection) {
@@ -99,7 +106,7 @@
     };
     if (
       next.page === currentPage ||
-      prefersReducedMotion() ||
+      prefersReducedMotion.current ||
       typeof document.startViewTransition !== "function"
     ) {
       apply();
@@ -174,6 +181,13 @@
       return;
     }
     if (
+      event.key === " " &&
+      isElement(event.target) &&
+      event.target.matches("video[controls]")
+    ) {
+      return;
+    }
+    if (
       event.key === "ArrowRight" ||
       event.key === "PageDown" ||
       (event.key === " " && !event.shiftKey)
@@ -222,7 +236,10 @@
     ) {
       return;
     }
-    if (isElement(event.target) && event.target.closest("a, button")) {
+    if (
+      isElement(event.target) &&
+      event.target.closest("a, button, video[controls]")
+    ) {
       return;
     }
     if (window.getSelection()?.toString()) {
@@ -273,8 +290,7 @@
           const video = card.querySelector<HTMLVideoElement>("video");
           if (video) {
             if (index === activeIndex) {
-              video.currentTime = 0;
-              void video.play().catch(() => {});
+              startVideo(video);
             } else {
               video.pause();
             }
@@ -302,8 +318,7 @@
         if (video.dataset.manual !== undefined) {
           continue;
         }
-        video.currentTime = 0;
-        void video.play().catch(() => {});
+        startVideo(video);
       }
     }
   });

@@ -18,6 +18,7 @@ export function navigate(from: string, to: string) {
 
 export function afterNavigate() {}
 export function beforeNavigate() {}
+export function goto() {}
 
 export const page = {
   data: {},

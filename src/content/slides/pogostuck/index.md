@@ -243,7 +243,7 @@ layout: pogo
 
 <div class="pg pg-tech pg-p15">
   <h2 class="pg-h44">DOM版（Chrome拡張）</h2>
-  <video class="pg-main-video2" autoplay loop muted playsinline preload="metadata" poster="/slides/pogostuck/dom_demo_1.jpg" src="/slides/pogostuck/dom_demo_1.mp4"></video>
+  <video class="pg-main-video2" loop muted playsinline preload="metadata" poster="/slides/pogostuck/dom_demo_1.jpg" src="/slides/pogostuck/dom_demo_1.mp4"></video>
   <div class="pg-tags">
     <span>Chrome Extension</span>
     <span>DOM BoundingRect</span>

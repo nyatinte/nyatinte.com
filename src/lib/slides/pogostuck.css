@@ -1459,12 +1459,6 @@
   color: var(--pg-cyan);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .slide[data-layout="pogo"] video {
-    visibility: visible;
-  }
-}
-
 .slide[data-layout="pogo"] .pg-card3[data-active="true"] video,
 .slide[data-layout="pogo"] .pg-card3[data-active="true"] img {
   filter: none;
