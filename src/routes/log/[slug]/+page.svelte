@@ -163,6 +163,9 @@
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.04em;
+    word-break: auto-phrase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   .article-meta {
@@ -181,6 +184,9 @@
   .description {
     margin: 0 0 2rem;
     font-size: 1.05rem;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 
   .article-actions {
@@ -240,6 +246,9 @@
     font-size: 0.92rem;
     font-weight: 600;
     line-height: 1.4;
+    word-break: auto-phrase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   @media (width <= 700px) {
