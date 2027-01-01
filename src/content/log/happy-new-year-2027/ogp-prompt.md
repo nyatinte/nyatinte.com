@@ -1,6 +1,6 @@
 # OGP 画像生成プロンプト
 
-添付する `src/routes/og.png`、`src/content/log/cua-computer-use/og.jpg`、`src/content/log/stay-light-in-ai-era/og.jpg` を、**このサイトの既存ビジュアルの基準**として使う。最後に添付する年賀状カードのスクリーンショットは、**場面の内容の参考**として使う。新しいアートスタイルを発明せず、空・海・氷山・ペンギンの描き方、色、構図の空気感をそろえる。
+添付する `src/routes/og.png`、`src/content/log/cua-computer-use/og.jpg`、`src/content/log/stay-light-in-ai-era/og.webp` を、**このサイトの既存ビジュアルの基準**として使う。最後に添付する年賀状カードのスクリーンショットは、**場面の内容の参考**として使う。新しいアートスタイルを発明せず、空・海・氷山・ペンギンの描き方、色、構図の空気感をそろえる。
 
 1200×630 px、横長のブログ記事用OGP画像。記事タイトルは「あけましておめでとう2027」。
 
