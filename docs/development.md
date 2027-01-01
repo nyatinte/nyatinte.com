@@ -27,7 +27,7 @@ pnpm dev
 | `pnpm build:preview`    | svelte-grab を使えるよう Svelte を開発モードでビルド                                                      |
 | `pnpm pogo:wasm`        | `/pogo` の物理エンジンの wasm を作り直す（pnpm が Rust 1.101.0 と `wasm32-unknown-unknown` を入れて使う） |
 | `pnpm fonts:subset`     | 同梱する M PLUS 1p をサイト内の使用文字だけにサブセット化する                                             |
-| `pnpm favorites:images` | 好きなものの WebP 画像から 480w / 800w のバリアントを作る                                                 |
+| `pnpm favorites:images` | 好きなものの WebP 画像から 480w / 640w / 800w / 960w / 1080w のバリアントを作る                           |
 | `pnpm dev:worker`       | ビルド済み Worker をローカルの `:8787` で起動                                                             |
 | `pnpm preview`          | ビルド済み Worker を `:4173` で確認                                                                       |
 | `pnpm test`             | Vitest の単体・HTTP テスト                                                                                |

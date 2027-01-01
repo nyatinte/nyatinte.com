@@ -26,9 +26,12 @@
         <div class="gallery-frame">
           <img
             alt={image.alt}
+            decoding="async"
             height={image.height}
             loading="lazy"
+            sizes="(min-width: 720px) 312px, 85vw"
             src={image.src}
+            srcset={favoriteImageSrcSet(image)}
             width={image.width}
           />
         </div>
@@ -71,9 +74,12 @@
               <img
                 alt={link.thumbnail.alt}
                 class="link-thumb-img"
+                decoding="async"
                 height={link.thumbnail.height}
                 loading="lazy"
+                sizes="(min-width: 720px) 640px, 90vw"
                 src={link.thumbnail.src}
+                srcset={favoriteImageSrcSet(link.thumbnail)}
                 width={link.thumbnail.width}
               />
             </span>
@@ -150,9 +156,12 @@
       >
         <img
           alt={favorite.record.image.alt}
+          decoding="async"
           height={favorite.record.image.height}
           loading="lazy"
+          sizes="(min-width: 720px) 640px, 90vw"
           src={favorite.record.image.src}
+          srcset={favoriteImageSrcSet(favorite.record.image)}
           width={favorite.record.image.width}
         />
         <span class="record-label">
