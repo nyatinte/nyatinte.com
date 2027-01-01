@@ -100,6 +100,30 @@
     :global(.home[data-transition="in"] .sky) {
       clip-path: inset(0 0 45% 0);
     }
+    :global(.home .scene-back) {
+      view-transition-name: home-scene-back;
+    }
+    :global(.home .scene-middle) {
+      view-transition-name: home-scene-middle;
+    }
+    :global(.home .scene-front) {
+      view-transition-name: home-scene-front;
+    }
+    :global(.home .aurora) {
+      view-transition-name: home-aurora;
+    }
+    :global(.home .sky) {
+      view-transition-name: home-sky;
+    }
+    :global(.home .cloud-left) {
+      view-transition-name: home-cloud-left;
+    }
+    :global(.home .cloud-right) {
+      view-transition-name: home-cloud-right;
+    }
+    :global(.home h1) {
+      view-transition-name: home-title;
+    }
     @scope (.home) {
       h1 {
         position: absolute;

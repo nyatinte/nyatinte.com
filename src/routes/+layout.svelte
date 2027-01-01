@@ -93,7 +93,9 @@
     const to = navigation.to.url.pathname;
     const favoriteSlug = favoriteTransitionSlug(from, to);
     const worksSlug = worksTransitionSlug(from, to);
+    const leavesHome = from === "/" && to !== "/";
     const usesViewTransition =
+      leavesHome ||
       shouldStartArticleTransition(from, to) ||
       favoriteSlug !== null ||
       worksSlug !== null;
@@ -277,6 +279,51 @@
 
   :global(:root::view-transition-group(site-header)) {
     z-index: 10;
+  }
+  @keyframes home-exit-down {
+    to {
+      transform: translateY(100vh);
+    }
+  }
+  @keyframes home-exit-left {
+    to {
+      transform: translateX(-100vw);
+    }
+  }
+  @keyframes home-exit-right {
+    to {
+      transform: translateX(100vw);
+    }
+  }
+  @keyframes home-exit-up {
+    to {
+      transform: translateY(-100vh);
+    }
+  }
+  :global(:root::view-transition-old(home-scene-back)),
+  :global(:root::view-transition-old(home-scene-middle)),
+  :global(:root::view-transition-old(home-scene-front)) {
+    animation: home-exit-down 600ms both cubic-bezier(0.4, 0, 1, 1);
+  }
+  :global(:root::view-transition-old(home-title)),
+  :global(:root::view-transition-old(home-cloud-left)) {
+    animation: home-exit-left 600ms both cubic-bezier(0.4, 0, 1, 1);
+  }
+  :global(:root::view-transition-old(home-cloud-right)) {
+    animation: home-exit-right 600ms both cubic-bezier(0.4, 0, 1, 1);
+  }
+  :global(:root::view-transition-old(home-aurora)),
+  :global(:root::view-transition-old(home-sky)) {
+    animation: home-exit-up 600ms both cubic-bezier(0.4, 0, 1, 1);
+  }
+  :global(:root::view-transition-old(home-sky)) {
+    clip-path: inset(0 0 45% 0);
+  }
+  :global(:root::view-transition-old(home-scene-middle)) {
+    animation-delay: 35ms;
+  }
+  :global(:root::view-transition-old(home-scene-front)) {
+    animation-delay: 70ms;
   }
 
   @layer base {
