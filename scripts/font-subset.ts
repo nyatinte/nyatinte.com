@@ -16,11 +16,21 @@ const fontDirectory = "src/lib/assets/fonts";
 const sourceDirectory = "src";
 const sourceExtensions = new Set([".css", ".html", ".md", ".svelte", ".ts"]);
 const testFilePattern = /\.test\.ts$/u;
+const slidePattern = /^src\/content\/slides\//u;
+const frontmatterPattern = /^---\n[\s\S]*?\n---$/mu;
+const commentPattern = /^[ \t]*(?:\/\/.*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)/gmu;
 
 const fontSubsetFiles = [
   { output: "mplus1p-regular-subset.woff2", source: "mplus1p-regular.woff2" },
   { output: "mplus1p-bold-subset.woff2", source: "mplus1p-bold.woff2" },
 ] as const;
+
+export function displayedText(path: string, source: string) {
+  if (slidePattern.test(path)) {
+    return frontmatterPattern.exec(source)?.[0] ?? "";
+  }
+  return path.endsWith(".md") ? source : source.replaceAll(commentPattern, "");
+}
 
 function collectFontText() {
   const characters = new Set<string>();
@@ -38,7 +48,7 @@ function collectFontText() {
         continue;
       }
       // ラテン文字は latin 用フォントが持つため、日本語フォントは U+0100 以上だけを残す。
-      for (const character of readFileSync(path, "utf8")) {
+      for (const character of displayedText(path, readFileSync(path, "utf8"))) {
         if ((character.codePointAt(0) ?? 0) > 0xff) {
           characters.add(character);
         }
