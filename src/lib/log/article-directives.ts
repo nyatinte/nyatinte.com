@@ -85,6 +85,13 @@ export const ARTICLE_DIRECTIVES = {
     props: [],
     required: [],
   },
+  "new-year-card": {
+    component: "NewYearCard",
+    fromLib: "components/new-year-card.svelte",
+    imageProps: [],
+    props: ["label"],
+    required: ["label"],
+  },
   timeline: {
     component: "ArticleTimeline",
     fromLib: "components/article-timeline.svelte",
