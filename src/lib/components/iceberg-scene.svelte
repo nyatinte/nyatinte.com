@@ -79,7 +79,7 @@
         {#key adultTaps}
           <image
             height="184"
-            href="/images/adult-penguin.png"
+            href="/images/adult-penguin.webp"
             width="150.6"
             x="811.4"
             y="390"
@@ -89,7 +89,7 @@
         {#key chickTaps}
           <image
             height="118"
-            href="/images/chick-penguin.png"
+            href="/images/chick-penguin.webp"
             width="83.3"
             x="742"
             y="456"
