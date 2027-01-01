@@ -289,6 +289,9 @@
   :global(:root::view-transition-group(site-header)) {
     z-index: 10;
   }
+  :global(:root::view-transition-group(*.home-layer)) {
+    z-index: 5;
+  }
   @keyframes home-exit-down {
     to {
       transform: translateY(100vh);
