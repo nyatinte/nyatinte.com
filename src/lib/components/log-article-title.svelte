@@ -17,6 +17,9 @@
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.03em;
+    word-break: auto-phrase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   h2 a {
