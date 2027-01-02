@@ -367,6 +367,10 @@
     border-radius: 0.5rem;
   }
 
+  input::placeholder {
+    color: color-mix(in oklch, var(--home-foreground) 80%, transparent);
+  }
+
   input:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 2px;

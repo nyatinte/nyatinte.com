@@ -149,7 +149,7 @@
     color: inherit;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
-    opacity: 0.72;
+    opacity: 0.85;
   }
 
   .updated {
@@ -239,7 +239,7 @@
 
   .article-nav-label {
     font-size: 0.78rem;
-    opacity: 0.72;
+    opacity: 0.85;
   }
 
   .article-nav-title {
