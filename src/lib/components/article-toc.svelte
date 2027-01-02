@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { smoothAnchorScroll } from "../log/smooth-anchor-scroll";
   import { onMount } from "svelte";
   import type { TocHeading } from "../log/toc";
   import { getActiveHeadingId } from "../log/toc-visibility";
@@ -44,7 +45,8 @@
     <a
       aria-current={active === heading.id ? "location" : undefined}
       href="#{heading.id}"
-      class:nested={heading.depth === 3}>{heading.title}</a
+      class:nested={heading.depth === 3}
+      onclick={smoothAnchorScroll}>{heading.title}</a
     >
   {/each}
 </nav>
