@@ -116,14 +116,13 @@
   <div class="photo-stage">
     <div
       class="photo"
-      style:--ar={`${favorite.image.width} / ${favorite.image.height}`}
       style:view-transition-name={favoritePhotoTransitionName(favorite.slug)}
     >
       <img
         alt={favorite.image.alt}
         decoding="async"
         height={favorite.image.height}
-        sizes="256px"
+        sizes="238px"
         src={favorite.image.src}
         srcset={favoriteImageSrcSet(favorite.image)}
         width={favorite.image.width}
@@ -226,10 +225,6 @@
   }
 
   .photo {
-    display: block;
-    aspect-ratio: var(--ar, 1);
-    overflow: hidden;
-    background: light-dark(#fffdf7, #ded6c5);
     border: 0.55rem solid light-dark(#fffdf7, #ded6c5);
     border-radius: 3px;
     box-shadow: 0 8px 16px -6px light-dark(rgb(46 26 6 / 45%), rgb(0 0 0 / 55%));
@@ -238,8 +233,7 @@
   .photo img {
     display: block;
     inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
+    block-size: auto;
   }
 
   .sticker {

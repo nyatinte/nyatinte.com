@@ -11,7 +11,7 @@
 
 <div class="board">
   <button
-    aria-label="ランプ"
+    aria-label="ランプ（ダークテーマ）"
     aria-pressed={control.theme === null ? undefined : control.theme === "dark"}
     class="lamp"
     onclick={control.toggle}
@@ -36,7 +36,7 @@
             alt={favorite.image.alt}
             decoding="async"
             height={favorite.image.height}
-            sizes="(width >= 48rem) 14.3rem, 32vw"
+            sizes="(width >= 39rem) 14.3rem, calc(50vw - 4.35rem)"
             src={favorite.image.src}
             srcset={favoriteImageSrcSet(favorite.image)}
             style:view-transition-name={photoTransitionSlug() === favorite.slug
@@ -102,6 +102,10 @@
     rotate: var(--tilt);
   }
 
+  li:focus-within {
+    z-index: 1;
+  }
+
   li:nth-child(5n + 1) {
     --tilt: -3deg;
     --pin: #c62828;
@@ -145,9 +149,10 @@
   a::before {
     position: absolute;
     inset-block-start: -0.6rem;
-    inset-inline-start: calc(50% - 0.625rem);
+    inset-inline: 0;
     inline-size: 1.25rem;
     block-size: 1.25rem;
+    margin-inline: auto;
     content: "";
     background: radial-gradient(circle at 35% 30%, #fff9 14%, var(--pin) 22%);
     border-radius: 50%;
@@ -171,10 +176,11 @@
   .lamp {
     position: absolute;
     inset-block-start: -3.3rem;
-    inset-inline-start: calc(50% - 4.375rem);
-    z-index: 1;
+    inset-inline: 0;
+    z-index: 2;
     inline-size: 8.75rem;
     padding: 0;
+    margin-inline: auto;
     cursor: pointer;
     background: none;
     border: 0;
@@ -209,11 +215,6 @@
     fill: light-dark(#a9813f, #d9b36a);
     stroke: light-dark(#7d5c28, #d9b36a);
     stroke-width: 2;
-    transition: translate 200ms cubic-bezier(0.3, 2.2, 0.5, 1);
-  }
-
-  .lamp:active .cord {
-    translate: 0 7px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -228,8 +229,16 @@
       translate: 0 -4px;
     }
 
-    :global(:root[data-theme-transition]) .board::after,
-    :global(:root[data-theme-transition]) .bulb {
+    .cord {
+      transition: translate 200ms cubic-bezier(0.3, 2.2, 0.5, 1);
+    }
+
+    .lamp:active .cord {
+      translate: 0 7px;
+    }
+
+    :global(:root[data-home-theme="dark"][data-theme-transition]) .board::after,
+    :global(:root[data-home-theme="dark"][data-theme-transition]) .bulb {
       animation: flicker 0.9s linear;
     }
   }
@@ -248,9 +257,23 @@
   }
 
   @media (forced-colors: active) {
-    .lamp,
     a {
       border: 1px solid;
+    }
+
+    .brass,
+    .bulb {
+      fill: Canvas;
+      stroke: ButtonText;
+      stroke-width: 2;
+    }
+
+    .cord {
+      stroke: ButtonText;
+    }
+
+    .lamp[aria-pressed="true"] .bulb {
+      fill: Highlight;
     }
   }
 </style>

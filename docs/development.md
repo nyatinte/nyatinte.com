@@ -60,11 +60,11 @@ frontmatter の `title`、`description`、`date` は必須です。`updated` と
 ## 好きなものの追加
 
 1. 写真を `static/images/favorites/<slug>.webp` に置きます。一覧では正方形に切り抜いて表示します。
-2. `pnpm favorites:images` で 384w〜1080w のバリアントを作ります。
-3. `src/lib/favorites/favorites.ts` の `favorites` に 1 つ足します。必須は `slug`・`title`・`date` と `image`（`src`・`width`・`height`・`alt`）だけです。詳細の本文は `lines`・`gallery`・`sections`・`links`・`record`・`sticker` で足します。
-4. 一覧の傾きとピンの色は、並び順で自動で決まります。
-5. 新しい漢字・かなを `title` や `alt` に使ったら `pnpm fonts:subset` を実行します。`pnpm test` で画像・バリアント・フォントを確認できます。
-6. 外部画像は使わず、使う場合は先に `docs/favorites-image-credits.md` へ出典とクレジットを記録します。一覧はクレジット欄を持たないため、原則は自作画像です。
+2. `src/lib/favorites/favorites.ts` の `favorites` に 1 つ足します。必須は `slug`、`title`、`date`、`image` です。一覧の傾きとピンの色は、並び順で自動で決まります。
+3. `pnpm favorites:images` で、各幅の画像を作ります。
+4. 新しい文字を使ったら `pnpm fonts:subset` を実行します。
+
+画像やフォントを作り忘れると、テストが失敗して実行するコマンドを示します。本人が作ったり撮ったりした画像でなければ、先に `docs/favorites-image-credits.md` へ出典と利用条件を書きます。一覧には出典を書く場所がないため、出典の表示が必要な画像は一覧に使いません。
 
 ## MCP
 

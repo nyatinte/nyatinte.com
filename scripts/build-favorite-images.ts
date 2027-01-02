@@ -1,39 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { favorites } from "../src/lib/favorites/favorites";
+import { favoriteImageSources } from "../src/lib/favorites/image-sources";
 import { favoriteImageVariantWidths } from "../src/lib/favorites/image-variants";
 
-const sources = new Set<string>();
-for (const favorite of favorites) {
-  sources.add(favorite.image.src);
-  if (favorite.sticker) {
-    sources.add(favorite.sticker.src);
-  }
-  if (favorite.record) {
-    sources.add(favorite.record.image.src);
-  }
-  for (const image of favorite.gallery ?? []) {
-    sources.add(image.src);
-  }
-  for (const link of favorite.links ?? []) {
-    if (link.thumbnail) {
-      sources.add(link.thumbnail.src);
-    }
-  }
-  for (const section of favorite.sections ?? []) {
-    for (const image of section.gallery ?? []) {
-      sources.add(image.src);
-    }
-    for (const link of section.links ?? []) {
-      if (link.thumbnail) {
-        sources.add(link.thumbnail.src);
-      }
-    }
-  }
-}
-
-for (const src of sources) {
-  if (!src.startsWith("/images/favorites/") || !src.endsWith(".webp")) {
+for (const src of favoriteImageSources) {
+  if (!src.endsWith(".webp")) {
     continue;
   }
   const path = `static${src}`;
