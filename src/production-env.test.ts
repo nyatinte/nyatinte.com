@@ -14,7 +14,7 @@ test("本番デプロイには Access の設定が必要", () => {
   copyFileSync(resolve(".env.schema"), join(cwd, ".env.schema"));
   const executable = resolve("node_modules/.bin/varlock");
   const env = {
-    APP_ENV: "production",
+    APP_ENV: "production" as const,
     HOME: process.env.HOME,
     PATH: process.env.PATH,
   };

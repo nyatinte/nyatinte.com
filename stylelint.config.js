@@ -3,7 +3,8 @@ export default {
   extends: ["stylelint-config-standard"],
   ignoreFiles: [
     ".agents/**",
-    ".svelte-kit/**",
+    ".astro/**",
+    ".cloudflare/**",
     ".wrangler/**",
     "node_modules/**",
     "build/**",
@@ -12,7 +13,7 @@ export default {
   overrides: [
     {
       customSyntax: "postcss-html",
-      files: ["**/*.svelte"],
+      files: ["**/*.astro"],
       rules: {
         "selector-pseudo-class-no-unknown": [
           true,

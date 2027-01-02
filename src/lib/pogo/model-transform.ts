@@ -29,6 +29,10 @@ export type NodeMatrices = {
   readonly normalMat: Float32Array;
 };
 
+export function createNodeMatrices(): NodeMatrices {
+  return { mvp: new Float32Array(16), normalMat: new Float32Array(9) };
+}
+
 export function computeCompressionRatio(body: Pose, tip: Pose): number {
   const distancePx = Math.hypot(tip.x - body.x, tip.y - body.y);
   return clamp((BODY_TO_TIP_PX - distancePx) / MAX_COMPRESSION_PX, 0, 1);
@@ -73,8 +77,12 @@ export function springScaleY(
   );
 }
 
-function mulMat4(a: Float32Array, b: Float32Array): Float32Array {
-  const out = new Float32Array(16);
+const scratch0 = new Float32Array(16);
+const scratch1 = new Float32Array(16);
+const scratch2 = new Float32Array(16);
+const scratch3 = new Float32Array(16);
+
+function mulMat4(out: Float32Array, a: Float32Array, b: Float32Array): void {
   for (let col = 0; col < 4; col += 1) {
     const b0 = b[col * 4];
     const b1 = b[col * 4 + 1];
@@ -85,27 +93,59 @@ function mulMat4(a: Float32Array, b: Float32Array): Float32Array {
     out[col * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
     out[col * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
   }
-  return out;
 }
 
-function translateMat4(x: number, y: number, z: number): Float32Array {
-  return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+function setTranslateMat4(
+  out: Float32Array,
+  x: number,
+  y: number,
+  z: number,
+): void {
+  out.fill(0);
+  out[0] = 1;
+  out[5] = 1;
+  out[10] = 1;
+  out[12] = x;
+  out[13] = y;
+  out[14] = z;
+  out[15] = 1;
 }
 
-function scaleMat4(x: number, y: number, z: number): Float32Array {
-  return new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]);
+function setScaleMat4(
+  out: Float32Array,
+  x: number,
+  y: number,
+  z: number,
+): void {
+  out.fill(0);
+  out[0] = x;
+  out[5] = y;
+  out[10] = z;
+  out[15] = 1;
 }
 
-function rotYMat4(rad: number): Float32Array {
+function setRotYMat4(out: Float32Array, rad: number): void {
   const c = Math.cos(rad);
   const s = Math.sin(rad);
-  return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
+  out.fill(0);
+  out[0] = c;
+  out[2] = -s;
+  out[5] = 1;
+  out[8] = s;
+  out[10] = c;
+  out[15] = 1;
 }
 
-function rotZMat4(rad: number): Float32Array {
+function setRotZMat4(out: Float32Array, rad: number): void {
   const c = Math.cos(rad);
   const s = Math.sin(rad);
-  return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  out.fill(0);
+  out[0] = c;
+  out[1] = s;
+  out[4] = -s;
+  out[5] = c;
+  out[10] = 1;
+  out[15] = 1;
 }
 
 export function buildNodeMatrices(
@@ -113,63 +153,69 @@ export function buildNodeMatrices(
   node: GlbMeshNode,
   pose: ModelRenderPose,
   canvasHalfPx: number,
+  out: NodeMatrices = createNodeMatrices(),
 ): NodeMatrices {
   const scaleY = computeModelScale(model);
   const scaleXZ = computeModelScaleXZ(model);
-  const anchor = computeTipAnchorModel(model);
   const sy =
     node.role === "spring" ? springScaleY(model, pose.compressionRatio) : 1;
   const nodeOffsetY =
     node.offset[1] + nodeCompressionOffsetY(node.role, pose.compressionRatio);
 
-  let localToWorld: Float32Array;
   if (node.role === "spring") {
-    localToWorld = mulMat4(
-      translateMat4(0, model.springMinY, 0),
-      mulMat4(
-        scaleMat4(1, sy, 1),
-        translateMat4(
-          node.offset[0],
-          node.offset[1] - model.springMinY,
-          node.offset[2],
-        ),
-      ),
+    setTranslateMat4(
+      scratch0,
+      node.offset[0],
+      node.offset[1] - model.springMinY,
+      node.offset[2],
     );
+    setScaleMat4(scratch1, 1, sy, 1);
+    mulMat4(scratch2, scratch1, scratch0);
+    setTranslateMat4(scratch0, 0, model.springMinY, 0);
+    mulMat4(scratch3, scratch0, scratch2);
   } else {
-    localToWorld = translateMat4(node.offset[0], nodeOffsetY, node.offset[2]);
+    setTranslateMat4(scratch3, node.offset[0], nodeOffsetY, node.offset[2]);
   }
 
-  const toAnchor = translateMat4(-anchor[0], -anchor[1], -anchor[2]);
-  const yaw = rotYMat4(MODEL_YAW_RAD);
-  const toStagePx = scaleMat4(scaleXZ, scaleY, scaleXZ);
-  const tilt = rotZMat4(-pose.angleRad);
-  const ortho = scaleMat4(
-    1 / canvasHalfPx,
-    1 / canvasHalfPx,
-    -1 / canvasHalfPx,
+  const anchorY = model.tipAnchor[1] + TIP_RADIUS / scaleY;
+  setTranslateMat4(
+    scratch0,
+    -model.tipAnchor[0],
+    -anchorY,
+    -model.tipAnchor[2],
   );
+  mulMat4(scratch2, scratch0, scratch3);
 
-  const worldAnchored = mulMat4(toAnchor, localToWorld);
-  const viewLinear = mulMat4(tilt, mulMat4(toStagePx, yaw));
-  const mvp = mulMat4(ortho, mulMat4(viewLinear, worldAnchored));
+  setRotYMat4(scratch0, MODEL_YAW_RAD);
+  setScaleMat4(scratch1, scaleXZ, scaleY, scaleXZ);
+  mulMat4(scratch3, scratch1, scratch0);
 
-  const rotNormal = mulMat4(
-    rotZMat4(-pose.angleRad),
-    mulMat4(yaw, scaleMat4(1, scaleXZ / (scaleY * sy), 1)),
-  );
-  const normalMat = new Float32Array([
-    rotNormal[0],
-    rotNormal[1],
-    rotNormal[2],
-    rotNormal[4],
-    rotNormal[5],
-    rotNormal[6],
-    rotNormal[8],
-    rotNormal[9],
-    rotNormal[10],
-  ]);
+  setRotZMat4(scratch0, -pose.angleRad);
+  mulMat4(scratch1, scratch0, scratch3);
 
-  return { mvp, normalMat };
+  mulMat4(scratch3, scratch1, scratch2);
+  const inverseHalfPx = 1 / canvasHalfPx;
+  setScaleMat4(scratch0, inverseHalfPx, inverseHalfPx, -inverseHalfPx);
+  mulMat4(out.mvp, scratch0, scratch3);
+
+  setScaleMat4(scratch0, 1, scaleXZ / (scaleY * sy), 1);
+  setRotYMat4(scratch1, MODEL_YAW_RAD);
+  mulMat4(scratch2, scratch1, scratch0);
+  setRotZMat4(scratch3, -pose.angleRad);
+  mulMat4(scratch0, scratch3, scratch2);
+
+  const normalMat = out.normalMat;
+  normalMat[0] = scratch0[0];
+  normalMat[1] = scratch0[1];
+  normalMat[2] = scratch0[2];
+  normalMat[3] = scratch0[4];
+  normalMat[4] = scratch0[5];
+  normalMat[5] = scratch0[6];
+  normalMat[6] = scratch0[8];
+  normalMat[7] = scratch0[9];
+  normalMat[8] = scratch0[10];
+
+  return out;
 }
 
 export function projectModelPointToStage(

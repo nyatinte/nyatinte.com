@@ -1,4 +1,4 @@
-import { stripDirectiveMarkers } from "../log/article-directives";
+import { stripDirectiveMarkers } from "../log/directive-markers";
 import type { SearchSegment } from "./types";
 
 const scriptBlock = /<script\b[^>]*>[\s\S]*?<\/script>/giu;

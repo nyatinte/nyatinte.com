@@ -1,151 +1,21 @@
-import type { Adapter } from "@sveltejs/kit";
-import { sveltekit } from "@sveltejs/kit/vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { varlockVitePlugin } from "@varlock/vite-integration";
-import { mdsvex } from "mdsvex";
-import type { Plugin } from "vite";
-import type { OxlintConfig } from "vite-plus/lint";
 import nkzw from "@nkzw/oxlint-config/vite-plus";
-import rsvelteRecommended from "@rsvelte/oxlint-plugin/recommended.json" with { type: "json" };
-import { isMainThread } from "node:worker_threads";
+import type { OxlintConfig } from "vite-plus/lint";
 import { defineConfig } from "vite-plus";
-import { transformArticleDirectives } from "./src/lib/log/article-directives";
-import {
-  headingSlug,
-  remarkHeadingIds,
-} from "./src/lib/log/remark-heading-ids";
-import { logFrontmatterPlugin } from "./src/lib/log/vite-plugin";
-import { buildZbSearchIndex } from "./src/lib/search/zb-build";
-import {
-  renderSlideDecorations,
-  transformSlideMarkdown,
-} from "./src/lib/slides/parser";
-
-const pathSeparatorPattern = /[/\\]/;
-// SvelteKit re-evaluates this config in its analyse and prerender workers, which
-// only read `adapter.supports` and the optional `adapter.emulate`, which
-// adapter-cloudflare does not define. Skipping Wrangler makes the build faster.
-async function createAdapter(): Promise<Adapter> {
-  if (!isMainThread && process.env.SVELTEKIT_FORK === "true") {
-    return {
-      adapt() {},
-      name: "@sveltejs/adapter-cloudflare",
-      supports: { instrumentation: () => true, read: () => true },
-    };
-  }
-  const { default: adapter } = await import("@sveltejs/adapter-cloudflare");
-  return adapter();
-}
-
-const slideSourcePattern = /src\/content\/slides\//u;
-
-function zbSearchDevMiddleware(): Plugin {
-  return {
-    configureServer(server) {
-      server.middlewares.use((request, response, next) => {
-        if ((request.url?.split("?")[0] ?? "") !== "/zbsearch/index.zbsb") {
-          next();
-          return;
-        }
-        try {
-          const { bytes } = buildZbSearchIndex("src/content/log");
-          response.setHeader("Content-Type", "application/octet-stream");
-          response.setHeader("Cache-Control", "no-store");
-          response.end(Buffer.from(bytes));
-        } catch (error) {
-          next(error);
-        }
-      });
-    },
-    name: "zbsearch-dev",
-  };
-}
-
-function markdownTransforms(): Plugin {
-  return {
-    enforce: "pre",
-    name: "markdown-transforms",
-    transform: {
-      order: "pre",
-      handler(code, id) {
-        const queryIndex = id.indexOf("?");
-        if (
-          queryIndex >= 0 &&
-          (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
-            /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
-        ) {
-          return;
-        }
-        const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
-        if (!path.endsWith(".md")) {
-          return;
-        }
-        const normalized = path.split(pathSeparatorPattern).join("/");
-        const isSlide =
-          slideSourcePattern.test(normalized) && path.endsWith(".md");
-        return {
-          code: isSlide
-            ? transformSlideMarkdown(code)
-            : transformArticleDirectives(code, id),
-          map: null,
-        };
-      },
-    },
-  };
-}
-
-function slideDecorations(): Plugin {
-  return {
-    enforce: "pre",
-    name: "slide-decorations",
-    transform: {
-      order: "pre",
-      handler(code, id) {
-        const queryIndex = id.indexOf("?");
-        if (
-          queryIndex >= 0 &&
-          (new URLSearchParams(id.slice(queryIndex + 1)).has("svelte") ||
-            /[?&](?:raw|url|worker|sharedworker)\b/u.test(id.slice(queryIndex)))
-        ) {
-          return;
-        }
-        const path = queryIndex < 0 ? id : id.slice(0, queryIndex);
-        const normalized = path.split(pathSeparatorPattern).join("/");
-        if (!slideSourcePattern.test(normalized) || !path.endsWith(".md")) {
-          return;
-        }
-        return { code: renderSlideDecorations(code), map: null };
-      },
-    },
-  };
-}
-
-const rsvelteRules = rsvelteRecommended.rules as Record<
-  string,
-  "off" | "warn" | "error"
->;
 
 const lint = {
   env: { browser: true, builtin: true, es2024: true, node: true },
   extends: [nkzw],
-  globals: {
-    $bindable: "readonly",
-    $derived: "readonly",
-    $effect: "readonly",
-    $host: "readonly",
-    $inspect: "readonly",
-    $props: "readonly",
-    $state: "readonly",
-  } as const,
   ignorePatterns: [
     ".agents/**",
+    ".astro/**",
+    ".cloudflare/**",
     "AGENTS.md",
     "README.md",
     "skills-lock.json",
     "worker-configuration.d.ts",
     "**/*.d.ts",
+    "**/*.astro",
   ],
-  jsPlugins: ["@rsvelte/oxlint-plugin"],
   overrides: [
     {
       files: ["scripts/**"],
@@ -153,35 +23,28 @@ const lint = {
     },
   ],
   rules: {
-    ...rsvelteRules,
     "no-inline-comments": "error",
     "no-warning-comments": [
       "error",
       { location: "anywhere", terms: ["TODO", "FIXME", "XXX"] },
     ],
-    "svelte/no-at-debug-tags": "off",
-    "svelte/no-at-html-tags": "off",
-    "svelte/no-navigation-without-resolve": "off",
-    "svelte/no-unnecessary-state-wrap": "off",
-    "svelte/require-each-key": "off",
+    "typescript/no-explicit-any": "error",
   },
 } satisfies OxlintConfig;
 
-export default defineConfig(async ({ mode }) => ({
+export default defineConfig({
   check: {
     fmt: true,
     lint: false,
-  },
-  devtools: {
-    apply: "serve",
   },
   fmt: {
     endOfLine: "lf",
     ignorePatterns: [
       ".agents/**",
-      ".svelte-kit/**",
+      ".astro/**",
+      ".cloudflare/**",
       ".wrangler/**",
-      "**/*.svelte",
+      "**/*.astro",
       "AGENTS.md",
       "build/**",
       "dist/**",
@@ -192,63 +55,13 @@ export default defineConfig(async ({ mode }) => ({
     printWidth: 80,
     singleQuote: false,
     sortPackageJson: false,
-    svelte: false,
     tabWidth: 2,
     useTabs: false,
   },
   lint,
-  plugins:
-    mode === "test"
-      ? [
-          svelte({
-            compilerOptions: {
-              runes: true,
-            },
-            configFile: false,
-          }),
-        ]
-      : [
-          zbSearchDevMiddleware(),
-          logFrontmatterPlugin(),
-          varlockVitePlugin(),
-          markdownTransforms(),
-          mdsvex({
-            extensions: [".md"],
-            heading_ids: { slug: headingSlug },
-            highlight: false,
-            parse_plugins: [remarkHeadingIds],
-          }),
-          slideDecorations(),
-          sveltekit({
-            adapter: await createAdapter(),
-            compilerOptions: {
-              runes: ({ filename }) =>
-                filename.split(pathSeparatorPattern).includes("node_modules")
-                  ? undefined
-                  : true,
-            },
-            csp: {
-              directives: {
-                "base-uri": ["self"],
-                "connect-src": ["self"],
-                "default-src": ["self"],
-                "font-src": ["self", "data:"],
-                "form-action": ["self"],
-                "frame-ancestors": ["none"],
-                "frame-src": ["self", "https://platform.twitter.com"],
-                "img-src": ["self", "https:", "data:"],
-                "object-src": ["none"],
-                "script-src": ["self", "https://platform.twitter.com"],
-                "style-src": ["self"],
-                "style-src-attr": ["unsafe-inline"],
-              },
-              mode: "auto",
-            },
-          }),
-        ],
   test: {
     environment: "node",
     exclude: ["src/**/*.browser.test.ts"],
     include: ["src/**/*.test.ts"],
   },
-}));
+});

@@ -1,0 +1,66 @@
+---
+import linkIcon from "@tabler/icons/outline/link.svg?url";
+import xIcon from "@tabler/icons/outline/brand-x.svg?url";
+import checkIcon from "@tabler/icons/outline/check.svg?url";
+import { copyFeedback } from "../../lib/clipboard";
+import { xShareUrl } from "../../lib/share";
+
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const shareUrl = xShareUrl({ title, url });
+---
+
+<div aria-label="記事の共有" class="share" role="group">
+  <button class="share-action" data-copy-action data-copy-text={url} type="button">
+    <span
+      aria-hidden="true"
+      class="share-action-icon"
+      data-copy-icon
+      data-copy-icon-idle={linkIcon}
+      data-copy-icon-success={checkIcon}
+      style={`mask-image:url("${linkIcon}")`}></span>
+    <span class="share-action-labels">
+      <span class="share-action-label is-current" data-copy-label="idle"
+        >リンクをコピー</span
+      >
+      <span
+        aria-hidden="true"
+        class="share-action-label"
+        data-copy-label="success">{copyFeedback.success}</span
+      >
+      <span
+        aria-hidden="true"
+        class="share-action-label"
+        data-copy-label="failure">{copyFeedback.failure}</span
+      >
+    </span>
+  </button>
+  <p aria-live="polite" class="share-action-status" data-copy-status></p>
+  <a
+    class="share-action"
+    href={shareUrl}
+    rel="noopener noreferrer"
+    target="_blank"
+  >
+    <span
+      aria-hidden="true"
+      class="share-action-icon"
+      style={`mask-image:url("${xIcon}")`}></span>
+    <span
+      >X でシェア<span class="share-action-sr">（新しいタブで開く）</span></span
+    >
+  </a>
+</div>
+
+<style>
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+</style>

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ARTICLE_DIRECTIVES } from "../src/lib/log/article-directives.ts";
 import {
   detectChangedPages,
   formatPreviewPagesSection,
@@ -7,10 +8,10 @@ import {
 
 const majorPages = ["/", "/favorites", "/log", "/pogo", "/slides"];
 
-test("共有コンポーネントの変更は /log を検出する", async () => {
+test("ページが読むコンポーネントの変更はそのページを検出する", async () => {
   assert.deepEqual(
-    await detectChangedPages(["src/lib/components/pagination.svelte"]),
-    ["/log"],
+    await detectChangedPages(["src/components/pogo/PogoHud.astro"]),
+    ["/pogo"],
   );
 });
 
@@ -20,23 +21,37 @@ test("pogo ライブラリの変更は /pogo のみを検出する", async () =>
   ]);
 });
 
-test("ルートレイアウトが読む共通 CSS の変更は主要ページ一式を検出する", async () => {
+test("ルートレイアウトが読む共通 CSS の変更は主要ページをすべて検出する", async () => {
+  const pages = await detectChangedPages(["src/lib/styles/home-tokens.css"]);
+  for (const page of majorPages) {
+    assert.ok(pages.includes(page), `${page} を検出する`);
+  }
+});
+
+test("スライド専用レイアウトの変更は /slides を検出する", async () => {
   assert.deepEqual(
-    await detectChangedPages(["src/lib/styles/home-tokens.css"]),
-    majorPages,
+    await detectChangedPages(["src/layouts/SlideLayout.astro"]),
+    ["/slides"],
   );
 });
 
-test("ログ一覧から動的 import されるコンポーネントの変更は /log を検出する", async () => {
+test("ログ一覧のページネーションの変更は /log を検出する", async () => {
   assert.deepEqual(
-    await detectChangedPages(["src/lib/components/log-search-penguin.svelte"]),
+    await detectChangedPages(["src/components/log/Pagination.astro"]),
+    ["/log"],
+  );
+});
+
+test("ログ一覧から動的 import されるスクリプトの変更は /log を検出する", async () => {
+  assert.deepEqual(
+    await detectChangedPages(["src/lib/client/log-search-penguin.ts"]),
     ["/log"],
   );
 });
 
 test("記事のディレクティブ用コンポーネントの変更は /log を検出する", async () => {
   assert.deepEqual(
-    await detectChangedPages(["src/lib/components/x-post-card.svelte"]),
+    await detectChangedPages([`src/lib/${ARTICLE_DIRECTIVES.closing.fromLib}`]),
     ["/log"],
   );
 });

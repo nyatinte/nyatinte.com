@@ -5,7 +5,11 @@ import {
   MODEL_CANVAS_SIZE_PX,
 } from "./constants";
 import type { GlbPartRole, ParsedGlbModel } from "./glb-parser";
-import { buildNodeMatrices, type ModelRenderPose } from "./model-transform";
+import {
+  buildNodeMatrices,
+  createNodeMatrices,
+  type ModelRenderPose,
+} from "./model-transform";
 import {
   createRendererEffects,
   SPARK_GLOW_COLOR,
@@ -280,11 +284,14 @@ export async function createPogoWebGpuRenderer(
     const sparkNormalBuffer = sparkMesh[1]!;
     const sparkIndexBuffer = sparkMesh[2]!;
     const sparkMvp = new Float32Array(16);
+    const nodeMatrices = createNodeMatrices();
     let lost = false;
     let destroyed = false;
     let attachmentKey = "";
     let depthTexture: GPUTexture | null = null;
     let msaaTexture: GPUTexture | null = null;
+    let colorView: GPUTextureView | null = null;
+    let depthView: GPUTextureView | null = null;
 
     void device.lost.then(() => {
       if (destroyed || lost) {
@@ -320,12 +327,11 @@ export async function createPogoWebGpuRenderer(
           size: [canvas.width, canvas.height, 1],
           usage: TEXTURE_USAGE_RENDER_ATTACHMENT,
         });
+        colorView = msaaTexture.createView();
+        depthView = depthTexture.createView();
         attachmentKey = key;
       }
-      return {
-        colorView: msaaTexture.createView(),
-        depthView: depthTexture.createView(),
-      };
+      return { colorView: colorView!, depthView: depthView! };
     }
 
     function ensureUniformCapacity(needed: number): void {
@@ -437,6 +443,7 @@ export async function createPogoWebGpuRenderer(
           modelNode,
           pose,
           canvasHalfPx,
+          nodeMatrices,
         );
         const tint = tintForNode(node.role, pose);
         for (const prim of node.primitives) {

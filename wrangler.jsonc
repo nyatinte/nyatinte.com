@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "nyatinte-com",
-  "main": ".svelte-kit/cloudflare/_worker.js",
+  "main": ".cloudflare/output/v1/workers/default/bundle/entry.mjs",
   "account_id": "b18ddc251d51425f2abc6f750618896e",
   "keep_vars": true,
   "compatibility_date": "2026-09-19",
@@ -13,6 +13,21 @@
   "routes": [{ "pattern": "nyatinte.com", "custom_domain": true }],
   "assets": {
     "binding": "ASSETS",
-    "directory": ".svelte-kit/cloudflare",
+    "directory": ".cloudflare/output/v1/workers/default/assets",
+    "run_worker_first": [
+      "/*",
+      "!/_astro/*",
+      "!/images/*",
+      "!/pogo/*",
+      "!/zbsearch/*",
+      "!/licenses/*",
+      "!/slides/*/*.*",
+      "!/log/*.css",
+      "!/log/*.md",
+      "!/favicon.ico",
+      "!/favicon.png",
+      "!/apple-touch-icon.png",
+      "!/robots.txt",
+    ],
   },
 }

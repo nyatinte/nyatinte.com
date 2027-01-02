@@ -1,9 +1,12 @@
 /// <reference types="vite-plus/test/browser-playwright" />
-import { mount, unmount } from "svelte";
+/// <reference types="vite/client" />
 import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 import { cdp, userEvent } from "vite-plus/test/browser";
-import Deck from "./slide-viewer.browser.fixture.svelte";
-import SlideViewer from "./SlideViewer.svelte";
+import clipUrl from "../../../static/slides/pogostuck/clip01.mp4";
+import { initSlideViewer } from "../client/slide-viewer";
+import "./layouts.css";
+import "./tokens.css";
+import "./viewer.css";
 
 function emulateReducedMotion(value: "" | "no-preference" | "reduce") {
   return cdp().send("Emulation.setEmulatedMedia", {
@@ -19,15 +22,29 @@ function video(id: string) {
   return element;
 }
 
+function renderViewer() {
+  document.body.innerHTML = [
+    '<div class="slide-viewer" data-deck-id="pogostuck">',
+    '<div class="slide-stage">',
+    '<section class="slide" data-layout="pogo">',
+    `<div class="pg"><video id="first" loop muted src="${clipUrl}"></video></div>`,
+    "</section>",
+    '<section class="slide" data-layout="pogo">',
+    `<div class="pg"><video id="second" data-src="${clipUrl}" loop muted preload="none"></video></div>`,
+    "</section>",
+    "</div>",
+    '<button aria-label="フルスクリーンで表示" class="slide-fullscreen-button" type="button">全画面</button>',
+    "</div>",
+  ].join("");
+  return initSlideViewer();
+}
+
 describe("スライドの動画と prefers-reduced-motion", () => {
-  let viewer: ReturnType<typeof mount>;
+  let dispose: () => void;
 
   async function open(preference: "no-preference" | "reduce") {
     await emulateReducedMotion(preference);
-    viewer = mount(SlideViewer, {
-      props: { component: Deck },
-      target: document.body,
-    });
+    dispose = renderViewer();
   }
 
   beforeEach(() => {
@@ -35,7 +52,8 @@ describe("スライドの動画と prefers-reduced-motion", () => {
   });
 
   afterEach(async () => {
-    await unmount(viewer);
+    dispose();
+    document.body.innerHTML = "";
     await emulateReducedMotion("");
   });
 
@@ -78,5 +96,17 @@ describe("スライドの動画と prefers-reduced-motion", () => {
     await userEvent.click(video("first"));
 
     expect(getComputedStyle(video("first")).visibility).toBe("visible");
+  });
+
+  test("隣のスライドへ進むと退避した src を復元して再生する", async () => {
+    await open("no-preference");
+    await expect.poll(() => video("first").paused).toBe(false);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+
+    await expect.poll(() => video("second").paused).toBe(false);
+    expect(video("second").getAttribute("src")).toBe(clipUrl);
+    expect(video("second").hasAttribute("data-src")).toBe(false);
+    expect(video("first").paused).toBe(true);
   });
 });

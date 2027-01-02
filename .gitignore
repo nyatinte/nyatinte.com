@@ -2,6 +2,7 @@ node_modules/
 src/lib/pogo/physics/rust/target/
 
 dist/
+.astro/
 .svelte-kit/
 .vite/
 

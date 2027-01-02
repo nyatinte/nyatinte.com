@@ -1,17 +1,7 @@
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
-const appStub = fileURLToPath(
-  new URL("src/routes/layout.browser.stub.ts", import.meta.url),
-);
-
 export default defineConfig({
-  plugins: [svelte({ compilerOptions: { runes: true }, configFile: false })],
-  resolve: {
-    alias: { "$app/navigation": appStub, "$app/state": appStub },
-  },
   test: {
     browser: {
       enabled: true,

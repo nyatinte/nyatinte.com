@@ -1,0 +1,91 @@
+---
+import PogoClear from "../components/pogo/PogoClear.astro";
+import PogoHud from "../components/pogo/PogoHud.astro";
+import PogoSky from "../components/pogo/PogoSky.astro";
+import PogoSparks from "../components/pogo/PogoSparks.astro";
+import PogoStage from "../components/pogo/PogoStage.astro";
+import PogoTouchControls from "../components/pogo/PogoTouchControls.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { resolveArticleImage } from "../lib/log/og-image";
+import {
+  GRID_CELL_PX,
+  GRID_MAX_X,
+  GRID_MAX_Y,
+  GRID_MIN_X,
+  GRID_MIN_Y,
+  MODEL_CANVAS_SIZE_PX,
+} from "../lib/pogo/constants";
+import { STAGE_HEIGHT, STAGE_WIDTH } from "../lib/pogo/stage-layout";
+import { canonicalSiteUrl } from "../lib/server/agent-ready/constants";
+import { resolvePageOgImage } from "../lib/server/og-image";
+import "../styles/pogo/pogo-character.css";
+import "../styles/pogo/pogo.css";
+
+export const prerender = true;
+
+const canonicalUrl = canonicalSiteUrl("/pogo");
+const image = resolveArticleImage({
+  image: "/pogo/og.png",
+  sharedUrl: resolvePageOgImage(),
+  title: "ポゴ",
+});
+const worldStyle = `block-size: ${STAGE_HEIGHT}px; inline-size: ${STAGE_WIDTH}px`;
+const gridStyle = [
+  `background-size: ${GRID_CELL_PX}px ${GRID_CELL_PX}px`,
+  `block-size: ${GRID_MAX_Y - GRID_MIN_Y}px`,
+  `inline-size: ${GRID_MAX_X - GRID_MIN_X}px`,
+  `inset-block-start: ${GRID_MIN_Y}px`,
+  `inset-inline-start: ${GRID_MIN_X}px`,
+].join("; ");
+---
+
+<BaseLayout
+  canonicalUrl={canonicalUrl}
+  description="ポゴの時間だ！"
+  image={image}
+  ogTitle="ポゴ"
+  title="ポゴ — nyatinte"
+>
+  <main class="pogo-page">
+    <PogoHud />
+    <div
+      aria-label="ポゴ物理ステージ"
+      class="pogo-viewport"
+      data-boost-launch-count="0"
+      data-render-mode="2d"
+      role="region"
+    >
+      <PogoSky />
+      <PogoClear />
+      <p aria-live="polite" class="pogo-loading" role="status">
+        物理エンジンを読み込み中...
+      </p>
+      <div class="pogo-world" id="world" style={worldStyle}>
+        <div
+          aria-hidden="true"
+          class="pogo-grid"
+          style={gridStyle}></div>
+        <PogoStage />
+        <canvas
+          aria-hidden="true"
+          class="pogo-canvas-3d"
+          height={MODEL_CANVAS_SIZE_PX}
+          hidden
+          width={MODEL_CANVAS_SIZE_PX}></canvas>
+        <div aria-hidden="true" class="pogo-sparks-anchor">
+          <PogoSparks />
+        </div>
+        <div class="pogo-tip" data-boost-ready="false" data-ouch="false"></div>
+        <div class="pogo-stick" data-boost-ready="false" data-ouch="false"></div>
+        <div class="pogo-body" data-boost-ready="false" data-ouch="false"></div>
+      </div>
+    </div>
+    <PogoTouchControls />
+  </main>
+</BaseLayout>
+
+<script>
+  import { mountPogoPage } from "../lib/client/pogo-controller";
+
+  mountPogoPage();
+</script>

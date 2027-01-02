@@ -1,0 +1,32 @@
+---
+import "@fontsource-variable/noto-sans-jp";
+import "../../lib/slides/tokens.css";
+import "../../lib/slides/viewer.css";
+import "../../lib/slides/layouts.css";
+import "../../lib/slides/pogostuck.css";
+import "../../lib/slides/nextjs-mcp-debug.css";
+import "../../lib/slides/llm-type-safe-tips.css";
+
+interface Props {
+  deckId: string;
+  html: string;
+}
+
+const { deckId, html } = Astro.props;
+---
+
+<div class="slide-viewer" data-deck-id={deckId}>
+  <div class="slide-stage" set:html={html}></div>
+  <div aria-hidden="true" class="slide-page-fade" hidden></div>
+  <button
+    aria-label="フルスクリーンで表示"
+    class="slide-fullscreen-button"
+    type="button">全画面</button
+  >
+</div>
+
+<script>
+  import { initSlideViewer } from "../../lib/client/slide-viewer";
+
+  initSlideViewer();
+</script>

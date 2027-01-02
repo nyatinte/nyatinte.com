@@ -1,0 +1,583 @@
+.prose .thought {
+  margin: 2rem 0;
+  padding: clamp(1.2rem, 4vw, 2rem);
+  overflow: hidden;
+  background: var(--home-nav-background);
+  border: 1px solid var(--home-nav-border);
+  border-radius: 1.2rem;
+}
+
+.prose figcaption {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.prose figcaption strong {
+  font-size: 1.15rem;
+}
+
+.prose .figure-note {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.prose .eyebrow {
+  color: var(--home-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+@supports (zoom: calc(1px / 1px)) {
+  @media (width <= 706px) {
+    .prose .thought {
+      box-sizing: border-box;
+      width: 40rem;
+      padding: 2rem;
+      zoom: min(1, calc((100vw - 4.5rem) / 40rem));
+    }
+  }
+}
+
+.prose .spaces-flow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.8rem 0;
+}
+
+.prose .spaces-flow div {
+  display: grid;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.prose .spaces-flow small {
+  font-size: 0.7rem;
+}
+
+.prose .spaces-flow strong {
+  font-size: 0.85rem;
+}
+
+.prose .spaces-flow .flow-center {
+  padding: 1rem;
+  background: var(--home-background);
+  border: 1px solid var(--home-nav-border);
+  border-radius: 50%;
+}
+
+.prose .spaces-flow .flow-arrow {
+  color: var(--home-accent);
+  font-size: 1.4rem;
+}
+
+@media (width <= 540px) {
+  .prose .spaces-flow {
+    flex-direction: column;
+  }
+
+  .prose .spaces-flow .flow-arrow {
+    transform: rotate(90deg);
+  }
+}
+
+@supports (zoom: calc(1px / 1px)) {
+  @media (width <= 706px) {
+    .prose .spaces-flow {
+      flex-direction: row;
+    }
+
+    .prose .spaces-flow .flow-arrow {
+      transform: none;
+    }
+  }
+}
+
+.prose .closing-message {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 2rem 0;
+}
+
+.prose .closing-message img {
+  flex: 0 0 auto;
+  width: clamp(3.75rem, 16vw, 5.625rem);
+  height: auto;
+  margin-top: 1.4rem;
+}
+
+.prose .closing-message p {
+  position: relative;
+  margin: 0;
+  padding: 1rem 1.35rem;
+  background: var(--home-nav-background);
+  border-radius: 1.4rem;
+}
+
+.prose .closing-message p::before {
+  position: absolute;
+  top: 1.6rem;
+  left: -0.7rem;
+  width: 1rem;
+  height: 1rem;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  content: "";
+  background: var(--home-nav-background);
+}
+
+.prose .article-timeline {
+  min-inline-size: 0;
+  margin: 2rem 0;
+}
+
+.prose .article-timeline .timeline-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.prose .timeline-item {
+  position: relative;
+  min-inline-size: 0;
+  padding-block-end: 2rem;
+}
+
+.prose .timeline-item:last-child {
+  padding-block-end: 0;
+}
+
+.prose .timeline-content {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+}
+
+.prose .timeline-content > h3:first-child {
+  margin-block-start: 0;
+}
+
+.prose .timeline-content > :last-child {
+  margin-block-end: 0;
+}
+
+.prose .timeline-content ul {
+  padding-inline-start: 1.25rem;
+}
+
+.prose .timeline-date {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.3rem;
+  align-items: baseline;
+  min-inline-size: 0;
+  margin-block-end: 0.35rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prose .timeline-date .date {
+  font-size: inherit;
+}
+
+@media (width < 641px) {
+  .prose .timeline-item {
+    --timeline-dot-size: 0.8rem;
+    --timeline-dot-top: 0.36rem;
+    --timeline-line-width: 2px;
+    --timeline-rail-gap: 1.1rem;
+    padding-inline-start: calc(
+      var(--timeline-dot-size) + var(--timeline-rail-gap)
+    );
+  }
+
+  .prose .timeline-item::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(
+      (var(--timeline-dot-size) - var(--timeline-line-width)) / 2
+    );
+    inline-size: var(--timeline-line-width);
+    content: "";
+    background: var(--home-nav-border);
+  }
+
+  .prose .timeline-item:last-child::before {
+    inset-block-end: auto;
+    block-size: calc(var(--timeline-dot-top) + var(--timeline-dot-size) / 2);
+  }
+
+  .prose .timeline-item::after {
+    position: absolute;
+    inset-block-start: var(--timeline-dot-top);
+    inset-inline-start: 0;
+    z-index: 2;
+    inline-size: var(--timeline-dot-size);
+    block-size: var(--timeline-dot-size);
+    content: "";
+    background: var(--home-accent);
+    border: 2px solid var(--home-background);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px
+      color-mix(in oklab, var(--home-accent) 18%, transparent);
+  }
+
+  .prose .timeline-date {
+    inline-size: fit-content;
+    margin-block-end: 0.42rem;
+    padding: 0.16rem 0.55rem;
+    color: color-mix(in oklab, var(--home-foreground) 72%, var(--home-accent));
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    background: color-mix(
+      in oklab,
+      var(--home-accent) 13%,
+      var(--home-background)
+    );
+    border: 1px solid color-mix(in oklab, var(--home-accent) 32%, transparent);
+    border-radius: 999px;
+  }
+}
+
+@media (width >= 641px) {
+  .prose .timeline-item {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    padding-block-end: 0;
+  }
+
+  .prose .timeline-item::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 12rem;
+    inline-size: 1px;
+    content: "";
+    background: var(--home-nav-border);
+  }
+
+  .prose .timeline-date {
+    position: sticky;
+    inset-block-start: 4rem;
+    align-self: start;
+    justify-content: flex-end;
+    margin-block-end: 0;
+    padding-inline-end: 0.75rem;
+    text-align: end;
+  }
+
+  .prose .timeline-content {
+    padding-block-end: 2.25rem;
+    padding-inline-start: 1.25rem;
+  }
+
+  .prose .timeline-item:last-child > .timeline-content {
+    padding-block-end: 0;
+  }
+}
+
+.prose .x-post {
+  min-block-size: 453px;
+  min-inline-size: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 453px;
+}
+
+.prose .x-post blockquote {
+  margin: 0;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 700px) {
+  .prose .x-post {
+    min-block-size: 625px;
+    contain-intrinsic-size: auto 625px;
+  }
+}
+
+.prose .timeline-content .x-post {
+  max-inline-size: 100%;
+}
+
+iframe[id^="twitter-widget"] {
+  border-radius: 12px;
+}
+
+.prose .new-year {
+  --card-width: min(92cqi, 32rem, 60svh);
+  --u: calc(var(--card-width) / 330);
+  margin-block: 1rem 2rem;
+  container-type: inline-size;
+}
+
+.prose .stage {
+  display: grid;
+  place-items: center;
+  padding-block: 1.5rem 4rem;
+  user-select: none;
+  perspective: calc(1000 * var(--u));
+}
+
+.prose .actions {
+  display: flex;
+  justify-content: center;
+}
+
+.prose .pose,
+.prose .card {
+  transform-style: preserve-3d;
+}
+
+.prose .pose {
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+}
+
+.prose .card {
+  --card-sky: oklch(88.02% 0.036 216.59deg);
+  --card-sea: oklch(74.89% 0.0597 220.17deg);
+  --card-distant-ice: oklch(90.95% 0.029 207.44deg);
+  --card-glacier: oklch(95.48% 0.0138 202.46deg);
+  --card-ice-depth: oklch(91.9% 0.0239 209.8deg);
+  --card-ice-facet: oklch(98.45% 0.005 165.01deg);
+  --card-ink: oklch(34.54% 0.0403 233.17deg);
+  position: relative;
+  inline-size: var(--card-width);
+  aspect-ratio: 330 / 488;
+  cursor: grab;
+  touch-action: pinch-zoom;
+}
+
+.prose .dragging .card {
+  cursor: grabbing;
+}
+
+.prose .edge,
+.prose .shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: calc(5 * var(--u));
+}
+
+.prose .edge {
+  border: calc(11 * var(--u)) solid oklch(88% 0.025 85deg);
+  transform: translateZ(calc(var(--z) * var(--u)));
+}
+
+.prose .front {
+  border-color: oklch(98% 0.01 85deg);
+}
+
+.prose .shine {
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    oklch(100% 0 0deg / 16%) 50%,
+    transparent 65%
+  );
+  background-position: var(--shine) 0;
+  background-size: 300% 100%;
+  transform: translateZ(calc(2 * var(--u)));
+}
+
+.prose .shadow {
+  position: absolute;
+  pointer-events: none;
+  inset: calc(8 * var(--u));
+  border-radius: calc(8 * var(--u));
+  box-shadow:
+    0 calc(10 * var(--u)) calc(14 * var(--u)) oklch(20% 0.05 240deg / 30%),
+    0 calc(26 * var(--u)) calc(44 * var(--u)) oklch(20% 0.05 240deg / 32%);
+  transform: translateZ(calc(-45 * var(--u)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose .card {
+    cursor: default;
+    touch-action: auto;
+  }
+}
+
+@font-face {
+  font-family: "New Year Card";
+  src: url("../assets/fonts/fraunces-new-year.woff2") format("woff2");
+  font-display: swap;
+}
+
+.prose .layer {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transform: translateZ(calc(var(--z) * var(--u)));
+}
+
+.prose .inside {
+  clip-path: inset(calc(4 * var(--u)));
+}
+
+.prose .raised {
+  filter: drop-shadow(
+    calc(1 * var(--u)) calc(2 * var(--u)) calc(1.5 * var(--u))
+      oklch(30% 0.05 240deg / 24%)
+  );
+}
+
+.prose .sky {
+  fill: var(--card-sky);
+}
+
+.prose .aurora {
+  fill: var(--home-aurora-mint);
+  opacity: 0.35;
+}
+
+.prose .sun {
+  fill: var(--home-sun);
+}
+
+.prose .fuji {
+  fill: oklch(58% 0.075 245deg);
+}
+
+.prose .fuji-snow {
+  fill: oklch(99% 0.005 220deg);
+}
+
+.prose .sea {
+  fill: var(--card-sea);
+}
+
+.prose .distant-ice {
+  fill: var(--card-distant-ice);
+}
+
+.prose .glacier {
+  fill: var(--card-glacier);
+}
+
+.prose .ice-depth {
+  fill: var(--card-ice-depth);
+}
+
+.prose .ice-facet {
+  fill: var(--card-ice-facet);
+}
+
+.prose .ground-shadow {
+  fill: oklch(45% 0.05 233deg / 22%);
+}
+
+.prose .wool {
+  fill: oklch(97% 0.02 85deg);
+  stroke: oklch(82% 0.035 75deg);
+  stroke-width: 1.5;
+}
+
+.prose .wool-line,
+.prose .horn-line {
+  fill: none;
+  stroke: oklch(76% 0.045 75deg);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.prose .horn {
+  fill: none;
+  stroke: oklch(70% 0.09 70deg);
+  stroke-linecap: round;
+  stroke-width: 9;
+}
+
+.prose .horn-line {
+  stroke: oklch(56% 0.08 65deg);
+}
+
+.prose .sheep-face {
+  fill: oklch(42% 0.035 55deg);
+}
+
+.prose .sheep-ear {
+  fill: oklch(76% 0.08 35deg);
+}
+
+.prose .sheep-leg {
+  fill: none;
+  stroke: oklch(42% 0.035 55deg);
+  stroke-linecap: round;
+  stroke-width: 6;
+}
+
+.prose .sheep-eye {
+  fill: oklch(98% 0 0deg);
+}
+
+.prose text {
+  font-family: "New Year Card", serif;
+  fill: var(--card-ink);
+  text-anchor: middle;
+}
+
+.prose .greeting {
+  font-size: 51px;
+}
+
+.prose .year {
+  font-size: 41px;
+  letter-spacing: 0.04em;
+}
+
+.prose .menu {
+  inset: auto;
+  position-area: block-end;
+  position-try-fallbacks: flip-block;
+  min-inline-size: anchor-size(width);
+  padding: 0.25rem;
+  margin: 0.4rem 0;
+  color: var(--home-foreground);
+  background-color: var(--home-background);
+  background-image: linear-gradient(
+    var(--home-nav-background),
+    var(--home-nav-background)
+  );
+  border: 1px solid var(--home-nav-border);
+  border-radius: 0.35rem;
+}
+
+.prose .menu:popover-open {
+  display: grid;
+}
+
+.prose .menu[popover] .share-action {
+  inline-size: 100%;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+}
+
+.prose .menu[popover] .share-action:hover {
+  background: var(--home-nav-current);
+}
+
+.share-action-labels {
+  display: grid;
+}
+
+.share-action-label {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.share-action-label.is-current {
+  visibility: visible;
+}

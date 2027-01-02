@@ -7,7 +7,7 @@ import {
   clearWorksTransitionSlug,
   setWorksTransitionSlug,
   worksTransitionSlugState,
-} from "./works-transition.svelte";
+} from "./works-transition";
 
 test("contains six works in display order", () => {
   expect(works.map((work) => work.slug)).toEqual([
@@ -199,13 +199,12 @@ test("returns no adjacent works for an unknown slug", () => {
   });
 });
 
-test("clears the works transition slug only for the latest token", () => {
-  const first = setWorksTransitionSlug("pogo");
+test("遷移中の作品スラッグをセッションに保存して消せる", () => {
+  clearWorksTransitionSlug();
+  expect(worksTransitionSlugState()).toBeNull();
+  setWorksTransitionSlug("pogo");
   expect(worksTransitionSlugState()).toBe("pogo");
-  const second = setWorksTransitionSlug("waddly");
-  expect(clearWorksTransitionSlug(first)).toBe(false);
-  expect(worksTransitionSlugState()).toBe("waddly");
-  expect(clearWorksTransitionSlug(second)).toBe(true);
+  clearWorksTransitionSlug();
   expect(worksTransitionSlugState()).toBeNull();
 });
 

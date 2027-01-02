@@ -14,7 +14,7 @@ const subsetFont = require("subset-font") as SubsetFont;
 
 const fontDirectory = "src/lib/assets/fonts";
 const sourceDirectory = "src";
-const sourceExtensions = new Set([".css", ".html", ".md", ".svelte", ".ts"]);
+const sourceExtensions = new Set([".astro", ".css", ".html", ".md", ".ts"]);
 const testFilePattern = /\.test\.ts$/u;
 const slidePattern = /^src\/content\/slides\//u;
 const frontmatterPattern = /^---\n[\s\S]*?\n---$/mu;

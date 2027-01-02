@@ -1,0 +1,36 @@
+---
+import SlideViewer from "../../components/slides/SlideViewer.astro";
+import SlideLayout from "../../layouts/SlideLayout.astro";
+import { resolveArticleImage } from "../../lib/log/og-image";
+import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
+import { resolvePageOgImage } from "../../lib/server/og-image";
+import { getAllDecks, getDeck } from "../../lib/slides/decks.server";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getAllDecks().map((deck) => ({ params: { id: deck.id } }));
+}
+
+const deckId = Astro.params.id ?? "";
+const deck = getDeck(deckId);
+if (!deck) {
+  throw new Error(`Slide deck not found: ${deckId}`);
+}
+
+const canonicalUrl = canonicalSiteUrl(`/slides/${deck.id}`);
+const image = resolveArticleImage({
+  image: deck.image,
+  sharedUrl: resolvePageOgImage(),
+  title: deck.title,
+});
+---
+
+<SlideLayout
+  canonicalUrl={canonicalUrl}
+  description={deck.description}
+  image={image}
+  title={`${deck.title} | nyatinte.com`}
+>
+  <SlideViewer deckId={deck.id} html={deck.html} />
+</SlideLayout>

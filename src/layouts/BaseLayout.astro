@@ -1,0 +1,342 @@
+---
+import "../lib/styles/theme-transition.css";
+import "../lib/styles/home-tokens.css";
+import "../lib/styles/share-action.css";
+import "../lib/styles/works-transition.css";
+import latinBold from "../lib/assets/fonts/mplus1p-bold-latin.woff2?url";
+import latinRegular from "../lib/assets/fonts/mplus1p-regular-latin.woff2?url";
+import logDocViewTransitionCss from "../lib/styles/log-doc-view-transition.css?url";
+import pageShellCss from "../lib/styles/page-shell.css?url";
+import BackToTop from "../components/BackToTop.astro";
+import HomeNavigation from "../components/HomeNavigation.astro";
+import JsonLd from "../components/JsonLd.astro";
+import PageMeta from "../components/PageMeta.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { HOME_THEME_COLOR } from "../lib/home-theme-color";
+import { logRssUrl, logTitle } from "../lib/log/constants";
+import type { ResolvedOgImage } from "../lib/log/og-image";
+
+export interface Props {
+  canonicalUrl?: string;
+  description?: string;
+  enableLogDocViewTransition?: boolean;
+  hideBackToTopOnMobile?: boolean;
+  image?: ResolvedOgImage;
+  isHome?: boolean;
+  jsonLd?: readonly Record<string, unknown>[];
+  ogTitle?: string;
+  ogType?: "website" | "article";
+  pageShell?: boolean;
+  preloadLatinFonts?: boolean;
+  showBackToTop?: boolean;
+  showFooter?: boolean;
+  showHeader?: boolean;
+  showRssLink?: boolean;
+  title?: string;
+}
+
+const {
+  canonicalUrl,
+  description,
+  enableLogDocViewTransition = false,
+  hideBackToTopOnMobile = false,
+  image,
+  isHome = false,
+  jsonLd,
+  ogTitle,
+  ogType = "website",
+  pageShell = false,
+  preloadLatinFonts = false,
+  showBackToTop = true,
+  showFooter = true,
+  showHeader = true,
+  showRssLink = true,
+  title,
+} = Astro.props;
+
+const pageMeta =
+  canonicalUrl && description && image && title
+    ? { canonicalUrl, description, image, ogTitle, ogType, title }
+    : null;
+const preloadsLatinFonts = isHome || preloadLatinFonts;
+---
+
+<!doctype html>
+<html
+  data-log-doc-view-transition={enableLogDocViewTransition ? "" : undefined}
+  lang="ja"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      name="viewport"
+    />
+    <meta content="scale" name="text-scale" />
+    <link href="/favicon.png" rel="icon" sizes="32x32" type="image/png" />
+    <link href="/favicon.ico" rel="icon" type="image/x-icon" />
+    <link
+      href="/apple-touch-icon.png"
+      rel="apple-touch-icon"
+      sizes="180x180"
+    />
+    <script is:inline>
+      let theme;
+      try {
+        theme = localStorage.getItem("nyatinte-home-theme");
+      } catch {
+        theme = null;
+      }
+      if (theme === "light" || theme === "dark") {
+        document.documentElement.dataset.homeTheme = theme;
+      }
+    </script>
+    {
+      preloadsLatinFonts && (
+        <>
+          <link
+            as="font"
+            crossorigin="anonymous"
+            href={latinRegular}
+            rel="preload"
+            type="font/woff2"
+          />
+          <link
+            as="font"
+            crossorigin="anonymous"
+            href={latinBold}
+            rel="preload"
+            type="font/woff2"
+          />
+        </>
+      )
+    }
+    {pageMeta ? <PageMeta {...pageMeta} /> : title && <title>{title}</title>}
+    {jsonLd && <JsonLd graphs={jsonLd} />}
+    <meta content="light dark" name="color-scheme" />
+    <meta
+      content={HOME_THEME_COLOR.light}
+      media="(prefers-color-scheme: light)"
+      name="theme-color"
+    />
+    <meta
+      content={HOME_THEME_COLOR.dark}
+      media="(prefers-color-scheme: dark)"
+      name="theme-color"
+    />
+    {
+      showRssLink && (
+        <link
+          href={logRssUrl}
+          rel="alternate"
+          title={logTitle}
+          type="application/rss+xml"
+        />
+      )
+    }
+    {
+      pageShell && (
+        <link href={pageShellCss} rel="stylesheet" />
+      )
+    }
+    {
+      enableLogDocViewTransition && (
+        <link href={logDocViewTransitionCss} rel="stylesheet" />
+      )
+    }
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="site">
+      {
+        showHeader && (
+          <>
+            <HomeNavigation />
+            <span
+              aria-live="polite"
+              class="theme-announcement"
+              data-theme-announcement
+            />
+          </>
+        )
+      }
+      {showBackToTop && <BackToTop hideOnMobile={hideBackToTopOnMobile} />}
+      {
+        pageShell ? (
+          <div class="page-shell">
+            <slot />
+          </div>
+        ) : (
+          <slot />
+        )
+      }
+      {showFooter && <SiteFooter />}
+    </div>
+    <script>
+      import { initLayout } from "../lib/client/layout-controller";
+
+      initLayout();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: "M PLUS 1p";
+    src: url("../lib/assets/fonts/mplus1p-regular-subset.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    unicode-range: U+0100-10FFFF;
+  }
+  @font-face {
+    font-family: "M PLUS 1p";
+    src: url("../lib/assets/fonts/mplus1p-bold-subset.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 600 900;
+    font-display: swap;
+    unicode-range: U+0100-10FFFF;
+  }
+  @font-face {
+    font-family: "M PLUS 1p";
+    src: url("../lib/assets/fonts/mplus1p-regular-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: optional;
+    unicode-range: U+0000-00FF;
+  }
+  @font-face {
+    font-family: "M PLUS 1p";
+    src: url("../lib/assets/fonts/mplus1p-bold-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 600 900;
+    font-display: optional;
+    unicode-range: U+0000-00FF;
+  }
+  @font-face {
+    font-family: "M PLUS 1p Fallback";
+    src:
+      local("Hiragino Kaku Gothic ProN W3"), local("Hiragino Sans W3"),
+      local("Hiragino Kaku Gothic ProN"), local("Hiragino Sans"),
+      local("Yu Gothic"), local("Meiryo"), local("Noto Sans CJK JP"),
+      local("Noto Sans JP");
+    font-weight: 400 500;
+    ascent-override: 107.5%;
+    descent-override: 32%;
+    line-gap-override: 9%;
+  }
+  @font-face {
+    font-family: "M PLUS 1p Fallback";
+    src:
+      local("Hiragino Kaku Gothic ProN W6"), local("Hiragino Sans W6"),
+      local("Yu Gothic Bold"), local("Meiryo Bold"),
+      local("Noto Sans CJK JP Bold"), local("Noto Sans JP Bold");
+    font-weight: 600 900;
+    ascent-override: 107.5%;
+    descent-override: 32%;
+    line-gap-override: 9%;
+  }
+  .site {
+    position: relative;
+    color: var(--home-foreground);
+    color-scheme: var(--home-scheme, light dark);
+  }
+  .theme-announcement {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  :root::view-transition {
+    background-color: var(--home-background);
+  }
+
+  :root::view-transition-group(*) {
+    animation-duration: 240ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root::view-transition-old(*),
+    :root::view-transition-new(*) {
+      animation: none;
+    }
+  }
+
+  :root::view-transition-group(site-header) {
+    z-index: 10;
+  }
+  :root::view-transition-group(article-mini-header) {
+    display: none;
+  }
+  :root::view-transition-group(*.home-layer) {
+    z-index: 5;
+  }
+  @keyframes home-exit-down {
+    to {
+      transform: translateY(100vh);
+    }
+  }
+  @keyframes home-exit-left {
+    to {
+      transform: translateX(-100vw);
+    }
+  }
+  @keyframes home-exit-right {
+    to {
+      transform: translateX(100vw);
+    }
+  }
+  @keyframes home-exit-up {
+    to {
+      transform: translateY(-100vh);
+    }
+  }
+  :root::view-transition-old(home-scene-back),
+  :root::view-transition-old(home-scene-middle),
+  :root::view-transition-old(home-scene-front) {
+    animation: home-exit-down 600ms both cubic-bezier(0.4, 0, 1, 1);
+  }
+  :root::view-transition-old(home-title),
+  :root::view-transition-old(home-cloud-left) {
+    animation: home-exit-left 600ms both cubic-bezier(0.4, 0, 1, 1);
+  }
+  :root::view-transition-old(home-cloud-right) {
+    animation: home-exit-right 600ms both cubic-bezier(0.4, 0, 1, 1);
+  }
+  :root::view-transition-old(home-aurora),
+  :root::view-transition-old(home-sky) {
+    animation: home-exit-up 600ms both cubic-bezier(0.4, 0, 1, 1);
+  }
+  :root::view-transition-old(home-sky) {
+    clip-path: inset(0 0 45% 0);
+  }
+  :root::view-transition-old(home-scene-middle) {
+    animation-delay: 35ms;
+  }
+  :root::view-transition-old(home-scene-front) {
+    animation-delay: 70ms;
+  }
+
+  @layer base {
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      font-family:
+        "M PLUS 1p", "M PLUS 1p Fallback", "Hiragino Kaku Gothic ProN",
+        "Yu Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-synthesis: none;
+      color-scheme: light;
+      text-rendering: optimizelegibility;
+    }
+    body {
+      margin: 0;
+      color: oklch(32% 0.025 150deg);
+      background: oklch(98% 0.006 100deg);
+    }
+  }
+</style>

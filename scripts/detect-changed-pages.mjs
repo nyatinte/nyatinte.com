@@ -1,15 +1,31 @@
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, posix, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { cruise } from "dependency-cruiser";
 import { ARTICLE_DIRECTIVES } from "../src/lib/log/article-directives.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const majorPages = ["/", "/favorites", "/log", "/pogo", "/slides"];
-const layoutChildren = {
-  log: "log/[slug]",
-  slides: "slides/[id]",
+const layoutPages = {
+  "src/layouts/BaseLayout.astro": majorPages,
+  "src/layouts/SlideLayout.astro": ["/slides"],
 };
+const astroImportPatterns = [
+  /\bfrom\s*["']([^"']+)["']/gu,
+  /\bimport\s*\(\s*["']([^"']+)["']\s*\)/gu,
+  /\bimport\s+["']([^"']+)["']/gu,
+];
+const importSuffixes = [
+  "",
+  ".ts",
+  ".astro",
+  ".css",
+  ".json",
+  ".js",
+  ".mjs",
+  "/index.ts",
+  "/index.astro",
+];
 const excludedPath = String.raw`(node_modules|\.test\.)`;
 const regexSpecialCharacters = /[.*+?^${}()|[\]\\]/gu;
 const directiveComponents = new Set(
@@ -84,35 +100,97 @@ async function reverseReachable(changedFiles) {
     {},
     { tsConfig: { fileName: join(root, "tsconfig.json") } },
   );
-  return output.modules.map((module) => module.source);
+  const reached = new Set([
+    ...sourceFiles,
+    ...output.modules.map((module) => module.source),
+  ]);
+  // dependency-cruiser は .astro を解析できないので、ページとレイアウトの import を
+  // ここで辿り直して逆依存の到達範囲に加える。
+  const astroEdges = new Map(
+    listAstroFiles().map((file) => [file, astroImports(file)]),
+  );
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const [file, imports] of astroEdges) {
+      if (reached.has(file)) {
+        continue;
+      }
+      if (imports.some((target) => reached.has(target))) {
+        reached.add(file);
+        grew = true;
+      }
+    }
+  }
+  return [...reached];
+}
+
+function listAstroFiles() {
+  return readdirSync(join(root, "src"), {
+    recursive: true,
+    withFileTypes: true,
+  })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".astro"))
+    .map((entry) =>
+      relative(root, join(entry.parentPath, entry.name)).split(sep).join("/"),
+    );
+}
+
+function astroImports(file) {
+  const source = readFileSync(join(root, file), "utf8");
+  const specifiers = new Set();
+  for (const pattern of astroImportPatterns) {
+    for (const match of source.matchAll(pattern)) {
+      specifiers.add(match[1]);
+    }
+  }
+  const imports = [];
+  for (const specifier of specifiers) {
+    const target = resolveAstroImport(file, specifier);
+    if (target !== null) {
+      imports.push(target);
+    }
+  }
+  return imports;
+}
+
+function resolveAstroImport(file, specifier) {
+  if (!specifier.startsWith(".")) {
+    return null;
+  }
+  const base = posix.join(posix.dirname(file), specifier);
+  for (const suffix of importSuffixes) {
+    const candidate = `${base}${suffix}`;
+    const path = join(root, candidate);
+    if (existsSync(path) && statSync(path).isFile()) {
+      return candidate;
+    }
+  }
+  return null;
 }
 
 function routePages(file, logSlugs, slideIds) {
-  if (!file.startsWith("src/routes/")) {
+  const layout = layoutPages[file];
+  if (layout) {
+    return layout;
+  }
+  if (!file.startsWith("src/pages/") || !file.endsWith(".astro")) {
     return [];
   }
-  const rest = file.slice("src/routes/".length);
+  const rest = file.slice("src/pages/".length, -".astro".length);
   const slash = rest.lastIndexOf("/");
   const dir = slash < 0 ? "" : rest.slice(0, slash);
   const base = rest.slice(slash + 1);
-  if (base === "+error.svelte") {
+  if (base === "404") {
     return majorPages;
   }
-  if (!base.startsWith("+page.") && !base.startsWith("+layout")) {
-    return [];
+  if (base === "index") {
+    return [dir === "" ? "/" : `/${dir}`];
   }
-  if (dir === "") {
-    return base.startsWith("+layout") ? majorPages : ["/"];
+  if (base.includes("[")) {
+    return dynamicPages(`${dir}/${base}`, logSlugs, slideIds);
   }
-  if (dir.includes("[")) {
-    return dynamicPages(dir, logSlugs, slideIds);
-  }
-  const path = `/${dir}`;
-  const child = layoutChildren[dir];
-  if (!base.startsWith("+layout") || !child) {
-    return [path];
-  }
-  return [path, ...dynamicPages(child, logSlugs, slideIds)];
+  return [dir === "" ? `/${base}` : `/${dir}/${base}`];
 }
 
 function dynamicPages(dir, logSlugs, slideIds) {
@@ -126,10 +204,7 @@ function dynamicPages(dir, logSlugs, slideIds) {
       ? [...slideIds].map((id) => `/slides/${id}`)
       : ["/slides"];
   }
-  if (dir === "favorites/[slug]") {
-    return ["/favorites"];
-  }
-  return [];
+  return [`/${dir.slice(0, dir.indexOf("/"))}`];
 }
 
 if (

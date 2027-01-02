@@ -2,7 +2,8 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { buildZbSearchIndex } from "../src/lib/search/zb-build";
 
-const output = ".svelte-kit/cloudflare/zbsearch/index.zbsb";
+const output =
+  ".cloudflare/output/v1/workers/default/assets/zbsearch/index.zbsb";
 
 function main() {
   const startedAt = performance.now();

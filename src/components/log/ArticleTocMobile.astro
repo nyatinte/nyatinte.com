@@ -1,0 +1,92 @@
+---
+import arrowUp from "@tabler/icons/outline/arrow-up.svg?url";
+import listIcon from "@tabler/icons/outline/list.svg?url";
+import closeIcon from "@tabler/icons/outline/x.svg?url";
+import "../../lib/styles/article-toc-mobile.css";
+import type { TocHeading } from "../../lib/log/toc";
+
+interface Props {
+  headings: Array<TocHeading>;
+}
+
+const { headings } = Astro.props;
+const sheetId = "article-toc-sheet";
+const titleId = "article-toc-sheet-title";
+---
+
+<div class="mobile-toc-pill solo">
+  <button
+    aria-label="ページの先頭へ戻る"
+    class="mobile-toc-pill-btn mobile-toc-pill-top"
+    hidden
+    title="ページの先頭へ戻る"
+    type="button"
+  >
+    <span
+      aria-hidden="true"
+      class="mobile-toc-icon"
+      style={`mask-image:url("${arrowUp}")`}></span>
+  </button>
+  <span aria-hidden="true" class="mobile-toc-pill-divider" hidden></span>
+  <button
+    aria-controls={sheetId}
+    aria-expanded="false"
+    aria-haspopup="dialog"
+    class="mobile-toc-pill-btn mobile-toc-pill-toc"
+    type="button"
+  >
+    <span
+      aria-hidden="true"
+      class="mobile-toc-icon"
+      style={`mask-image:url("${listIcon}")`}></span>
+    <span>目次</span>
+  </button>
+</div>
+
+<dialog
+  aria-labelledby={titleId}
+  class="mobile-toc-sheet"
+  id={sheetId}
+>
+  <div class="mobile-toc-panel">
+    <span aria-hidden="true" class="mobile-toc-handle"></span>
+    <div class="mobile-toc-head">
+      <h2 id={titleId}>目次</h2>
+      <button
+        aria-label="目次を閉じる"
+        class="mobile-toc-close"
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="mobile-toc-icon"
+          style={`mask-image:url("${closeIcon}")`}></span>
+      </button>
+    </div>
+    <div class="mobile-toc-list-wrap">
+      <nav aria-label="記事の目次" class="mobile-toc-list">
+        {
+          headings.map((heading) => (
+            <a
+              class={heading.depth === 2 ? "level-2" : "level-3"}
+              href={`#${heading.id}`}
+            >
+              {heading.title}
+            </a>
+          ))
+        }
+      </nav>
+      <div aria-hidden="true" class="mobile-toc-scroll-track" hidden>
+        <div class="mobile-toc-scroll-thumb"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .mobile-toc-pill-top[hidden],
+  .mobile-toc-pill-divider[hidden],
+  .mobile-toc-scroll-track[hidden] {
+    display: none;
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import WorkCard from "../../components/works/WorkCard.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { resolveArticleImage } from "../../lib/log/og-image";
+import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
+import { resolvePageOgImage } from "../../lib/server/og-image";
+import { works, worksDescription } from "../../lib/works/works";
+
+export const prerender = true;
+
+const title = "作ったもの | nyatinte.com";
+const canonicalUrl = canonicalSiteUrl("/works");
+const image = resolveArticleImage({ sharedUrl: resolvePageOgImage() });
+---
+
+<BaseLayout
+  canonicalUrl={canonicalUrl}
+  description={worksDescription}
+  image={image}
+  pageShell={true}
+  title={title}
+>
+  <main class="works">
+    <header class="head">
+      <h1>作ったもの</h1>
+      <p class="lead">{worksDescription}</p>
+    </header>
+    <!-- Safari drops the list role when list-style is none. -->
+    <ul class="gallery" role="list">
+      {
+        works.map((work, index) => (
+          <li>
+            <WorkCard priority={index < 3} work={work} />
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</BaseLayout>
+
+<script>
+  import {
+    registerWorkCardAnimations,
+    registerWorksListTransition,
+  } from "../../lib/works/works-transition";
+
+  registerWorksListTransition();
+  registerWorkCardAnimations();
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
+  @layer components {
+    .site {
+      --works-mat: light-dark(
+        oklch(97.47% 0.0106 196.98deg),
+        oklch(27.5% 0.036 244deg)
+      );
+      --works-muted: light-dark(
+        oklch(46% 0.032 233deg),
+        oklch(78% 0.018 220deg)
+      );
+    }
+  }
+</style>
+
+<style>
+  @layer components {
+    .works {
+      width: min(64rem, calc(100% - 2.5rem));
+      padding-block-end: 4.5rem;
+      margin-inline: auto;
+    }
+
+    .head {
+      margin-block-end: 3.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.05em;
+    }
+
+    .lead {
+      margin: 0.875rem 0 0;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--works-muted);
+    }
+
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3.5rem 2.25rem;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .gallery > li {
+      flex: 0 1 calc((100% - 4.5rem) / 3);
+      min-inline-size: 0;
+    }
+
+    @media (width <= 960px) {
+      .gallery > li {
+        flex-basis: calc((100% - 2.25rem) / 2);
+      }
+    }
+
+    @media (width <= 600px) {
+      .gallery > li {
+        flex-basis: 100%;
+      }
+    }
+
+    @media (width <= 700px) {
+      .head {
+        margin-block-end: 2.5rem;
+      }
+    }
+  }
+</style>
