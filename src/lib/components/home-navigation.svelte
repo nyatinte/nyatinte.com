@@ -94,7 +94,11 @@
   </button>
 {/snippet}
 
-<header class="header" data-keyboard-open={isKeyboardOpen ? "" : undefined}>
+<header
+  class="header"
+  class:is-home={isHome}
+  data-keyboard-open={isKeyboardOpen ? "" : undefined}
+>
   <a class="wordmark" href="/"> nyatinte.com </a>
   <div class="nav-social nav-social-mobile">
     {@render socialLinks()}
@@ -297,9 +301,12 @@
       }
       @media (height <= 420px) and (width >= 500px) {
         :scope {
-          position: relative;
           flex-wrap: wrap;
           gap: 0.5rem;
+          padding-block: 0.75rem;
+        }
+        :scope:not(.is-home) {
+          position: relative;
         }
         .navigation {
           flex-wrap: wrap;
@@ -348,10 +355,38 @@
           pointer-events: none;
         }
         @media (height <= 420px) and (width >= 500px) {
+          :scope {
+            padding-block: 0.75rem;
+          }
+          .wordmark {
+            order: 1;
+          }
           .navigation {
             position: static;
+            order: 2;
+            display: flex;
+            gap: 0.25rem;
             inline-size: auto;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
             transform: none;
+          }
+          .nav-item {
+            flex-direction: row;
+            block-size: 2.75rem;
+            padding-inline: 0;
+          }
+          .nav-label {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+          }
+          .nav-social-mobile {
+            order: 3;
           }
         }
       }

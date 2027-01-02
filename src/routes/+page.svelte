@@ -75,7 +75,8 @@
 
 <style>
   @layer components {
-    :global(html:has(.home)) {
+    :global(html:has(.home)),
+    :global(body:has(.home)) {
       background: var(--home-background);
     }
     :global(.home) {
@@ -85,6 +86,11 @@
       overflow: hidden;
       background: var(--home-background);
       isolation: isolate;
+    }
+    @media (height <= 420px) and (width >= 500px) {
+      :global(.home) {
+        min-block-size: 100svh;
+      }
     }
     :global(.home[data-transition="in"] h1),
     :global(.home[data-transition="in"] .cloud-left) {

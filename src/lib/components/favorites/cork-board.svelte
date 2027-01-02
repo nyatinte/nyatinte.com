@@ -127,7 +127,7 @@
   }
 
   li {
-    inline-size: min(15.5rem, 50% - var(--gap) / 2);
+    inline-size: min(14.3rem, 50% - var(--gap) / 2);
     rotate: var(--tilt);
   }
 
