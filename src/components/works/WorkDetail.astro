@@ -17,6 +17,8 @@ export interface Props {
 
 const { adjacent, work } = Astro.props;
 const exhibitStyle = `background-image: url("${work.image.src}"); view-transition-name: ${workFrameTransitionName}`;
+const fullReload = (href: string) =>
+  href === "/pogo" || href.startsWith("/slides/");
 ---
 
 <main class="detail">
@@ -63,7 +65,9 @@ const exhibitStyle = `background-image: url("${work.image.src}"); view-transitio
               typeof part === "string" ? (
                 part
               ) : (
-                <a href={part.href}>{part.label}</a>
+                <a data-astro-reload={fullReload(part.href) ? "" : undefined} href={part.href}>
+                  {part.label}
+                </a>
               ),
             )}
           </p>

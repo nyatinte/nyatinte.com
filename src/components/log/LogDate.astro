@@ -23,6 +23,7 @@ const { date, transitionName } = Astro.props;
 </time>
 
 <script>
+  import { onPageLoad } from "../../lib/client/page-lifecycle";
   import { formatRelativeDate } from "../../lib/log/format-date";
 
   function render(time: HTMLElement) {
@@ -55,12 +56,18 @@ const { date, transitionName } = Astro.props;
     screenReaderElement.textContent = `（${relative}）`;
   }
 
-  for (const time of document.querySelectorAll<HTMLElement>(
-    "time.date[data-log-date]",
-  )) {
-    render(time);
-    time.addEventListener("pointerenter", () => render(time));
-  }
+  onPageLoad(() => {
+    const controller = new AbortController();
+    for (const time of document.querySelectorAll<HTMLElement>(
+      "time.date[data-log-date]",
+    )) {
+      render(time);
+      time.addEventListener("pointerenter", () => render(time), {
+        signal: controller.signal,
+      });
+    }
+    return () => controller.abort();
+  });
 </script>
 
 <style is:global>

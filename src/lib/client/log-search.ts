@@ -4,6 +4,7 @@ import type {
   SearchStatus,
 } from "../search/types";
 import { createPenguin } from "./log-search-penguin";
+import { onPageLoad } from "./page-lifecycle";
 
 const engineLabel = "zbsearch";
 
@@ -174,24 +175,43 @@ function initLogSearch(section: HTMLElement, input: HTMLInputElement) {
     syncDom();
   }
 
-  input.addEventListener("input", () => {
-    updateQuery(input.value);
-    syncListVisibility();
-    void refresh(input.value);
-  });
-  input.addEventListener("focus", () => {
-    engine().catch(() => undefined);
-  });
-  clearButton?.addEventListener("click", () => {
-    input.value = "";
-    updateQuery("");
-    syncListVisibility();
-    void refresh("");
-    input.focus();
-  });
-  avatarButton?.addEventListener("click", () => {
-    penguin?.squish();
-  });
+  const controller = new AbortController();
+  const { signal } = controller;
+
+  input.addEventListener(
+    "input",
+    () => {
+      updateQuery(input.value);
+      syncListVisibility();
+      void refresh(input.value);
+    },
+    { signal },
+  );
+  input.addEventListener(
+    "focus",
+    () => {
+      engine().catch(() => undefined);
+    },
+    { signal },
+  );
+  clearButton?.addEventListener(
+    "click",
+    () => {
+      input.value = "";
+      updateQuery("");
+      syncListVisibility();
+      void refresh("");
+      input.focus();
+    },
+    { signal },
+  );
+  avatarButton?.addEventListener(
+    "click",
+    () => {
+      penguin?.squish();
+    },
+    { signal },
+  );
 
   section.dataset.searchEngine = engineLabel;
   const initialQuery = new URL(location.href).searchParams.get("q") ?? "";
@@ -199,13 +219,23 @@ function initLogSearch(section: HTMLElement, input: HTMLInputElement) {
   syncListVisibility();
   syncDom();
   void refresh(initialQuery);
+
+  return () => {
+    requestSeq += 1;
+    controller.abort();
+    penguin?.destroy();
+  };
 }
 
-export function startLogSearch() {
+function bindLogSearch() {
   const section = document.querySelector<HTMLElement>("[data-search-engine]");
   const input = document.querySelector<HTMLInputElement>("#log-search-input");
   if (!section || !input) {
     return;
   }
-  initLogSearch(section, input);
+  return initLogSearch(section, input);
+}
+
+export function startLogSearch() {
+  onPageLoad(bindLogSearch);
 }

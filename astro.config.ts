@@ -75,6 +75,10 @@ export default defineConfig({
     syntaxHighlight: false,
   },
   output: "static",
+  prefetch: {
+    defaultStrategy: "hover",
+    prefetchAll: true,
+  },
   publicDir: "./static",
   scopedStyleStrategy: "where",
   session: false,

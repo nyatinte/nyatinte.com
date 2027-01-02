@@ -50,7 +50,7 @@ const { icon, image, label, slug, text } = Astro.props;
 <script>
   import { initCopyButtons } from "../lib/client/copy-button-controller";
 
-  initCopyButtons();
+  document.addEventListener("astro:page-load", initCopyButtons);
 </script>
 
 <style is:global>

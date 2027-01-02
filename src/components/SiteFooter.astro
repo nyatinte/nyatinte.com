@@ -17,7 +17,7 @@ const pathname = normalizeRoutePathname(Astro.url.pathname);
     <a aria-current={navAriaCurrent(pathname, "/favorites")} href="/favorites"
       >好きなもの</a
     >
-    <a href={logRssPath} type="application/rss+xml">RSS</a>
+    <a data-astro-prefetch="false" data-astro-reload href={logRssPath} type="application/rss+xml">RSS</a>
     <a href="https://github.com/nyatinte" rel="noopener noreferrer">GitHub</a>
     <a href="https://x.com/nyatinte" rel="noopener noreferrer">X</a>
   </nav>

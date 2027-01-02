@@ -7,6 +7,7 @@ import latinBold from "../lib/assets/fonts/mplus1p-bold-latin.woff2?url";
 import latinRegular from "../lib/assets/fonts/mplus1p-regular-latin.woff2?url";
 import logDocViewTransitionCss from "../lib/styles/log-doc-view-transition.css?url";
 import pageShellCss from "../lib/styles/page-shell.css?url";
+import { ClientRouter } from "astro:transitions";
 import BackToTop from "../components/BackToTop.astro";
 import HomeNavigation from "../components/HomeNavigation.astro";
 import JsonLd from "../components/JsonLd.astro";
@@ -59,6 +60,33 @@ const pageMeta =
     ? { canonicalUrl, description, image, ogTitle, ogType, title }
     : null;
 const preloadsLatinFonts = isHome || preloadLatinFonts;
+const speculationRule = {
+  eagerness: "moderate",
+  source: "document",
+  where: {
+    and: [
+      {
+        selector_matches:
+          'a:not([data-astro-prefetch="false"]):not([data-astro-reload])',
+      },
+      {
+        not: {
+          href_matches: [
+            "/pogo",
+            "/slides/*",
+            "/log/rss.xml",
+            "/mcp*",
+            "/done*",
+          ],
+        },
+      },
+    ],
+  },
+};
+const speculationRules = JSON.stringify({
+  prefetch: [speculationRule],
+  prerender: [speculationRule],
+});
 ---
 
 <!doctype html>
@@ -144,6 +172,13 @@ const preloadsLatinFonts = isHome || preloadLatinFonts;
         <link href={logDocViewTransitionCss} rel="stylesheet" />
       )
     }
+    <ClientRouter />
+    <script
+      data-astro-transition-persist="speculation-rules"
+      is:inline
+      set:html={speculationRules}
+      type="speculationrules"
+    />
     <slot name="head" />
   </head>
   <body>
@@ -175,7 +210,7 @@ const preloadsLatinFonts = isHome || preloadLatinFonts;
     <script>
       import { initLayout } from "../lib/client/layout-controller";
 
-      initLayout();
+      document.addEventListener("astro:page-load", initLayout);
     </script>
   </body>
 </html>

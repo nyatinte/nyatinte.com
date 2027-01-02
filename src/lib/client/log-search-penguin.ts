@@ -9,6 +9,7 @@ import {
 import type { SearchStatus } from "../search/types";
 
 export interface PenguinController {
+  destroy: () => void;
   setStatus: (status: SearchStatus) => void;
   squish: () => void;
 }
@@ -102,6 +103,9 @@ export function createPenguin(container: HTMLElement): PenguinController {
     }
   }
 
+  const controller = new AbortController();
+  const { signal } = controller;
+
   const onMotionChange = () => {
     reducedMotion = reducedMotionQuery.matches;
     if (reducedMotion) {
@@ -109,7 +113,7 @@ export function createPenguin(container: HTMLElement): PenguinController {
     }
     syncLoop();
   };
-  reducedMotionQuery.addEventListener("change", onMotionChange);
+  reducedMotionQuery.addEventListener("change", onMotionChange, { signal });
 
   const observer = new IntersectionObserver(([entry]) => {
     inView = entry?.isIntersecting ?? false;
@@ -118,12 +122,17 @@ export function createPenguin(container: HTMLElement): PenguinController {
   if (svg) {
     observer.observe(svg);
   }
-  document.addEventListener("visibilitychange", syncLoop);
+  document.addEventListener("visibilitychange", syncLoop, { signal });
 
   render();
   syncLoop();
 
   return {
+    destroy() {
+      controller.abort();
+      observer.disconnect();
+      stopLoop();
+    },
     setStatus(next: SearchStatus) {
       status = next;
       if (reducedMotion) {

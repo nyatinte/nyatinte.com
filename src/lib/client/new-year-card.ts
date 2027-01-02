@@ -1,3 +1,5 @@
+import { onPageLoad } from "./page-lifecycle";
+
 const HOVER_ANGLE = 8;
 const DRAG_ANGLE = 20;
 const FOLLOW = { damping: 0.9, stiffness: 0.4 };
@@ -32,7 +34,7 @@ function tickAxis(axis: Axis, dt: number, stiffness: number, damping: number) {
   return settled;
 }
 
-export function startNewYearCard() {
+function bindNewYearCard() {
   const stage = document.querySelector<HTMLElement>(".new-year .stage");
   const pose = document.querySelector<HTMLElement>(".new-year .pose");
   if (!stage || !pose) {
@@ -41,9 +43,6 @@ export function startNewYearCard() {
 
   const reducedMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let reducedMotion = reducedMotionQuery.matches;
-  reducedMotionQuery.addEventListener("change", () => {
-    reducedMotion = reducedMotionQuery.matches;
-  });
 
   const xAxis = createAxis();
   const yAxis = createAxis();
@@ -140,8 +139,30 @@ export function startNewYearCard() {
     steer(0, 0, SETTLE);
   }
 
-  stage.addEventListener("pointerdown", grab);
-  stage.addEventListener("pointermove", follow);
-  stage.addEventListener("pointerleave", release);
-  stage.addEventListener("lostpointercapture", release);
+  const controller = new AbortController();
+  const { signal } = controller;
+  reducedMotionQuery.addEventListener(
+    "change",
+    () => {
+      reducedMotion = reducedMotionQuery.matches;
+    },
+    { signal },
+  );
+
+  stage.addEventListener("pointerdown", grab, { signal });
+  stage.addEventListener("pointermove", follow, { signal });
+  stage.addEventListener("pointerleave", release, { signal });
+  stage.addEventListener("lostpointercapture", release, { signal });
+
+  return () => {
+    controller.abort();
+    if (frame !== 0) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  };
+}
+
+export function startNewYearCard() {
+  onPageLoad(bindNewYearCard);
 }

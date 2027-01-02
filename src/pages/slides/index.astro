@@ -31,7 +31,9 @@ const image = resolveArticleImage({ sharedUrl: resolvePageOgImage() });
           {decks.map((deck) => (
             <li>
               <LogDate date={deck.date} />
-              <a href={`/slides/${deck.id}`}>{deck.title}</a>
+              <a data-astro-reload href={`/slides/${deck.id}`}>
+                {deck.title}
+              </a>
               <p>{deck.description}</p>
             </li>
           ))}

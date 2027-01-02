@@ -156,31 +156,38 @@ const title = `${article.title} | nyatinte.com`;
     }
   };
 
-  loadFor(".mini-header", () =>
-    import("../../lib/client/article-mini-header").then((module) =>
-      module.startArticleMiniHeader(),
-    ),
-  );
-  loadFor(".toc", () =>
-    import("../../lib/client/article-toc").then((module) =>
-      module.startArticleToc(),
-    ),
-  );
-  loadFor(".x-post", () =>
-    import("../../lib/client/x-post-loader").then((module) =>
-      module.startXPostEmbeds(),
-    ),
-  );
-  loadFor(".new-year .stage", () =>
-    import("../../lib/client/new-year-card").then((module) =>
-      module.startNewYearCard(),
-    ),
-  );
-  loadFor("[data-image-copy-png]", () =>
-    import("../../lib/client/image-copy-menu").then((module) =>
-      module.startImageCopyMenu(),
-    ),
-  );
+  const startArticleControllers = () => {
+    loadFor(".mini-header", () =>
+      import("../../lib/client/article-mini-header").then((module) =>
+        module.startArticleMiniHeader(),
+      ),
+    );
+    loadFor(".toc", () =>
+      import("../../lib/client/article-toc").then((module) =>
+        module.startArticleToc(),
+      ),
+    );
+    loadFor(".x-post", () =>
+      import("../../lib/client/x-post-loader").then((module) =>
+        module.startXPostEmbeds(),
+      ),
+    );
+    loadFor(".new-year .stage", () =>
+      import("../../lib/client/new-year-card").then((module) =>
+        module.startNewYearCard(),
+      ),
+    );
+    loadFor("[data-image-copy-png]", () =>
+      import("../../lib/client/image-copy-menu").then((module) =>
+        module.startImageCopyMenu(),
+      ),
+    );
+  };
+
+  document.addEventListener("astro:page-load", startArticleControllers);
+  if (document.readyState === "complete") {
+    startArticleControllers();
+  }
 </script>
 
 <style>

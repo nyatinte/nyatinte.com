@@ -30,7 +30,12 @@ export const pogo: Work = {
       icon: "github",
       label: "GitHub",
     },
-    { href: "/slides/pogostuck", icon: "slide", label: "関連スライド" },
+    {
+      href: "/slides/pogostuck",
+      icon: "slide",
+      label: "関連スライド",
+      reload: true,
+    },
   ],
   repo: {
     description:

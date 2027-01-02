@@ -2,6 +2,7 @@ import { scrollToTop, shouldShowBackToTop } from "../back-to-top";
 import { pulseHaptic } from "../log/toc-haptics";
 import { getTocScrollIndicator } from "../log/toc-scroll-indicator";
 import { getActiveHeadingId } from "../log/toc-visibility";
+import { onPageLoad } from "./page-lifecycle";
 
 function headingId(link: HTMLAnchorElement) {
   return link.hash.slice(1);
@@ -11,7 +12,7 @@ function prefersReducedMotion() {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function startArticleToc() {
+function bindArticleToc() {
   const toc = document.querySelector<HTMLElement>(".toc");
   const sheet = document.querySelector<HTMLDialogElement>(".mobile-toc-sheet");
   if (!toc || !sheet) {
@@ -166,37 +167,72 @@ export function startArticleToc() {
     }
   }
 
-  tocButton?.addEventListener("click", openSheet);
-  closeButton?.addEventListener("click", () => closeSheet());
-  topButton?.addEventListener("click", () => {
-    scrollToTop(prefersReducedMotion());
-  });
-  sheet.addEventListener("click", (event) => {
-    if (event.target === sheet) {
+  const controller = new AbortController();
+  const { signal } = controller;
+
+  tocButton?.addEventListener("click", openSheet, { signal });
+  closeButton?.addEventListener("click", () => closeSheet(), { signal });
+  topButton?.addEventListener(
+    "click",
+    () => {
+      scrollToTop(prefersReducedMotion());
+    },
+    { signal },
+  );
+  sheet.addEventListener(
+    "click",
+    (event) => {
+      if (event.target === sheet) {
+        closeSheet();
+      }
+    },
+    { signal },
+  );
+  sheet.addEventListener(
+    "cancel",
+    (event) => {
+      event.preventDefault();
       closeSheet();
-    }
+    },
+    { signal },
+  );
+  sheet.addEventListener("keydown", trapFocus, { signal });
+  list?.addEventListener("scroll", updateScrollIndicator, {
+    passive: true,
+    signal,
   });
-  sheet.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    closeSheet();
-  });
-  sheet.addEventListener("keydown", trapFocus);
-  list?.addEventListener("scroll", updateScrollIndicator, { passive: true });
   for (const link of mobileLinks) {
-    link.addEventListener("click", () => closeSheet());
+    link.addEventListener("click", () => closeSheet(), { signal });
   }
 
   const mobileQuery = matchMedia("(width < 1150px)");
-  mobileQuery.addEventListener("change", () => {
-    if (!mobileQuery.matches) {
-      closeSheet();
-    }
-  });
+  mobileQuery.addEventListener(
+    "change",
+    () => {
+      if (!mobileQuery.matches) {
+        closeSheet();
+      }
+    },
+    { signal },
+  );
 
-  window.addEventListener("scroll", updateActive, { passive: true });
-  window.addEventListener("scroll", updatePill, { passive: true });
-  window.addEventListener("resize", updateActive);
+  window.addEventListener("scroll", updateActive, { passive: true, signal });
+  window.addEventListener("scroll", updatePill, { passive: true, signal });
+  window.addEventListener("resize", updateActive, { signal });
 
   updateActive();
   updatePill();
+
+  return () => {
+    controller.abort();
+    if (frame !== 0) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    closeSheet(false);
+  };
+}
+
+export function startArticleToc() {
+  onPageLoad(bindArticleToc);
 }

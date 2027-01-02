@@ -32,6 +32,7 @@ const icons: Record<WorkLinkIcon, string> = {
         return (
           <a
             class="action"
+            data-astro-reload={link.reload === true ? "" : undefined}
             href={link.href}
             rel={external ? "noopener noreferrer" : undefined}
             style={`--action-icon: url("${icons[link.icon]}")`}

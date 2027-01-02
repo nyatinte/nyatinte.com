@@ -1,4 +1,6 @@
-export function startArticleMiniHeader() {
+import { onPageLoad } from "./page-lifecycle";
+
+function bindArticleMiniHeader() {
   const header = document.querySelector<HTMLElement>(".mini-header");
   const heading = document.querySelector<HTMLElement>(".article-header h1");
   if (!header || !heading) {
@@ -18,4 +20,9 @@ export function startArticleMiniHeader() {
     header.inert = !visible;
   });
   observer.observe(heading);
+  return () => observer.disconnect();
+}
+
+export function startArticleMiniHeader() {
+  onPageLoad(bindArticleMiniHeader);
 }

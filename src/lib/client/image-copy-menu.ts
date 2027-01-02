@@ -1,10 +1,11 @@
 import checkIcon from "@tabler/icons/outline/check.svg?url";
 import { copyFeedback, copyPng } from "../clipboard";
+import { onPageLoad } from "./page-lifecycle";
 
 const feedbackDuration = 800;
 const resetDelay = 2000;
 
-export function startImageCopyMenu() {
+function bindImageCopyMenu() {
   const button = document.querySelector<HTMLButtonElement>(
     "[data-image-copy-png]",
   );
@@ -52,18 +53,38 @@ export function startImageCopyMenu() {
     }
   }
 
-  button.addEventListener("click", async () => {
-    clearTimeout(resetTimer);
-    clearTimeout(closeTimer);
-    const result = await copyPng(pngUrl);
-    show(result);
-    resetTimer = window.setTimeout(() => show(""), resetDelay);
-    if (result === copyFeedback.success) {
-      closeTimer = window.setTimeout(close, feedbackDuration);
-    }
-  });
+  const controller = new AbortController();
+  const { signal } = controller;
+
+  button.addEventListener(
+    "click",
+    async () => {
+      clearTimeout(resetTimer);
+      clearTimeout(closeTimer);
+      const result = await copyPng(pngUrl);
+      if (signal.aborted) {
+        return;
+      }
+      show(result);
+      resetTimer = window.setTimeout(() => show(""), resetDelay);
+      if (result === copyFeedback.success) {
+        closeTimer = window.setTimeout(close, feedbackDuration);
+      }
+    },
+    { signal },
+  );
 
   for (const link of menu.querySelectorAll<HTMLAnchorElement>("a[download]")) {
-    link.addEventListener("click", close);
+    link.addEventListener("click", close, { signal });
   }
+
+  return () => {
+    controller.abort();
+    clearTimeout(resetTimer);
+    clearTimeout(closeTimer);
+  };
+}
+
+export function startImageCopyMenu() {
+  onPageLoad(bindImageCopyMenu);
 }

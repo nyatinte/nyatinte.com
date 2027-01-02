@@ -8,6 +8,8 @@ const resetDelay = 2000;
 
 type FeedbackKind = "failure" | "idle" | "success";
 
+let controller: AbortController | null = null;
+
 function feedbackKind(message: string): FeedbackKind {
   if (message === copyFeedback.success) {
     return "success";
@@ -81,17 +83,27 @@ function showFeedback(button: HTMLButtonElement, kind: FeedbackKind) {
 }
 
 export function initCopyButtons() {
+  controller?.abort();
+  const current = new AbortController();
+  controller = current;
+  const { signal } = current;
+
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     buttonSelector,
   )) {
     let timer: number | undefined;
-    button.addEventListener("click", async () => {
-      const message = await runCopy(button);
-      showFeedback(button, feedbackKind(message));
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        showFeedback(button, "idle");
-      }, resetDelay);
-    });
+    signal.addEventListener("abort", () => clearTimeout(timer));
+    button.addEventListener(
+      "click",
+      async () => {
+        const message = await runCopy(button);
+        showFeedback(button, feedbackKind(message));
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          showFeedback(button, "idle");
+        }, resetDelay);
+      },
+      { signal },
+    );
   }
 }

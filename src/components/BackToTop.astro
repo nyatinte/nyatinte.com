@@ -23,7 +23,7 @@ const { hideOnMobile = false } = Astro.props;
 <script>
   import { initBackToTop } from "../lib/client/back-to-top-controller";
 
-  initBackToTop();
+  document.addEventListener("astro:page-load", initBackToTop);
 </script>
 
 <style is:global>

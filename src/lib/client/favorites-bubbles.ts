@@ -13,6 +13,7 @@ import {
 } from "../favorites/orb-transition";
 import { packBubbles } from "../favorites/pack-bubbles";
 import type { BubbleLayout } from "../favorites/pack-bubbles";
+import { onPageLoad } from "./page-lifecycle";
 
 const sceneSelector = ".scene";
 const bubbleSelector = "a.bubble";
@@ -70,7 +71,7 @@ function collectBubbles(scene: HTMLElement): Array<BubbleElements> | null {
   return bubbles;
 }
 
-export function initFavoritesBubbles(): void {
+function bindFavoritesBubbles(): (() => void) | undefined {
   const found = document.querySelector<HTMLElement>(sceneSelector);
   if (found === null) {
     return;
@@ -291,18 +292,33 @@ export function initFavoritesBubbles(): void {
     }
   }
 
+  const controller = new AbortController();
+  const { signal } = controller;
+
   bubbles.forEach((bubble, index) => {
-    bubble.anchor.addEventListener("pointerdown", (event) => {
-      handlePointerDown(event, index);
+    bubble.anchor.addEventListener(
+      "pointerdown",
+      (event) => {
+        handlePointerDown(event, index);
+      },
+      { signal },
+    );
+    bubble.anchor.addEventListener("pointermove", handlePointerMove, {
+      signal,
     });
-    bubble.anchor.addEventListener("pointermove", handlePointerMove);
-    bubble.anchor.addEventListener("pointerup", release);
-    bubble.anchor.addEventListener("pointercancel", release);
+    bubble.anchor.addEventListener("pointerup", release, { signal });
+    bubble.anchor.addEventListener("pointercancel", release, { signal });
     bubble.anchor.addEventListener(
       "lostpointercapture",
       handleLostPointerCapture,
+      {
+        signal,
+      },
     );
-    bubble.anchor.addEventListener("click", handleClick, true);
+    bubble.anchor.addEventListener("click", handleClick, {
+      capture: true,
+      signal,
+    });
   });
 
   const observer = new ResizeObserver((entries) => {
@@ -324,5 +340,24 @@ export function initFavoritesBubbles(): void {
       slug: bubble.slug,
     }),
   );
-  registerFavoriteListOrbTransition(transitionBubbles);
+  const unregisterOrbTransition =
+    registerFavoriteListOrbTransition(transitionBubbles);
+
+  return () => {
+    controller.abort();
+    observer.disconnect();
+    unregisterOrbTransition();
+    if (frame !== 0) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    if (suppressTimer !== undefined) {
+      clearTimeout(suppressTimer);
+      suppressTimer = undefined;
+    }
+  };
+}
+
+export function initFavoritesBubbles(): void {
+  onPageLoad(bindFavoritesBubbles);
 }

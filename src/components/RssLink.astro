@@ -11,6 +11,8 @@ const { subdued = false } = Astro.props;
 
 <a
   class:list={["rss", { subdued }]}
+  data-astro-prefetch="false"
+  data-astro-reload
   href={logRssPath}
   style={`--rss-icon:url("${rss}")`}
   type="application/rss+xml"

@@ -1,4 +1,5 @@
 import { type HomeTheme, readAppliedHomeTheme } from "../home-theme";
+import { onPageLoad } from "./page-lifecycle";
 
 const widgetsUrl = "https://platform.twitter.com/widgets.js";
 
@@ -22,6 +23,7 @@ interface XPost {
 const boundScripts = new WeakSet<HTMLScriptElement>();
 
 let eventsBound = false;
+let currentPosts: ReadonlyArray<XPost> = [];
 
 function readTheme(): HomeTheme {
   return (
@@ -38,13 +40,13 @@ function release(wrapper: HTMLElement) {
   wrapper.style.minBlockSize = "auto";
 }
 
-function bindEvents(twttr: TwitterWidgets, posts: ReadonlyArray<XPost>) {
+function bindEvents(twttr: TwitterWidgets) {
   if (eventsBound) {
     return;
   }
   eventsBound = true;
   twttr.events?.bind("rendered", (event) => {
-    for (const post of posts) {
+    for (const post of currentPosts) {
       if (post.wrapper.contains(event.target)) {
         release(post.wrapper);
       }
@@ -52,10 +54,10 @@ function bindEvents(twttr: TwitterWidgets, posts: ReadonlyArray<XPost>) {
   });
 }
 
-function loadWidgets(post: XPost, posts: ReadonlyArray<XPost>) {
+function loadWidgets(post: XPost) {
   const twttr = readTwitterWidgets();
   if (twttr?.widgets) {
-    bindEvents(twttr, posts);
+    bindEvents(twttr);
     void twttr.widgets.load(post.wrapper);
     return;
   }
@@ -79,16 +81,16 @@ function loadWidgets(post: XPost, posts: ReadonlyArray<XPost>) {
   script.addEventListener("load", () => {
     const loaded = readTwitterWidgets();
     if (loaded?.widgets) {
-      bindEvents(loaded, posts);
+      bindEvents(loaded);
       return;
     }
-    for (const candidate of posts) {
+    for (const candidate of currentPosts) {
       release(candidate.wrapper);
     }
   });
   script.addEventListener("error", () => {
     script.dataset.state = "error";
-    for (const candidate of posts) {
+    for (const candidate of currentPosts) {
       release(candidate.wrapper);
     }
   });
@@ -108,7 +110,7 @@ function applyTheme(post: XPost) {
   blockquote.dataset.theme = post.theme;
 }
 
-export function startXPostEmbeds() {
+function bindXPostEmbeds() {
   const wrappers = [
     ...document.querySelectorAll<HTMLElement>(".x-post"),
   ].filter((wrapper) => wrapper.querySelector("blockquote") !== null);
@@ -121,6 +123,7 @@ export function startXPostEmbeds() {
     visible: false,
     wrapper,
   }));
+  currentPosts = posts;
 
   const intersection = new IntersectionObserver(
     (entries) => {
@@ -137,7 +140,7 @@ export function startXPostEmbeds() {
         }
         post.visible = true;
         applyTheme(post);
-        loadWidgets(post, posts);
+        loadWidgets(post);
       }
     },
     { rootMargin: "400px 0px" },
@@ -158,7 +161,7 @@ export function startXPostEmbeds() {
       post.theme = next;
       if (post.visible) {
         applyTheme(post);
-        loadWidgets(post, posts);
+        loadWidgets(post);
       }
     }
   });
@@ -166,4 +169,14 @@ export function startXPostEmbeds() {
     attributeFilter: ["data-home-theme"],
     attributes: true,
   });
+
+  return () => {
+    intersection.disconnect();
+    themeObserver.disconnect();
+    currentPosts = [];
+  };
+}
+
+export function startXPostEmbeds() {
+  onPageLoad(bindXPostEmbeds);
 }
