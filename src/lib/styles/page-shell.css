@@ -20,3 +20,20 @@ body:has(.page-shell) {
     padding-block: 0;
   }
 }
+
+.article-columns {
+  inline-size: min(40rem, calc(100vw - 2.5rem));
+  margin-inline: auto;
+}
+
+@media (width >= 1150px) {
+  .article-columns {
+    display: grid;
+    grid-template-columns:
+      minmax(1rem, 1fr) minmax(0, 40rem) minmax(10rem, 14rem)
+      minmax(1rem, 1fr);
+    column-gap: 2rem;
+    inline-size: auto;
+    margin-inline: 0;
+  }
+}

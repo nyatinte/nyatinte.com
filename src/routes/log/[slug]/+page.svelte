@@ -1,5 +1,6 @@
 <script lang="ts">
   import linkIcon from "@tabler/icons/outline/link.svg?url";
+  import ArticleMiniHeader from "../../../lib/components/article-mini-header.svelte";
   import ArticleShare from "../../../lib/components/article-share.svelte";
   import ArticleToc from "../../../lib/components/article-toc.svelte";
   import CopyMdxButton from "../../../lib/components/copy-mdx-button.svelte";
@@ -18,6 +19,7 @@
   const previewEdit = __PREVIEW_EDIT__;
   const title = $derived(`${data.article.title} | nyatinte.com`);
   const Body = $derived(articleComponent(data.article.slug));
+  let headingEl = $state<HTMLElement>();
 </script>
 
 <JsonLd graphs={data.jsonLd} />
@@ -29,7 +31,9 @@
   {title}
 />
 
-<div class="layout">
+<ArticleMiniHeader heading={headingEl} title={data.article.title} />
+
+<div class="article-columns layout">
   <main class="article">
     <div class="article-header">
       <nav aria-label="パンくずリスト" class="breadcrumb">
@@ -39,7 +43,10 @@
           <li><a aria-current="location" href="/log">ログ</a></li>
         </ol>
       </nav>
-      <h1 style:view-transition-name={articleTransitionName(data.article.slug)}>
+      <h1
+        bind:this={headingEl}
+        style:view-transition-name={articleTransitionName(data.article.slug)}
+      >
         {data.article.title}
       </h1>
       <div class="article-meta">
@@ -115,16 +122,13 @@
     position: relative;
   }
   .article {
-    width: min(40rem, calc(100vw - 2.5rem));
     padding-block: 0.5rem 4rem;
-    margin-inline: auto;
   }
 
   .article-header,
   .article-body {
     grid-column: 2;
-    width: min(40rem, calc(100vw - 2.5rem));
-    margin-inline: auto;
+    min-inline-size: 0;
   }
 
   .breadcrumb {
@@ -302,7 +306,7 @@
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.03em;
-    scroll-margin-block-start: 6rem;
+    scroll-margin-block-start: 3rem;
   }
 
   .prose :global(h2) {
@@ -395,15 +399,6 @@
   }
 
   @media (width >= 1150px) {
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(1rem, 1fr) minmax(0, 40rem) minmax(
-          10rem,
-          14rem
-        ) minmax(1rem, 1fr);
-      column-gap: 2rem;
-    }
-
     .article {
       display: contents;
     }

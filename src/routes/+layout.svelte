@@ -303,6 +303,9 @@
   :global(:root::view-transition-group(site-header)) {
     z-index: 10;
   }
+  :global(:root::view-transition-group(article-mini-header)) {
+    display: none;
+  }
   :global(:root::view-transition-group(*.home-layer)) {
     z-index: 5;
   }
