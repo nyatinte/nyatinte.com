@@ -264,7 +264,7 @@ test("GET /sitemap.xml は主要な URL を列挙する", async () => {
   expect(response.headers.get("content-type")).toContain("application/xml");
   expect(body).toContain("<urlset");
   expect(body).toContain("/log</loc>");
-  expect(body).toContain("/log/template</loc>");
+  expect(body).toContain("/log/cua-computer-use</loc>");
   expect(body).toContain("/works</loc>");
   expect(body).toContain("/works/ccexp</loc>");
   expect(body).not.toContain("/done</loc>");
@@ -279,7 +279,7 @@ test("GET /log/rss.xml は記事を列挙する", async () => {
   expect(response.headers.get("content-type")).toContain("application/rss+xml");
   expect(body).toContain("<rss");
   expect(body).toContain(logDescription);
-  expect(body).toContain("/log/template");
+  expect(body).toContain("/log/cua-computer-use");
 });
 
 test("ログの 1 ページ目は /log に正規化する", async () => {
@@ -321,7 +321,7 @@ test("ログ一覧は markdown でもすべての記事を返す", async () => {
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/markdown");
-  expect(body).toContain(canonicalSiteUrl("/log/template"));
+  expect(body).toContain(canonicalSiteUrl("/log/cua-computer-use"));
 });
 
 test("robots.txt はサイトマップとコンテンツシグナルを示す", async () => {
@@ -350,7 +350,7 @@ test("GET /llms.txt は主要ページへのリンク付きの markdown を返�
   expect(body).toContain(`(${canonicalSiteUrl("/")})`);
   expect(body).toContain(`(${canonicalSiteUrl("/log")})`);
   expect(body).toContain(`(${canonicalSiteUrl("/works")})`);
-  expect(body).toContain(`(${canonicalSiteUrl("/log/template")})`);
+  expect(body).toContain(`(${canonicalSiteUrl("/log/cua-computer-use")})`);
   expect(body).toContain(`(${canonicalSiteUrl("/log/rss.xml")})`);
   expect(body).toContain(`(${canonicalSiteUrl("/sitemap.xml")})`);
 });
