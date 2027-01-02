@@ -232,7 +232,7 @@
 
     li {
       grid-column: span 6;
-      padding: 1.9rem 2rem 2.9rem;
+      padding: 1.9rem 2rem 2rem;
     }
 
     .featured {
