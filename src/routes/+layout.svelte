@@ -3,7 +3,7 @@
   import "../lib/styles/home-tokens.css";
   import "../lib/styles/share-action.css";
   import "../lib/styles/works-transition.css";
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { beforeNavigate, onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
@@ -23,6 +23,7 @@
     readAppliedHomeTheme,
     startThemeTransition,
   } from "../lib/home-theme";
+  import { startHomeExit } from "../lib/home-exit";
   import { HOME_THEME_COLOR } from "../lib/home-theme-color";
   import { logRssUrl, logTitle } from "../lib/log/constants";
   import { shouldStartArticleTransition } from "../lib/log/view-transition";
@@ -71,6 +72,11 @@
 
   let activeViewTransition: ViewTransition | null = null;
   let latestNavigation: object | null = null;
+  let cancelHomeExit: (() => void) | null = null;
+
+  onDestroy(() => {
+    cancelHomeExit?.();
+  });
 
   function handleBlockedClick(event: MouseEvent) {
     if (activeViewTransition) {
@@ -110,11 +116,18 @@
       });
     const from = navigation.from?.url.pathname ?? "";
     const to = navigation.to.url.pathname;
+    if (from === "/" && to !== "/") {
+      activeViewTransition?.skipTransition();
+      activeViewTransition = null;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cancelHomeExit?.();
+        cancelHomeExit = startHomeExit(navigation);
+      }
+      return;
+    }
     const favoriteSlug = favoriteTransitionSlug(from, to);
     const worksSlug = worksTransitionSlug(from, to);
-    const leavesHome = from === "/" && to !== "/";
     const usesViewTransition =
-      leavesHome ||
       shouldStartArticleTransition(from, to) ||
       favoriteSlug !== null ||
       worksSlug !== null;
@@ -300,53 +313,14 @@
   :global(:root::view-transition-group(article-mini-header)) {
     display: none;
   }
-  :global(:root::view-transition-group(*.home-layer)) {
-    z-index: 5;
-  }
-  @keyframes home-exit-down {
-    to {
-      transform: translateY(100vh);
-    }
-  }
-  @keyframes home-exit-left {
-    to {
-      transform: translateX(-100vw);
-    }
-  }
-  @keyframes home-exit-right {
-    to {
-      transform: translateX(100vw);
-    }
-  }
-  @keyframes home-exit-up {
-    to {
-      transform: translateY(-100vh);
-    }
-  }
-  :global(:root::view-transition-old(home-scene-back)),
-  :global(:root::view-transition-old(home-scene-middle)),
-  :global(:root::view-transition-old(home-scene-front)) {
-    animation: home-exit-down 600ms both cubic-bezier(0.4, 0, 1, 1);
-  }
-  :global(:root::view-transition-old(home-title)),
-  :global(:root::view-transition-old(home-cloud-left)) {
-    animation: home-exit-left 600ms both cubic-bezier(0.4, 0, 1, 1);
-  }
-  :global(:root::view-transition-old(home-cloud-right)) {
-    animation: home-exit-right 600ms both cubic-bezier(0.4, 0, 1, 1);
-  }
-  :global(:root::view-transition-old(home-aurora)),
-  :global(:root::view-transition-old(home-sky)) {
-    animation: home-exit-up 600ms both cubic-bezier(0.4, 0, 1, 1);
-  }
-  :global(:root::view-transition-old(home-sky)) {
-    clip-path: inset(0 0 45% 0);
-  }
-  :global(:root::view-transition-old(home-scene-middle)) {
-    animation-delay: 35ms;
-  }
-  :global(:root::view-transition-old(home-scene-front)) {
-    animation-delay: 70ms;
+  :global(.home-exit) {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: paint;
   }
 
   @layer base {
