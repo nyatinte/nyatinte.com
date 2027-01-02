@@ -26,8 +26,8 @@ pnpm dev
 | `pnpm run fmt:check`    | 整形済みかを確認                                                                                          |
 | `pnpm build`            | SvelteKit Worker のビルド                                                                                 |
 | `pnpm pogo:wasm`        | `/pogo` の物理エンジンの wasm を作り直す（pnpm が Rust 1.101.0 と `wasm32-unknown-unknown` を入れて使う） |
-| `pnpm fonts:subset`     | 同梱する M PLUS 1p をサイト内の使用文字だけにサブセット化する                                             |
-| `pnpm favorites:images` | 好きなものの WebP 画像から 480w / 640w / 800w / 960w / 1080w のバリアントを作る                           |
+| `pnpm fonts:subset`     | 同梱する M PLUS 1p と Yusei Magic を使用文字だけにサブセット化する                                        |
+| `pnpm favorites:images` | 好きなものの WebP 画像から 384w / 480w / 640w / 800w / 960w / 1080w のバリアントを作る                    |
 | `pnpm dev:worker`       | ビルド済み Worker をローカルの `:8787` で起動                                                             |
 | `pnpm preview`          | ビルド済み Worker を `:4173` で確認                                                                       |
 | `pnpm test`             | Vitest の単体・HTTP テスト                                                                                |
@@ -56,6 +56,15 @@ HTTP テストの接続先は `VITE_HELLO_WORLD_URL` で変更できます。
 frontmatter の `title`、`description`、`date` は必須です。`updated` と `image` は任意です。日付は `YYYY-MM-DD` です。`image` は同じディレクトリ内の画像への相対パス（例: `./og.jpg`）、`/` で始まるサイト内のパス、または http か https の URL です。frontmatter が不正な記事や、指定した相対パスに画像がない記事があると、ビルドは失敗します。新しい記事は、既存の記事の `index.md` を参考に作ります。ディレクトリ名がスラッグになり、使える文字は小文字の英数字とハイフンです。
 
 `/done` と `/done/` 以下は `/log` へ 301 で転送します。
+
+## 好きなものの追加
+
+1. 写真を `static/images/favorites/<slug>.webp` に置きます。一覧では正方形に切り抜いて表示します。
+2. `src/lib/favorites/favorites.ts` の `favorites` に 1 つ足します。必須は `slug`、`title`、`date`、`image` です。一覧の傾きとピンの色は、並び順で自動で決まります。
+3. `pnpm favorites:images` で、各幅の画像を作ります。
+4. 新しい文字を使ったら `pnpm fonts:subset` を実行します。
+
+画像やフォントを作り忘れると、テストが失敗して実行するコマンドを示します。本人が作ったり撮ったりした画像でなければ、先に `docs/favorites-image-credits.md` へ出典と利用条件を書きます。一覧には出典を書く場所がないため、出典の表示が必要な画像は一覧に使いません。
 
 ## MCP
 

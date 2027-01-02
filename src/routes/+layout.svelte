@@ -10,10 +10,11 @@
   import HomeNavigation from "../lib/components/home-navigation.svelte";
   import SiteFooter from "../lib/components/site-footer.svelte";
   import {
-    clearOrbTransitionSlug,
-    setOrbTransitionSlug,
-  } from "../lib/favorites/orb-transition.svelte";
+    clearPhotoTransitionSlug,
+    setPhotoTransitionSlug,
+  } from "../lib/favorites/photo-transition.svelte";
   import { favoriteTransitionSlug } from "../lib/favorites/view-transition";
+  import { setHomeThemeControl } from "../lib/home-theme-context";
   import {
     type HomeTheme,
     clearThemeTransition,
@@ -69,6 +70,13 @@
     persistHomeTheme(next);
   }
 
+  setHomeThemeControl({
+    get theme() {
+      return effectiveTheme;
+    },
+    toggle: toggleTheme,
+  });
+
   let activeViewTransition: ViewTransition | null = null;
 
   function handleBlockedClick(event: MouseEvent) {
@@ -119,7 +127,7 @@
 
     return new Promise<void>((resolve) => {
       const favoriteToken = favoriteSlug
-        ? setOrbTransitionSlug(favoriteSlug)
+        ? setPhotoTransitionSlug(favoriteSlug)
         : null;
       if (worksSlug) {
         document.documentElement.dataset.worksTransition = "";
@@ -138,7 +146,7 @@
             activeViewTransition = null;
           }
           if (favoriteToken !== null) {
-            clearOrbTransitionSlug(favoriteToken);
+            clearPhotoTransitionSlug(favoriteToken);
           }
           if (worksToken !== null && clearWorksTransitionSlug(worksToken)) {
             delete document.documentElement.dataset.worksTransition;

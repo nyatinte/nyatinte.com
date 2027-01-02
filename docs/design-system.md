@@ -24,7 +24,7 @@
 
 ### シーン用トークン
 
-`--home-sky`、`--home-cloud`、`--home-far-ice`、`--home-far-ice-light`、`--home-sea`、`--home-distant-ice`、`--home-glacier`、`--home-glacier-depth`、`--home-glacier-highlight`、`--home-sun`、`--home-moon`、`--home-aurora-base`、`--home-aurora-blue`、`--home-aurora-violet`、`--home-aurora-mint`、`--home-aurora-mask`、`--home-initial-orbit`、`--home-initial-aurora-opacity` はホームの氷山シーンで使い、`pogo` ページの空・背景・地形と「好きなもの」ページのバブル・詳細でも使う。一般の UI や記事では使わない。`--home-initial-orbit` と `--home-initial-aurora-opacity` はダーク時にだけ設定される。
+`--home-sky`、`--home-cloud`、`--home-far-ice`、`--home-far-ice-light`、`--home-sea`、`--home-distant-ice`、`--home-glacier`、`--home-glacier-depth`、`--home-glacier-highlight`、`--home-sun`、`--home-moon`、`--home-aurora-base`、`--home-aurora-blue`、`--home-aurora-violet`、`--home-aurora-mint`、`--home-aurora-mask`、`--home-initial-orbit`、`--home-initial-aurora-opacity` はホームの氷山シーンで使い、`pogo` ページの空・背景・地形と「好きなもの」詳細でも使う。一般の UI や記事では使わない。`--home-initial-orbit` と `--home-initial-aurora-opacity` はダーク時にだけ設定される。
 
 ### 補助色の `color-mix`
 
