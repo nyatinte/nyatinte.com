@@ -35,7 +35,7 @@ function recordClicks(element: Element) {
   return clicks;
 }
 
-describe("ホームの退場中のクリック", () => {
+describe("View Transition 中のクリック", () => {
   let layout: ReturnType<typeof mount>;
 
   beforeEach(async () => {
@@ -46,7 +46,7 @@ describe("ホームの退場中のクリック", () => {
       },
       target: document.body,
     });
-    navigate("/", "/favorites");
+    navigate("/log", "/log/template");
     await expect.poll(isTransitioning).toBe(true);
   });
 

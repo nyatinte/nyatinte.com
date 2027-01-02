@@ -79,6 +79,6 @@ PR を開くと、コメントに Cloudflare Worker Preview の URL が表示さ
 
 `/llms.txt` は、トップ、ログ、RSS、サイトマップ、各記事へのリンクを返します。HTML を返すページは `Link` ヘッダーに `rel=alternate` と `type=text/markdown` を付け、`Accept: text/markdown` では Markdown を返します。記事ページの「Markdown をコピー」は、frontmatter を含む元のファイルをコピーします。RSS は `/log/rss.xml`、サイトマップは `/sitemap.xml` です。
 
-ホームへ移動するときは、利用者が `prefers-reduced-motion: reduce` を選んでいなければ、ホームを `in:` の CSS アニメーションで入場させます。ホームからほかのページへ移動するときは、View Transition で旧ホームのレイヤーを退場させ、遷移自体は待たせません。ログの一覧と記事の間、`/favorites` と `/works` の一覧と詳細の間を移動するとき（どちらの向きも）は、ブラウザが View Transition API に対応し、`prefers-reduced-motion: reduce` でなければ、view transition を使います。
+ホームへ移動するときは、利用者が `prefers-reduced-motion: reduce` を選んでいなければ、ホームを `in:` の CSS アニメーションで入場させます。ホームからほかのページへ移動するときは演出を出さず、そのまま遷移させます。ログの一覧と記事の間、`/favorites` と `/works` の一覧と詳細の間を移動するとき（どちらの向きも）は、ブラウザが View Transition API に対応し、`prefers-reduced-motion: reduce` でなければ、view transition を使います。
 
 スライドの動画は、表示中のスライドのものだけを自動再生します。`prefers-reduced-motion: reduce` のときは自動再生せず、ブラウザ標準の操作パネルを出して、見たい人が自分で再生できるようにします。
