@@ -1,134 +1,326 @@
 ---
 title: キャッシュヒットの構成要素
-description: DeepSeek の 99% cache hit をきっかけに、LLM のプロンプトキャッシュでヒット率が決まる要因を整理
+description: DeepSeek の 99% cache hit をきっかけに、LLM のプロンプトキャッシュでヒット率が決まる要因を図で整理
 date: 2027-01-02
 ---
 
-「DeepSeek の 99% cache hit ってどういうことやねん」と思って、LLM のプロンプトキャッシュで何が再利用され、ヒット率が何で決まるのかを調べた。
+「DeepSeek の 99% cache hit ってどういうことやねん」と思って調べた。
 
-ざっくり言うと、キャッシュヒットは**同じ先頭部分の prefill を省く仕組み**だ。ヒット率は「キャッシュから再利用した入力トークン数 ÷ 入力トークンの総数」で決まる（[OpenAI: Prompt caching](https://platform.openai.com/docs/guides/prompt-caching)）。DeepSeek の API レスポンスでは、`usage.prompt_cache_hit_tokens` と `usage.prompt_cache_miss_tokens` の合計が入力の `prompt_tokens` になる（[DeepSeek: Create Chat Completion](https://api-docs.deepseek.com/api/create-chat-completion)）。
+キャッシュヒットは、**先頭（プレフィックス）が同じ入力について、前回の prefill で作った KV を使い回す**こと。ヒット率は、入力トークンのうちキャッシュから再利用された割合。KV キャッシュ自体の仕組みはここでは省く。
 
-プロンプトキャッシュは、入力を処理する prefill で計算した KV をリクエスト終了後も保存しておき、同じ先頭部分（プレフィックス）を持つ次のリクエストで再利用する。KV キャッシュ自体の仕組みは [KVキャッシュを完全に理解する](https://zenn.dev/sre_holdings/articles/f15290860986ad) が詳しいので、ここでは省く。
+なお、DeepSeek のダッシュボードの「99%」がどの期間・どの式で集計された数字なのかは未確認。
 
-なお、DeepSeek のダッシュボードに出る「99%」がどの期間・どの式で集計された数字なのかは未確認。ここでの定義は API の使用量フィールドと OpenAI のドキュメントに基づいている。
+## エージェントだと 99% に近づく
 
-## ヒット率を決める 3 つの要因
+コーディングエージェントは、毎ターン会話の履歴を全部送り、末尾にモデルの出力やツールの結果を少し足すだけ。先頭が前回と同じなら、前回までの分はまるごと再利用できる。
 
-影響が大きい順（目安）に並べると、ヒット率を決める主な要因は次の 3 つ。
+前回までが 100,000 トークンで、今回の追加が 1,000 トークンなら `100,000 ÷ 101,000 ≒ 99.0%`。追加分が同じくらいのまま文脈が長くなるほど、ヒット率は 100% に近づく。この数字は説明用の仮定。
 
-1. **プロンプトの形**: 先頭を変えず末尾に足していくか
-2. **キャッシュが残る期間**: 次のリクエストまで保存されているか
-3. **届く先**: 同じキャッシュを使えるサーバーに振り分けられるか
+:::figure{eyebrow=TURNS title="エージェントの各ターンの入力" note="前回までの入力が長いほど、新しく足す分の割合が小さくなる。"}
+<div class="ch-turns" role="img" aria-label="ターンが進むほど入力が長くなり、再利用できる部分の割合が増える図。10 ターン目は 90%、50 ターン目は 101,000 トークン中 100,000 トークンを再利用して 99.0%">
+  <div class="ch-turn"><span>1 ターン目</span><div class="ch-bar"><i class="ch-new" style="--w: 0.1"></i></div><b>—</b></div>
+  <div class="ch-turn"><span>10 ターン目</span><div class="ch-bar"><i class="ch-hit" style="--w: 0.89"></i><i class="ch-new" style="--w: 0.1"></i></div><b>90%</b></div>
+  <div class="ch-turn"><span>50 ターン目</span><div class="ch-bar"><i class="ch-hit" style="--w: 0.99"></i><i class="ch-new" style="--w: 0.01"></i></div><b>99.0%</b></div>
+  <p class="ch-legend"><span><i class="ch-hit"></i>再利用（キャッシュヒット）</span><span><i class="ch-new"></i>新しく計算（ミス）</span></p>
+  <p class="ch-calc">50 ターン目：100,000 ÷ 101,000 ≒ 99.0%</p>
+</div>
+:::
+
+## ヒット率を決める 3 つ
+
+効いている順に並べると、次の 3 つ。
+
+1. **プロンプトの形**：先頭を変えずに、末尾に足していくか
+2. **キャッシュが残る期間**：次のリクエストまでキャッシュが残っているか
+3. **届く先**：同じキャッシュを持っているサーバーに届くか
 
 ### 1. プロンプトの形
 
-一致の判定は入力の先頭トークンから行う。途中で 1 トークンでも変わると、それより後ろは内容が同じでも再利用できない（[DeepSeek: Context Caching](https://api-docs.deepseek.com/guides/kv_cache)、[Gemini API: Context caching](https://ai.google.dev/gemini-api/docs/caching)）。
+一致は入力の先頭から見る。途中で 1 トークンでも変わると、それより後ろは内容が同じでも再利用できない。
 
-Codex や Claude Code のようなコーディングエージェントは、システムプロンプトとツール定義を先頭に固定し、毎ターン末尾にモデルの出力やツール結果を足していく（[OpenAI: Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop/)、[Anthropic: Prompt caching is everything](https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/)）。保存済みのプレフィックス全体を再利用できる場合（説明用の仮定）で考えると、前回までが 100,000 トークン、今回の追加が 1,000 トークンなら `100,000 ÷ 101,000 ≒ 99.0%` になる。追加分が同程度のまま文脈が長くなるほど、ヒット率は 100% に近づく。
+:::figure{eyebrow=PREFIX title="先頭から比べて、最初に違ったところで止まる" note="変わった位置より後ろは、前回と同じ内容でもミスになる。"}
+<div class="ch-prefix">
+  <div class="ch-case">
+    <p class="ch-case-title">末尾に足すだけ</p>
+    <div class="ch-row"><span>前回</span><div class="ch-seq"><i class="ch-hit">指示</i><i class="ch-hit">ツール</i><i class="ch-hit">履歴</i><i class="ch-empty"></i></div></div>
+    <div class="ch-row"><span>今回</span><div class="ch-seq"><i class="ch-hit">指示</i><i class="ch-hit">ツール</i><i class="ch-hit">履歴</i><i class="ch-new">追加</i></div></div>
+    <p class="ch-result ch-ok">前回までの分は全部ヒット</p>
+  </div>
+  <div class="ch-case">
+    <p class="ch-case-title">先頭のほうを変える</p>
+    <div class="ch-row"><span>前回</span><div class="ch-seq"><i class="ch-hit">指示</i><i class="ch-hit">ツール</i><i class="ch-hit">履歴</i><i class="ch-empty"></i></div></div>
+    <div class="ch-row"><span>今回</span><div class="ch-seq"><i class="ch-hit">指示</i><i class="ch-bad">日時</i><i class="ch-miss">履歴</i><i class="ch-new">追加</i></div></div>
+    <p class="ch-result ch-ng">日時より後ろは全部ミス</p>
+  </div>
+</div>
+:::
 
-逆に、次のような変更が入ると、変えた位置から後ろがヒットしなくなる（[OpenAI](https://platform.openai.com/docs/guides/prompt-caching)、[Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)）。
-
-- システムプロンプトなど前方に現在日時を入れる
-- ツール定義を追加・削除する、内容や順序を変える
-- 過去の会話履歴を編集する、切り詰める、要約（compaction）する（要約を作るリクエスト自体は、元の会話の末尾に要約指示を足せばキャッシュを使えるが、要約後の新しい履歴では変更箇所から再利用できなくなる）
-
-また、会話の途中でモデルを切り替えるとキャッシュは共有されない（モデルごとに別）。thinking や effort の設定変更でもキャッシュが外れることが多いが、対応モデルでは回避する仕組みも出てきている（後述）。
+システムプロンプトの前のほうに現在日時を入れる、ツール定義を変える、過去の履歴を編集したり要約したりすると、変えた位置から後ろがミスになる。
 
 ### 2. キャッシュが残る期間
 
-GPU メモリ（HBM）は容量が小さく、いっぱいになると古いキャッシュから消される。たとえば [SGLang の RadixAttention](https://lmsys.org/blog/2024-01-17-sglang/)（[Eviction Policies](https://docs.sglang.io/docs/advanced_features/radix_eviction_policy)）や [vLLM の Automatic Prefix Caching](https://github.com/vllm-project/vllm/blob/main/docs/design/prefix_caching.md) は、最後に使われてから最も時間が経ったものから削除する（LRU）。
+先頭が同じでも、次のリクエストまでにキャッシュが消えていたらミスになる。
 
-リクエストの間隔が空くと、プロバイダーごとの保持期間の差がそのままヒット率に出る。
+GPU メモリは容量が小さく、いっぱいになると古いキャッシュから消される。Anthropic のデフォルトの保持期間は 5 分。
 
-| プロバイダー                                                                      | 保持期間の目安                                               | 補足                                                        |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
-| [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) | デフォルト 5 分（再利用で延長）                              | `cache_control` の指定が必要。追加料金で 1 時間保持も選べる |
-| [OpenAI](https://platform.openai.com/docs/guides/prompt-caching)                  | 最低 30 分（GPT-5.6 以降のデフォルト）                       | 対応モデルでデフォルト有効                                  |
-| [DeepSeek](https://api-docs.deepseek.com/guides/kv_cache)                         | 通常、数時間〜数日                                           | 全ユーザーで自動有効。大容量の SSD にも保存                 |
-| [Gemini](https://ai.google.dev/gemini-api/docs/caching)                           | メモリ削除後、SSD に最大 12 時間保存する場合あり（Gemini 4） | Gemini 2.5 以降は暗黙的キャッシュがデフォルト有効           |
+DeepSeek は MLA で KV を小さくしていて（DeepSeek-V2 の論文では、前のモデルより KV キャッシュを 93.3% 減らせたと報告している）、そのぶん SSD に置ける。使われなくなったキャッシュが消えるのは、通常は数時間〜数日後。だから間が空いても当たりやすい。
 
-たとえば 10 分ほど間が空いて再開したとき、デフォルト 5 分の Anthropic はミスになるが、OpenAI（GPT-5.6 以降）や DeepSeek ならキャッシュが残ってヒットし得る。
+:::figure{eyebrow=RETENTION title="次のリクエストまでキャッシュが残るか" note="横軸は対数。10 分後に再開すると、5 分で消えるキャッシュはもう残っていない。"}
+<div class="lanes ch-lanes" role="img" aria-label="対数の時間軸で、Anthropic のデフォルトは 5 分、OpenAI（GPT-5.6 以降）は最低 30 分、DeepSeek は数時間から数日キャッシュが残る。10 分後の線を越えるのは OpenAI と DeepSeek">
+  <div><span>Anthropic<br>（デフォルト）</span><div class="track"><i class="span soft" style="--x: 0; --w: 0.175"></i><i class="ch-gap" style="--x: 0.25"></i></div><b>5 分</b></div>
+  <div><span>OpenAI<br>（GPT-5.6 以降）</span><div class="track"><i class="span" style="--x: 0; --w: 0.369"></i><i class="ch-gap" style="--x: 0.25"></i></div><b>最低 30 分</b></div>
+  <div><span>DeepSeek<br>（SSD）</span><div class="track"><i class="span mark" style="--x: 0.563; --w: 0.345"></i><i class="ch-gap" style="--x: 0.25"></i></div><b>数時間〜数日</b></div>
+  <div class="axis" aria-hidden="true"><span></span><div class="track"><span style="--x: 0">1 分</span><span style="--x: 0.25">10 分</span><span style="--x: 0.789">1 日</span><span style="--x: 1">1 週間</span></div><span></span></div>
+</div>
+:::
 
 ### 3. 届く先
 
-[OpenAI のドキュメント](https://platform.openai.com/docs/guides/prompt-caching) によると、キャッシュは個別のマシン上にあり、そのマシンにリクエストが届かないと再利用できない。振り分けはマシンの負荷や入力先頭部分のハッシュで決まるため、リクエストが多いと別マシンに振られて同じ入力でもミスになり得る（組織間・処理リージョン間でも共有されない）。
+キャッシュはサーバー側にある。同じキャッシュを持っているサーバーにリクエストが届かないと、先頭が同じでも再利用できない。OpenAI のドキュメントによると、キャッシュは個別のマシンにあり、リクエストが多いと別のマシンに振られることがある。
 
-一方、DeepSeek は分散ファイルシステム [3FS](https://raw.githubusercontent.com/deepseek-ai/3FS/vnext/README.md) の 300 台のクラスターを共有の保存先にしている。また、[SGLang Router](https://github.com/sgl-project/sglang/blob/main/sgl-router/README.md) には、最も長く一致するプレフィックスを持つサーバーを優先する `cache_aware` の振り分け方もある。
+<style>
+  .ch-turns,
+  .ch-prefix,
+  .ch-lanes {
+    --ch-hit: var(--home-foreground);
+    --ch-new: color-mix(in oklch, var(--home-foreground) 14%, transparent);
+    --ch-bad: var(--home-accent);
+    --ch-rule: var(--home-nav-border);
+    margin: 1.25rem 0 0.75rem;
+    color: var(--home-foreground);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .ch-turns {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ch-turn {
+    display: grid;
+    grid-template-columns: 6em minmax(0, 1fr) 3.5em;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .ch-bar {
+    display: flex;
+    height: 1.1rem;
+    overflow: hidden;
+    border-radius: 0.3rem;
+    background: var(--ch-new);
+  }
+  .ch-bar i {
+    display: block;
+    width: calc(var(--w) * 100%);
+    height: 100%;
+  }
+  .ch-turn > span {
+    white-space: nowrap;
+  }
+  .ch-turn b {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .ch-hit {
+    background: var(--ch-hit);
+  }
+  .ch-new {
+    background: var(--ch-new);
+  }
+  .ch-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.78rem;
+  }
+  .ch-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .ch-legend i {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 0.2rem;
+  }
+  .ch-calc {
+    margin: 0.25rem 0 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .ch-prefix {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .ch-case {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .ch-case-title {
+    margin: 0;
+    font-weight: 700;
+  }
+  .ch-row {
+    display: grid;
+    grid-template-columns: 2.5em minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ch-seq {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .ch-seq i {
+    flex: 1 1 0;
+    padding: 0.45rem 0.2rem;
+    border-radius: 0.35rem;
+    font-style: normal;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .ch-seq .ch-hit {
+    color: var(--home-background);
+  }
+  .ch-seq .ch-new {
+    border: 1px dashed var(--home-foreground);
+  }
+  .ch-seq .ch-bad {
+    background: var(--ch-bad);
+    color: var(--home-background);
+    font-weight: 700;
+  }
+  .ch-seq .ch-miss {
+    border: 1px solid var(--ch-bad);
+    color: var(--ch-bad);
+  }
+  .ch-result {
+    margin: 0.1rem 0 0 3em;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .ch-ng {
+    color: var(--ch-bad);
+  }
+  .ch-lanes {
+    display: grid;
+    grid-template-columns: fit-content(9rem) minmax(0, 1fr) auto;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+  .ch-lanes > div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding-block: 0.55rem;
+    border-top: 1px dotted var(--ch-rule);
+  }
+  .ch-lanes .track {
+    position: relative;
+    height: 1.25rem;
+    margin-inline: 0.25rem;
+  }
+  .ch-lanes .track::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: color-mix(in oklch, var(--home-foreground) 12%, transparent);
+  }
+  .ch-lanes .track > i {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--x) * 100%);
+    translate: 0 -50%;
+  }
+  .ch-lanes .span {
+    width: calc(var(--w) * 100%);
+    min-width: 2px;
+    height: 0.45rem;
+    border-radius: 1rem;
+    background: var(--home-foreground);
+  }
+  .ch-lanes .span.soft {
+    background: color-mix(in oklch, var(--home-foreground) 40%, transparent);
+  }
+  .ch-lanes .span.mark {
+    background: var(--home-accent);
+  }
+  .ch-lanes .ch-gap {
+    width: 0;
+    height: 1.6rem;
+    border-left: 1.5px dashed var(--home-accent);
+  }
+  .ch-lanes b {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .ch-lanes > .axis {
+    padding-block: 0.1rem 0.3rem;
+    border: 0;
+  }
+  .ch-lanes .axis .track::before {
+    content: none;
+  }
+  .ch-lanes .axis .track > span {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--x) * 100%);
+    font-size: 0.72rem;
+    opacity: 0.75;
+    translate: -50% -50%;
+    white-space: nowrap;
+  }
+  .ch-lanes .axis .track > :first-child {
+    translate: 0 -50%;
+  }
+  .ch-lanes .axis .track > :last-child {
+    translate: -100% -50%;
+  }
+  @media (width <= 540px) {
+    .ch-lanes {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .ch-lanes > div > :first-child {
+      grid-area: 1 / 1;
+    }
+    .ch-lanes b {
+      grid-area: 1 / 2;
+    }
+    .ch-lanes .track {
+      grid-area: 2 / 1 / auto / -1;
+      margin-top: 0.3rem;
+    }
+    .ch-lanes > .axis > :first-child,
+    .ch-lanes > .axis > :last-child {
+      display: none;
+    }
+    .ch-lanes > .axis .track {
+      grid-area: 1 / 1 / auto / -1;
+    }
+  }
+  .ch-seq .ch-empty {
+    visibility: hidden;
+  }
+  @supports (zoom: calc(1px / 1px)) {
+    @media (width <= 706px) {
+      :global(.thought:has(.ch-turns)),
+      :global(.thought:has(.ch-prefix)),
+      :global(.thought:has(.ch-lanes)) {
+        width: auto;
+        padding: 1.2rem;
+        zoom: 1;
+      }
+    }
+  }
+</style>
 
-### そのほかの細かい条件
-
-- **保存の区切りと最小長**: 短い入力はキャッシュ対象外になることがある（OpenAI の GPT-5.6 以降は最小 1,024 トークン、Gemini 4 は最小 4,096 トークン）。DeepSeek は Sliding Window Attention の都合で、保存されたプレフィックス単位と完全に一致したときだけヒットする。
-- **料金の仕組み**: DeepSeek のヒット単価は通常（ミス）より大幅に安く、`deepseek-flash` は 1/50、`deepseek-v4-pro` は 1/30（単価はピーク時に 2 倍、[DeepSeek: Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing)）。一方、Anthropic（5 分保持で 1.25 倍、1 時間保持で 2 倍）や OpenAI の GPT-5.6 以降（1.25 倍）は、キャッシュへの書き込みが通常入力より高い。
-- **ベストエフォート**: DeepSeek を含め、100% のヒットを保証する仕組みではない。同じ入力を続けて送っても、保存状況や振り分け次第でミスになることはある。
-
-## 疑問になりやすい点
-
-### DeepSeek だけが極端に高いのか
-
-その前提は半分ずれている。エージェントが履歴の末尾に足していく形なら、どのプロバイダーでもヒット率は高くなりやすい。
-
-DeepSeek が目立つのは、ディスク保存で数時間〜数日残ることと、全ユーザーで自動的に有効なことで、外れる場面が少ないからだ。さらにダッシュボードでヒット率が見えて、`deepseek-flash` ならヒット料金が 1/50 なので数字も目に入りやすい。なお、同じ条件で他社と比べた実測値は確認できていない。
-
-### キャッシュはどこに残り、なぜ長く残せるのか
-
-DeepSeek ではキャッシュは利用者の PC ではなく、サーバー側の SSD に残る。クライアントは毎回、会話のメッセージを全部送り直している（[DeepSeek: Your First API Call](https://api-docs.deepseek.com/)）。
-
-保存先は分散ファイルシステム [3FS](https://raw.githubusercontent.com/deepseek-ai/3FS/vnext/README.md) で、2026 年 12 月公開の資料によると、本番の 300 台クラスターに約 100 PiB の KV キャッシュがあり、読み出し時間の中央値は 14.7 ms（DeepSeek 自身の社内計測）。
-
-長く残せるのは、SSD が GPU メモリより大容量で安価なことに加えて、DeepSeek が MLA（Multi-head Latent Attention）で KV キャッシュを潜在ベクトルに圧縮し、サイズを小さくしているためだ。[DeepSeek-V2 論文](https://arxiv.org/abs/2405.04434) では前モデルの DeepSeek 67B に比べて KV キャッシュを 93.3% 削減したと報告しており、安価なディスクへの保存が可能になったと説明している（[DeepSeek: Context Caching on Disk](https://www.deepseek.com/en/news/context-caching/)）。保存済みの KV を読み込むだけなので、長い入力を prefill し直すより速く済む。
-
-### KV は prefill と decode のどちらで使うのか
-
-1 回のリクエストでは、prefill で入力全体の KV を作り、decode でその KV を読みながら生成したトークンの KV を追加していく（[SGLang: HiCache System Design](https://docs.sglang.io/advanced_features/hicache_design.html)）。プロンプトキャッシュはこの KV をリクエストをまたいで再利用するので、2 回目以降は共通部分の prefill を省き、追加分だけを計算すれば済む。
-
-### 他社プロバイダー経由で DeepSeek を使ってもヒット率が高いのはなぜか
-
-エージェントが送るプロンプトの形は、使うプロバイダーが変わっても同じだ。また、オープンソースの推論エンジンでも、vLLM の V1 は prefix caching がデフォルトで有効で（[vLLM: CacheConfig](https://docs.vllm.ai/en/stable/api/vllm/config/cache.html)）、SGLang の RadixAttention もデフォルトで有効になっている（止めるには `--disable-radix-cache` を指定する。[SGLang memory settings](https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/arg_groups/fields/memory.py)）。
-
-ただし、各プロバイダーが本番環境で実際にどの推論エンジンを使っているかは未確認。
-
-### 会話の途中で effort を変えるとキャッシュは外れるか
-
-以前は、リクエスト全体の thinking や effort 設定を変えるとキャッシュが外れるのが普通だった。Anthropic では thinking 設定を変えるとメッセージ部分のキャッシュが無効になり（`output_config.effort` の変更でも無効になることがある。[Anthropic: Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)）、Gemini 4 では `thinking_level` がリクエストの先頭に並ぶため、途中で変えるとプロンプトの先頭部分が 100% 無効になるとドキュメントに書かれている（[Gemini API: Context caching](https://ai.google.dev/gemini-api/docs/caching)）。
-
-一方で 2026 年 9 月に、キャッシュを残したまま途中で effort を変える仕組みが相次いで出た。Anthropic は `messages` の中に effort 指定の `system` メッセージを入れるベータ機能（2026-09-01、[changelog](https://claude.com/changelog/mid-conversation-effort-and-system-context) / [effort-per-message](https://platform.claude.com/docs/en/build-with-claude/effort-per-message)）、OpenAI は GPT-6 以降向けの `configuration_update`（2026-09-22、[Better prompt caching for GPT-6](https://openai.com/index/better-prompt-caching-for-gpt-6/) / [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)）を公開している。どちらもリクエスト全体の設定は変えず、会話履歴の後ろ側に変更を差し込むことで先頭の一致を保つ設計だ。
-
-Claude Code、Codex、OpenCode、pi といったエージェントは対応モデルではすでにこの方式を使っている。ただ、機能がまだ新しく対応モデルや接続経路（Vertex や ChatGPT サブスク共有など）に制限があること、プロバイダーごとに仕様が違うこと、履歴の保存・再開・圧縮まわりの実装が重いこともあり、どこでも使える状態にはなっていない（Claude Code の対応条件は [Claude Code: Prompt caching](https://code.claude.com/docs/en/prompt-caching) を参照）。
-
-なお、DeepSeek で `reasoning_effort` や `thinking.type` を途中で変えたときにキャッシュが外れるか、途中変更用の仕組みがあるかは公式ドキュメントに記載がなく未確認（[DeepSeek: Thinking Mode](https://api-docs.deepseek.com/guides/thinking_mode/)）。pi 1.6.0 のモデル定義でも、DeepSeek 系には途中変更の対応フラグが付いていない。
-
-## 見落としやすい点
-
-- **長いリクエストの影響が大きい**: ヒット率はトークン数の合計で計算するため、10 万トークンのリクエストが 1 回ヒットすると、短いリクエストが何回ミスしても全体の数字は下がりにくい（[OpenAI: Prompt caching](https://platform.openai.com/docs/guides/prompt-caching)）。
-- **出力は別料金**: キャッシュヒットするのは入力だけ。出力（`completion_tokens`）はヒット率の計算に入らず、通常の出力料金がかかる（[DeepSeek: Create Chat Completion](https://api-docs.deepseek.com/api/create-chat-completion)、[Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing)）。
-- **保存済みの回答が返るわけではない**: ヒットしても出力は毎回計算して生成し直す（[DeepSeek: Context Caching](https://api-docs.deepseek.com/guides/kv_cache)）。
-- **新しく足した末尾はミスになる**: 再利用できるのは前回までに保存された部分だけ。
-
-## 参考資料
+## 出典
 
 - [KVキャッシュを完全に理解する](https://zenn.dev/sre_holdings/articles/f15290860986ad)
 - [DeepSeek: Context Caching](https://api-docs.deepseek.com/guides/kv_cache)
-- [DeepSeek: Create Chat Completion](https://api-docs.deepseek.com/api/create-chat-completion)
-- [DeepSeek: Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing)
-- [DeepSeek: Your First API Call](https://api-docs.deepseek.com/)
-- [DeepSeek: Thinking Mode](https://api-docs.deepseek.com/guides/thinking_mode/)
-- [DeepSeek: Context Caching on Disk（2024 年 8 月）](https://www.deepseek.com/en/news/context-caching/)
-- [DeepSeek: 3FS README (vnext)](https://raw.githubusercontent.com/deepseek-ai/3FS/vnext/README.md)
-- [DeepSeek-V2 論文](https://arxiv.org/abs/2405.04434)
+- [DeepSeek: Context Caching on Disk](https://www.deepseek.com/en/news/context-caching/)
 - [OpenAI: Prompt caching](https://platform.openai.com/docs/guides/prompt-caching)
-- [OpenAI: Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop/)
-- [OpenAI: Better prompt caching for GPT-6](https://openai.com/index/better-prompt-caching-for-gpt-6/)
-- [OpenAI: Reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)
-- [Anthropic: Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
-- [Anthropic: Lessons from building Claude Code (Prompt caching is everything)](https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/)
-- [Anthropic: Mid-conversation effort and system context](https://claude.com/changelog/mid-conversation-effort-and-system-context)
-- [Anthropic: Effort per message](https://platform.claude.com/docs/en/build-with-claude/effort-per-message)
-- [Claude Code: Prompt caching](https://code.claude.com/docs/en/prompt-caching)
-- [Gemini API: Context caching](https://ai.google.dev/gemini-api/docs/caching)
-- [SGLang: Efficiently Programming Large Language Models using SGLang](https://lmsys.org/blog/2024-01-17-sglang/)
-- [SGLang: HiCache System Design](https://docs.sglang.io/advanced_features/hicache_design.html)
-- [SGLang: Radix Cache Eviction Policies](https://docs.sglang.io/docs/advanced_features/radix_eviction_policy)
-- [SGLang: memory settings](https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/arg_groups/fields/memory.py)
-- [SGLang Router](https://github.com/sgl-project/sglang/blob/main/sgl-router/README.md)
-- [vLLM: Automatic Prefix Caching](https://github.com/vllm-project/vllm/blob/main/docs/design/prefix_caching.md)
-- [vLLM: CacheConfig](https://docs.vllm.ai/en/stable/api/vllm/config/cache.html)
