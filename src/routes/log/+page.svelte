@@ -160,8 +160,13 @@
 
   .summary {
     min-inline-size: 0;
+
+    /* Lightning CSS は light-dark() を :root で確定させるため、color-scheme では切り替わらない。 */
+    --home-foreground: oklch(34.54% 0.0403 233.17deg);
+    --home-accent: oklch(48% 0.13 34.54deg);
+    --home-background: oklch(97.25% 0.0113 217.54deg);
+
     color: var(--home-foreground);
-    color-scheme: light;
   }
 
   li :global(h2) {

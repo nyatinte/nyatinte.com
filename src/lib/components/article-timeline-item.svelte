@@ -12,7 +12,7 @@
 <li class="timeline-item">
   <div class="timeline-date">
     <LogDate {date} />
-    {#if dateSuffix}<span class="timeline-date-suffix">{dateSuffix}</span>{/if}
+    {#if dateSuffix}<span>{dateSuffix}</span>{/if}
   </div>
   <div class="timeline-content">
     {@render children()}
@@ -58,9 +58,6 @@
   }
   .timeline-date :global(.date) {
     font-size: inherit;
-  }
-  .timeline-date-suffix {
-    opacity: 0.72;
   }
   @media (width < 641px) {
     .timeline-item {
