@@ -52,6 +52,12 @@
 </div>
 
 <style>
+  @font-face {
+    font-family: "Board Pen";
+    src: url("../../assets/fonts/yusei-magic-subset.woff2") format("woff2");
+    font-display: swap;
+  }
+
   .board {
     --frame: round(down, clamp(0.6rem, 2vw, 1.1rem), 1px);
 
@@ -77,7 +83,7 @@
   }
 
   .board::before {
-    background: light-dark(#fff, #bcb8b4);
+    background: light-dark(#fff, #d2cecb);
     mix-blend-mode: multiply;
     transition: background-color var(--home-theme-duration);
   }
@@ -85,8 +91,8 @@
   .board::after {
     background: radial-gradient(
       100% 95% at 50% 0,
-      light-dark(#000, #483c26),
-      light-dark(#000, #3a3122) 45%,
+      light-dark(#000, #302716),
+      light-dark(#000, #272013) 45%,
       #000
     );
     mix-blend-mode: color-dodge;
@@ -142,7 +148,9 @@
     position: relative;
     display: block;
     padding: 0.6rem;
-    font-weight: 600;
+    font-family: "Board Pen", "M PLUS 1p", sans-serif;
+    font-size: 1.08rem;
+    font-weight: 400;
     line-height: 1.3;
     color: #2b2118;
     text-align: center;

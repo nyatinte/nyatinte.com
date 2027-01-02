@@ -26,7 +26,7 @@ pnpm dev
 | `pnpm run fmt:check`    | 整形済みかを確認                                                                                          |
 | `pnpm build`            | SvelteKit Worker のビルド                                                                                 |
 | `pnpm pogo:wasm`        | `/pogo` の物理エンジンの wasm を作り直す（pnpm が Rust 1.101.0 と `wasm32-unknown-unknown` を入れて使う） |
-| `pnpm fonts:subset`     | 同梱する M PLUS 1p をサイト内の使用文字だけにサブセット化する                                             |
+| `pnpm fonts:subset`     | 同梱する M PLUS 1p と Yusei Magic を使用文字だけにサブセット化する                                        |
 | `pnpm favorites:images` | 好きなものの WebP 画像から 384w / 480w / 640w / 800w / 960w / 1080w のバリアントを作る                    |
 | `pnpm dev:worker`       | ビルド済み Worker をローカルの `:8787` で起動                                                             |
 | `pnpm preview`          | ビルド済み Worker を `:4173` で確認                                                                       |

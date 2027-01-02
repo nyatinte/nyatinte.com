@@ -20,7 +20,7 @@
 - `/mcp` は Cloudflare Access で保護し、Worker でも Access JWT を検証する。
 - OGP は、frontmatter の `image` がなければ `src/routes/og.png` を共通画像に使う。記事のメタデータは公開ページから生成する。記事ごとの画像を画像生成 AI で作り、プロンプトをスキルにして記事を置く作業に組み込む方針は [docs/adr/0001-ogp-image-generation.md](docs/adr/0001-ogp-image-generation.md) に書く。費用がかかるため、今は実装しない。
 - `wrangler.jsonc` を Worker 設定と型生成の正本とする。本番デプロイは Varlock Wrangler で既存の変数とシークレットを保持する。
-- M PLUS 1p は `pnpm fonts:subset` でサイト内の使用文字だけにサブセット化し、`src/lib/assets/fonts/mplus1p-*-subset.woff2` をコミットする。コードのコメントと、別の書体で表示するスライド本文は数えない。記事や UI の文字を変えたら実行する。作り直していなければテストが失敗する。
+- M PLUS 1p は `pnpm fonts:subset` でサイト内の使用文字だけにサブセット化し、`src/lib/assets/fonts/mplus1p-*-subset.woff2` をコミットする。Yusei Magic も同じコマンドで、好きなものの `title` の文字だけにする。コードのコメントと、別の書体で表示するスライド本文は数えない。記事や UI の文字を変えたら実行する。作り直していなければテストが失敗する。
 - 好きなものの画像は `pnpm favorites:images` で 384w / 480w / 640w / 800w / 960w / 1080w の WebP バリアントを作り、一覧と詳細の `srcset` で使う。画像を変えたら実行する。`/images/*`・`/slides/*`・`/pogo/*` は 1 日キャッシュし、stale-while-revalidate を 7 日に設定する。
 - ホームとほかのページの間の移動では、`+page.svelte` の `in:` トランジションが実 DOM の CSS アニメーションでホームを入場させる。ホームからほかのページへ移動するときは、ルートレイアウトの `onNavigate` が `document.startViewTransition` で旧ホームの各レイヤーを退場させ、遷移自体は待たせない。ログ一覧と記事の間、`/favorites` と `/works` の一覧と詳細の間の移動でも、ルートレイアウトの `onNavigate` が `document.startViewTransition` で演出を始める。View Transition を始めない遷移では、進行中の View Transition があれば `activeViewTransition?.skipTransition()` でスキップする。API がないときは view transition を使う演出をしない。`prefers-reduced-motion: reduce` のときはどの演出もしない。`/log` 以下のドキュメント間遷移はログレイアウトの `@view-transition` で有効にする。これも `prefers-reduced-motion: no-preference` のときだけで、一覧と記事の間以外の移動はガードでスキップする。`::view-transition` の CSS はルートレイアウトにまとめる。View Transition 中はブラウザがクリックのヒットテストを HTML に丸めるため、ルートレイアウトが View Transition をスキップして終了を待ち、本来の要素へクリックを再生して遷移を引き継ぐ。
 - `/pogo` の物理エンジンは Rust で書き、ビルド済みの `src/lib/pogo/physics/pogo.wasm` をコミットする。CI とデプロイに Rust は要らない。`src/lib/pogo/physics/rust/src/lib.rs` を変えたら `pnpm pogo:wasm` で作り直す。作り直していなければテストが失敗する。
@@ -64,6 +64,6 @@
 
 ## 権利と MVP の範囲
 
-フォントは M PLUS 1p (OFL)。2027 年の年賀状カードだけは Fraunces (OFL) の使用文字だけを使う。アイコンを使う場合は MIT または ISC のものに限る。
+フォントは M PLUS 1p (OFL)。2027 年の年賀状カードだけは Fraunces (OFL) の、「好きなもの」の一覧で写真に付ける名前だけは Yusei Magic (OFL) の使用文字だけを使う。アイコンを使う場合は MIT または ISC のものに限る。
 
 ログには下書き・非公開状態、投稿用 Web 管理画面、閲覧者アカウント・フォロー・コメント、全文検索、画像アップロード、タグを含めない。RSS は `/log/rss.xml`、サイトマップは `/sitemap.xml` で公開する。
