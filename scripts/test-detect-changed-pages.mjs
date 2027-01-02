@@ -27,9 +27,9 @@ test("ルートレイアウトが読む共通 CSS の変更は主要ページ一
   );
 });
 
-test("記事ページから動的 import されるコンポーネントの変更は /log を検出する", async () => {
+test("ログ一覧から動的 import されるコンポーネントの変更は /log を検出する", async () => {
   assert.deepEqual(
-    await detectChangedPages(["src/lib/components/preview-edit.svelte"]),
+    await detectChangedPages(["src/lib/components/log-search-penguin.svelte"]),
     ["/log"],
   );
 });

@@ -136,9 +136,6 @@ const lint = {
     $inspect: "readonly",
     $props: "readonly",
     $state: "readonly",
-    __PREVIEW_EDIT__: "readonly",
-    __PREVIEW_PR__: "readonly",
-    __PREVIEW_SHA__: "readonly",
   } as const,
   ignorePatterns: [
     ".agents/**",
@@ -170,17 +167,10 @@ const lint = {
   },
 } satisfies OxlintConfig;
 
-export default defineConfig(async ({ command, mode }) => ({
+export default defineConfig(async ({ mode }) => ({
   check: {
     fmt: true,
     lint: false,
-  },
-  define: {
-    __PREVIEW_EDIT__: JSON.stringify(
-      command === "serve" || process.env.PREVIEW_EDIT === "1",
-    ),
-    __PREVIEW_PR__: JSON.stringify(process.env.PREVIEW_PR ?? ""),
-    __PREVIEW_SHA__: JSON.stringify(process.env.PREVIEW_SHA ?? ""),
   },
   devtools: {
     apply: "serve",

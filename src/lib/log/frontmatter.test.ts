@@ -14,7 +14,7 @@ date: 2026-11-12
 本文
 `;
 
-test("必須の frontmatter を読み取り元のソースを保持する", () => {
+test("必須の frontmatter を読み取る", () => {
   const article = parseArticleSource("template.md", valid);
   expect(article).toMatchObject({
     date: "2026-11-12",
@@ -22,7 +22,6 @@ test("必須の frontmatter を読み取り元のソースを保持する", () =
     slug: "template",
     title: "調べたこと",
   });
-  expect(article.source).toBe(valid);
   expect(article.body.trim()).toBe("本文");
 });
 
