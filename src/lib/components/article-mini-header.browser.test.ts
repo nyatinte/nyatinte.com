@@ -13,6 +13,17 @@ function find<T extends Element>(selector: string) {
 }
 
 const bar = () => find<HTMLElement>(".mini-header");
+const progress = () =>
+  new DOMMatrix(getComputedStyle(bar(), "::after").transform).a;
+const nextFrame = () =>
+  new Promise((resolve) => {
+    requestAnimationFrame(resolve);
+  });
+
+async function nextPaint() {
+  await nextFrame();
+  await nextFrame();
+}
 
 describe("記事のミニヘッダー", () => {
   let component: ReturnType<typeof mount>;
@@ -78,5 +89,44 @@ describe("記事のミニヘッダー", () => {
         message: "隠れたら見えない",
       })
       .toBe("hidden");
+  });
+
+  test("X のポストの高さが変わっても読み進めた線は動かず、末尾で端まで届く", async () => {
+    const posts = [0, 1].map(() => {
+      const post = document.createElement("div");
+      post.className = "x-post";
+      post.style.blockSize = "625px";
+      document.body.insertBefore(post, spacer);
+      return post;
+    });
+    try {
+      window.scrollTo({ behavior: "instant", top: 300 });
+      await expect
+        .poll(progress, { message: "スクロールした分だけ伸びる" })
+        .toBeGreaterThan(0.05);
+      const before = progress();
+
+      posts[1].style.blockSize = "1500px";
+      window.dispatchEvent(new Event("scroll"));
+      await nextPaint();
+      expect(progress(), "ポストが伸びても動かない").toBeCloseTo(before, 4);
+
+      posts[1].style.blockSize = "200px";
+      window.dispatchEvent(new Event("scroll"));
+      await nextPaint();
+      expect(progress(), "ポストが縮んでも動かない").toBeCloseTo(before, 4);
+
+      window.scrollTo({
+        behavior: "instant",
+        top: document.documentElement.scrollHeight,
+      });
+      await expect
+        .poll(progress, { message: "末尾で端まで届く" })
+        .toBeCloseTo(1, 2);
+    } finally {
+      for (const post of posts) {
+        post.remove();
+      }
+    }
   });
 });

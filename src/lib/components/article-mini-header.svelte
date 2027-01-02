@@ -3,7 +3,27 @@
 
   let { heading, title }: { heading?: HTMLElement; title: string } = $props();
 
+  // X の widgets.js は読み込み後に埋め込みの高さを変えるため、実際の高さで数えると読み込みのたびに線が前後する
+  const assumedPostHeight = 600;
+
   let visible = $state(false);
+  let progress = $state(0);
+
+  function updateProgress() {
+    const posts = Array.from(document.querySelectorAll(".x-post"), (post) =>
+      post.getBoundingClientRect(),
+    );
+    const distanceTo = (line: number) =>
+      posts.reduce((distance, { height, top }) => {
+        const passed = Math.min(Math.max(line - top, 0), height);
+        return height > 0
+          ? distance - passed + (passed / height) * assumedPostHeight
+          : distance;
+      }, window.scrollY + line);
+    const { clientHeight, scrollHeight } = document.documentElement;
+    const end = distanceTo(scrollHeight - clientHeight - window.scrollY);
+    progress = end > 0 ? Math.min(Math.max(distanceTo(0) / end, 0), 1) : 0;
+  }
 
   $effect(() => {
     if (!heading) {
@@ -15,6 +35,7 @@
         entry !== undefined &&
         !entry.isIntersecting &&
         entry.boundingClientRect.top < 0;
+      updateProgress();
     });
     observer.observe(heading);
     return () => {
@@ -24,11 +45,14 @@
   });
 </script>
 
+<svelte:window onresize={updateProgress} onscroll={updateProgress} />
+
 <nav
   aria-label="一覧に戻る"
   class="mini-header"
   data-visible={visible ? "" : undefined}
   inert={!visible || undefined}
+  style:--reading-progress={progress}
 >
   <div class="article-columns">
     <div class="inner">
@@ -83,19 +107,8 @@
       block-size: 2px;
       content: "";
       background: var(--home-accent);
-      transform: scaleX(0);
+      transform: scaleX(var(--reading-progress));
       transform-origin: left;
-    }
-    @supports (animation-timeline: scroll()) {
-      .mini-header::after {
-        animation: article-mini-header-progress linear both;
-        animation-timeline: scroll(root block);
-      }
-    }
-    @keyframes article-mini-header-progress {
-      to {
-        transform: scaleX(1);
-      }
     }
     .inner {
       display: flex;
