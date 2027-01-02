@@ -64,23 +64,9 @@ const { title } = Astro.props;
       block-size: 2px;
       content: "";
       background: var(--home-accent);
-      transform: scaleX(0);
+      transform: scaleX(var(--reading-progress));
       transform-origin: left;
     }
-
-    @supports (animation-timeline: scroll()) {
-      .mini-header::after {
-        animation: article-mini-header-progress linear both;
-        animation-timeline: scroll(root block);
-      }
-    }
-
-    @keyframes article-mini-header-progress {
-      to {
-        transform: scaleX(1);
-      }
-    }
-
     .inner {
       display: flex;
       gap: 0.5rem;

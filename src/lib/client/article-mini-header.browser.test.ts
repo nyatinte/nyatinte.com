@@ -15,6 +15,10 @@ sheet.replaceSync(`
     visibility: visible;
     opacity: 1;
   }
+  .mini-header::after {
+    content: "";
+    transform: scaleX(var(--reading-progress));
+  }
 `);
 
 function find<T extends Element>(selector: string) {
@@ -89,5 +93,22 @@ describe("記事のミニヘッダー", () => {
         message: "隠れたら見えない",
       })
       .toBe("hidden");
+  });
+
+  test("X のポストの高さが変わっても、読み進めた線の長さは変わらない", async () => {
+    const post = document.createElement("div");
+    post.className = "x-post";
+    post.style.blockSize = "600px";
+    document.body.insertBefore(post, null);
+    const { clientHeight, scrollHeight } = document.documentElement;
+    const expected = 1000 / (scrollHeight - clientHeight);
+
+    post.style.blockSize = "1500px";
+    window.scrollTo({ behavior: "instant", top: 1000 });
+
+    await expect
+      .poll(() => new DOMMatrix(getComputedStyle(bar(), "::after").transform).a)
+      .toBeCloseTo(expected, 3);
+    post.remove();
   });
 });

@@ -25,4 +25,4 @@ pnpm dev
 ## ライセンス
 
 [MIT License](./LICENSE) です。Copyright (c) 2026 Takumi Nakamura。
-同梱フォント（SIL OFL 1.1）のライセンスは [`static/licenses/OFL-MPLUS1p.txt`](./static/licenses/OFL-MPLUS1p.txt) を参照してください。
+同梱フォント（SIL OFL 1.1）のライセンスは [`static/licenses/`](./static/licenses/) を参照してください。

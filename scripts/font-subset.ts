@@ -2,11 +2,12 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
+import { favorites } from "../src/lib/favorites/favorites";
 
 type SubsetFont = (
   originalFont: Buffer,
   text: string,
-  options: { targetFormat: "woff2" },
+  options: { keepFeatures?: Array<string>; targetFormat: "woff2" },
 ) => Promise<Buffer>;
 
 const require = createRequire(import.meta.url);
@@ -21,9 +22,23 @@ const frontmatterPattern = /^---\n[\s\S]*?\n---$/mu;
 const commentPattern = /^[ \t]*(?:\/\/.*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)/gmu;
 
 const fontSubsetFiles = [
-  { output: "mplus1p-regular-subset.woff2", source: "mplus1p-regular.woff2" },
-  { output: "mplus1p-bold-subset.woff2", source: "mplus1p-bold.woff2" },
-] as const;
+  {
+    output: "mplus1p-regular-subset.woff2",
+    source: "mplus1p-regular.woff2",
+    text: collectFontText,
+  },
+  {
+    output: "mplus1p-bold-subset.woff2",
+    source: "mplus1p-bold.woff2",
+    text: collectFontText,
+  },
+  {
+    keepFeatures: ["kern"],
+    output: "yusei-magic-subset.woff2",
+    source: "yusei-magic.woff2",
+    text: () => favorites.map(({ title }) => title).join(""),
+  },
+];
 
 export function displayedText(path: string, source: string) {
   if (slidePattern.test(path)) {
@@ -59,10 +74,10 @@ function collectFontText() {
   return [...characters].sort().join("");
 }
 
-export function fontSubsetHash(text = collectFontText()) {
+export function fontSubsetHash() {
   const hash = createHash("sha256");
-  hash.update(text);
   for (const file of fontSubsetFiles) {
+    hash.update(file.text());
     hash.update(readFileSync(join(fontDirectory, file.source)));
     hash.update(readFileSync(join(fontDirectory, file.output)));
   }
@@ -70,13 +85,15 @@ export function fontSubsetHash(text = collectFontText()) {
 }
 
 export async function buildFontSubset() {
-  const text = collectFontText();
   for (const file of fontSubsetFiles) {
     const source = readFileSync(join(fontDirectory, file.source));
-    const subset = await subsetFont(source, text, { targetFormat: "woff2" });
+    const subset = await subsetFont(source, file.text(), {
+      keepFeatures: file.keepFeatures,
+      targetFormat: "woff2",
+    });
     writeFileSync(join(fontDirectory, file.output), subset);
   }
-  const hash = fontSubsetHash(text);
+  const hash = fontSubsetHash();
   writeFileSync(join(fontDirectory, "subset.sha256"), `${hash}\n`);
   return hash;
 }

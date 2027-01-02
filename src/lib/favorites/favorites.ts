@@ -9,6 +9,7 @@ import {
   optional,
   parse,
   pipe,
+  regex,
   string,
   url,
 } from "valibot";
@@ -58,7 +59,7 @@ const favoriteSchema = object({
   links: optional(array(favoriteLinkSchema)),
   record: optional(favoriteRecordSchema),
   sections: optional(array(favoriteSectionSchema)),
-  slug: pipe(string(), minLength(1)),
+  slug: pipe(string(), regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u)),
   sticker: optional(favoriteImageSchema),
   title: pipe(string(), minLength(1)),
 });

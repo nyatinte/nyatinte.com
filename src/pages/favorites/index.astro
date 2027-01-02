@@ -1,6 +1,7 @@
 ---
-import FavoritesBubbles from "../../components/favorites/FavoritesBubbles.astro";
+import CorkBoard from "../../components/favorites/CorkBoard.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import boardPen from "../../lib/assets/fonts/yusei-magic-subset.woff2?no-inline";
 import { favorites } from "../../lib/favorites/favorites";
 import { resolveArticleImage } from "../../lib/log/og-image";
 import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
@@ -22,11 +23,25 @@ const image = resolveArticleImage({ sharedUrl: resolvePageOgImage() });
   pageShell={true}
   title={title}
 >
+  <link
+    as="font"
+    crossorigin="anonymous"
+    href={boardPen}
+    rel="preload"
+    slot="head"
+    type="font/woff2"
+  />
   <main class="favorites">
     <h1>好きなもの</h1>
-    <FavoritesBubbles favorites={favorites} />
+    <CorkBoard favorites={favorites} />
   </main>
 </BaseLayout>
+
+<script>
+  import { registerFavoritePhotoTransition } from "../../lib/favorites/photo-transition";
+
+  registerFavoritePhotoTransition();
+</script>
 
 <style is:global>
   @media (prefers-reduced-motion: no-preference) {
@@ -38,7 +53,7 @@ const image = resolveArticleImage({ sharedUrl: resolvePageOgImage() });
 
 <style>
   .favorites {
-    width: min(52rem, calc(100% - 2.5rem));
+    width: min(60rem, calc(100% - 2.5rem));
     padding-block: 1rem 4rem;
     margin-inline: auto;
   }

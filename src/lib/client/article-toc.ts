@@ -1,4 +1,5 @@
 import { scrollToTop, shouldShowBackToTop } from "../back-to-top";
+import { smoothAnchorScroll } from "../log/smooth-anchor-scroll";
 import { pulseHaptic } from "../log/toc-haptics";
 import { getTocScrollIndicator } from "../log/toc-scroll-indicator";
 import { getActiveHeadingId } from "../log/toc-visibility";
@@ -201,8 +202,18 @@ function bindArticleToc() {
     passive: true,
     signal,
   });
+  for (const link of desktopLinks) {
+    link.addEventListener("click", smoothAnchorScroll, { signal });
+  }
   for (const link of mobileLinks) {
-    link.addEventListener("click", () => closeSheet(), { signal });
+    link.addEventListener(
+      "click",
+      () => {
+        smoothAnchorScroll();
+        closeSheet();
+      },
+      { signal },
+    );
   }
 
   const mobileQuery = matchMedia("(width < 1150px)");
