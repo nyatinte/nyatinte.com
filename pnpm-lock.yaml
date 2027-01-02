@@ -220,8 +220,8 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
       zbsearch:
-        specifier: 4.0.4
-        version: 4.0.4
+        specifier: 4.0.6
+        version: 4.0.6
     devDependencies:
       '@modelcontextprotocol/client':
         specifier: 2.4.0
@@ -3217,10 +3217,6 @@ packages:
       '@yuku-toolchain/wasm':
         optional: true
 
-  zbsearch@4.0.4:
-    resolution: {integrity: sha512-uajYItKQcOP6f1z+XqzJSIx1jQPe7PbXajElh7r60KGc1MoSIn/hH9d++SvtkT78GXrZB4fah/e8Ts8jFh2CGw==}
-    engines: {node: '>= 20.0.0'}
-
   zbsearch@4.0.6:
     resolution: {integrity: sha512-kjWmWSRIcNe8oIVhteMhG29NrKeKz0j7dA6fyI/0ckIIFz3O61Snw7AMMQ3pHPXdqpgdi7lT3lzS2T7NKnZK+Q==}
     engines: {node: '>= 20.0.0'}
@@ -5892,8 +5888,6 @@ snapshots:
       '@yuku-toolchain/linux-x64': 0.30.2
       '@yuku-toolchain/win32-arm64': 0.30.2
       '@yuku-toolchain/win32-x64': 0.30.2
-
-  zbsearch@4.0.4: {}
 
   zbsearch@4.0.6: {}
 
