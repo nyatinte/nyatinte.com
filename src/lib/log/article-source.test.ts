@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import templateSource from "../../content/log/template/index.md?raw";
+import newYearSource from "../../content/log/happy-new-year-2027/index.md?raw";
 import { loadCopyMarkdown } from "./article-source";
 import { stripSvelteBlocks } from "./strip-svelte-blocks";
 
@@ -42,7 +42,7 @@ test("存在しない記事の Markdown は取得できない", async () => {
 });
 
 test("Markdown のみの記事の Markdown コピーはソースを変更しない", async () => {
-  expect(await loadCopyMarkdown("template")).toBe(templateSource);
+  expect(await loadCopyMarkdown("happy-new-year-2027")).toBe(newYearSource);
 });
 
 test("Markdown コピーは Markdown コードブロック内の style を残しトップレベルの style を落とす", () => {

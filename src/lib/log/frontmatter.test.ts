@@ -123,5 +123,5 @@ test("公開中のログディレクトリは有効である", () => {
   const articles = loadArticlesFromDirectory(
     join(process.cwd(), "src/content/log"),
   );
-  expect(articles.map((article) => article.slug)).toContain("template");
+  expect(articles.map((article) => article.slug)).toContain("cua-computer-use");
 });
