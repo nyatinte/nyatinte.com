@@ -76,6 +76,27 @@
         opacity 160ms ease,
         transform 160ms ease;
     }
+    .mini-header::after {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      block-size: 2px;
+      content: "";
+      background: var(--home-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    @supports (animation-timeline: scroll()) {
+      .mini-header::after {
+        animation: article-mini-header-progress linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+    @keyframes article-mini-header-progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
     .inner {
       display: flex;
       gap: 0.5rem;
@@ -143,6 +164,10 @@
         border-block-end-color: CanvasText;
       }
       .icon {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+      .mini-header::after {
         forced-color-adjust: none;
         background: CanvasText;
       }
