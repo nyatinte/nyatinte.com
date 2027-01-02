@@ -10,19 +10,16 @@
   let progress = $state(0);
 
   function updateProgress() {
-    const posts = Array.from(document.querySelectorAll(".x-post"), (post) =>
-      post.getBoundingClientRect(),
-    );
-    const distanceTo = (line: number) =>
-      posts.reduce((distance, { height, top }) => {
-        const passed = Math.min(Math.max(line - top, 0), height);
-        return height > 0
-          ? distance - passed + (passed / height) * assumedPostHeight
-          : distance;
-      }, window.scrollY + line);
     const { clientHeight, scrollHeight } = document.documentElement;
-    const end = distanceTo(scrollHeight - clientHeight - window.scrollY);
-    progress = end > 0 ? Math.min(Math.max(distanceTo(0) / end, 0), 1) : 0;
+    let read = window.scrollY;
+    let total = scrollHeight - clientHeight;
+    for (const post of document.querySelectorAll(".x-post")) {
+      const { height, top } = post.getBoundingClientRect();
+      const passed = Math.min(Math.max(-top / height, 0), 1);
+      read += passed * (assumedPostHeight - height);
+      total += assumedPostHeight - height;
+    }
+    progress = Math.min(read / total, 1);
   }
 
   $effect(() => {
