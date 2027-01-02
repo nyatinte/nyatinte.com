@@ -15,9 +15,9 @@
 - `static/images/favorites/penguin-magellanic.webp` — マゼランペンギンの写真（nyatinte本人が撮影、EXIFを除去してトリミング）
 - `static/images/favorites/ramen.webp` — 本人提供の写真（川の先の上のラーメン、正方形に切り抜き、1280×1280 WebP）
 - `static/images/favorites/udon.webp` — 本人提供の写真（うどん、1280×960 WebP。元画像の向きのまま使用）
-- `static/images/favorites/udon-orb.webp` — 上記を正方形に収めた一覧用画像（1280×1280 WebP、背景ぼかし）
+- `static/images/favorites/udon-orb.webp` — 上記を正方形に収めた一覧の写真（1280×1280 WebP、背景ぼかし）
 - `static/images/favorites/keyboard.webp` — 本人提供の写真（キーボード、16:9 に切り抜き、1280×720 WebP）
-- `static/images/favorites/keyboard-orb.webp` — 上記からキーボードだけを切り出して白背景に置いた一覧用画像（1280×1280 WebP）
+- `static/images/favorites/keyboard-orb.webp` — 上記からキーボードだけを切り出して白背景に置いた一覧の写真（1280×1280 WebP）
 - `static/images/favorites/jelly.webp` — 本人提供の写真（ゼリー、正方形に切り抜き、1280×1280 WebP）
 - `static/images/favorites/bloodborne.webp` — 本人提供のプレイ画面（1280×857 WebP）。Bloodborne の公式スクリーンショット3枚を置き換えた。
 
