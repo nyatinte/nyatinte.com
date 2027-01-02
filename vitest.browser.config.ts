@@ -8,7 +8,6 @@ const appStub = fileURLToPath(
 );
 
 export default defineConfig({
-  define: { __SVELTE_GRAB_ENABLED__: "false" },
   plugins: [svelte({ compilerOptions: { runes: true }, configFile: false })],
   resolve: {
     alias: { "$app/navigation": appStub, "$app/state": appStub },

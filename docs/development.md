@@ -25,7 +25,6 @@ pnpm dev
 | `pnpm run fmt`          | vp fmt と @rsvelte/fmt で整形                                                                             |
 | `pnpm run fmt:check`    | 整形済みかを確認                                                                                          |
 | `pnpm build`            | SvelteKit Worker のビルド                                                                                 |
-| `pnpm build:preview`    | svelte-grab を使えるよう Svelte を開発モードでビルド                                                      |
 | `pnpm pogo:wasm`        | `/pogo` の物理エンジンの wasm を作り直す（pnpm が Rust 1.101.0 と `wasm32-unknown-unknown` を入れて使う） |
 | `pnpm fonts:subset`     | 同梱する M PLUS 1p をサイト内の使用文字だけにサブセット化する                                             |
 | `pnpm favorites:images` | 好きなものの WebP 画像から 480w / 640w / 800w / 960w / 1080w のバリアントを作る                           |
@@ -49,10 +48,6 @@ pnpm test
 ```
 
 HTTP テストの接続先は `VITE_HELLO_WORLD_URL` で変更できます。
-
-## svelte-grab
-
-`svelte-grab`（Alt+クリックでコンポーネント情報をコピー）は開発とプレビューだけで有効です。`pnpm dev` 以外で使うときは、`pnpm build` の代わりに `pnpm build:preview` でビルドしてから `pnpm dev:worker` を起動します。`APP_ENV=production` のビルドには含まれません。
 
 ## ログ
 
