@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import IceFloe from "../../lib/components/ice-floe.svelte";
   import JsonLd from "../../lib/components/json-ld.svelte";
   import LogArticleTitle from "../../lib/components/log-article-title.svelte";
   import LogDate from "../../lib/components/log-date.svelte";
@@ -46,6 +47,7 @@
         {#each data.articles as article, index (article.slug)}
           {@const featured = data.currentPage === 1 && index === 0}
           <li class:featured>
+            <IceFloe {index} large={featured} />
             {#if article.image}
               <img
                 alt=""
@@ -86,7 +88,7 @@
 <style>
   :global(.page-shell:has(.log-index)),
   :global(.page-shell:has(.log-index) ~ .site-footer) {
-    --log-sea: light-dark(oklch(79% 0.057 219deg), oklch(19.5% 0.042 251deg));
+    --log-sea: light-dark(oklch(79% 0.057 219deg), var(--home-sea));
 
     isolation: isolate;
     background: var(--log-sea);
@@ -140,75 +142,13 @@
   }
 
   li {
-    --ice: light-dark(oklch(97.5% 0.01 205deg), oklch(31% 0.045 240deg));
-    --ice-side: light-dark(oklch(68% 0.065 222deg), oklch(42% 0.055 232deg));
-    --ice-shape: polygon(
-      1% 6%,
-      24% 0,
-      58% 4%,
-      95% 0,
-      100% 14%,
-      98.5% 88%,
-      92% 100%,
-      52% 96%,
-      10% 100%,
-      0 92%
-    );
-
     position: relative;
     isolation: isolate;
     display: grid;
     gap: 1rem;
     align-items: center;
     min-inline-size: 0;
-    padding: 1.25rem 1.3rem 1.4rem;
-  }
-
-  li:nth-child(3n + 2) {
-    --ice-shape: polygon(
-      3% 0,
-      36% 4%,
-      70% 0,
-      98% 7%,
-      100% 62%,
-      96% 97%,
-      64% 100%,
-      30% 95%,
-      4% 100%,
-      0 40%
-    );
-  }
-
-  li:nth-child(3n) {
-    --ice-shape: polygon(
-      0 12%,
-      12% 0,
-      47% 3%,
-      82% 0,
-      99% 9%,
-      100% 74%,
-      93% 100%,
-      58% 97%,
-      20% 100%,
-      2% 92%
-    );
-  }
-
-  li::before,
-  li::after {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    content: "";
-    background: var(--ice);
-    clip-path: var(--ice-shape);
-    transition: background-color var(--home-theme-duration)
-      var(--home-theme-easing);
-  }
-
-  li::before {
-    background: var(--ice-side);
-    translate: 0 0.625rem;
+    padding: 1.25rem 1.3rem 1.5rem;
   }
 
   img {
@@ -220,6 +160,8 @@
 
   .summary {
     min-inline-size: 0;
+    color: var(--home-foreground);
+    color-scheme: light;
   }
 
   li :global(h2) {
@@ -255,21 +197,6 @@
   }
 
   .featured {
-    --ice-shape: polygon(
-      2% 5%,
-      19% 0,
-      46% 3%,
-      71% 0,
-      97% 4%,
-      100% 38%,
-      98% 88%,
-      82% 100%,
-      48% 97%,
-      17% 100%,
-      1% 92%,
-      0 44%
-    );
-
     padding: 1.7rem 1.5rem 2.75rem;
   }
 
@@ -300,7 +227,7 @@
 
     li {
       grid-column: span 6;
-      padding: 1.9rem 2rem 2.2rem;
+      padding: 1.9rem 2rem 2.9rem;
     }
 
     .featured {
@@ -344,29 +271,14 @@
       transition: translate 500ms cubic-bezier(0.2, 0.9, 0.3, 1);
     }
 
-    li::before {
-      transition:
-        background-color var(--home-theme-duration) var(--home-theme-easing),
-        translate 500ms cubic-bezier(0.2, 0.9, 0.3, 1);
-    }
-
     li:hover {
       translate: 0 -5px;
-    }
-
-    li:hover::before {
-      translate: 0 calc(0.625rem + 5px);
     }
   }
 
   @media (forced-colors: active) {
     li {
       border: 1px solid CanvasText;
-    }
-
-    li::before,
-    li::after {
-      display: none;
     }
   }
 </style>
