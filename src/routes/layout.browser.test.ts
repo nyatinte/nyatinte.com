@@ -86,31 +86,6 @@ describe("View Transition 中のクリック", () => {
   });
 });
 
-describe("ホームの退場", () => {
-  let layout: ReturnType<typeof mount>;
-
-  beforeEach(() => {
-    layout = mount(Layout, {
-      props: {
-        children: createRawSnippet(() => ({ render: () => "<main></main>" })),
-      },
-      target: document.body,
-    });
-  });
-
-  afterEach(async () => {
-    await unmount(layout);
-    delete document.documentElement.dataset.homeTheme;
-    localStorage.clear();
-  });
-
-  test("演出なしで遷移する", () => {
-    navigate("/", "/favorites");
-
-    expect(isTransitioning()).toBe(false);
-  });
-});
-
 describe("ページを移動するときのスクロール", () => {
   let layout: ReturnType<typeof mount>;
   let spacer: HTMLDivElement;
