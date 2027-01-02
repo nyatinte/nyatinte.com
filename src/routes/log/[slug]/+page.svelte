@@ -8,7 +8,6 @@
   import LogDate from "../../../lib/components/log-date.svelte";
   import PageMeta from "../../../lib/components/page-meta.svelte";
   import RssLink from "../../../lib/components/rss-link.svelte";
-  import { articleComponent } from "../../../lib/log/components";
   import {
     articleDateTransitionName,
     articleTransitionName,
@@ -17,7 +16,7 @@
 
   let { data }: PageProps = $props();
   const title = $derived(`${data.article.title} | nyatinte.com`);
-  const Body = $derived(articleComponent(data.article.slug));
+  const Body = $derived(data.component);
   let headingEl = $state<HTMLElement>();
 </script>
 

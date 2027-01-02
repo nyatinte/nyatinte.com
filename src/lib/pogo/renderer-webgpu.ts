@@ -5,7 +5,11 @@ import {
   MODEL_CANVAS_SIZE_PX,
 } from "./constants";
 import type { GlbPartRole, ParsedGlbModel } from "./glb-parser";
-import { buildNodeMatrices, type ModelRenderPose } from "./model-transform";
+import {
+  createNodeMatrices,
+  type ModelRenderPose,
+  writeNodeMatrices,
+} from "./model-transform";
 import {
   createRendererEffects,
   SPARK_GLOW_COLOR,
@@ -280,9 +284,12 @@ export async function createPogoWebGpuRenderer(
     const sparkNormalBuffer = sparkMesh[1]!;
     const sparkIndexBuffer = sparkMesh[2]!;
     const sparkMvp = new Float32Array(16);
+    const nodeMatrices = createNodeMatrices();
     let lost = false;
     let destroyed = false;
     let attachmentKey = "";
+    let colorView: GPUTextureView | null = null;
+    let depthView: GPUTextureView | null = null;
     let depthTexture: GPUTexture | null = null;
     let msaaTexture: GPUTexture | null = null;
 
@@ -303,29 +310,28 @@ export async function createPogoWebGpuRenderer(
       }
     }
 
-    function ensureAttachments() {
+    function syncAttachments(): void {
       const key = `${canvas.width}x${canvas.height}`;
-      if (!depthTexture || !msaaTexture || attachmentKey !== key) {
-        depthTexture?.destroy();
-        msaaTexture?.destroy();
-        depthTexture = device.createTexture({
-          format: DEPTH_FORMAT,
-          sampleCount: SAMPLE_COUNT,
-          size: [canvas.width, canvas.height, 1],
-          usage: TEXTURE_USAGE_RENDER_ATTACHMENT,
-        });
-        msaaTexture = device.createTexture({
-          format,
-          sampleCount: SAMPLE_COUNT,
-          size: [canvas.width, canvas.height, 1],
-          usage: TEXTURE_USAGE_RENDER_ATTACHMENT,
-        });
-        attachmentKey = key;
+      if (attachmentKey === key && colorView && depthView) {
+        return;
       }
-      return {
-        colorView: msaaTexture.createView(),
-        depthView: depthTexture.createView(),
-      };
+      depthTexture?.destroy();
+      msaaTexture?.destroy();
+      depthTexture = device.createTexture({
+        format: DEPTH_FORMAT,
+        sampleCount: SAMPLE_COUNT,
+        size: [canvas.width, canvas.height, 1],
+        usage: TEXTURE_USAGE_RENDER_ATTACHMENT,
+      });
+      msaaTexture = device.createTexture({
+        format,
+        sampleCount: SAMPLE_COUNT,
+        size: [canvas.width, canvas.height, 1],
+        usage: TEXTURE_USAGE_RENDER_ATTACHMENT,
+      });
+      colorView = msaaTexture.createView();
+      depthView = depthTexture.createView();
+      attachmentKey = key;
     }
 
     function ensureUniformCapacity(needed: number): void {
@@ -402,7 +408,10 @@ export async function createPogoWebGpuRenderer(
         return;
       }
       syncCanvasSize();
-      const { colorView, depthView } = ensureAttachments();
+      syncAttachments();
+      if (!colorView || !depthView) {
+        return;
+      }
       ensureUniformCapacity(Math.max(1, primitiveCount + sparks.length * 2));
       const canvasHalfPx = MODEL_CANVAS_SIZE_PX / 2;
       const encoder = device.createCommandEncoder();
@@ -432,12 +441,7 @@ export async function createPogoWebGpuRenderer(
         if (!modelNode) {
           continue;
         }
-        const matrices = buildNodeMatrices(
-          model,
-          modelNode,
-          pose,
-          canvasHalfPx,
-        );
+        writeNodeMatrices(nodeMatrices, model, modelNode, pose, canvasHalfPx);
         const tint = tintForNode(node.role, pose);
         for (const prim of node.primitives) {
           const material =
@@ -448,8 +452,8 @@ export async function createPogoWebGpuRenderer(
           writeUniform(slot, {
             baseColor: material.baseColor,
             metallic: material.metallicFactor,
-            mvp: matrices.mvp,
-            normalMat: matrices.normalMat,
+            mvp: nodeMatrices.mvp,
+            normalMat: nodeMatrices.normalMat,
             tint: tint.color,
             tintMix: tint.mix,
           });

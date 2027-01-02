@@ -38,6 +38,13 @@ const iconMarkerPattern = /\uE000([a-z0-9-]+)\uE001/gu;
 const sequenceFenceStart = /^```sequence\s*$/u;
 const sequenceFenceEnd = /^```\s*$/u;
 const inlineCodePattern = /(`+)[^`]*?\1/gu;
+const slideSectionPattern =
+  /<section class="slide"[^>]*\bdata-page="(\d+)"[^>]*>[\s\S]*?<\/section>/gu;
+const slideMediaTokenPattern =
+  /<(pre|code)\b[^>]*>[\s\S]*?<\/\1>|<video\b[^>]*>|<source\b[^>]*>|<img\b[^>]*>/gu;
+const mediaSourceAttributePattern = /\ssrc=/gu;
+const mediaPosterAttributePattern = /\sposter=/gu;
+const tagEndPattern = /(\s*\/?>)$/u;
 
 interface OpenFence {
   char: string;
@@ -122,8 +129,55 @@ function decorateText(text: string) {
     );
 }
 
+function setTagAttribute(tag: string, name: string, value: string) {
+  const pattern = new RegExp(`\\s${name}="[^"]*"`, "u");
+  if (pattern.test(tag)) {
+    return tag.replace(pattern, ` ${name}="${value}"`);
+  }
+  return tag.replace(tagEndPattern, ` ${name}="${value}"$1`);
+}
+
+function deferMediaTag(tag: string) {
+  const deferred = tag
+    .replaceAll(mediaSourceAttributePattern, " data-src=")
+    .replaceAll(mediaPosterAttributePattern, " data-poster=");
+  if (deferred.startsWith("<img")) {
+    return setTagAttribute(
+      setTagAttribute(deferred, "loading", "lazy"),
+      "decoding",
+      "async",
+    );
+  }
+  if (deferred.startsWith("<source")) {
+    return deferred;
+  }
+  return setTagAttribute(deferred, "preload", "none");
+}
+
+function prioritizeMediaTag(tag: string) {
+  if (!tag.startsWith("<img")) {
+    return tag;
+  }
+  return setTagAttribute(
+    setTagAttribute(tag, "loading", "eager"),
+    "fetchpriority",
+    "high",
+  );
+}
+
+function deferInactiveSlideMedia(html: string) {
+  return html.replaceAll(slideSectionPattern, (section, page: string) => {
+    const transform = Number(page) > 1 ? deferMediaTag : prioritizeMediaTag;
+    return section.replaceAll(
+      slideMediaTokenPattern,
+      (token: string, preformatted: string | undefined) =>
+        preformatted ? token : transform(token),
+    );
+  });
+}
+
 export function renderSlideDecorations(html: string) {
-  return html
+  return deferInactiveSlideMedia(html)
     .replaceAll(iconMarkerPattern, (_, name: string) => renderSlideIcon(name))
     .replaceAll(highlightStart, "<mark>")
     .replaceAll(highlightEnd, "</mark>");
@@ -197,7 +251,7 @@ export function transformSlideMarkdown(source: string) {
   const sections = slides
     .map(
       ({ layout, markdown }, index) =>
-        `<section class="slide" data-layout="${layout}" data-page="${index + 1}" data-total="${slides.length}">\n\n${renderSequenceBlocks(decorateSlideMarkdown(markdown))}\n\n</section>`,
+        `<section class="slide" data-layout="${layout}" data-page="${index + 1}" data-total="${slides.length}"${index === 0 ? ' data-active="true"' : ""}>\n\n${renderSequenceBlocks(decorateSlideMarkdown(markdown))}\n\n</section>`,
     )
     .join("\n\n");
   return split

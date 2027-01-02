@@ -1,7 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { onMount } from "svelte";
-  import { SvelteSet } from "svelte/reactivity";
   import PageMeta from "../../lib/components/page-meta.svelte";
   import {
     GRID_CELL_PX,
@@ -55,7 +54,9 @@
   let canvas3dEl: HTMLCanvasElement | undefined = $state();
   let boostReady = $state(false);
   let boostLaunchCount = $state(0);
-  let boostBurst = $state(createBoostBurstState());
+  let burstState = createBoostBurstState();
+  let burstActive = $state(false);
+  let burstId = $state(0);
   let ouch = $state(false);
   let reachedGoal = $state(false);
   let physicsStepCount = $state(0);
@@ -65,7 +66,9 @@
   let render3dReady = $state(false);
   let tuneOverrides: PogoTuneOverrides = $state({});
   const tunables = $derived(mergeTune(tuneOverrides));
-  let runTimer = $state(idleRunTimer());
+  let runTimer = idleRunTimer();
+  let runElapsedMs = $state(0);
+  let lastRunCentiseconds = 0;
   let bestTimeMs = $state<number | null>(null);
   let lastResetCount = 0;
   let simulation: PogoSimulation | null = null;
@@ -79,13 +82,20 @@
     }
     simulation.respawn();
     runTimer = idleRunTimer();
+    runElapsedMs = 0;
+    lastRunCentiseconds = 0;
     const snapshot = simulation.step(0, pogoInputState(machine));
     lastResetCount = snapshot.resetCount;
     boostLaunchCount = snapshot.boostLaunchCount;
-    boostBurst = createBoostBurstState(snapshot.boostLaunchCount);
+    burstState = createBoostBurstState(snapshot.boostLaunchCount);
+    burstActive = false;
+    burstId = 0;
     reachedGoal = snapshot.reachedGoal;
   }
-  const pressedKeys = new SvelteSet<string>();
+  function createPressedKeys(): Set<string> {
+    return new Set<string>();
+  }
+  const pressedKeys = createPressedKeys();
   let machine = $state(idlePogoInputMachine());
   function applyKeyboard(control: PogoControl, pressed: boolean): void {
     machine = applyPogoInput(machine, { control, pressed, source: "keyboard" });
@@ -154,16 +164,37 @@
             bestTimeMs = writeBestTimeIfBetter(nextTimer.elapsedMs, bestTimeMs);
           }
           runTimer = nextTimer;
-          boostReady = snapshot.boostReady;
-          boostLaunchCount = snapshot.boostLaunchCount;
-          boostBurst = stepBoostBurst(
-            boostBurst,
+          const centiseconds = Math.floor(nextTimer.elapsedMs / 10);
+          if (centiseconds !== lastRunCentiseconds) {
+            lastRunCentiseconds = centiseconds;
+            runElapsedMs = nextTimer.elapsedMs;
+          }
+          if (snapshot.boostReady !== boostReady) {
+            boostReady = snapshot.boostReady;
+          }
+          if (snapshot.boostLaunchCount !== boostLaunchCount) {
+            boostLaunchCount = snapshot.boostLaunchCount;
+          }
+          burstState = stepBoostBurst(
+            burstState,
             snapshot.boostLaunchCount,
             clampedDtMs,
           );
-          ouch = snapshot.ouch;
-          reachedGoal = snapshot.reachedGoal;
-          physicsStepCount = snapshot.physicsStepCount;
+          if (burstState.active !== burstActive) {
+            burstActive = burstState.active;
+          }
+          if (burstState.burstId !== burstId) {
+            burstId = burstState.burstId;
+          }
+          if (snapshot.ouch !== ouch) {
+            ouch = snapshot.ouch;
+          }
+          if (snapshot.reachedGoal !== reachedGoal) {
+            reachedGoal = snapshot.reachedGoal;
+          }
+          if (snapshot.physicsStepCount !== physicsStepCount) {
+            physicsStepCount = snapshot.physicsStepCount;
+          }
         },
         onLoadFailed: () => {
           loadFailed = true;
@@ -174,7 +205,9 @@
           bestTimeMs = readBestTimeMs();
           lastResetCount = initSnapshot.resetCount;
           boostLaunchCount = initSnapshot.boostLaunchCount;
-          boostBurst = createBoostBurstState(initSnapshot.boostLaunchCount);
+          burstState = createBoostBurstState(initSnapshot.boostLaunchCount);
+          burstActive = false;
+          burstId = 0;
           ready = true;
         },
         onRender3dState: (active) => {
@@ -201,7 +234,7 @@
   <PogoHud
     {boostReady}
     {debugEnabled}
-    elapsedMs={runTimer.elapsedMs}
+    elapsedMs={runElapsedMs}
     {bestTimeMs}
     onRespawn={respawnSimulation}
     {physicsStepCount}
@@ -222,7 +255,7 @@
   >
     <PogoSky />
     {#if reachedGoal}
-      <PogoClear {bestTimeMs} elapsedMs={runTimer.elapsedMs} />
+      <PogoClear {bestTimeMs} elapsedMs={runElapsedMs} />
     {/if}
     {#if !ready}
       <p
@@ -261,11 +294,7 @@
         width={MODEL_CANVAS_SIZE_PX}
       ></canvas>
       <div aria-hidden="true" bind:this={sparksEl} class="pogo-sparks-anchor">
-        <PogoSparks
-          active={boostReady}
-          burstActive={boostBurst.active}
-          burstId={boostBurst.burstId}
-        />
+        <PogoSparks active={boostReady} {burstActive} {burstId} />
       </div>
       <div
         bind:this={tipEl}

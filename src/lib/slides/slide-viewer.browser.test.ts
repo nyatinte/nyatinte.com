@@ -79,4 +79,17 @@ describe("スライドの動画と prefers-reduced-motion", () => {
 
     expect(getComputedStyle(video("first")).visibility).toBe("visible");
   });
+
+  test("スライドを進めると前後のスライドの data-src を復元する", async () => {
+    await open("no-preference");
+
+    await expect.poll(() => video("second").hasAttribute("src")).toBe(true);
+    expect(video("third").hasAttribute("src")).toBe(false);
+
+    await userEvent.keyboard("{ArrowRight}");
+
+    await expect.poll(() => video("third").hasAttribute("src")).toBe(true);
+    expect(video("fourth").hasAttribute("src")).toBe(false);
+    expect(getComputedStyle(video("second")).visibility).toBe("visible");
+  });
 });

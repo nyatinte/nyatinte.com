@@ -20,6 +20,9 @@
   const searching = $derived(
     (page.url.searchParams.get("q") ?? "").trim() !== "",
   );
+  const featuredImage = $derived(
+    data.currentPage === 1 && !searching ? data.articles[0]?.image : undefined,
+  );
 </script>
 
 <JsonLd graphs={data.jsonLd} />
@@ -29,6 +32,12 @@
   image={data.image}
   {title}
 />
+
+<svelte:head>
+  {#if featuredImage}
+    <link as="image" fetchpriority="high" href={featuredImage} rel="preload" />
+  {/if}
+</svelte:head>
 
 <main class="log-index">
   <h1>{logTitle}</h1>

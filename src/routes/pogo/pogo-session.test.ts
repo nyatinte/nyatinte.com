@@ -132,4 +132,18 @@ describe("pogo-session ライフサイクル", () => {
     expect(callbacks.onLoadFailed).toHaveBeenCalledTimes(1);
     dispose();
   });
+
+  it("dispose するとビューポート指標の監視を解除する", () => {
+    const disconnect = vi.fn();
+    function ResizeObserverStub() {
+      return { disconnect, observe: vi.fn() };
+    }
+    vi.stubGlobal("ResizeObserver", ResizeObserverStub);
+
+    const dispose = startPogoSession(createRigStub(), createCallbacks());
+    expect(disconnect).not.toHaveBeenCalled();
+
+    dispose();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+  });
 });
