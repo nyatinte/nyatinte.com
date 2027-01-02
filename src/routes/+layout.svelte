@@ -4,13 +4,11 @@
   import "../lib/styles/share-action.css";
   import "../lib/styles/works-transition.css";
   import { onMount } from "svelte";
-  import { SvelteGrab } from "svelte-grab";
   import { beforeNavigate, onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import BackToTop from "../lib/components/back-to-top.svelte";
   import HomeNavigation from "../lib/components/home-navigation.svelte";
   import SiteFooter from "../lib/components/site-footer.svelte";
-  import SvelteGrabTouchToggle from "../lib/components/svelte-grab-touch-toggle.svelte";
   import {
     clearOrbTransitionSlug,
     setOrbTransitionSlug,
@@ -207,10 +205,6 @@
     {@render children()}
     {#if page.status < 400 && page.route.id !== "/"}
       <SiteFooter />
-    {/if}
-    {#if __SVELTE_GRAB_ENABLED__}
-      <SvelteGrab />
-      <SvelteGrabTouchToggle />
     {/if}
   </div>
 {/if}

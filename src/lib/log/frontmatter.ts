@@ -95,7 +95,6 @@ export interface Article {
   description: string;
   image?: string;
   slug: string;
-  source: string;
   title: string;
   updated?: string;
 }
@@ -135,7 +134,6 @@ export function parseArticleSource(filename: string, source: string): Article {
     date: parsed.data.date,
     description: parsed.data.description,
     slug,
-    source,
     title: parsed.data.title,
   };
   if (parsed.data.image) {

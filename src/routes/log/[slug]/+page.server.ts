@@ -19,7 +19,6 @@ export const load: PageServerLoad = ({ params }) => {
       description: article.description,
       image: article.image,
       slug: article.slug,
-      source: __PREVIEW_EDIT__ ? article.source : "",
       title: article.title,
       updated: article.updated,
     },

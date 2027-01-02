@@ -210,9 +210,6 @@ importers:
       '@zbsearch/tokenizers':
         specifier: 4.0.6
         version: 4.0.6
-      diff:
-        specifier: ^9.0.0
-        version: 9.0.0
       jose:
         specifier: 6.2.18
         version: 6.2.18
@@ -301,9 +298,6 @@ importers:
       svelte-check:
         specifier: 4.8.2
         version: 4.8.2(picomatch@4.0.7)(svelte@5.59.1)(typescript@6.0.3)
-      svelte-grab:
-        specifier: 1.4.2
-        version: 1.4.2(svelte@5.59.1)(ws@8.23.1)
       svelte-vitals:
         specifier: 0.60.0
         version: 0.60.0(cac@7.1.1)(commander@15.1.0)
@@ -2116,10 +2110,6 @@ packages:
   devtools-protocol@0.0.1182435:
     resolution: {integrity: sha512-EmlkWb62wSbQNE1gRZZsi4KZYRaF5Skpp183LhRU7+sadKR06O1dHCjZmFSEG6Kv7P6S/UYLxcY3NlYwqKM99w==}
 
-  diff@9.0.0:
-    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
-    engines: {node: '>=0.3.1'}
-
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
 
@@ -2935,28 +2925,6 @@ packages:
     peerDependencies:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
-
-  svelte-grab@1.4.2:
-    resolution: {integrity: sha512-gnO89JrKHO4XLnPJHGSNHEnn0ewRtb6eB9RBWVZESBNQ/QMhHGg/OMvi6PRaHf/NZA1N1glo6VxRuBogVqUmWA==}
-    hasBin: true
-    peerDependencies:
-      '@anthropic-ai/claude-agent-sdk': '>=0.1.0'
-      '@modelcontextprotocol/sdk': ^1.26.0
-      '@openai/codex-sdk': '>=0.1.0'
-      html-to-image: ^1.11.0
-      svelte: ^5.0.0
-      ws: ^8.0.0
-    peerDependenciesMeta:
-      '@anthropic-ai/claude-agent-sdk':
-        optional: true
-      '@modelcontextprotocol/sdk':
-        optional: true
-      '@openai/codex-sdk':
-        optional: true
-      html-to-image:
-        optional: true
-      ws:
-        optional: true
 
   svelte-vitals@0.60.0:
     resolution: {integrity: sha512-OTjNGpzdV7iUh9bcGg/z0lr0K/zBCJ43Kg9h0yV+1tQC3CD2Lmzg4HCq/6XBTTB+nELzeOomrDBSThnq1XgfDw==}
@@ -4673,8 +4641,6 @@ snapshots:
 
   devtools-protocol@0.0.1182435: {}
 
-  diff@9.0.0: {}
-
   dom-accessibility-api@0.5.16: {}
 
   dom-serializer@2.0.0:
@@ -5569,12 +5535,6 @@ snapshots:
       typescript: 6.0.3
     transitivePeerDependencies:
       - picomatch
-
-  svelte-grab@1.4.2(svelte@5.59.1)(ws@8.23.1):
-    dependencies:
-      svelte: 5.59.1
-    optionalDependencies:
-      ws: 8.23.1
 
   svelte-vitals@0.60.0(cac@7.1.1)(commander@15.1.0):
     dependencies:
