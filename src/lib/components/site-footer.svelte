@@ -1,30 +1,14 @@
 <script lang="ts">
-  import { page } from "$app/state";
   import { logRssPath } from "../log/constants";
-  import { navAriaCurrent } from "../navigation-current";
 </script>
 
 <footer class="site-footer">
-  <nav aria-label="フッターナビゲーション">
-    <a aria-current={navAriaCurrent(page.url.pathname, "/log")} href="/log"
-      >ログ</a
-    >
-    <a aria-current={navAriaCurrent(page.url.pathname, "/works")} href="/works"
-      >作ったもの</a
-    >
-    <a
-      aria-current={navAriaCurrent(page.url.pathname, "/favorites")}
-      href="/favorites">好きなもの</a
-    >
-    <a
-      data-sveltekit-preload-data="off"
-      data-sveltekit-reload
-      href={logRssPath}
-      type="application/rss+xml">RSS</a
-    >
-    <a href="https://github.com/nyatinte" rel="noopener noreferrer">GitHub</a>
-    <a href="https://x.com/nyatinte" rel="noopener noreferrer">X</a>
-  </nav>
+  <a
+    data-sveltekit-preload-data="off"
+    data-sveltekit-reload
+    href={logRssPath}
+    type="application/rss+xml">RSS</a
+  >
   <span>© nyatinte</span>
 </footer>
 
@@ -41,13 +25,6 @@
       color: inherit;
       background: var(--home-background);
       border-block-start: 1px solid var(--home-nav-border);
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 1.1rem;
-      align-items: center;
     }
 
     a {
