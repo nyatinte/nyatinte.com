@@ -1,4 +1,5 @@
 <script lang="ts">
+  import boardPen from "../../assets/fonts/yusei-magic-subset.woff2?no-inline";
   import type { Favorite } from "../../favorites/favorites";
   import { favoriteImageSrcSet } from "../../favorites/image-variants";
   import { photoTransitionSlug } from "../../favorites/photo-transition.svelte";
@@ -9,10 +10,20 @@
   const control = getHomeThemeControl();
 </script>
 
+<svelte:head>
+  <link
+    as="font"
+    crossorigin="anonymous"
+    href={boardPen}
+    rel="preload"
+    type="font/woff2"
+  />
+</svelte:head>
+
 <div class="board">
   <button
     aria-label="ランプ（ダークテーマ）"
-    aria-pressed={control.theme === null ? undefined : control.theme === "dark"}
+    aria-pressed={control.theme ? control.theme === "dark" : undefined}
     class="lamp"
     onclick={control.toggle}
     type="button"
@@ -52,9 +63,11 @@
 </div>
 
 <style>
+  /* Vite は 4KB 未満の資産を CSS に埋め込み、先読みと二重になるため、no-inline で止める。 */
   @font-face {
     font-family: "Board Pen";
-    src: url("../../assets/fonts/yusei-magic-subset.woff2") format("woff2");
+    src: url("../../assets/fonts/yusei-magic-subset.woff2?no-inline")
+      format("woff2");
     font-display: swap;
   }
 
@@ -150,7 +163,6 @@
     padding: 0.6rem;
     font-family: "Board Pen", "M PLUS 1p", sans-serif;
     font-size: 1.08rem;
-    font-weight: 400;
     line-height: 1.3;
     color: #2b2118;
     text-align: center;

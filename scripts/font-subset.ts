@@ -7,7 +7,7 @@ import { favorites } from "../src/lib/favorites/favorites";
 type SubsetFont = (
   originalFont: Buffer,
   text: string,
-  options: { targetFormat: "woff2" },
+  options: { keepFeatures?: Array<string>; targetFormat: "woff2" },
 ) => Promise<Buffer>;
 
 const require = createRequire(import.meta.url);
@@ -33,6 +33,7 @@ const fontSubsetFiles = [
     text: collectFontText,
   },
   {
+    keepFeatures: ["kern"],
     output: "yusei-magic-subset.woff2",
     source: "yusei-magic.woff2",
     text: () => favorites.map(({ title }) => title).join(""),
@@ -87,6 +88,7 @@ export async function buildFontSubset() {
   for (const file of fontSubsetFiles) {
     const source = readFileSync(join(fontDirectory, file.source));
     const subset = await subsetFont(source, file.text(), {
+      keepFeatures: file.keepFeatures,
       targetFormat: "woff2",
     });
     writeFileSync(join(fontDirectory, file.output), subset);
