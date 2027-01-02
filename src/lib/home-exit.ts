@@ -1,4 +1,5 @@
-export const HOME_TRANSITION_DURATION = 670;
+// 退場が終わるまで新ページを見せないため、入場より短くして待ちを抑える。
+export const HOME_EXIT_DURATION = 280;
 
 const AMBIENT_ANIMATIONS = ["cloud-drift", "aurora-drift"];
 
@@ -29,7 +30,7 @@ function animationKey(animation: CSSAnimation) {
 // レイヤーの下に新ページが二重写しで見えるため、実 DOM の複製を CSS アニメーションで退場させる。
 export function startHomeExit(
   navigation: { complete: Promise<unknown> },
-  duration = HOME_TRANSITION_DURATION,
+  duration = HOME_EXIT_DURATION,
 ): () => void {
   const home = document.querySelector<HTMLElement>(".home");
   if (!home) {

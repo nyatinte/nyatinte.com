@@ -4,12 +4,12 @@
   import IcebergScene from "../lib/components/iceberg-scene.svelte";
   import JsonLd from "../lib/components/json-ld.svelte";
   import PageMeta from "../lib/components/page-meta.svelte";
-  import { HOME_TRANSITION_DURATION } from "../lib/home-exit";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
 
   const HOME_TITLE = "nyatinte";
+  const HOME_TRANSITION_DURATION = 670;
 
   function prefersReducedMotion(): boolean {
     return matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -150,25 +150,25 @@
     }
 
     :global(.home[data-transition="out"] .stage) {
-      animation: stage-out 600ms both cubic-bezier(0.4, 0, 1, 1);
+      animation: stage-out 250ms both cubic-bezier(0.4, 0, 1, 1);
     }
     :global(.home[data-transition="out"] .scene-back),
     :global(.home[data-transition="out"] .scene-middle),
     :global(.home[data-transition="out"] .scene-front) {
-      animation: scene-out 600ms both cubic-bezier(0.4, 0, 1, 1);
+      animation: scene-out 250ms both cubic-bezier(0.4, 0, 1, 1);
     }
     :global(.home[data-transition="out"] h1),
     :global(.home[data-transition="out"] .cloud-left),
     :global(.home[data-transition="out"] .cloud-right),
     :global(.home[data-transition="out"] .aurora),
     :global(.home[data-transition="out"] .sky) {
-      animation: detail-out 600ms both cubic-bezier(0.4, 0, 1, 1);
+      animation: detail-out 250ms both cubic-bezier(0.4, 0, 1, 1);
     }
     :global(.home[data-transition="out"] .scene-middle) {
-      animation-delay: 35ms;
+      animation-delay: 15ms;
     }
     :global(.home[data-transition="out"] .scene-front) {
-      animation-delay: 70ms;
+      animation-delay: 30ms;
     }
 
     @keyframes scene-in {
