@@ -72,7 +72,7 @@ function collectText() {
         width,
         height,
       ]),
-      required: large ? 3 : 4.5,
+      required: element.closest(".board") ? 7 : large ? 3 : 4.5,
       text: text.trim().slice(0, 30),
     });
   };

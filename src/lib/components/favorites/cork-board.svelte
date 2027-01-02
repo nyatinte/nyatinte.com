@@ -77,7 +77,7 @@
   }
 
   .board::before {
-    background: light-dark(#fff, #918d8a);
+    background: light-dark(#fff, #bcb8b4);
     mix-blend-mode: multiply;
     transition: background-color var(--home-theme-duration);
   }
@@ -85,8 +85,8 @@
   .board::after {
     background: radial-gradient(
       100% 95% at 50% 0,
-      light-dark(#000, #85745a),
-      light-dark(#000, #665a45) 45%,
+      light-dark(#000, #483c26),
+      light-dark(#000, #3a3122) 45%,
       #000
     );
     mix-blend-mode: color-dodge;
@@ -269,6 +269,10 @@
   }
 
   @media (forced-colors: active) {
+    .board {
+      background: none;
+    }
+
     .board::before,
     .board::after {
       display: none;
