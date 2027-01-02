@@ -206,7 +206,7 @@
     }
 
     .featured:has(img) {
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1.4fr 1fr;
       gap: 2rem;
     }
 
