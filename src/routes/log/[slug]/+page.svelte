@@ -403,16 +403,6 @@
     }
   }
 
-  :global(html) {
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(html) {
-      scroll-behavior: auto;
-    }
-  }
-
   a:focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: 4px;

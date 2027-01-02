@@ -70,7 +70,6 @@
   }
 
   let activeViewTransition: ViewTransition | null = null;
-  let latestNavigation: object | null = null;
 
   function handleBlockedClick(event: MouseEvent) {
     if (activeViewTransition) {
@@ -95,19 +94,6 @@
       return;
     }
     clearThemeTransition();
-    // SvelteKit の scrollTo は scroll-behavior: smooth に従い、移動後も前のスクロール位置が残る。
-    // Chrome の scrollTo は再計算前のスタイルを使うため、getComputedStyle で先に反映させる。
-    const root = document.documentElement;
-    latestNavigation = navigation;
-    root.style.scrollBehavior = "auto";
-    void getComputedStyle(root).scrollBehavior;
-    void navigation.complete
-      .catch(() => undefined)
-      .finally(() => {
-        if (latestNavigation === navigation) {
-          root.style.removeProperty("scroll-behavior");
-        }
-      });
     const from = navigation.from?.url.pathname ?? "";
     const to = navigation.to.url.pathname;
     const favoriteSlug = favoriteTransitionSlug(from, to);

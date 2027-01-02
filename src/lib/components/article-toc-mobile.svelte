@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { smoothAnchorScroll } from "../log/smooth-anchor-scroll";
   import arrowUp from "@tabler/icons/outline/arrow-up.svg?url";
   import listIcon from "@tabler/icons/outline/list.svg?url";
   import closeIcon from "@tabler/icons/outline/x.svg?url";
@@ -208,7 +209,10 @@
             class:level-2={heading.depth === 2}
             class:level-3={heading.depth === 3}
             href="#{heading.id}"
-            onclick={() => closeSheet()}>{heading.title}</a
+            onclick={() => {
+              smoothAnchorScroll();
+              closeSheet();
+            }}>{heading.title}</a
           >
         {/each}
       </nav>
