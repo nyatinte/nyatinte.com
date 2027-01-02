@@ -2,8 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { buildZbSearchIndex } from "../src/lib/search/zb-build";
 
-const output =
-  ".cloudflare/output/v1/workers/default/assets/zbsearch/index.zbsb";
+const output = "dist/cloudflare/assets/zbsearch/index.zbsb";
 
 function main() {
   const startedAt = performance.now();
