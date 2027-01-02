@@ -112,6 +112,20 @@
     margin: 0 0 2.5rem;
   }
 
+  @media (height <= 420px) and (width >= 500px) {
+    .log-index {
+      padding-block: 0.5rem 2rem;
+    }
+
+    .lead {
+      margin-block: 0.4rem 0.5rem;
+    }
+
+    .subscribe {
+      margin-block-end: 1rem;
+    }
+  }
+
   ol {
     display: grid;
     gap: 1.75rem;
