@@ -1,5 +1,15 @@
 import { parse } from "yaml";
-import z from "zod/v4";
+import {
+  check,
+  minLength,
+  optional,
+  pipe,
+  regex,
+  safeParse,
+  strictObject,
+  string,
+  trim,
+} from "valibot";
 import { splitFrontmatter } from "../log/frontmatter";
 import { deckIdFromPath, getDeckComponent } from "./deck-components";
 
@@ -27,27 +37,25 @@ function isRealDate(value: string) {
   );
 }
 
-const singleLine = z
-  .string()
-  .trim()
-  .min(1)
-  .refine((value) => !lineBreakPattern.test(value), {
-    message: "Must be a single line",
-  });
+const singleLine = pipe(
+  string(),
+  trim(),
+  minLength(1),
+  check((value) => !lineBreakPattern.test(value), "Must be a single line"),
+);
 
-const isoDate = z
-  .string()
-  .regex(datePattern, "Use YYYY-MM-DD")
-  .refine(isRealDate, "Use a real calendar date");
+const isoDate = pipe(
+  string(),
+  regex(datePattern, "Use YYYY-MM-DD"),
+  check(isRealDate, "Use a real calendar date"),
+);
 
-const deckFrontmatterSchema = z
-  .object({
-    date: isoDate,
-    description: singleLine,
-    image: singleLine.optional(),
-    title: singleLine,
-  })
-  .strict();
+const deckFrontmatterSchema = strictObject({
+  date: isoDate,
+  description: singleLine,
+  image: optional(singleLine),
+  title: singleLine,
+});
 
 const rawSources = import.meta.glob<string>("../../content/slides/*/index.md", {
   eager: true,
@@ -69,17 +77,18 @@ function parseDeckSource(path: string, source: string): DeckMeta {
       cause: error,
     });
   }
-  const parsed = deckFrontmatterSchema.safeParse(data);
+  const parsed = safeParse(deckFrontmatterSchema, data);
   if (!parsed.success) {
-    const details = parsed.error.issues
+    const details = parsed.issues
       .map((issue) => {
-        const field = issue.path.join(".") || "frontmatter";
+        const field =
+          issue.path?.map((item) => item.key).join(".") || "frontmatter";
         return `${field}: ${issue.message}`;
       })
       .join("; ");
     throw new Error(`${path}: invalid frontmatter (${details})`);
   }
-  return { id: deckIdFromPath(path), ...parsed.data };
+  return { id: deckIdFromPath(path), ...parsed.output };
 }
 
 const decks = Object.entries(rawSources)

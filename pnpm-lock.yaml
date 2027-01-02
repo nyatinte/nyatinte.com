@@ -222,9 +222,6 @@ importers:
       zbsearch:
         specifier: 4.0.4
         version: 4.0.4
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
     devDependencies:
       '@modelcontextprotocol/client':
         specifier: 2.4.0
