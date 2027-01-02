@@ -73,103 +73,188 @@ export function springScaleY(
   );
 }
 
-function mulMat4(a: Float32Array, b: Float32Array): Float32Array {
-  const out = new Float32Array(16);
+const scratchOperand = new Float32Array(16);
+const scratchProduct = new Float32Array(16);
+const projectionMatrices = createNodeMatrices();
+
+export function createNodeMatrices(): NodeMatrices {
+  return { mvp: new Float32Array(16), normalMat: new Float32Array(9) };
+}
+
+function premultiplyMat4(left: Float32Array, target: Float32Array): void {
   for (let col = 0; col < 4; col += 1) {
-    const b0 = b[col * 4];
-    const b1 = b[col * 4 + 1];
-    const b2 = b[col * 4 + 2];
-    const b3 = b[col * 4 + 3];
-    out[col * 4] = a[0] * b0 + a[4] * b1 + a[8] * b2 + a[12] * b3;
-    out[col * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9] * b2 + a[13] * b3;
-    out[col * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
-    out[col * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+    const b0 = target[col * 4];
+    const b1 = target[col * 4 + 1];
+    const b2 = target[col * 4 + 2];
+    const b3 = target[col * 4 + 3];
+    target[col * 4] =
+      left[0] * b0 + left[4] * b1 + left[8] * b2 + left[12] * b3;
+    target[col * 4 + 1] =
+      left[1] * b0 + left[5] * b1 + left[9] * b2 + left[13] * b3;
+    target[col * 4 + 2] =
+      left[2] * b0 + left[6] * b1 + left[10] * b2 + left[14] * b3;
+    target[col * 4 + 3] =
+      left[3] * b0 + left[7] * b1 + left[11] * b2 + left[15] * b3;
   }
-  return out;
 }
 
-function translateMat4(x: number, y: number, z: number): Float32Array {
-  return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+function setTranslateMat4(
+  out: Float32Array,
+  x: number,
+  y: number,
+  z: number,
+): void {
+  out[0] = 1;
+  out[1] = 0;
+  out[2] = 0;
+  out[3] = 0;
+  out[4] = 0;
+  out[5] = 1;
+  out[6] = 0;
+  out[7] = 0;
+  out[8] = 0;
+  out[9] = 0;
+  out[10] = 1;
+  out[11] = 0;
+  out[12] = x;
+  out[13] = y;
+  out[14] = z;
+  out[15] = 1;
 }
 
-function scaleMat4(x: number, y: number, z: number): Float32Array {
-  return new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]);
+function setScaleMat4(
+  out: Float32Array,
+  x: number,
+  y: number,
+  z: number,
+): void {
+  out[0] = x;
+  out[1] = 0;
+  out[2] = 0;
+  out[3] = 0;
+  out[4] = 0;
+  out[5] = y;
+  out[6] = 0;
+  out[7] = 0;
+  out[8] = 0;
+  out[9] = 0;
+  out[10] = z;
+  out[11] = 0;
+  out[12] = 0;
+  out[13] = 0;
+  out[14] = 0;
+  out[15] = 1;
 }
 
-function rotYMat4(rad: number): Float32Array {
+function setRotYMat4(out: Float32Array, rad: number): void {
   const c = Math.cos(rad);
   const s = Math.sin(rad);
-  return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
+  out[0] = c;
+  out[1] = 0;
+  out[2] = -s;
+  out[3] = 0;
+  out[4] = 0;
+  out[5] = 1;
+  out[6] = 0;
+  out[7] = 0;
+  out[8] = s;
+  out[9] = 0;
+  out[10] = c;
+  out[11] = 0;
+  out[12] = 0;
+  out[13] = 0;
+  out[14] = 0;
+  out[15] = 1;
 }
 
-function rotZMat4(rad: number): Float32Array {
+function setRotZMat4(out: Float32Array, rad: number): void {
   const c = Math.cos(rad);
   const s = Math.sin(rad);
-  return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  out[0] = c;
+  out[1] = s;
+  out[2] = 0;
+  out[3] = 0;
+  out[4] = -s;
+  out[5] = c;
+  out[6] = 0;
+  out[7] = 0;
+  out[8] = 0;
+  out[9] = 0;
+  out[10] = 1;
+  out[11] = 0;
+  out[12] = 0;
+  out[13] = 0;
+  out[14] = 0;
+  out[15] = 1;
 }
 
-export function buildNodeMatrices(
+export function writeNodeMatrices(
+  out: NodeMatrices,
   model: ParsedGlbModel,
   node: GlbMeshNode,
   pose: ModelRenderPose,
   canvasHalfPx: number,
-): NodeMatrices {
+): void {
   const scaleY = computeModelScale(model);
   const scaleXZ = computeModelScaleXZ(model);
-  const anchor = computeTipAnchorModel(model);
+  const anchorY = model.tipAnchor[1] + TIP_RADIUS / scaleY;
   const sy =
     node.role === "spring" ? springScaleY(model, pose.compressionRatio) : 1;
   const nodeOffsetY =
     node.offset[1] + nodeCompressionOffsetY(node.role, pose.compressionRatio);
 
-  let localToWorld: Float32Array;
   if (node.role === "spring") {
-    localToWorld = mulMat4(
-      translateMat4(0, model.springMinY, 0),
-      mulMat4(
-        scaleMat4(1, sy, 1),
-        translateMat4(
-          node.offset[0],
-          node.offset[1] - model.springMinY,
-          node.offset[2],
-        ),
-      ),
+    setTranslateMat4(
+      scratchProduct,
+      node.offset[0],
+      node.offset[1] - model.springMinY,
+      node.offset[2],
     );
+    setScaleMat4(scratchOperand, 1, sy, 1);
+    premultiplyMat4(scratchOperand, scratchProduct);
+    setTranslateMat4(scratchOperand, 0, model.springMinY, 0);
+    premultiplyMat4(scratchOperand, scratchProduct);
   } else {
-    localToWorld = translateMat4(node.offset[0], nodeOffsetY, node.offset[2]);
+    setTranslateMat4(
+      scratchProduct,
+      node.offset[0],
+      nodeOffsetY,
+      node.offset[2],
+    );
   }
 
-  const toAnchor = translateMat4(-anchor[0], -anchor[1], -anchor[2]);
-  const yaw = rotYMat4(MODEL_YAW_RAD);
-  const toStagePx = scaleMat4(scaleXZ, scaleY, scaleXZ);
-  const tilt = rotZMat4(-pose.angleRad);
-  const ortho = scaleMat4(
-    1 / canvasHalfPx,
-    1 / canvasHalfPx,
-    -1 / canvasHalfPx,
+  setTranslateMat4(
+    scratchOperand,
+    -model.tipAnchor[0],
+    -anchorY,
+    -model.tipAnchor[2],
   );
+  premultiplyMat4(scratchOperand, scratchProduct);
+  setRotYMat4(scratchOperand, MODEL_YAW_RAD);
+  premultiplyMat4(scratchOperand, scratchProduct);
+  setScaleMat4(scratchOperand, scaleXZ, scaleY, scaleXZ);
+  premultiplyMat4(scratchOperand, scratchProduct);
+  setRotZMat4(scratchOperand, -pose.angleRad);
+  premultiplyMat4(scratchOperand, scratchProduct);
+  const orthoScale = 1 / canvasHalfPx;
+  setScaleMat4(scratchOperand, orthoScale, orthoScale, -orthoScale);
+  premultiplyMat4(scratchOperand, scratchProduct);
+  out.mvp.set(scratchProduct);
 
-  const worldAnchored = mulMat4(toAnchor, localToWorld);
-  const viewLinear = mulMat4(tilt, mulMat4(toStagePx, yaw));
-  const mvp = mulMat4(ortho, mulMat4(viewLinear, worldAnchored));
-
-  const rotNormal = mulMat4(
-    rotZMat4(-pose.angleRad),
-    mulMat4(yaw, scaleMat4(1, scaleXZ / (scaleY * sy), 1)),
-  );
-  const normalMat = new Float32Array([
-    rotNormal[0],
-    rotNormal[1],
-    rotNormal[2],
-    rotNormal[4],
-    rotNormal[5],
-    rotNormal[6],
-    rotNormal[8],
-    rotNormal[9],
-    rotNormal[10],
-  ]);
-
-  return { mvp, normalMat };
+  setScaleMat4(scratchProduct, 1, scaleXZ / (scaleY * sy), 1);
+  setRotYMat4(scratchOperand, MODEL_YAW_RAD);
+  premultiplyMat4(scratchOperand, scratchProduct);
+  setRotZMat4(scratchOperand, -pose.angleRad);
+  premultiplyMat4(scratchOperand, scratchProduct);
+  out.normalMat[0] = scratchProduct[0];
+  out.normalMat[1] = scratchProduct[1];
+  out.normalMat[2] = scratchProduct[2];
+  out.normalMat[3] = scratchProduct[4];
+  out.normalMat[4] = scratchProduct[5];
+  out.normalMat[5] = scratchProduct[6];
+  out.normalMat[6] = scratchProduct[8];
+  out.normalMat[7] = scratchProduct[9];
+  out.normalMat[8] = scratchProduct[10];
 }
 
 export function projectModelPointToStage(
@@ -180,12 +265,14 @@ export function projectModelPointToStage(
   pose: ModelRenderPose,
   canvasHalfPx: number,
 ): readonly [number, number] {
-  const { mvp } = buildNodeMatrices(
+  writeNodeMatrices(
+    projectionMatrices,
     model,
     { name: role, offset, primitives: [], role },
     pose,
     canvasHalfPx,
   );
+  const mvp = projectionMatrices.mvp;
   const [x, y, z] = point;
   const clipX = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12];
   const clipY = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13];

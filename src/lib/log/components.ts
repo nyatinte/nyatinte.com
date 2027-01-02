@@ -7,18 +7,20 @@ interface ArticleModule {
   default: Component;
 }
 
-const modules = import.meta.glob<ArticleModule>(
-  "../../content/log/*/index.md",
-  { eager: true },
-);
+const modules = import.meta.glob<ArticleModule>("../../content/log/*/index.md");
 
-const components = new Map(
-  Object.entries(modules).map(([path, module]) => [
+const loaders = new Map(
+  Object.entries(modules).map(([path, loader]) => [
     articleFileName(path).replace(extensionPattern, ""),
-    module.default,
+    loader,
   ]),
 );
 
-export function articleComponent(slug: string) {
-  return components.get(slug);
+export async function loadArticleComponent(slug: string) {
+  const loader = loaders.get(slug);
+  if (!loader) {
+    return null;
+  }
+  const module = await loader();
+  return module.default;
 }

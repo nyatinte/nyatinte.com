@@ -91,6 +91,58 @@
     void video.play().catch(() => {});
   }
 
+  function restoreVideoSource(video: HTMLVideoElement) {
+    const src = video.dataset.src;
+    const poster = video.dataset.poster;
+    const sources = [
+      ...video.querySelectorAll<HTMLSourceElement>("source[data-src]"),
+    ];
+    if (src === undefined && poster === undefined && sources.length === 0) {
+      return;
+    }
+    if (src !== undefined) {
+      video.src = src;
+      delete video.dataset.src;
+    }
+    if (poster !== undefined) {
+      video.poster = poster;
+      delete video.dataset.poster;
+    }
+    for (const source of sources) {
+      const sourceSrc = source.dataset.src;
+      if (sourceSrc !== undefined) {
+        source.src = sourceSrc;
+        delete source.dataset.src;
+      }
+    }
+    video.preload = "metadata";
+    video.load();
+  }
+
+  function restoreNeighbourSources(page: number) {
+    if (!stage) {
+      return;
+    }
+    const slides = [...stage.querySelectorAll<HTMLElement>(".slide")];
+    for (const [index, slide] of slides.entries()) {
+      if (index < page - 2 || index > page) {
+        continue;
+      }
+      for (const image of slide.querySelectorAll<HTMLImageElement>(
+        "img[data-src]",
+      )) {
+        const src = image.dataset.src;
+        if (src !== undefined) {
+          image.src = src;
+          delete image.dataset.src;
+        }
+      }
+      for (const video of slide.querySelectorAll<HTMLVideoElement>("video")) {
+        restoreVideoSource(video);
+      }
+    }
+  }
+
   function go(direction: SlideDirection) {
     if (total === 0) {
       return;
@@ -258,6 +310,10 @@
     }
     const slides = [...stage.querySelectorAll<HTMLElement>(".slide")];
     stepCounts = slides.map(countSteps);
+  });
+
+  $effect(() => {
+    restoreNeighbourSources(currentPage);
   });
 
   $effect(() => {

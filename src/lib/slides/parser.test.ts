@@ -10,6 +10,10 @@ function decorate(markdown: string) {
   return renderSlideDecorations(decorateSlideMarkdown(markdown));
 }
 
+function renderSlides(source: string) {
+  return renderSlideDecorations(transformSlideMarkdown(source));
+}
+
 test("--- 行でスライドを分割する", () => {
   const slides = splitSlides(
     ["# first", "", "---", "", "# second", "", "---", "", "# third"].join("\n"),
@@ -167,4 +171,86 @@ test("sequence ブロックはシーケンス図の HTML になり、ラベル�
   expect(html).toContain('<div class="sequence" style="--sequence-lanes: 2">');
   expect(renderSlideDecorations(html)).toContain('data-icon="lock"');
   expect(html).not.toContain("```");
+});
+
+test("2 枚目以降のスライドの動画は data-src に退避して遅延読み込みにする", () => {
+  const html = renderSlides(
+    [
+      "layout: pogo",
+      "",
+      '<video src="/a.mp4" poster="/a.jpg" muted loop preload="metadata"></video>',
+      "",
+      "---",
+      "",
+      "layout: pogo",
+      "",
+      '<video src="/b.mp4" poster="/b.jpg" muted loop preload="metadata"></video>',
+    ].join("\n"),
+  );
+
+  expect(html).toContain(
+    '<video src="/a.mp4" poster="/a.jpg" muted loop preload="metadata">',
+  );
+  expect(html).toContain(
+    '<video data-src="/b.mp4" data-poster="/b.jpg" muted loop preload="none">',
+  );
+  expect(html).not.toContain(' src="/b.mp4"');
+});
+
+test("2 枚目以降のスライドの source の src も退避する", () => {
+  const html = renderSlides(
+    [
+      "# first",
+      "",
+      "---",
+      "",
+      '<video muted loop preload="metadata"><source src="/b.mp4" type="video/mp4" /></video>',
+    ].join("\n"),
+  );
+
+  expect(html).toContain(
+    '<video muted loop preload="none"><source data-src="/b.mp4" type="video/mp4" />',
+  );
+});
+
+test("1 枚目のスライドの画像は即時に読み込み、2 枚目以降は遅延読み込みにする", () => {
+  const html = renderSlides(
+    [
+      "layout: scene",
+      "",
+      '<img src="/a.png" alt="" />',
+      "",
+      "---",
+      "",
+      "layout: scene",
+      "",
+      '<img src="/b.png" alt="" />',
+    ].join("\n"),
+  );
+
+  expect(html).toContain(
+    '<img src="/a.png" alt="" loading="eager" fetchpriority="high" />',
+  );
+  expect(html).toContain(
+    '<img data-src="/b.png" alt="" loading="lazy" decoding="async" />',
+  );
+});
+
+test("コードブロックの中の HTML はメディアを退避しない", () => {
+  const html = renderSlides(
+    [
+      "# first",
+      "",
+      "---",
+      "",
+      '<pre><code><video src="/b.mp4"></video></code></pre>',
+      "",
+      '<video src="/c.mp4"></video>',
+    ].join("\n"),
+  );
+
+  expect(html).toContain(
+    '<pre><code><video src="/b.mp4"></video></code></pre>',
+  );
+  expect(html).toContain('<video data-src="/c.mp4" preload="none"></video>');
 });

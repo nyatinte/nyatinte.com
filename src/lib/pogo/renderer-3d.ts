@@ -1,7 +1,11 @@
 import type { SparkParticle } from "./boost-sparks";
 import { BOOST_SPARK_COLOR, MODEL_CANVAS_SIZE_PX } from "./constants";
 import { parseGlb, type GlbPartRole, type ParsedGlbModel } from "./glb-parser";
-import { buildNodeMatrices, type ModelRenderPose } from "./model-transform";
+import {
+  createNodeMatrices,
+  type ModelRenderPose,
+  writeNodeMatrices,
+} from "./model-transform";
 import {
   createRendererEffects,
   SPARK_GLOW_COLOR,
@@ -206,6 +210,7 @@ export function createPogoRenderer3D(
   const sparkMvp = new Float32Array([
     1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -0.5, 1,
   ]);
+  const nodeMatrices = createNodeMatrices();
 
   let lost = false;
   let destroyed = false;
@@ -256,9 +261,9 @@ export function createPogoRenderer3D(
     for (let i = 0; i < uploaded!.nodes.length; i += 1) {
       const gpuNode = uploaded!.nodes[i];
       const modelNode = model.nodes[i];
-      const matrices = buildNodeMatrices(model, modelNode, pose, canvasHalfPx);
-      gl.uniformMatrix4fv(uMvp, false, matrices.mvp);
-      gl.uniformMatrix3fv(uNormalMatrix, false, matrices.normalMat);
+      writeNodeMatrices(nodeMatrices, model, modelNode, pose, canvasHalfPx);
+      gl.uniformMatrix4fv(uMvp, false, nodeMatrices.mvp);
+      gl.uniformMatrix3fv(uNormalMatrix, false, nodeMatrices.normalMat);
       const tint = tintForNode(gpuNode.role, pose);
       if (uTint) {
         gl.uniform3fv(uTint, tint.color);

@@ -9,7 +9,8 @@ import type {
 } from "../../lib/pogo/simulate-types";
 import type { PogoTuneOverrides } from "../../lib/pogo/tune";
 import {
-  applyTransforms,
+  createPogoTransformApplier,
+  createViewportMetrics,
   formatCanvas3dTransform,
   type PogoRigElements,
 } from "./pogo-transforms";
@@ -40,6 +41,8 @@ export function startPogoSession(
   let renderer3d: PogoRenderer3D | null = null;
   let lastSnapshot: PogoSnapshot | null = null;
   const camera = createCameraState(SPAWN);
+  const viewportMetrics = createViewportMetrics(rig.viewport);
+  const applyTransforms = createPogoTransformApplier(rig, viewportMetrics);
 
   async function start3d(): Promise<void> {
     if (!rig.canvas3d) {
@@ -110,7 +113,6 @@ export function startPogoSession(
         lastSnapshot = snapshot;
         callbacks.onFrame(snapshot, clampedDtMs);
         applyTransforms(
-          rig,
           camera,
           callbacks.getPressedKeys(),
           snapshot,
@@ -135,6 +137,7 @@ export function startPogoSession(
   return () => {
     disposed = true;
     cancelAnimationFrame(rafId);
+    viewportMetrics.dispose();
     renderer3d?.destroy();
     renderer3d = null;
     simulation?.destroy();
