@@ -28,15 +28,18 @@
     onclick={control.toggle}
     type="button"
   >
-    <svg aria-hidden="true" viewBox="0 0 140 76">
-      <path class="brass" d="M64 20h12v30H64z" />
-      <rect class="bulb" height="8" rx="4" width="100" x="20" y="27" />
-      <rect class="brass" height="22" rx="11" width="124" x="8" y="8" />
-      <path class="shine" d="M22 14h96" />
-      <g class="cord">
-        <path d="M108 30v32" />
-        <circle cx="108" cy="66" r="5" />
-      </g>
+    <svg aria-hidden="true" height="76" width="100%">
+      <rect class="brass" height="30" width="12" x="24%" y="20" />
+      <rect class="brass" height="30" width="12" x="74%" y="20" />
+      <rect class="bulb" height="8" rx="4" width="94%" x="3%" y="27" />
+      <rect class="brass" height="22" rx="11" width="100%" y="8" />
+      <rect class="shine" height="3" rx="1.5" width="92%" x="4%" y="12.5" />
+      <svg class="pull" x="50%">
+        <g class="cord">
+          <path d="M0 30v32" />
+          <circle cy="66" r="5" />
+        </g>
+      </svg>
     </svg>
   </button>
   <ul role="list">
@@ -103,9 +106,9 @@
 
   .board::after {
     background: radial-gradient(
-      100% 95% at 50% 0,
+      130% 110% at 50% 0,
       light-dark(#000, #302716),
-      light-dark(#000, #272013) 45%,
+      light-dark(#000, #2b2314) 55%,
       #000
     );
     mix-blend-mode: color-dodge;
@@ -205,7 +208,7 @@
     inset-block-start: -3.3rem;
     inset-inline: 0;
     z-index: 2;
-    inline-size: 8.75rem;
+    inline-size: 55%;
     padding: 0;
     margin-inline: auto;
     cursor: pointer;
@@ -223,14 +226,16 @@
     display: block;
   }
 
+  .pull {
+    overflow: visible;
+  }
+
   .brass {
     fill: #a9813f;
   }
 
   .shine {
-    stroke: #e6c98d;
-    stroke-width: 3;
-    stroke-linecap: round;
+    fill: #e6c98d;
   }
 
   .bulb {
