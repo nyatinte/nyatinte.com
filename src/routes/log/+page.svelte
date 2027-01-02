@@ -1,6 +1,5 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import IceFloe from "../../lib/components/ice-floe.svelte";
   import JsonLd from "../../lib/components/json-ld.svelte";
   import LogArticleTitle from "../../lib/components/log-article-title.svelte";
   import LogDate from "../../lib/components/log-date.svelte";
@@ -31,8 +30,6 @@
   {title}
 />
 
-<div aria-hidden="true" class="sky"></div>
-
 <main class="log-index">
   <h1>{logTitle}</h1>
   <p class="lead">{logDescription}</p>
@@ -47,7 +44,6 @@
         {#each data.articles as article, index (article.slug)}
           {@const featured = data.currentPage === 1 && index === 0}
           <li class:featured>
-            <IceFloe {index} large={featured} />
             {#if article.image}
               <img
                 alt=""
@@ -86,25 +82,8 @@
 </main>
 
 <style>
-  :global(.page-shell:has(.log-index)),
-  :global(.page-shell:has(.log-index) ~ .site-footer) {
-    --log-sea: light-dark(oklch(79% 0.057 219deg), var(--home-sea));
-
-    isolation: isolate;
-    background: var(--log-sea);
-  }
-
-  .sky {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: -1;
-    block-size: min(44rem, 100%);
-    background: var(--home-background);
-    mask-image: linear-gradient(#000 14rem, transparent);
-  }
-
   .log-index {
-    width: min(66rem, calc(100% - 2.5rem));
+    width: min(60rem, calc(100% - 2.5rem));
     padding-block: 1rem 4rem;
     margin-inline: auto;
   }
@@ -135,7 +114,7 @@
 
   ol {
     display: grid;
-    gap: 1.5rem;
+    gap: 1.75rem;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -143,30 +122,22 @@
 
   li {
     position: relative;
-    isolation: isolate;
     display: grid;
-    gap: 1rem;
+    gap: 0.9rem 1rem;
     align-items: center;
     min-inline-size: 0;
-    padding: 1.25rem 1.3rem 1.5rem;
   }
 
   img {
     display: block;
     inline-size: 100%;
     block-size: auto;
-    border-radius: 0.3rem;
+    border: 1px solid var(--home-nav-border);
+    border-radius: 0.5rem;
   }
 
   .summary {
     min-inline-size: 0;
-
-    /* Lightning CSS は light-dark() を :root で確定させるため、color-scheme では切り替わらない。 */
-    --home-foreground: oklch(34.54% 0.0403 233.17deg);
-    --home-accent: oklch(48% 0.13 34.54deg);
-    --home-background: oklch(97.25% 0.0113 217.54deg);
-
-    color: var(--home-foreground);
   }
 
   li :global(h2) {
@@ -201,89 +172,46 @@
     overflow-wrap: anywhere;
   }
 
-  .featured {
-    padding: 1.7rem 1.5rem 2.75rem;
-  }
-
   @media (width <= 700px) {
-    li:not(.featured) {
-      inline-size: 96%;
-    }
-
     li:not(.featured):has(img) {
-      grid-template-columns: minmax(0, 1fr) 6.8rem;
-    }
-
-    li:not(.featured):nth-child(even) {
-      justify-self: end;
+      grid-template-columns: minmax(0, 1fr) 7.5rem;
     }
 
     li:not(.featured) img {
       order: 1;
     }
+
+    .featured :global(h2) {
+      font-size: 1.35rem;
+    }
   }
 
   @media (width > 700px) {
     ol {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 2.75rem 1.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3rem 2rem;
       align-items: start;
     }
 
-    li {
-      grid-column: span 6;
-      padding: 1.9rem 2rem 2rem;
-    }
-
-    .featured {
-      grid-column: 1 / -1;
-      padding: 2.6rem 3rem;
-    }
-
-    .featured:has(img) {
-      grid-template-columns: 1.35fr 1fr;
-      gap: 2rem;
-    }
-
-    .featured ~ li:nth-child(odd) {
-      margin-block-start: 3.5rem;
-    }
-
-    .featured ~ li:nth-child(4n) {
-      grid-column: 2 / 7;
-    }
-
-    .featured ~ li:nth-child(4n + 1) {
-      grid-column: 7 / 12;
-      margin-block-start: 2rem;
-    }
-
-    li:first-child:not(.featured) ~ li:nth-child(even) {
-      margin-block-start: 3.5rem;
+    img {
+      border-radius: 0.75rem;
     }
 
     li :global(h2) {
       font-size: 1.25rem;
     }
 
+    .featured {
+      grid-column: 1 / -1;
+    }
+
+    .featured:has(img) {
+      grid-template-columns: 1.5fr 1fr;
+      gap: 2rem;
+    }
+
     .featured :global(h2) {
       font-size: 1.9rem;
-    }
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    li {
-      transition: translate 500ms cubic-bezier(0.2, 0.9, 0.3, 1);
-    }
-
-    li:hover {
-      translate: 0 -5px;
-    }
-  }
-
-  @media (forced-colors: active) {
-    li {
-      border: 1px solid CanvasText;
     }
   }
 </style>
