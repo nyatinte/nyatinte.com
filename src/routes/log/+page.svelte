@@ -46,7 +46,7 @@
           <li class:featured>
             {#if article.image}
               <img
-                alt=""
+                alt={article.title}
                 fetchpriority={featured ? "high" : undefined}
                 height="630"
                 loading={index === 0 ? "eager" : "lazy"}
