@@ -35,7 +35,7 @@ function recordClicks(element: Element) {
   return clicks;
 }
 
-describe("ホームの退場中のクリック", () => {
+describe("View Transition 中のクリック", () => {
   let layout: ReturnType<typeof mount>;
 
   beforeEach(async () => {
@@ -46,7 +46,7 @@ describe("ホームの退場中のクリック", () => {
       },
       target: document.body,
     });
-    navigate("/", "/favorites");
+    navigate("/log", "/log/template");
     await expect.poll(isTransitioning).toBe(true);
   });
 
@@ -83,6 +83,31 @@ describe("ホームの退場中のクリック", () => {
     await expect
       .poll(() => document.documentElement.dataset.homeTheme)
       .toMatch(/^(?:light|dark)$/u);
+  });
+});
+
+describe("ホームの退場", () => {
+  let layout: ReturnType<typeof mount>;
+
+  beforeEach(() => {
+    layout = mount(Layout, {
+      props: {
+        children: createRawSnippet(() => ({ render: () => "<main></main>" })),
+      },
+      target: document.body,
+    });
+  });
+
+  afterEach(async () => {
+    await unmount(layout);
+    delete document.documentElement.dataset.homeTheme;
+    localStorage.clear();
+  });
+
+  test("演出なしで遷移する", () => {
+    navigate("/", "/favorites");
+
+    expect(isTransitioning()).toBe(false);
   });
 });
 
