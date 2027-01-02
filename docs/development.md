@@ -27,7 +27,7 @@ pnpm dev
 | `pnpm build`            | SvelteKit Worker のビルド                                                                                 |
 | `pnpm pogo:wasm`        | `/pogo` の物理エンジンの wasm を作り直す（pnpm が Rust 1.101.0 と `wasm32-unknown-unknown` を入れて使う） |
 | `pnpm fonts:subset`     | 同梱する M PLUS 1p をサイト内の使用文字だけにサブセット化する                                             |
-| `pnpm favorites:images` | 好きなものの WebP 画像から 480w / 640w / 800w / 960w / 1080w のバリアントを作る                           |
+| `pnpm favorites:images` | 好きなものの WebP 画像から 384w / 480w / 640w / 800w / 960w / 1080w のバリアントを作る                    |
 | `pnpm dev:worker`       | ビルド済み Worker をローカルの `:8787` で起動                                                             |
 | `pnpm preview`          | ビルド済み Worker を `:4173` で確認                                                                       |
 | `pnpm test`             | Vitest の単体・HTTP テスト                                                                                |
@@ -59,10 +59,10 @@ frontmatter の `title`、`description`、`date` は必須です。`updated` と
 
 ## 好きなものの追加
 
-1. 写真を `static/images/favorites/<slug>.webp` に置きます（正方形か横長。自作・本人提供に限る）。
-2. `pnpm favorites:images` で 480w〜1080w のバリアントを作ります。
+1. 写真を `static/images/favorites/<slug>.webp` に置きます。一覧では正方形に切り抜いて表示します。
+2. `pnpm favorites:images` で 384w〜1080w のバリアントを作ります。
 3. `src/lib/favorites/favorites.ts` の `favorites` に 1 つ足します。必須は `slug`・`title`・`date` と `image`（`src`・`width`・`height`・`alt`）だけです。詳細の本文は `lines`・`gallery`・`sections`・`links`・`record`・`sticker` で足します。
-4. 一覧の傾き・ピンの色・写真の大きさは自動で決まります。並び順・角度・色のフィールドは書きません。横長かどうかは `image` の `width` と `height` から決まります。
+4. 一覧の傾きとピンの色は、並び順で自動で決まります。
 5. 新しい漢字・かなを `title` や `alt` に使ったら `pnpm fonts:subset` を実行します。`pnpm test` で画像・バリアント・フォントを確認できます。
 6. 外部画像は使わず、使う場合は先に `docs/favorites-image-credits.md` へ出典とクレジットを記録します。一覧はクレジット欄を持たないため、原則は自作画像です。
 

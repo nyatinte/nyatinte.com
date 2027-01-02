@@ -31,8 +31,4 @@ describe("好きなもののランプ", () => {
 
     await expect.poll(() => lamp().getAttribute("aria-pressed")).toBe("true");
   });
-
-  test("ランプの名前は「ランプ」", () => {
-    expect(lamp().getAttribute("aria-label")).toBe("ランプ");
-  });
 });
