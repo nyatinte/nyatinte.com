@@ -1,0 +1,344 @@
+---
+export const prerender = false;
+
+import LogArticleTitle from "../../components/log/LogArticleTitle.astro";
+import LogDate from "../../components/log/LogDate.astro";
+import LogSearch from "../../components/log/LogSearch.astro";
+import Pagination from "../../components/log/Pagination.astro";
+import RssLink from "../../components/RssLink.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { logDescription, logTitle } from "../../lib/log/constants";
+import { resolveArticleImage } from "../../lib/log/og-image";
+import {
+  logPageCount,
+  logPageHref,
+  logPageTitle,
+  paginateArticles,
+  parseLogPageParam,
+} from "../../lib/log/pagination";
+import {
+  loadLogArticles,
+  resolveArticleImageUrl,
+} from "../../lib/log/render-article";
+import {
+  articleDateTransitionName,
+  articleTransitionName,
+} from "../../lib/log/view-transition";
+import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
+import { createLogJsonLd } from "../../lib/server/agent-ready/json-ld";
+import { resolvePageOgImage } from "../../lib/server/og-image";
+
+const parsedPage = parseLogPageParam(Astro.url.searchParams.get("page"));
+if (parsedPage.kind === "page" && parsedPage.page === 1) {
+  const normalized = new URL(Astro.url);
+  normalized.searchParams.delete("page");
+  return Astro.redirect(
+    `${normalized.pathname}${normalized.search}`,
+    301,
+  );
+}
+
+const articles = await loadLogArticles();
+const totalPages = logPageCount(articles.length);
+const currentPage = parsedPage.kind === "page" ? parsedPage.page : 1;
+const notFound = parsedPage.kind === "invalid" || currentPage > totalPages;
+
+const searching = (Astro.url.searchParams.get("q") ?? "").trim() !== "";
+const pageArticles = notFound ? [] : paginateArticles(articles, currentPage);
+const items = await Promise.all(
+  pageArticles.map(async (article) => ({
+    ...article,
+    image: await resolveArticleImageUrl(article.slug, article.image),
+  })),
+);
+const canonicalUrl = canonicalSiteUrl(logPageHref(currentPage));
+const title = logPageTitle(currentPage);
+const image = resolveArticleImage({ sharedUrl: resolvePageOgImage() });
+const featuredImage =
+  currentPage === 1 && !searching ? items[0]?.image : undefined;
+
+if (notFound) {
+  Astro.response.status = 404;
+}
+---
+
+{
+  notFound ? (
+    <BaseLayout
+      showBackToTop={false}
+      showFooter={false}
+      showHeader={false}
+      showRssLink={false}
+      title="ページが見つかりません | nyatinte.com"
+    >
+      <main class="log error-page">
+        <a class="wordmark" href="/">nyatinte.com</a>
+        <h1>ページが見つかりません</h1>
+        <p class="message">ページが見つかりません。</p>
+        <a class="back-link" href="/log">ログへ戻る</a>
+      </main>
+      <Fragment slot="head">
+        <meta content="noindex" name="robots" />
+      </Fragment>
+    </BaseLayout>
+  ) : (
+    <BaseLayout
+      canonicalUrl={canonicalUrl}
+      description={logDescription}
+      enableLogDocViewTransition
+      image={image}
+      jsonLd={createLogJsonLd()}
+      pageShell
+      title={title}
+    >
+      {
+        featuredImage && (
+          <link
+            as="image"
+            fetchpriority="high"
+            href={featuredImage}
+            rel="preload"
+            slot="head"
+          />
+        )
+      }
+      <main class="log-index">
+        <h1>{logTitle}</h1>
+        <p class="lead">{logDescription}</p>
+        <div class="subscribe">
+          <RssLink />
+        </div>
+        <LogSearch />
+        {items.length === 0 ? (
+          <p hidden={searching}>記事はまだありません。</p>
+        ) : (
+          <ol data-log-list hidden={searching} role="list">
+            {items.map((article, index) => {
+              const featured = currentPage === 1 && index === 0;
+              return (
+                <li class={featured ? "featured" : undefined}>
+                  {article.image && (
+                    <img
+                      alt={article.title}
+                      fetchpriority={featured ? "high" : undefined}
+                      height="630"
+                      loading={index === 0 ? "eager" : "lazy"}
+                      src={article.image}
+                      width="1200"
+                    />
+                  )}
+                  <div class="summary">
+                    <LogDate
+                      date={article.date}
+                      transitionName={articleDateTransitionName(article.slug)}
+                    />
+                    <LogArticleTitle
+                      href={`/log/${article.slug}`}
+                      title={article.title}
+                      transitionName={articleTransitionName(article.slug)}
+                    />
+                    {featured && <p>{article.description}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        {totalPages > 1 && (
+          <Pagination
+            currentPage={currentPage}
+            hidden={searching}
+            totalPages={totalPages}
+          />
+        )}
+      </main>
+    </BaseLayout>
+  )
+}
+
+<style>
+  .log-index {
+    width: min(60rem, calc(100% - 2.5rem));
+    padding-block: 1rem 4rem;
+    margin-inline: auto;
+  }
+
+  .log-index > :global(.log-search) {
+    max-inline-size: 40rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+  }
+
+  .lead {
+    margin: 0.8rem 0 1rem;
+    font-size: 1.05rem;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .subscribe {
+    margin: 0 0 2.5rem;
+  }
+
+  ol {
+    display: grid;
+    gap: 1.75rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  ol[data-log-list][hidden] {
+    display: none;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: 0.9rem 1rem;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border: 1px solid var(--home-nav-border);
+    border-radius: 0.5rem;
+  }
+
+  .summary {
+    min-inline-size: 0;
+  }
+
+  li :global(h2) {
+    margin: 0.15rem 0 0;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+
+  li :global(h2 a) {
+    min-block-size: 0;
+    text-decoration-line: none;
+  }
+
+  li:hover :global(h2 a) {
+    text-decoration-line: underline;
+  }
+
+  li :global(h2 a)::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  li :global(.date) {
+    z-index: 1;
+  }
+
+  li p {
+    margin: 0.5rem 0 0;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  @media (width <= 700px) {
+    li:not(.featured):has(img) {
+      grid-template-columns: minmax(0, 1fr) 7.5rem;
+    }
+
+    li:not(.featured) img {
+      order: 1;
+    }
+
+    .featured :global(h2) {
+      font-size: 1.35rem;
+    }
+  }
+
+  @media (width > 700px) {
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3rem 2rem;
+      align-items: start;
+    }
+
+    img {
+      border-radius: 0.75rem;
+    }
+
+    li :global(h2) {
+      font-size: 1.25rem;
+    }
+
+    .featured {
+      grid-column: 1 / -1;
+    }
+
+    .featured:has(img) {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 2rem;
+    }
+
+    .featured :global(h2) {
+      font-size: 1.9rem;
+    }
+  }
+
+  .error-page {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-block-size: 100svh;
+    padding: 2rem 1.25rem;
+    color: var(--home-foreground, oklch(32% 0.025 150deg));
+    text-align: center;
+    background: var(--home-background, oklch(98% 0.006 100deg));
+  }
+
+  .wordmark {
+    margin-block-end: 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: inherit;
+    letter-spacing: -0.04em;
+    text-decoration: none;
+  }
+
+  .error-page h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+
+  .message {
+    margin: 0 0 1.4rem;
+  }
+
+  .back-link {
+    padding: 0.6rem 0.9rem;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--home-nav-border, oklch(37% 0.05 232deg / 14%));
+    border-radius: 999px;
+  }
+
+  .back-link:hover {
+    background: var(--home-nav-background, oklch(97% 0.01 211deg / 86%));
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 4px;
+  }
+</style>

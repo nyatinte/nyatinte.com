@@ -1,0 +1,69 @@
+---
+import check from "@tabler/icons/outline/check.svg?url";
+import { copyFeedback } from "../lib/clipboard";
+
+export interface Props {
+  icon: string;
+  image?: string;
+  label: string;
+  slug?: string;
+  text?: string;
+}
+
+const { icon, image, label, slug, text } = Astro.props;
+---
+
+<button
+  class="share-action"
+  data-copy-action
+  data-copy-image={image}
+  data-copy-mdx-slug={slug}
+  data-copy-text={text}
+  type="button"
+>
+  <span
+    aria-hidden="true"
+    class="share-action-icon"
+    data-copy-icon
+    data-copy-icon-idle={icon}
+    data-copy-icon-success={check}
+    style={`mask-image:url("${icon}")`}
+  ></span>
+  <span class="share-action-labels">
+    <span class="share-action-label is-current" data-copy-label="idle"
+      >{label}</span
+    >
+    <span
+      aria-hidden="true"
+      class="share-action-label"
+      data-copy-label="success">{copyFeedback.success}</span
+    >
+    <span
+      aria-hidden="true"
+      class="share-action-label"
+      data-copy-label="failure">{copyFeedback.failure}</span
+    >
+  </span>
+</button>
+<p aria-live="polite" class="share-action-status" data-copy-status></p>
+
+<script>
+  import { initCopyButtons } from "../lib/client/copy-button-controller";
+
+  document.addEventListener("astro:page-load", initCopyButtons);
+</script>
+
+<style is:global>
+  .share-action-labels {
+    display: grid;
+  }
+
+  .share-action-label {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .share-action-label.is-current {
+    visibility: visible;
+  }
+</style>

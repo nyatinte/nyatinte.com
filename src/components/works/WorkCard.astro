@@ -1,0 +1,173 @@
+---
+import type { Work } from "../../lib/works/works";
+
+export interface Props {
+  priority?: boolean;
+  work: Work;
+}
+
+const { priority = false, work } = Astro.props;
+---
+
+<a class="work-card" href={`/works/${work.slug}`}>
+  <span class="frame">
+    <img
+      alt={work.image.alt}
+      data-animated-src={work.image.animatedSrc}
+      decoding="async"
+      height={work.image.height}
+      loading={priority ? "eager" : "lazy"}
+      src={work.image.src}
+      style={work.image.position
+        ? `object-position: ${work.image.position}`
+        : undefined}
+      width={work.image.width}
+    />
+  </span>
+  <span class="placard">
+    <span class="meta">
+      <span class="year">{work.year}</span>
+      {
+        work.status === "アーカイブ" && (
+          <span class="archive-label">アーカイブ</span>
+        )
+      }
+    </span>
+    <span class="title">{work.title}</span>
+    <span class="summary">{work.summary}</span>
+  </span>
+</a>
+
+<style>
+  @layer components {
+    .work-card {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+      border-radius: 2px;
+    }
+
+    .work-card:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: 4px;
+    }
+
+    .frame {
+      display: block;
+      aspect-ratio: 4 / 3;
+      overflow: clip;
+      background: var(--works-mat);
+      border: 1px solid var(--home-nav-border);
+      border-radius: 2px;
+    }
+
+    .frame img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .placard {
+      display: block;
+      padding-block-start: 0.9rem;
+    }
+
+    .meta {
+      display: flex;
+      gap: 0.625rem;
+      align-items: baseline;
+      min-block-size: 1.5rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--works-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .year {
+      letter-spacing: 0.08em;
+    }
+
+    .archive-label {
+      padding: 0.15em 0.6em;
+      margin-inline-start: auto;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--home-accent);
+      background: color-mix(
+        in oklch,
+        var(--home-accent) 14%,
+        var(--home-nav-background)
+      );
+      border: 1px solid color-mix(in oklch, var(--home-accent) 42%, transparent);
+      border-radius: 999px;
+    }
+
+    .title {
+      position: relative;
+      display: inline-block;
+      margin-block-start: 0.45rem;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .title::after {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: -2px;
+      block-size: 1px;
+      content: "";
+      background: var(--home-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .summary {
+      display: -webkit-box;
+      margin-block-start: 0.45rem;
+      overflow: hidden;
+      font-size: 0.84rem;
+      line-height: 1.7;
+      color: var(--works-muted);
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    @media (hover: hover) {
+      .work-card:hover {
+        outline: 1px solid var(--home-nav-border);
+        outline-offset: 6px;
+      }
+
+      .work-card:hover .frame img {
+        transform: scale(1.015);
+      }
+
+      .work-card:hover .title::after {
+        transform: scaleX(1);
+      }
+    }
+
+    .work-card:focus-visible .frame img {
+      transform: scale(1.015);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .title::after,
+      .frame img {
+        transition: none;
+      }
+
+      .work-card:hover .frame img,
+      .work-card:focus-visible .frame img {
+        transform: none;
+      }
+    }
+  }
+</style>

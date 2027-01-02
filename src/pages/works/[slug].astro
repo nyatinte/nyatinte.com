@@ -1,0 +1,69 @@
+---
+import WorkDetail from "../../components/works/WorkDetail.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { resolveArticleImage } from "../../lib/log/og-image";
+import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
+import { resolvePageOgImage } from "../../lib/server/og-image";
+import type { AdjacentWorks, Work } from "../../lib/works/works";
+import { adjacentWorks, works } from "../../lib/works/works";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return works.map((work) => ({
+    params: { slug: work.slug },
+    props: { adjacent: adjacentWorks(work.slug), work },
+  }));
+}
+
+export interface Props {
+  adjacent: AdjacentWorks;
+  work: Work;
+}
+
+const { adjacent, work } = Astro.props;
+const title = `${work.title} | nyatinte.com`;
+const canonicalUrl = canonicalSiteUrl(`/works/${work.slug}`);
+const image = resolveArticleImage({ sharedUrl: resolvePageOgImage() });
+---
+
+<BaseLayout
+  canonicalUrl={canonicalUrl}
+  description={work.summary}
+  image={image}
+  pageShell={true}
+  title={title}
+>
+  <WorkDetail adjacent={adjacent} work={work} />
+</BaseLayout>
+
+<script>
+  import {
+    registerWorkDetailKeyboard,
+    registerWorksDetailTransition,
+  } from "../../lib/works/works-transition";
+
+  registerWorksDetailTransition();
+  registerWorkDetailKeyboard();
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
+  @layer components {
+    .site {
+      --works-mat: light-dark(
+        oklch(97.47% 0.0106 196.98deg),
+        oklch(27.5% 0.036 244deg)
+      );
+      --works-muted: light-dark(
+        oklch(46% 0.032 233deg),
+        oklch(78% 0.018 220deg)
+      );
+    }
+  }
+</style>

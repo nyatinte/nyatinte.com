@@ -20,17 +20,21 @@ export type NodeTint = {
   readonly mix: number;
 };
 
+const OUCH_TINT: NodeTint = { color: [0.95, 0.22, 0.22], mix: 0.45 };
+const BOOST_TINT: NodeTint = { color: [0.99, 0.82, 0.12], mix: 0.7 };
+const NEUTRAL_TINT: NodeTint = { color: [0, 0, 0], mix: 0 };
+
 export function tintForNode(
   role: GlbPartRole,
   pose: ModelRenderPose,
 ): NodeTint {
   if (pose.ouch) {
-    return { color: [0.95, 0.22, 0.22], mix: 0.45 };
+    return OUCH_TINT;
   }
   if (pose.boostReady && (role === "tip" || role === "spring")) {
-    return { color: [0.99, 0.82, 0.12], mix: 0.7 };
+    return BOOST_TINT;
   }
-  return { color: [0, 0, 0], mix: 0 };
+  return NEUTRAL_TINT;
 }
 
 export type RendererEffects = {

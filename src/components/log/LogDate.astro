@@ -1,0 +1,184 @@
+---
+import calendarIcon from "@tabler/icons/outline/calendar.svg?url";
+import { formatLogDate } from "../../lib/log/format-date";
+
+interface Props {
+  date: string;
+  transitionName?: string;
+}
+
+const { date, transitionName } = Astro.props;
+---
+
+<time
+  class="date"
+  data-log-date={date}
+  datetime={date}
+  style={transitionName ? `view-transition-name: ${transitionName}` : undefined}
+>
+  <span
+    aria-hidden="true"
+    class="icon"
+    style={`--date-icon:url("${calendarIcon}")`}></span><span>{formatLogDate(date)}</span>
+</time>
+
+<script>
+  import { onPageLoad } from "../../lib/client/page-lifecycle";
+  import { formatRelativeDate } from "../../lib/log/format-date";
+
+  function render(time: HTMLElement) {
+    const value = time.dataset.logDate;
+    if (!value) {
+      return;
+    }
+    const relative = formatRelativeDate(value, new Date());
+    const existingRelative = time.querySelector<HTMLElement>(".relative");
+    const existingScreenReader = time.querySelector<HTMLElement>(".sr-only");
+    if (!relative) {
+      existingRelative?.remove();
+      existingScreenReader?.remove();
+      return;
+    }
+    let relativeElement = existingRelative;
+    if (!relativeElement) {
+      relativeElement = document.createElement("span");
+      relativeElement.setAttribute("aria-hidden", "true");
+      relativeElement.className = "relative";
+      time.appendChild(relativeElement);
+    }
+    relativeElement.textContent = relative;
+    let screenReaderElement = existingScreenReader;
+    if (!screenReaderElement) {
+      screenReaderElement = document.createElement("span");
+      screenReaderElement.className = "sr-only";
+      time.appendChild(screenReaderElement);
+    }
+    screenReaderElement.textContent = `（${relative}）`;
+  }
+
+  onPageLoad(() => {
+    const controller = new AbortController();
+    for (const time of document.querySelectorAll<HTMLElement>(
+      "time.date[data-log-date]",
+    )) {
+      render(time);
+      time.addEventListener("pointerenter", () => render(time), {
+        signal: controller.signal,
+      });
+    }
+    return () => controller.abort();
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .date {
+      position: relative;
+      display: inline-block;
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .date .icon {
+      display: inline-block;
+      inline-size: 1em;
+      block-size: 1em;
+      margin-inline-end: 0.3em;
+      vertical-align: -0.14em;
+      background-color: color-mix(
+        in oklch,
+        var(--home-accent),
+        var(--home-foreground) 35%
+      );
+      mask-image: var(--date-icon);
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+    }
+
+    .date .sr-only {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .date .relative {
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-end: calc(100% + 0.45rem);
+      z-index: 1;
+      display: inline-flex;
+      gap: 0.35rem;
+      align-items: center;
+      padding: 0.24rem 0.58rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.05em;
+      color: var(--home-background);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      background: var(--home-foreground);
+      border-radius: 0.34rem;
+      opacity: 0;
+      transform: translate(-50%, 5px);
+      transition:
+        opacity 0.22s ease,
+        transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    .date .relative::before {
+      content: "";
+      inline-size: 0.34rem;
+      block-size: 0.34rem;
+      background: var(--home-accent);
+      border-radius: 50%;
+    }
+
+    .date .relative::after {
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-end: -3px;
+      inline-size: 0.42rem;
+      block-size: 0.42rem;
+      content: "";
+      background: var(--home-foreground);
+      border-radius: 1px;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .date:hover .relative {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .date .relative {
+        transition: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .date .icon {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+
+      .date .relative {
+        border: 1px solid CanvasText;
+      }
+
+      .date .relative::before,
+      .date .relative::after {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+  }
+</style>

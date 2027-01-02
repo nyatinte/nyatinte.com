@@ -1,5 +1,5 @@
 {
-  "extends": "$app/tsconfig",
+  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "rewriteRelativeImportExtensions": true,
     "allowJs": true,
@@ -10,14 +10,15 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": true,
-    "moduleResolution": "bundler",
-    "types": ["$app/types"]
+    "moduleResolution": "bundler"
   },
   "include": [
+    ".astro/types.d.ts",
     "worker-configuration.d.ts",
+    "env.d.ts",
     "src/**/*.d.ts",
     "src/**/*.ts",
-    "src/**/*.svelte"
+    "src/**/*.astro"
   ],
-  "exclude": [".svelte-kit/**", "node_modules/**"]
+  "exclude": [".cloudflare/**", "dist/**", "node_modules/**"]
 }

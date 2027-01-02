@@ -1,0 +1,55 @@
+---
+import FavoriteDetail from "../../components/favorites/FavoriteDetail.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Favorite } from "../../lib/favorites/favorites";
+import { favorites } from "../../lib/favorites/favorites";
+import { resolveArticleImage } from "../../lib/log/og-image";
+import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
+import { resolvePageOgImage } from "../../lib/server/og-image";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return favorites.map((favorite) => ({
+    params: { slug: favorite.slug },
+    props: { favorite },
+  }));
+}
+
+export interface Props {
+  favorite: Favorite;
+}
+
+const { favorite } = Astro.props;
+const title = `${favorite.title} | nyatinte.com`;
+const description =
+  favorite.lines?.[0] ??
+  favorite.sections?.find((section) => section.lines?.length)?.lines?.[0] ??
+  favorite.title;
+const canonicalUrl = canonicalSiteUrl(`/favorites/${favorite.slug}`);
+const image = resolveArticleImage({ sharedUrl: resolvePageOgImage() });
+---
+
+<BaseLayout
+  canonicalUrl={canonicalUrl}
+  description={description}
+  image={image}
+  pageShell={true}
+  title={title}
+>
+  <FavoriteDetail favorite={favorite} />
+</BaseLayout>
+
+<script>
+  import { registerFavoritePhotoTransition } from "../../lib/favorites/photo-transition";
+
+  registerFavoritePhotoTransition();
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+import arrowUp from "@tabler/icons/outline/arrow-up.svg?url";
+
+export interface Props {
+  hideOnMobile?: boolean;
+}
+
+const { hideOnMobile = false } = Astro.props;
+---
+
+<button
+  aria-label="ページの先頭へ戻る"
+  class:list={["back-to-top", { "hide-on-mobile": hideOnMobile }]}
+  data-back-to-top
+  hidden
+  style={`--back-to-top-icon:url("${arrowUp}")`}
+  title="ページの先頭へ戻る"
+  type="button"
+>
+  <span aria-hidden="true" class="icon"></span>
+</button>
+
+<script>
+  import { initBackToTop } from "../lib/client/back-to-top-controller";
+
+  document.addEventListener("astro:page-load", initBackToTop);
+</script>
+
+<style is:global>
+  @layer components {
+    @scope (.back-to-top) {
+      :scope {
+        position: fixed;
+        inset-block-end: max(1.5rem, env(safe-area-inset-bottom));
+        inset-inline-end: max(1.5rem, env(safe-area-inset-right));
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 3rem;
+        block-size: 3rem;
+        color: inherit;
+        cursor: pointer;
+        background: var(--home-nav-background);
+        border: 1px solid var(--home-nav-border);
+        border-radius: 3rem;
+      }
+      :scope[hidden] {
+        display: none;
+      }
+      :scope:hover {
+        background: var(--home-nav-current);
+      }
+      :scope:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: 4px;
+      }
+      .icon {
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        background: currentcolor;
+        mask-image: var(--back-to-top-icon);
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+      }
+      @media (forced-colors: active) {
+        .icon {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+      }
+      @media (width < 1150px) {
+        :scope.hide-on-mobile {
+          display: none;
+        }
+      }
+      @media (width <= 700px) {
+        :scope {
+          inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + 4.5rem);
+          inset-inline-end: max(1rem, env(safe-area-inset-right));
+        }
+      }
+      @media (height <= 420px) and (width >= 500px) {
+        :scope {
+          inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+          inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+        }
+      }
+    }
+  }
+</style>

@@ -1,0 +1,501 @@
+---
+export const prerender = true;
+
+import linkIcon from "@tabler/icons/outline/link.svg?url";
+import "../../lib/styles/article-directives.css";
+import ArticleMiniHeader from "../../components/log/ArticleMiniHeader.astro";
+import ArticleShare from "../../components/log/ArticleShare.astro";
+import ArticleToc from "../../components/log/ArticleToc.astro";
+import LogDate from "../../components/log/LogDate.astro";
+import CopyMdxButton from "../../components/CopyMdxButton.astro";
+import RssLink from "../../components/RssLink.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  adjacentArticles,
+  type AdjacentArticle,
+} from "../../lib/log/adjacent-articles";
+import { resolveArticleImage } from "../../lib/log/og-image";
+import {
+  type LogArticle,
+  loadLogArticles,
+  renderArticle,
+  resolveArticleImageUrl,
+} from "../../lib/log/render-article";
+import { extractHeadings } from "../../lib/log/toc";
+import {
+  articleDateTransitionName,
+  articleTransitionName,
+} from "../../lib/log/view-transition";
+import { canonicalSiteUrl } from "../../lib/server/agent-ready/constants";
+import { createArticleJsonLd } from "../../lib/server/agent-ready/json-ld";
+import { resolvePageOgImage } from "../../lib/server/og-image";
+
+interface Props {
+  article: LogArticle;
+  next: AdjacentArticle | undefined;
+  previous: AdjacentArticle | undefined;
+}
+
+export async function getStaticPaths() {
+  const articles = await loadLogArticles();
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article, ...adjacentArticles(articles, article.slug) },
+  }));
+}
+
+const { article, next, previous } = Astro.props;
+const rendered = await renderArticle(article.slug, article.body);
+const headings = extractHeadings(article.body);
+const canonicalUrl = canonicalSiteUrl(`/log/${article.slug}`);
+const image = resolveArticleImage({
+  image: await resolveArticleImageUrl(article.slug, article.image),
+  sharedUrl: resolvePageOgImage(),
+  title: article.title,
+});
+const title = `${article.title} | nyatinte.com`;
+---
+
+<BaseLayout
+  canonicalUrl={canonicalUrl}
+  description={article.description}
+  enableLogDocViewTransition
+  hideBackToTopOnMobile={headings.length > 0}
+  image={image}
+  jsonLd={createArticleJsonLd(article)}
+  ogType="article"
+  pageShell
+  title={title}
+>
+  {
+    rendered.customCss !== "" && (
+      <Fragment slot="head">
+        <link href={`/log/${article.slug}.css`} rel="stylesheet" />
+      </Fragment>
+    )
+  }
+  <ArticleMiniHeader title={article.title} />
+  <div class="article-columns layout">
+    <main class="article">
+      <div class="article-header">
+        <nav aria-label="パンくずリスト" class="breadcrumb">
+          <ol>
+            <li><a href="/">ホーム</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a aria-current="location" href="/log">ログ</a></li>
+          </ol>
+        </nav>
+        <h1 style={`view-transition-name: ${articleTransitionName(article.slug)}`}>
+          {article.title}
+        </h1>
+        <div class="article-meta">
+          <div class="dates">
+            <LogDate
+              date={article.date}
+              transitionName={articleDateTransitionName(article.slug)}
+            />
+            {
+              article.updated && (
+                <p class="updated">
+                  更新
+                  <LogDate date={article.updated} />
+                </p>
+              )
+            }
+          </div>
+          <CopyMdxButton slug={article.slug} />
+        </div>
+      </div>
+      <div class="article-body">
+        <p class="description">{article.description}</p>
+        <div
+          class="prose"
+          set:html={rendered.html}
+          style={`--heading-anchor-icon:url("${linkIcon}")`}
+        />
+        <div class="article-actions">
+          <ArticleShare title={article.title} url={canonicalUrl} />
+          <RssLink subdued />
+        </div>
+        {
+          (previous || next) && (
+            <nav aria-label="前後の記事" class="article-nav">
+              {previous && (
+                <a
+                  class="article-nav-link previous"
+                  href={`/log/${previous.slug}`}
+                  rel="prev"
+                >
+                  <span class="article-nav-label">← 前の記事</span>
+                  <span class="article-nav-title">{previous.title}</span>
+                </a>
+              )}
+              {next && (
+                <a
+                  class="article-nav-link next"
+                  href={`/log/${next.slug}`}
+                  rel="next"
+                >
+                  <span class="article-nav-label">次の記事 →</span>
+                  <span class="article-nav-title">{next.title}</span>
+                </a>
+              )}
+            </nav>
+          )
+        }
+      </div>
+    </main>
+    {headings.length > 0 && <ArticleToc headings={headings} />}
+  </div>
+</BaseLayout>
+
+<script>
+  const loadFor = (selector: string, load: () => Promise<unknown>) => {
+    if (document.querySelector(selector)) {
+      void load();
+    }
+  };
+
+  const startArticleControllers = () => {
+    loadFor(".mini-header", () =>
+      import("../../lib/client/article-mini-header").then((module) =>
+        module.startArticleMiniHeader(),
+      ),
+    );
+    loadFor(".toc", () =>
+      import("../../lib/client/article-toc").then((module) =>
+        module.startArticleToc(),
+      ),
+    );
+    loadFor(".x-post", () =>
+      import("../../lib/client/x-post-loader").then((module) =>
+        module.startXPostEmbeds(),
+      ),
+    );
+    loadFor(".new-year .stage", () =>
+      import("../../lib/client/new-year-card").then((module) =>
+        module.startNewYearCard(),
+      ),
+    );
+    loadFor("[data-image-copy-png]", () =>
+      import("../../lib/client/image-copy-menu").then((module) =>
+        module.startImageCopyMenu(),
+      ),
+    );
+  };
+
+  document.addEventListener("astro:page-load", startArticleControllers);
+  if (document.readyState === "complete") {
+    startArticleControllers();
+  }
+</script>
+
+<style>
+  .layout {
+    position: relative;
+  }
+
+  .article {
+    padding-block: 0.5rem 4rem;
+  }
+
+  .article-header,
+  .article-body {
+    grid-column: 2;
+    min-inline-size: 0;
+  }
+
+  .breadcrumb {
+    margin: 0 0 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    opacity: 0.85;
+  }
+
+  .updated {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  h1 {
+    margin: 0.6rem 0 0.5rem;
+    font-size: clamp(2rem, 1.5rem + 2vw, 3.2rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    word-break: auto-phrase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 1rem;
+  }
+
+  .dates {
+    min-width: 0;
+  }
+
+  .description {
+    margin: 0 0 2rem;
+    font-size: 1.05rem;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .article-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-start: 1.5rem;
+    margin-block-start: 2.5rem;
+    border-block-start: 1px solid var(--home-nav-border);
+  }
+
+  .article-actions :global(.rss) {
+    margin-inline-start: auto;
+  }
+
+  .article-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .article-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding: 0.7rem 0.9rem;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--home-nav-border);
+    border-radius: 0.5rem;
+  }
+
+  .article-nav-link.previous {
+    grid-column: 1;
+  }
+
+  .article-nav-link.next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  .article-nav-link:hover {
+    background: var(--home-nav-background);
+  }
+
+  .article-nav-label {
+    font-size: 0.78rem;
+    opacity: 0.85;
+  }
+
+  .article-nav-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.4;
+    word-break: auto-phrase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  @media (width <= 700px) {
+    .article-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .article-nav-link.previous,
+    .article-nav-link.next {
+      grid-column: auto;
+      text-align: start;
+    }
+  }
+
+  .prose {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(pre),
+  .prose :global(blockquote) {
+    margin: 0 0 1rem;
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    margin: 0 0 1rem;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 0.5rem 0.6rem;
+    text-align: start;
+    vertical-align: top;
+    border-block-end: 1px solid var(--home-nav-border);
+  }
+
+  .prose :global(th) {
+    font-weight: 600;
+    background: var(--home-nav-background);
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    margin: 2rem 0 0.7rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    scroll-margin-block-start: 3rem;
+  }
+
+  .prose :global(h2) {
+    font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.65rem);
+  }
+
+  .prose :global(h3) {
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  }
+
+  .prose :global(.heading-anchor) {
+    display: inline-block;
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    margin-inline-start: 0.4em;
+    text-decoration: none;
+    background-color: currentcolor;
+    opacity: 0;
+    mask-image: var(--heading-anchor-icon);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+  }
+
+  .prose :global(h2:hover .heading-anchor),
+  .prose :global(h3:hover .heading-anchor),
+  .prose :global(h2:focus-within .heading-anchor),
+  .prose :global(h3:focus-within .heading-anchor) {
+    opacity: 0.45;
+  }
+
+  .prose :global(.heading-anchor:focus-visible) {
+    opacity: 0.45;
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+
+  @media (hover: none) {
+    .prose :global(.heading-anchor) {
+      opacity: 0.45;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .prose :global(.heading-anchor) {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+
+  .prose :global(a) {
+    color: inherit;
+  }
+
+  .prose :global(a:not(.heading-anchor)) {
+    color: var(--home-accent);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .prose :global(a:not(.heading-anchor):hover),
+  .prose :global(a:not(.heading-anchor):focus-visible) {
+    text-decoration-thickness: 2px;
+  }
+
+  .prose :global(code) {
+    padding: 0.1em 0.3em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--home-nav-background);
+    border-radius: 0.3rem;
+  }
+
+  .prose :global(pre) {
+    padding: 1rem;
+    overflow: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--home-nav-background);
+    border-radius: 0.6rem;
+  }
+
+  .prose :global(pre code) {
+    padding: 0;
+    background: transparent;
+  }
+
+  .prose :global(img) {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  @media (width >= 1150px) {
+    .article {
+      display: contents;
+    }
+
+    .article-header {
+      grid-row: 1;
+      padding-block-start: 0.5rem;
+    }
+
+    .article-body {
+      grid-row: 2;
+      padding-block-end: 4rem;
+    }
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 4px;
+  }
+
+  .breadcrumb a:hover,
+  .breadcrumb a:focus-visible,
+  .breadcrumb a[aria-current] {
+    opacity: 1;
+  }
+</style>

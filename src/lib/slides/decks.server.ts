@@ -11,7 +11,7 @@ import {
   trim,
 } from "valibot";
 import { splitFrontmatter } from "../log/frontmatter";
-import { deckIdFromPath, getDeckComponent } from "./deck-components";
+import { renderDeck } from "./render-deck";
 
 export interface DeckMeta {
   date: string;
@@ -23,6 +23,7 @@ export interface DeckMeta {
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
 const lineBreakPattern = /[\r\n]/u;
+const deckPathPattern = /(?:^|\/)([^/]+)\/index\.md$/u;
 
 function isRealDate(value: string) {
   const [year, month, day] = value.split("-").map(Number);
@@ -63,6 +64,16 @@ const rawSources = import.meta.glob<string>("../../content/slides/*/index.md", {
   query: "?raw",
 });
 
+function deckIdFromPath(path: string) {
+  const id = path.match(deckPathPattern)?.[1];
+  if (!id) {
+    throw new Error(
+      `${path}: deck must be at src/content/slides/<id>/index.md`,
+    );
+  }
+  return id;
+}
+
 function parseDeckSource(path: string, source: string): DeckMeta {
   const split = splitFrontmatter(source);
   if (!split) {
@@ -91,6 +102,13 @@ function parseDeckSource(path: string, source: string): DeckMeta {
   return { id: deckIdFromPath(path), ...parsed.output };
 }
 
+const deckSources = new Map(
+  Object.entries(rawSources).map(([path, source]) => [
+    deckIdFromPath(path),
+    source,
+  ]),
+);
+
 const decks = Object.entries(rawSources)
   .map(([path, source]) => parseDeckSource(path, source))
   .sort((left, right) => {
@@ -107,9 +125,9 @@ export function getDeck(id: string) {
   if (!meta) {
     return undefined;
   }
-  const component = getDeckComponent(id);
-  if (!component) {
-    throw new Error(`Slide deck component not found: ${id}`);
+  const source = deckSources.get(id);
+  if (source === undefined) {
+    throw new Error(`Slide deck source not found: ${id}`);
   }
-  return { ...meta, component };
+  return { ...meta, html: renderDeck(source) };
 }

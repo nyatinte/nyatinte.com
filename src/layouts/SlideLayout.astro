@@ -1,0 +1,67 @@
+---
+import PageMeta from "../components/PageMeta.astro";
+import type { ResolvedOgImage } from "../lib/log/og-image";
+
+interface Props {
+  canonicalUrl: string;
+  description: string;
+  image: ResolvedOgImage;
+  title: string;
+}
+
+const { canonicalUrl, description, image, title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      name="viewport"
+    />
+    <meta content="scale" name="text-scale" />
+    <link href="/favicon.png" rel="icon" sizes="32x32" type="image/png" />
+    <link href="/favicon.ico" rel="icon" type="image/x-icon" />
+    <link
+      href="/apple-touch-icon.png"
+      rel="apple-touch-icon"
+      sizes="180x180"
+    />
+    <script is:inline>
+      let theme;
+      try {
+        theme = localStorage.getItem("nyatinte-home-theme");
+      } catch {
+        // Storage may be unavailable.
+      }
+      if (theme === "light" || theme === "dark") {
+        document.documentElement.dataset.homeTheme = theme;
+      }
+    </script>
+    <PageMeta
+      canonicalUrl={canonicalUrl}
+      description={description}
+      image={image}
+      title={title}
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style>
+  @layer base {
+    html {
+      font-synthesis: none;
+      color-scheme: light;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizelegibility;
+    }
+
+    body {
+      margin: 0;
+    }
+  }
+</style>

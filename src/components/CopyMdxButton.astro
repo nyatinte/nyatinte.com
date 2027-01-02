@@ -1,0 +1,16 @@
+---
+import clipboard from "@tabler/icons/outline/clipboard.svg?url";
+import CopyButton from "./CopyButton.astro";
+
+export interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<CopyButton
+  icon={clipboard}
+  label="Markdown をコピー"
+  slug={slug}
+/>

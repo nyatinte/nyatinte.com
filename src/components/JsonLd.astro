@@ -1,0 +1,19 @@
+---
+export interface Props {
+  graphs: readonly Record<string, unknown>[];
+}
+
+const { graphs } = Astro.props;
+const closeScript = ["</", "script>"].join("");
+
+function jsonLdScript(graph: Record<string, unknown>) {
+  const payload = JSON.stringify(graph).replaceAll("<", String.raw`\u003c`);
+  return `<script type="application/ld+json">${payload}${closeScript}`;
+}
+---
+
+{
+  graphs.map((graph) => (
+    <Fragment set:html={jsonLdScript(graph)} />
+  ))
+}

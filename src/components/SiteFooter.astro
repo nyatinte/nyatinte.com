@@ -1,0 +1,60 @@
+---
+import { logRssPath } from "../lib/log/constants";
+---
+
+<footer class="site-footer">
+  <a
+    data-astro-prefetch="false"
+    data-astro-reload
+    href={logRssPath}
+    type="application/rss+xml">RSS</a
+  >
+  <span>© nyatinte</span>
+</footer>
+
+<style is:global>
+  @layer components {
+    @scope (.site-footer) {
+      :scope {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem clamp(1.25rem, 6vw, 6rem) 1rem;
+        font-size: 0.82rem;
+        color: inherit;
+        background: var(--home-background);
+        border-block-start: 1px solid var(--home-nav-border);
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 2.75rem;
+        color: inherit;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.18em;
+      }
+
+      a:hover {
+        color: var(--home-accent);
+      }
+
+      a:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: 4px;
+      }
+
+      @media (width <= 700px) {
+        :scope {
+          flex-direction: column;
+          align-items: flex-start;
+          padding-block-end: calc(
+            max(1rem, env(safe-area-inset-bottom)) + 5rem
+          );
+        }
+      }
+    }
+  }
+</style>

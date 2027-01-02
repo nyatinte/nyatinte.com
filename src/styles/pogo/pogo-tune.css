@@ -1,0 +1,55 @@
+@layer components {
+  .pogo-tune {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--home-foreground);
+    border-radius: 0.75rem;
+    background: color-mix(in oklch, var(--home-background) 88%, transparent);
+    color: var(--home-foreground);
+  }
+
+  .pogo-tune-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .pogo-tune-header h2 {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .pogo-tune-header button {
+    appearance: none;
+    border: 1px solid var(--home-foreground);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    padding: 0.2rem 0.7rem;
+    cursor: pointer;
+  }
+
+  .pogo-tune-list {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .pogo-tune-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.9fr) 1fr minmax(6rem, auto);
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+
+  .pogo-tune-value {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  input[type="range"] {
+    inline-size: 100%;
+  }
+}

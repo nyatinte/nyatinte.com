@@ -6,8 +6,11 @@ type ThemeDataset = {
   homeTheme?: string;
 };
 
-const html = readFileSync(new URL("./app.html", import.meta.url), "utf8");
-const bootstrap = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/u)?.[1];
+const html = readFileSync(
+  new URL("./layouts/BaseLayout.astro", import.meta.url),
+  "utf8",
+);
+const bootstrap = html.match(/<script is:inline>([\s\S]*?)<\/script>/u)?.[1];
 
 test.each([
   ["light", "light"],
