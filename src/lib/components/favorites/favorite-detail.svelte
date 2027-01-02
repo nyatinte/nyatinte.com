@@ -5,7 +5,7 @@
     FavoriteLink,
     GalleryImage,
   } from "../../favorites/favorites";
-  import { favoriteOrbTransitionName } from "../../favorites/view-transition";
+  import { favoritePhotoTransitionName } from "../../favorites/view-transition";
   import { favoriteImageSrcSet } from "../../favorites/image-variants";
 
   let { favorite }: { favorite: Favorite } = $props();
@@ -113,10 +113,11 @@
   <p class="back">
     <a href="/favorites">好きなものへ</a>
   </p>
-  <div class="orb-stage">
+  <div class="photo-stage">
     <div
-      class="orb"
-      style:view-transition-name={favoriteOrbTransitionName(favorite.slug)}
+      class="photo"
+      style:--ar={`${favorite.image.width} / ${favorite.image.height}`}
+      style:view-transition-name={favoritePhotoTransitionName(favorite.slug)}
     >
       <img
         alt={favorite.image.alt}
@@ -217,31 +218,24 @@
     color: inherit;
   }
 
-  .orb-stage {
+  .photo-stage {
     position: relative;
     inline-size: 100%;
     max-inline-size: 16rem;
     margin-inline: auto;
   }
 
-  .orb {
-    display: grid;
-    place-items: center;
-    inline-size: 100%;
-    aspect-ratio: 1;
+  .photo {
+    display: block;
+    aspect-ratio: var(--ar, 1);
     overflow: hidden;
-    background:
-      radial-gradient(
-        circle at 30% 25%,
-        rgb(255 255 255 / 45%),
-        transparent 62%
-      ),
-      linear-gradient(180deg, var(--home-far-ice), var(--home-glacier));
-    border: 1px solid var(--home-nav-border);
-    border-radius: 50%;
+    background: light-dark(#fffdf7, #ded6c5);
+    border: 0.55rem solid light-dark(#fffdf7, #ded6c5);
+    border-radius: 3px;
+    box-shadow: 0 8px 16px -6px light-dark(rgb(46 26 6 / 45%), rgb(0 0 0 / 55%));
   }
 
-  .orb img {
+  .photo img {
     display: block;
     inline-size: 100%;
     block-size: 100%;

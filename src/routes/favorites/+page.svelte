@@ -1,5 +1,5 @@
 <script lang="ts">
-  import FavoritesBubbles from "../../lib/components/favorites/favorites-bubbles.svelte";
+  import CorkBoard from "../../lib/components/favorites/cork-board.svelte";
   import PageMeta from "../../lib/components/page-meta.svelte";
   import type { PageProps } from "./$types";
 
@@ -16,12 +16,12 @@
 
 <main class="favorites">
   <h1>好きなもの</h1>
-  <FavoritesBubbles favorites={data.favorites} />
+  <CorkBoard favorites={data.favorites} />
 </main>
 
 <style>
   .favorites {
-    width: min(52rem, calc(100% - 2.5rem));
+    width: min(60rem, calc(100% - 2.5rem));
     padding-block: 1rem 4rem;
     margin-inline: auto;
   }

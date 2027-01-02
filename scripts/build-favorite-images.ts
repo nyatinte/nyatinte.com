@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { favorites } from "../src/lib/favorites/favorites";
+import { favoriteImageVariantWidths } from "../src/lib/favorites/image-variants";
 
-const widths = [480, 640, 800, 960, 1080];
 const sources = new Set<string>();
 for (const favorite of favorites) {
   sources.add(favorite.image.src);
@@ -40,7 +40,7 @@ for (const src of sources) {
   if (!existsSync(path)) {
     throw new Error(`missing image: ${path}`);
   }
-  for (const width of widths) {
+  for (const width of favoriteImageVariantWidths) {
     const output = path.replace(/\.webp$/u, `-${width}.webp`);
     execFileSync("magick", [
       path,

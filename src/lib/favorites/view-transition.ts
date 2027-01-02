@@ -28,18 +28,6 @@ export function favoriteTransitionSlug(
   return null;
 }
 
-export function favoriteOrbTransitionName(slug: string): string {
-  return `favorite-orb-${slug}`;
-}
-
-export function bubbleOrbTransitionName(
-  slug: string,
-  activeSlug: string | null,
-  atRest: boolean,
-): string | undefined {
-  if (!atRest || slug !== activeSlug) {
-    return undefined;
-  }
-
-  return favoriteOrbTransitionName(slug);
+export function favoritePhotoTransitionName(slug: string): string {
+  return `favorite-photo-${slug}`;
 }
