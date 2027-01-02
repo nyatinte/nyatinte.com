@@ -1,4 +1,20 @@
-import z from "zod/v4";
+import type { InferOutput } from "valibot";
+import {
+  array,
+  boolean,
+  integer,
+  isoDate,
+  minLength,
+  minValue,
+  number,
+  object,
+  optional,
+  parse,
+  picklist,
+  pipe,
+  string,
+  union,
+} from "valibot";
 import { ccexp } from "./entries/ccexp";
 import { nyatinteCom } from "./entries/nyatinte-com";
 import { pogo } from "./entries/pogo";
@@ -8,7 +24,7 @@ import { waddly } from "./entries/waddly";
 
 export const worksDescription = "これまで作ったアプリやツールを置いています。";
 
-export const workSlugSchema = z.enum([
+export const workSlugSchema = picklist([
   "nyatinte-com",
   "screamshot",
   "waddly",
@@ -17,9 +33,9 @@ export const workSlugSchema = z.enum([
   "ccexp",
 ]);
 
-export const workStatusSchema = z.enum(["公開中", "アーカイブ"]);
+export const workStatusSchema = picklist(["公開中", "アーカイブ"]);
 
-export const workLinkIconSchema = z.enum([
+export const workLinkIconSchema = picklist([
   "github",
   "npm",
   "download",
@@ -29,72 +45,78 @@ export const workLinkIconSchema = z.enum([
   "slide",
 ]);
 
-export const workLinkSchema = z.object({
-  href: z.string().min(1),
+export const workLinkSchema = object({
+  href: pipe(string(), minLength(1)),
   icon: workLinkIconSchema,
-  label: z.string().min(1),
-  reload: z.boolean().optional(),
+  label: pipe(string(), minLength(1)),
+  reload: optional(boolean()),
 });
 
-export const workImageSchema = z.object({
-  alt: z.string().min(1),
-  animatedSrc: z.string().min(1).optional(),
-  height: z.number().int().positive(),
-  position: z.string().min(1).optional(),
-  src: z.string().min(1),
-  width: z.number().int().positive(),
+export const workImageSchema = object({
+  alt: pipe(string(), minLength(1)),
+  animatedSrc: optional(pipe(string(), minLength(1))),
+  height: pipe(number(), integer(), minValue(1)),
+  position: optional(pipe(string(), minLength(1))),
+  src: pipe(string(), minLength(1)),
+  width: pipe(number(), integer(), minValue(1)),
 });
 
-export const descriptionPartSchema = z.union([
-  z.string().min(1),
-  z.object({ href: z.string().min(1), label: z.string().min(1) }),
+export const descriptionPartSchema = union([
+  pipe(string(), minLength(1)),
+  object({
+    href: pipe(string(), minLength(1)),
+    label: pipe(string(), minLength(1)),
+  }),
 ]);
 
-export const descriptionParagraphSchema = z.array(descriptionPartSchema).min(1);
+export const descriptionParagraphSchema = pipe(
+  array(descriptionPartSchema),
+  minLength(1),
+);
 
-export const workRepoSchema = z.object({
-  description: z.string().min(1),
-  language: z.string().min(1),
-  license: z.string().min(1),
-  name: z.string().min(1),
-  owner: z.string().min(1),
-  stars: z.number().int().nonnegative().optional(),
-  url: z.string().min(1),
+export const workRepoSchema = object({
+  description: pipe(string(), minLength(1)),
+  language: pipe(string(), minLength(1)),
+  license: pipe(string(), minLength(1)),
+  name: pipe(string(), minLength(1)),
+  owner: pipe(string(), minLength(1)),
+  stars: optional(pipe(number(), integer(), minValue(0))),
+  url: pipe(string(), minLength(1)),
 });
 
-export const workSlideSchema = z.object({
-  description: z.string().min(1),
-  href: z.string().min(1),
+export const workSlideSchema = object({
+  description: pipe(string(), minLength(1)),
+  href: pipe(string(), minLength(1)),
   image: workImageSchema,
-  title: z.string().min(1),
+  title: pipe(string(), minLength(1)),
 });
 
-export const workSchema = z.object({
-  categories: z.array(z.string().min(1)).min(1),
-  date: z.iso.date(),
-  description: z.array(descriptionParagraphSchema).min(1),
+export const workSchema = object({
+  categories: pipe(array(pipe(string(), minLength(1))), minLength(1)),
+  date: pipe(string(), isoDate()),
+  description: pipe(array(descriptionParagraphSchema), minLength(1)),
   image: workImageSchema,
-  links: z.array(workLinkSchema),
-  reading: z.string().min(1).optional(),
-  repo: workRepoSchema.optional(),
-  slide: workSlideSchema.optional(),
+  links: array(workLinkSchema),
+  reading: optional(pipe(string(), minLength(1))),
+  repo: optional(workRepoSchema),
+  slide: optional(workSlideSchema),
   slug: workSlugSchema,
-  stack: z.array(z.string().min(1)).min(1),
+  stack: pipe(array(pipe(string(), minLength(1))), minLength(1)),
   status: workStatusSchema,
-  summary: z.string().min(1),
-  title: z.string().min(1),
-  year: z.string().min(1),
+  summary: pipe(string(), minLength(1)),
+  title: pipe(string(), minLength(1)),
+  year: pipe(string(), minLength(1)),
 });
 
-export type WorkSlug = z.infer<typeof workSlugSchema>;
-export type WorkStatus = z.infer<typeof workStatusSchema>;
-export type WorkLinkIcon = z.infer<typeof workLinkIconSchema>;
-export type WorkLink = z.infer<typeof workLinkSchema>;
-export type WorkImage = z.infer<typeof workImageSchema>;
-export type DescriptionPart = z.infer<typeof descriptionPartSchema>;
-export type WorkRepo = z.infer<typeof workRepoSchema>;
-export type WorkSlide = z.infer<typeof workSlideSchema>;
-export type Work = z.infer<typeof workSchema>;
+export type WorkSlug = InferOutput<typeof workSlugSchema>;
+export type WorkStatus = InferOutput<typeof workStatusSchema>;
+export type WorkLinkIcon = InferOutput<typeof workLinkIconSchema>;
+export type WorkLink = InferOutput<typeof workLinkSchema>;
+export type WorkImage = InferOutput<typeof workImageSchema>;
+export type DescriptionPart = InferOutput<typeof descriptionPartSchema>;
+export type WorkRepo = InferOutput<typeof workRepoSchema>;
+export type WorkSlide = InferOutput<typeof workSlideSchema>;
+export type Work = InferOutput<typeof workSchema>;
 
 export type AdjacentWork = Pick<Work, "slug" | "title">;
 
@@ -103,9 +125,14 @@ export interface AdjacentWorks {
   next: AdjacentWork | undefined;
 }
 
-export const works: Array<Work> = z
-  .array(workSchema)
-  .parse([nyatinteCom, screamshot, waddly, pogo, prw, ccexp]);
+export const works: Array<Work> = parse(array(workSchema), [
+  nyatinteCom,
+  screamshot,
+  waddly,
+  pogo,
+  prw,
+  ccexp,
+]);
 
 export function getWork(slug: string): Work | undefined {
   return works.find((work) => work.slug === slug);

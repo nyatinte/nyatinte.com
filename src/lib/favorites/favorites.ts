@@ -1,63 +1,77 @@
-import z from "zod/v4";
+import type { InferOutput } from "valibot";
+import {
+  array,
+  integer,
+  minLength,
+  minValue,
+  number,
+  object,
+  optional,
+  parse,
+  pipe,
+  string,
+  url,
+} from "valibot";
 
-const favoriteImageSchema = z.object({
-  alt: z.string().min(1),
-  height: z.number().int().positive(),
-  src: z.string().min(1),
-  width: z.number().int().positive(),
+const favoriteImageSchema = object({
+  alt: pipe(string(), minLength(1)),
+  height: pipe(number(), integer(), minValue(1)),
+  src: pipe(string(), minLength(1)),
+  width: pipe(number(), integer(), minValue(1)),
 });
 
-const favoriteLinkSchema = z.object({
-  href: z.string().min(1),
-  label: z.string().min(1),
-  thumbnail: favoriteImageSchema.optional(),
+const favoriteLinkSchema = object({
+  href: pipe(string(), minLength(1)),
+  label: pipe(string(), minLength(1)),
+  thumbnail: optional(favoriteImageSchema),
 });
 
-const favoriteRecordSchema = z.object({
+const favoriteRecordSchema = object({
   image: favoriteImageSchema,
-  text: z.string().min(1),
+  text: pipe(string(), minLength(1)),
   video: favoriteLinkSchema,
 });
 
-const imageCreditSchema = z.object({
-  notice: z.string().min(1),
-  sourceUrl: z.url(),
+const imageCreditSchema = object({
+  notice: pipe(string(), minLength(1)),
+  sourceUrl: pipe(string(), url()),
 });
 
-const galleryImageSchema = favoriteImageSchema.extend({
-  caption: z.string().min(1).optional(),
-  credit: imageCreditSchema.optional(),
+const galleryImageSchema = object({
+  ...favoriteImageSchema.entries,
+  caption: optional(pipe(string(), minLength(1))),
+  credit: optional(imageCreditSchema),
 });
 
-const favoriteSectionSchema = z.object({
-  gallery: z.array(galleryImageSchema).optional(),
-  heading: z.string().min(1),
-  lines: z.array(z.string().min(1)).optional(),
-  links: z.array(favoriteLinkSchema).optional(),
+const favoriteSectionSchema = object({
+  gallery: optional(array(galleryImageSchema)),
+  heading: pipe(string(), minLength(1)),
+  lines: optional(array(pipe(string(), minLength(1)))),
+  links: optional(array(favoriteLinkSchema)),
 });
 
-const favoriteSchema = z.object({
-  date: z.string().min(1),
-  gallery: z.array(galleryImageSchema).optional(),
+const favoriteSchema = object({
+  date: pipe(string(), minLength(1)),
+  gallery: optional(array(galleryImageSchema)),
   image: favoriteImageSchema,
-  lines: z.array(z.string().min(1)).optional(),
-  links: z.array(favoriteLinkSchema).optional(),
-  record: favoriteRecordSchema.optional(),
-  sections: z.array(favoriteSectionSchema).optional(),
-  slug: z.string().min(1),
-  sticker: favoriteImageSchema.optional(),
-  title: z.string().min(1),
+  lines: optional(array(pipe(string(), minLength(1)))),
+  links: optional(array(favoriteLinkSchema)),
+  record: optional(favoriteRecordSchema),
+  sections: optional(array(favoriteSectionSchema)),
+  slug: pipe(string(), minLength(1)),
+  sticker: optional(favoriteImageSchema),
+  title: pipe(string(), minLength(1)),
 });
 
-const favoritesSchema = z.array(favoriteSchema);
+const favoritesSchema = array(favoriteSchema);
 
-export type FavoriteLink = z.infer<typeof favoriteLinkSchema>;
-export type FavoriteImage = z.infer<typeof favoriteImageSchema>;
-export type GalleryImage = z.infer<typeof galleryImageSchema>;
-export type FavoriteSection = z.infer<typeof favoriteSectionSchema>;
-export type Favorite = z.infer<typeof favoriteSchema>;
+export type FavoriteLink = InferOutput<typeof favoriteLinkSchema>;
+export type FavoriteImage = InferOutput<typeof favoriteImageSchema>;
+export type GalleryImage = InferOutput<typeof galleryImageSchema>;
+export type FavoriteSection = InferOutput<typeof favoriteSectionSchema>;
+export type Favorite = InferOutput<typeof favoriteSchema>;
 
-export const favorites: Array<Favorite> = favoritesSchema.parse([
+export const favorites: Array<Favorite> = parse(favoritesSchema, [
   {
     date: "2026-12-02",
     image: {

@@ -1,12 +1,12 @@
 import outlineNodes from "@tabler/icons/tabler-nodes-outline.json" with { type: "json" };
-import z from "zod/v4";
+import { array, parse, record, string, tuple } from "valibot";
 
-const iconNodesSchema = z.record(
-  z.string(),
-  z.array(z.tuple([z.string(), z.record(z.string(), z.string())])),
+const iconNodesSchema = record(
+  string(),
+  array(tuple([string(), record(string(), string())])),
 );
 
-const iconNodes = iconNodesSchema.parse(outlineNodes);
+const iconNodes = parse(iconNodesSchema, outlineNodes);
 
 const statusIcons = {
   ng: { name: "circle-x", tone: "ng" },

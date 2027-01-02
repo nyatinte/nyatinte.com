@@ -1,5 +1,15 @@
 import { parse } from "yaml";
-import z from "zod/v4";
+import {
+  check,
+  minLength,
+  optional,
+  pipe,
+  regex,
+  safeParse,
+  strictObject,
+  string,
+  trim,
+} from "valibot";
 import { articleFileName } from "./file-name";
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
@@ -40,24 +50,24 @@ function isRealDate(value: string) {
   );
 }
 
-const singleLine = z
-  .string()
-  .trim()
-  .min(1)
-  .refine((value) => !lineBreakPattern.test(value), {
-    message: "Must be a single line",
-  });
+const singleLine = pipe(
+  string(),
+  trim(),
+  minLength(1),
+  check((value) => !lineBreakPattern.test(value), "Must be a single line"),
+);
 
-const isoDate = z
-  .string()
-  .regex(datePattern, "Use YYYY-MM-DD")
-  .refine(isRealDate, "Use a real calendar date");
+const isoDate = pipe(
+  string(),
+  regex(datePattern, "Use YYYY-MM-DD"),
+  check(isRealDate, "Use a real calendar date"),
+);
 
-const imageReference = z
-  .string()
-  .trim()
-  .min(1)
-  .refine((value) => {
+const imageReference = pipe(
+  string(),
+  trim(),
+  minLength(1),
+  check((value) => {
     if (localImagePattern.test(value)) {
       return true;
     }
@@ -70,24 +80,22 @@ const imageReference = z
     } catch {
       return false;
     }
-  }, "Use a local image, a site path, or an http(s) URL");
+  }, "Use a local image, a site path, or an http(s) URL"),
+);
 
-const articleFrontmatterSchema = z
-  .object({
+const articleFrontmatterSchema = pipe(
+  strictObject({
     date: isoDate,
     description: singleLine,
-    image: imageReference.optional(),
+    image: optional(imageReference),
     title: singleLine,
-    updated: isoDate.optional(),
-  })
-  .strict()
-  .refine(
+    updated: optional(isoDate),
+  }),
+  check(
     (value) => value.updated === undefined || value.updated >= value.date,
-    {
-      message: "updated must not be earlier than date",
-      path: ["updated"],
-    },
-  );
+    "updated must not be earlier than date",
+  ),
+);
 
 export interface Article {
   body: string;
@@ -119,11 +127,12 @@ export function parseArticleSource(filename: string, source: string): Article {
       cause: error,
     });
   }
-  const parsed = articleFrontmatterSchema.safeParse(data);
+  const parsed = safeParse(articleFrontmatterSchema, data);
   if (!parsed.success) {
-    const details = parsed.error.issues
+    const details = parsed.issues
       .map((issue) => {
-        const path = issue.path.join(".") || "frontmatter";
+        const path =
+          issue.path?.map((item) => item.key).join(".") || "frontmatter";
         return `${path}: ${issue.message}`;
       })
       .join("; ");
@@ -131,16 +140,16 @@ export function parseArticleSource(filename: string, source: string): Article {
   }
   const article: Article = {
     body: split.body,
-    date: parsed.data.date,
-    description: parsed.data.description,
+    date: parsed.output.date,
+    description: parsed.output.description,
     slug,
-    title: parsed.data.title,
+    title: parsed.output.title,
   };
-  if (parsed.data.image) {
-    article.image = parsed.data.image;
+  if (parsed.output.image) {
+    article.image = parsed.output.image;
   }
-  if (parsed.data.updated) {
-    article.updated = parsed.data.updated;
+  if (parsed.output.updated) {
+    article.updated = parsed.output.updated;
   }
   return article;
 }
