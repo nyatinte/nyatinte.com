@@ -9,7 +9,7 @@ test("一覧の記事に、元の記事と同じ画像の URL を渡す", () => 
   } as Parameters<typeof load>[0]) as PageData;
   const images = new Map(articles.map(({ image, slug }) => [slug, image]));
 
-  expect(result.articles.length).toBeGreaterThan(0);
+  expect(result.articles.some(({ image }) => image)).toBe(true);
   for (const { image, slug } of result.articles) {
     expect(image, slug).toBe(images.get(slug));
   }

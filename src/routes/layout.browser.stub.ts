@@ -8,9 +8,13 @@ export function onNavigate(callback: NavigateCallback) {
   navigateCallback = callback;
 }
 
-export function navigate(from: string, to: string) {
+export function navigate(
+  from: string,
+  to: string,
+  complete: Promise<void> = Promise.resolve(),
+) {
   void navigateCallback?.({
-    complete: Promise.resolve(),
+    complete,
     from: { url: new URL(from, location.origin) },
     to: { url: new URL(to, location.origin) },
   } as Parameters<NavigateCallback>[0]);

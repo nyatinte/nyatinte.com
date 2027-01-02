@@ -96,7 +96,7 @@
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
-    block-size: 44rem;
+    block-size: min(44rem, 100%);
     background: var(--home-background);
     mask-image: linear-gradient(#000 14rem, transparent);
   }
@@ -146,13 +146,13 @@
       1% 6%,
       24% 0,
       58% 4%,
-      90% 0,
-      100% 24%,
-      98% 80%,
-      88% 100%,
+      95% 0,
+      100% 14%,
+      98.5% 88%,
+      92% 100%,
       52% 96%,
-      15% 100%,
-      0 86%
+      10% 100%,
+      0 92%
     );
 
     position: relative;
@@ -270,7 +270,7 @@
       0 44%
     );
 
-    padding: 1.7rem 1.5rem 1.8rem;
+    padding: 1.7rem 1.5rem 2.75rem;
   }
 
   @media (width <= 700px) {
@@ -344,8 +344,29 @@
       transition: translate 500ms cubic-bezier(0.2, 0.9, 0.3, 1);
     }
 
+    li::before {
+      transition:
+        background-color var(--home-theme-duration) var(--home-theme-easing),
+        translate 500ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
     li:hover {
       translate: 0 -5px;
+    }
+
+    li:hover::before {
+      translate: 0 calc(0.625rem + 5px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    li {
+      border: 1px solid CanvasText;
+    }
+
+    li::before,
+    li::after {
+      display: none;
     }
   }
 </style>
