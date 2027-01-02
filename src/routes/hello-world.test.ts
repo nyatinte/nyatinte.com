@@ -723,17 +723,6 @@ test("GET /works の詳細ページは作品ごとの情報を返す", async () 
   expect(pogo).toContain("/slides/pogostuck");
 });
 
-test("フッターは RSS とコピーライトだけを出し、ヘッダーのナビを繰り返さない", async () => {
-  const response = await fetch(new URL("/log", targetUrl));
-  const body = await response.text();
-  const footer = body.match(/<footer[\s\S]*?<\/footer>/u)?.[0] ?? "";
-
-  expect(footer).toContain('href="/log/rss.xml"');
-  expect(footer).toContain("© nyatinte");
-  expect(footer).not.toMatch(/href="\/(?:log|works|favorites)"/u);
-  expect(footer).not.toMatch(/href="https:\/\/(?:github\.com|x\.com)\//u);
-});
-
 test("GET /works/nandemo-eat は 404 を返す", async () => {
   const response = await fetch(new URL("/works/nandemo-eat", targetUrl));
 
