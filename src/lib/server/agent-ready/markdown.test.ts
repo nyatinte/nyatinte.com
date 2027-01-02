@@ -28,13 +28,13 @@ test("存在しない記事は 404 ステータスで markdown を描画する",
   expect(rendered.body).toContain("記事が見つかりません");
 });
 
-test("サンプル記事を markdown として描画する", () => {
+test("記事を markdown として描画する", () => {
   const rendered = renderAgentMarkdown({
-    canonicalPath: "/log/template",
+    canonicalPath: "/log/cua-computer-use",
     kind: "log-detail",
-    slug: "template",
+    slug: "cua-computer-use",
   });
   expect(rendered.status).toBe(200);
-  expect(rendered.body).toContain("# わからなかったことを調べて書く");
+  expect(rendered.body).toContain("# Cua がなぜ流行っているのか？");
   expect(rendered.body).toContain(`[ログへ](${canonicalSiteUrl("/log")})`);
 });

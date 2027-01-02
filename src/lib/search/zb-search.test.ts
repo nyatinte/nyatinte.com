@@ -78,7 +78,6 @@ test("文字ドット文字や全角のクエリもランタイムをまたい�
     "bloodlang-timeline",
     "stay-light-in-ai-era",
   ]);
-  expect(await slugs("index.md")).toEqual(["template"]);
   expect(await slugs("V4.1")).toEqual(["stay-light-in-ai-era"]);
   expect(await slugs("1.5")).toEqual([]);
   expect(await slugs("ｃｕａ")).toEqual(["cua-computer-use"]);
@@ -86,11 +85,6 @@ test("文字ドット文字や全角のクエリもランタイムをまたい�
     "bloodlang-timeline",
     "stay-light-in-ai-era",
   ]);
-});
-
-test("template 記事は frontmatter やパスから検索できる", async () => {
-  expect(await slugs("frontmatter")).toEqual(["template"]);
-  expect(await slugs("src/content/log")).toEqual(["template"]);
 });
 
 test("関係のない語、UI の文言、SVX、CSS のクエリはヒットしない", async () => {

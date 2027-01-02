@@ -12,7 +12,7 @@ test("ホームの JSON-LD は Person と WebSite でサイトの meta descripti
 });
 
 test("記事の JSON-LD は frontmatter の title と date を使う", () => {
-  const article = getArticle("template");
+  const article = getArticle("cua-computer-use");
   expect(article).toBeDefined();
   if (!article) {
     return;
@@ -21,5 +21,5 @@ test("記事の JSON-LD は frontmatter の title と date を使う", () => {
   expect(graph["@type"]).toBe("BlogPosting");
   expect(graph.headline).toBe(article.title);
   expect(graph.datePublished).toBe(article.date);
-  expect(graph.url).toBe("https://nyatinte.com/log/template");
+  expect(graph.url).toBe("https://nyatinte.com/log/cua-computer-use");
 });

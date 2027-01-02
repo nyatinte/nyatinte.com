@@ -12,6 +12,9 @@ slowTransition.replaceSync(
 const isTransitioning = () =>
   document.documentElement.matches(":active-view-transition");
 
+const scrollBehavior = () =>
+  getComputedStyle(document.documentElement).scrollBehavior;
+
 function visible(selector: string) {
   const element = [...document.querySelectorAll(selector)].find(
     (candidate) => candidate.getBoundingClientRect().width > 0,
@@ -80,5 +83,53 @@ describe("ホームの退場中のクリック", () => {
     await expect
       .poll(() => document.documentElement.dataset.homeTheme)
       .toMatch(/^(?:light|dark)$/u);
+  });
+});
+
+describe("ページを移動するときのスクロール", () => {
+  let layout: ReturnType<typeof mount>;
+  let spacer: HTMLDivElement;
+
+  beforeEach(() => {
+    const smooth = new CSSStyleSheet();
+    smooth.replaceSync("html { scroll-behavior: smooth; }");
+    document.adoptedStyleSheets = [smooth];
+    layout = mount(Layout, {
+      props: {
+        children: createRawSnippet(() => ({ render: () => "<main></main>" })),
+      },
+      target: document.body,
+    });
+    spacer = document.createElement("div");
+    spacer.style.blockSize = "5000px";
+    document.body.insertBefore(spacer, null);
+    window.scrollTo({ behavior: "instant", top: 2000 });
+  });
+
+  afterEach(async () => {
+    await unmount(layout);
+    spacer.remove();
+    document.adoptedStyleSheets = [];
+  });
+
+  test("すぐに先頭へ移り、終わるとなめらかなスクロールに戻る", async () => {
+    navigate("/log", "/works");
+    window.scrollTo(0, 0);
+
+    expect(window.scrollY).toBe(0);
+    await expect.poll(scrollBehavior).toBe("smooth");
+  });
+
+  test("前の移動が中断しても、次の移動が終わるまで戻さない", async () => {
+    const second = Promise.withResolvers<void>();
+    navigate("/log", "/works", Promise.reject(new Error("中断")));
+    navigate("/log", "/favorites", second.promise);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+
+    expect(scrollBehavior(), "次の移動中").toBe("auto");
+    second.resolve();
+    await expect.poll(scrollBehavior).toBe("smooth");
   });
 });
